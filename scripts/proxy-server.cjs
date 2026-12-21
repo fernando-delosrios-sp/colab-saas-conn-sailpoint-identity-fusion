@@ -231,7 +231,13 @@ app.post('/', async (req, res) => {
         }
 
         const authContext = describeProxyAuthContext(cmd.config)
-        console.log(`[proxy-server] Incoming operation: ${cmd.type ?? 'unknown'} auth=${JSON.stringify(authContext)}`)
+        console.log(
+            `[proxy-server] Incoming operation: ${cmd.type ?? 'unknown'} auth=${JSON.stringify({
+                externalProcessingEnabled: authContext.externalProcessingEnabled,
+                externalProxyEnabled: authContext.externalProxyEnabled,
+                isProxy: authContext.isProxy,
+            })}`
+        )
 
         assertProxyCommandAuthorized(cmd.config)
         console.log(`[proxy-server] Accepted forwarded operation: ${cmd.type ?? 'unknown'}`)

@@ -237,12 +237,9 @@ function htmlToMarkdown(html) {
         return ''
     }
 
-    const docsBase =
-        'https://fernando-delosrios-sp.github.io/colab-saas-conn-sailpoint-identity-fusion/'
-
     let text = html
         .replace(
-            new RegExp(`<a\\s+href="${docsBase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^"]+)"[^>]*>(.*?)</a>`, 'gi'),
+            /<a\s+href="https:\/\/fernando-delosrios-sp\.github\.io\/colab-saas-conn-sailpoint-identity-fusion\/([^"]+)"[^>]*>(.*?)<\/a>/gi,
             (_, path, label) => {
                 const normalized = String(path).replace(/\/$/, '')
                 return `[${label}](../${normalized}.md)`
@@ -256,11 +253,14 @@ function htmlToMarkdown(html) {
         .replace(/<\/li>/gi, '\n')
         .replace(/<strong>(.*?)<\/strong>/gi, '**$1**')
         .replace(/<code>(.*?)<\/code>/gi, '`$1`')
-        .replace(/<[^>]+>/g, '')
-        .replace(/\n{3,}/g, '\n\n')
-        .trim()
 
-    return text
+    let previous
+    do {
+        previous = text
+        text = text.replace(/<[^>]+>/g, '')
+    } while (text !== previous)
+
+    return text.replace(/\n{3,}/g, '\n\n').trim()
 }
 
 function rewriteConfigLinks(text, pageSlug) {
@@ -523,7 +523,7 @@ function renderIndex(menus) {
     for (const menu of menus) {
         const slug = MENU_SLUGS[menu.label]
         const guideTitle = menuGuideTitles[slug]
-        const guidePath = USE_GUIDE_BY_MENU[menu.label]?.path.replace('../', '../') || ''
+        const guidePath = USE_GUIDE_BY_MENU[menu.label]?.path || ''
         if (guidePath) {
             lines.push(`- [${menu.label}](${slug}.md) — guide: [${guideTitle}](${guidePath})`)
         } else {

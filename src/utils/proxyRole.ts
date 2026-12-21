@@ -42,8 +42,9 @@ function shouldAuthenticateProxyServer(config: ProxyRoleConfig): boolean {
 }
 
 function proxyPasswordsMatch(serverPassword: string, clientPassword: string): boolean {
-    const expectedHash = crypto.createHash('sha256').update(serverPassword).digest()
-    const actualHash = crypto.createHash('sha256').update(clientPassword).digest()
+    const salt = crypto.randomBytes(16)
+    const expectedHash = crypto.scryptSync(serverPassword, salt, 32)
+    const actualHash = crypto.scryptSync(clientPassword, salt, 32)
     return crypto.timingSafeEqual(expectedHash, actualHash)
 }
 

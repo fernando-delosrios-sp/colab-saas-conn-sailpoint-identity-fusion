@@ -292,6 +292,24 @@ function collectViolations(spec) {
             }
 
             if (item.type === 'section') {
+function urlHasWrongDocsHost(rawUrl) {
+    try {
+        return new URL(String(rawUrl)).hostname === WRONG_DOCS_HOST
+    } catch {
+        return false
+    }
+}
+
+function htmlHasWrongDocsHost(html) {
+    const matches = String(html).matchAll(/href=["']([^"']+)["']/gi)
+    for (const match of matches) {
+        if (urlHasWrongDocsHost(match[1])) {
+            return true
+        }
+    }
+    return false
+}
+
                 const title = item.sectionTitle || 'section'
                 if (item.sectionHelpMessage) {
                     const len = plainTextLength(item.sectionHelpMessage)
@@ -302,7 +320,7 @@ function collectViolations(spec) {
                             message: `length ${len} exceeds ${SECTION_HELP_MAX}`,
                         })
                     }
-                    if (String(item.sectionHelpMessage).includes(WRONG_DOCS_HOST)) {
+                    if (htmlHasWrongDocsHost(item.sectionHelpMessage)) {
                         violations.push({
                             kind: 'sectionHelpMessage',
                             id: title,
@@ -354,7 +372,7 @@ function collectViolations(spec) {
                         id: title,
                         message: 'docLink must be an absolute https URL',
                     })
-                } else if (String(item.docLink).includes(WRONG_DOCS_HOST)) {
+                } else if (urlHasWrongDocsHost(item.docLink)) {
                     violations.push({
                         kind: 'section',
                         id: title,
