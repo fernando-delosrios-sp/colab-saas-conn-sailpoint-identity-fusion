@@ -45,16 +45,6 @@ export function makeScoreReport(
     return r
 }
 
-function reportFromNumeric(matching: MatchingConfig, numeric: RuleScoreNumeric): ScoreReport {
-    return makeScoreReport(
-        matching,
-        numeric.score,
-        numeric.isMatch,
-        numeric.comment,
-        numeric.skipped ? true : undefined
-    )
-}
-
 function matchedNumeric(score: number, isMatch: boolean, comment?: string): RuleScoreNumeric {
     const result: RuleScoreNumeric = { score, isMatch, skipped: false }
     if (comment !== undefined) result.comment = comment
@@ -75,9 +65,6 @@ export const scoreDiceNumeric = (
     const threshold = matching.fusionScore ?? 0
     return matchedNumeric(score, score >= threshold)
 }
-
-export const scoreDice = (accountAttribute: string, identityAttribute: string, matching: MatchingConfig): ScoreReport =>
-    reportFromNumeric(matching, scoreDiceNumeric(accountAttribute, identityAttribute, matching))
 
 export const scoreDoubleMetaphoneNumeric = (
     accountAttribute: string,
@@ -133,13 +120,6 @@ export const scoreDoubleMetaphoneNumeric = (
     return matchedNumeric(score, score >= threshold, comment)
 }
 
-export const scoreDoubleMetaphone = (
-    accountAttribute: string,
-    identityAttribute: string,
-    matching: MatchingConfig
-): ScoreReport =>
-    reportFromNumeric(matching, scoreDoubleMetaphoneNumeric(accountAttribute, identityAttribute, matching))
-
 export const scoreJaroWinklerNumeric = (
     accountAttribute: string,
     identityAttribute: string,
@@ -151,12 +131,6 @@ export const scoreJaroWinklerNumeric = (
     return matchedNumeric(score, score >= threshold)
 }
 
-export const scoreJaroWinkler = (
-    accountAttribute: string,
-    identityAttribute: string,
-    matching: MatchingConfig
-): ScoreReport => reportFromNumeric(matching, scoreJaroWinklerNumeric(accountAttribute, identityAttribute, matching))
-
 export const scoreNameMatcherNumeric = (
     accountAttribute: string,
     identityAttribute: string,
@@ -167,12 +141,6 @@ export const scoreNameMatcherNumeric = (
     const threshold = matching.fusionScore ?? 0
     return matchedNumeric(score, score >= threshold)
 }
-
-export const scoreNameMatcher = (
-    accountAttribute: string,
-    identityAttribute: string,
-    matching: MatchingConfig
-): ScoreReport => reportFromNumeric(matching, scoreNameMatcherNumeric(accountAttribute, identityAttribute, matching))
 
 /**
  * Strict exact-match scoring. Returns 100 when the two values are identical
@@ -191,16 +159,10 @@ export const scoreBinaryNumeric = (
     return matchedNumeric(score, score >= threshold)
 }
 
-export const scoreBinary = (
-    accountAttribute: string,
-    identityAttribute: string,
-    matching: MatchingConfig
-): ScoreReport => reportFromNumeric(matching, scoreBinaryNumeric(accountAttribute, identityAttribute, matching))
-
 /**
  * Name matching on already-normalized strings (output of {@link normalizeName}).
  * Called by the ScoringService cache layer after pre-normalizing both sides;
- * avoids repeated normalization in the O(n×m) loop — mirrors the scoreLIG3Normalized pattern.
+ * avoids repeated normalization in the O(n×m) loop — mirrors the scoreLIG3NormalizedNumeric pattern.
  */
 export function scoreNameMatcherNormalizedNumeric(
     normA: string,
@@ -213,19 +175,6 @@ export function scoreNameMatcherNormalizedNumeric(
     const score = Math.round(similarity * 100)
     const threshold = matching.fusionScore ?? 0
     return matchedNumeric(score, score >= threshold)
-}
-
-export function scoreNameMatcherNormalized(
-    normA: string,
-    normB: string,
-    matching: MatchingConfig,
-    tokenCache?: Map<string, string[]>,
-    phoneticCache?: Map<string, [string, string]>
-): ScoreReport {
-    return reportFromNumeric(
-        matching,
-        scoreNameMatcherNormalizedNumeric(normA, normB, matching, tokenCache, phoneticCache)
-    )
 }
 
 /**
@@ -241,22 +190,6 @@ export function lig3LengthUpperBound(lenA: number, lenB: number): number {
 /** Conservative LIG3 upper bound for two already-normalized strings. */
 export function lig3UpperBound(normA: string, normB: string): number {
     return lig3LengthUpperBound(normA.length, normB.length)
-}
-
-/**
- * When LIG3 length-ratio upper bound makes the threshold unreachable, return a skipped report.
- * Callers pass already-normalized strings (e.g. from MatchingService normalization cache).
- */
-export function lig3UpperBoundSkipIfUnreachable(
-    matching: MatchingConfig,
-    normA: string,
-    normB: string
-): ScoreReport | undefined {
-    if (matching.algorithm !== 'lig3') return undefined
-    if (lig3UpperBound(normA, normB) < (matching.fusionScore ?? 0)) {
-        return makeScoreReport(matching, 0, false, 'Length ratio upper bound below threshold', true)
-    }
-    return undefined
 }
 
 /**
@@ -304,13 +237,6 @@ export function scoreLIG3NormalizedNumeric(normA: string, normB: string, matchin
 
     return matchedNumeric(score, isMatch, comment)
 }
-
-export function scoreLIG3Normalized(normA: string, normB: string, matching: MatchingConfig): ScoreReport {
-    return reportFromNumeric(matching, scoreLIG3NormalizedNumeric(normA, normB, matching))
-}
-
-export const scoreLIG3 = (accountAttribute: string, identityAttribute: string, matching: MatchingConfig): ScoreReport =>
-    scoreLIG3Normalized(normalizeLIG3(accountAttribute), normalizeLIG3(identityAttribute), matching)
 
 function calculateLIG3Similarity(s1: string, s2: string): number {
     const len1 = s1.length
@@ -437,9 +363,3 @@ export const scoreCustomVelocityNumeric = (
     const score = Math.round(Math.max(0, Math.min(100, n)))
     return matchedNumeric(score, score >= threshold)
 }
-
-export const scoreCustomVelocity = (
-    accountAttribute: string,
-    identityAttribute: string,
-    matching: MatchingConfig
-): ScoreReport => reportFromNumeric(matching, scoreCustomVelocityNumeric(accountAttribute, identityAttribute, matching))
