@@ -17,10 +17,13 @@ Identity Fusion NG currently includes every evaluated (non-skipped) rule in the 
 ## Capabilities
 
 ### New Capabilities
+
 - `matching-rule-threshold-skip`: Per-rule option to exclude a rule from the weighted combined score when it does not meet its minimum similarity threshold.
 
 ### Modified Capabilities
+
 <!-- No existing spec-level requirements are changing; this is an additive option that defaults off. -->
+
 - None
 
 ## Impact

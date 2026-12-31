@@ -46,7 +46,7 @@ Stakeholders: operators running shared proxy servers, developers using chain rec
 
 ### D3: Log path composition
 
-- **Choice**: `path.join('logs', tenantSlug, \`fusion-${YYYYMMDD}.log\`)` when `LOG_FILE` unset
+- **Choice**: `path.join('logs', tenantSlug, \`fusion-${YYYYMMDD}.log\`)`when`LOG_FILE` unset
 - **Reason**: Satisfies `logs/<tenant>/` requirement; keeps daily rotation filename
 - **Considered alternatives**: Flat file with tenant prefix (rejected — user requested directory structure)
 

@@ -59,4 +59,3 @@
 
 - [x] 9.1 Create or update CHANGELOG entry for documentation restructure (user-visible: new docs IA, URL changes)
 - [x] 9.2 Confirm entry covers restructured nav sections, Configuration reference generation, and legacy URL redirects
-

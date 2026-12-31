@@ -40,15 +40,15 @@ After connection and Map/Define/Match configuration are in place:
 
 ### Verification checklist
 
-| Check | Expected result | If it fails |
-| --- | --- | --- |
-| **Test connection** | Review and Test succeeds | [Troubleshooting — Connection and authentication](../use-guides/validation-and-troubleshooting/troubleshooting.md#category-1-connection-and-authentication) |
-| **Entitlements aggregated** | Status and action entitlements appear on the Fusion source (including per-source reviewer entitlements when Match is used) | Run **Entitlement Aggregation** after Discover Schema and after adding managed sources |
-| **Managed sources exist** | All configured source names resolve | Verify source names match ISC exactly |
-| **Accounts emitted** | Fusion accounts appear in ISC after aggregation | Check scope, source filters, and `Skip accounts with a missing identifier` |
-| **Match outcomes** (if Match enabled) | Review forms, auto-merge, or non-matched entitlements as configured | [Matching identities](../use-guides/configuration/matching-identities.md) |
-| **No reset flags stuck** | **Reset accounts?** / **Reset forms?** auto-disable after one run | Clear flags in Developer Settings if a run aborted mid-flight |
-| **Log phases complete** | `PHASE N … END elapsed=` for phases 1–5; epilogue runs | [Config to account-list phases](../reference/config-to-phases.md) |
+| Check                                 | Expected result                                                                                                            | If it fails                                                                                                                                                 |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Test connection**                   | Review and Test succeeds                                                                                                   | [Troubleshooting — Connection and authentication](../use-guides/validation-and-troubleshooting/troubleshooting.md#category-1-connection-and-authentication) |
+| **Entitlements aggregated**           | Status and action entitlements appear on the Fusion source (including per-source reviewer entitlements when Match is used) | Run **Entitlement Aggregation** after Discover Schema and after adding managed sources                                                                      |
+| **Managed sources exist**             | All configured source names resolve                                                                                        | Verify source names match ISC exactly                                                                                                                       |
+| **Accounts emitted**                  | Fusion accounts appear in ISC after aggregation                                                                            | Check scope, source filters, and `Skip accounts with a missing identifier`                                                                                  |
+| **Match outcomes** (if Match enabled) | Review forms, auto-merge, or non-matched entitlements as configured                                                        | [Matching identities](../use-guides/configuration/matching-identities.md)                                                                                   |
+| **No reset flags stuck**              | **Reset accounts?** / **Reset forms?** auto-disable after one run                                                          | Clear flags in Developer Settings if a run aborted mid-flight                                                                                               |
+| **Log phases complete**               | `PHASE N … END elapsed=` for phases 1–5; epilogue runs                                                                     | [Config to account-list phases](../reference/config-to-phases.md)                                                                                           |
 
 ## Deployment and source types
 
@@ -63,34 +63,33 @@ Know your goal? Use **Choose your path** below. For a suggested reading order ac
 
 ## Choose your path
 
-| Your goal | Start here | Also read |
-| --- | --- | --- |
-| **First-time setup** | [Setup checklist](#setup-checklist) on this page | [First aggregation in ISC](#first-aggregation-in-isc) |
-| **Live identities → Fusion (brownfield)** | [Production rollout with existing identities](../use-guides/deployment/existing-identities-production-rollout.md) | [Managing correlation](../use-guides/configuration/managing-correlation.md) · [Analyze changes with dry-run](../use-guides/operation/analyze-with-dry-run.md) |
-| **HR + AD deduplication (umbrella Match)** | [Configuring sources and scope](../use-guides/configuration/configuring-sources-and-scope.md) | [Matching identities](../use-guides/configuration/matching-identities.md) · [Match tuning cookbooks](../use-guides/configuration/match-tuning-cookbooks.md) |
-| **Username / ID pool (Records side-car)** | [Source types — Records](../use-guides/configuration/source-types.md) | [Defining attributes](../use-guides/configuration/defining-attributes.md) · [Match tuning cookbooks](../use-guides/configuration/match-tuning-cookbooks.md) |
+| Your goal                                          | Start here                                                                                                           | Also read                                                                                                                                                                                                                    |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **First-time setup**                               | [Setup checklist](#setup-checklist) on this page                                                                     | [First aggregation in ISC](#first-aggregation-in-isc)                                                                                                                                                                        |
+| **Live identities → Fusion (brownfield)**          | [Production rollout with existing identities](../use-guides/deployment/existing-identities-production-rollout.md)    | [Managing correlation](../use-guides/configuration/managing-correlation.md) · [Analyze changes with dry-run](../use-guides/operation/analyze-with-dry-run.md)                                                                |
+| **HR + AD deduplication (umbrella Match)**         | [Configuring sources and scope](../use-guides/configuration/configuring-sources-and-scope.md)                        | [Matching identities](../use-guides/configuration/matching-identities.md) · [Match tuning cookbooks](../use-guides/configuration/match-tuning-cookbooks.md)                                                                  |
+| **Username / ID pool (Records side-car)**          | [Source types — Records](../use-guides/configuration/source-types.md)                                                | [Defining attributes](../use-guides/configuration/defining-attributes.md) · [Match tuning cookbooks](../use-guides/configuration/match-tuning-cookbooks.md)                                                                  |
 | **Historical record archive + two Fusion sources** | [Two-stage historical record reconciliation](../use-guides/deployment/two-stage-historical-record-reconciliation.md) | [Records customizer](../use-guides/configuration/records-customizer.md) · [Match tuning cookbooks — Cookbook 4](../use-guides/configuration/match-tuning-cookbooks.md#cookbook-4-two-stage-historical-record-reconciliation) |
-| **Contractor orphan cleanup** | [Source types — Orphan](../use-guides/configuration/source-types.md) | [Matching identities](../use-guides/configuration/matching-identities.md) |
-| **Map only — merge multi-source attributes** | [Mapping attributes](../use-guides/configuration/mapping-attributes.md) | [Configuring sources and scope](../use-guides/configuration/configuring-sources-and-scope.md) |
-| **Reverse correlation to managed source** | [Managing correlation](../use-guides/configuration/managing-correlation.md) | [ISC PAT scopes](../reference/pat-scopes.md) |
-| **Debug aggregation logs** | [Monitor aggregation progress](../use-guides/operation/monitor-aggregation-progress.md) | [Config to account-list phases](../reference/config-to-phases.md) · [Troubleshooting](../use-guides/validation-and-troubleshooting/troubleshooting.md) |
+| **Contractor orphan cleanup**                      | [Source types — Orphan](../use-guides/configuration/source-types.md)                                                 | [Matching identities](../use-guides/configuration/matching-identities.md)                                                                                                                                                    |
+| **Map only — merge multi-source attributes**       | [Mapping attributes](../use-guides/configuration/mapping-attributes.md)                                              | [Configuring sources and scope](../use-guides/configuration/configuring-sources-and-scope.md)                                                                                                                                |
+| **Reverse correlation to managed source**          | [Managing correlation](../use-guides/configuration/managing-correlation.md)                                          | [ISC PAT scopes](../reference/pat-scopes.md)                                                                                                                                                                                 |
+| **Debug aggregation logs**                         | [Monitor aggregation progress](../use-guides/operation/monitor-aggregation-progress.md)                              | [Config to account-list phases](../reference/config-to-phases.md) · [Troubleshooting](../use-guides/validation-and-troubleshooting/troubleshooting.md)                                                                       |
 
 ## Guides to read
 
 Suggested order for first-time configuration. Each link is a standalone topic guide.
 
-| # | Guide | Topic |
-| --- | --- | --- |
-| 1 | [Configuring sources and scope](../use-guides/configuration/configuring-sources-and-scope.md) | Scope, managed sources, aggregation |
-| 2 | [Source types](../use-guides/configuration/source-types.md) | Authoritative, Records, Orphan |
-| 3 | [Mapping attributes](../use-guides/configuration/mapping-attributes.md) | Attribute merging |
-| 4 | [Defining attributes](../use-guides/configuration/defining-attributes.md) | Velocity, unique IDs |
-| 5 | [Matching identities](../use-guides/configuration/matching-identities.md) | Match rules and thresholds |
-| 6 | [Managing reviewers](../use-guides/configuration/managing-reviewers.md) | Reviewer assignment |
-| 7 | [Review forms and reviewers](../use-guides/configuration/review-forms-and-reviewers.md) | Review form settings |
-| 8 | [Managing correlation](../use-guides/configuration/managing-correlation.md) | Correlation modes |
-| 9 | [Tuning matching algorithms](../use-guides/configuration/tuning-matching-algorithms.md) | Algorithms and score blending |
-| 10 | [Match tuning cookbooks](../use-guides/configuration/match-tuning-cookbooks.md) | Worked deployment examples |
+| #   | Guide                                                                                         | Topic                               |
+| --- | --------------------------------------------------------------------------------------------- | ----------------------------------- |
+| 1   | [Configuring sources and scope](../use-guides/configuration/configuring-sources-and-scope.md) | Scope, managed sources, aggregation |
+| 2   | [Source types](../use-guides/configuration/source-types.md)                                   | Authoritative, Records, Orphan      |
+| 3   | [Mapping attributes](../use-guides/configuration/mapping-attributes.md)                       | Attribute merging                   |
+| 4   | [Defining attributes](../use-guides/configuration/defining-attributes.md)                     | Velocity, unique IDs                |
+| 5   | [Matching identities](../use-guides/configuration/matching-identities.md)                     | Match rules and thresholds          |
+| 6   | [Managing reviewers](../use-guides/configuration/managing-reviewers.md)                       | Reviewer assignment                 |
+| 7   | [Review forms and reviewers](../use-guides/configuration/review-forms-and-reviewers.md)       | Review form settings                |
+| 8   | [Managing correlation](../use-guides/configuration/managing-correlation.md)                   | Correlation modes                   |
+| 9   | [Tuning matching algorithms](../use-guides/configuration/tuning-matching-algorithms.md)       | Algorithms and score blending       |
+| 10  | [Match tuning cookbooks](../use-guides/configuration/match-tuning-cookbooks.md)               | Worked deployment examples          |
 
 **Operations and validation:** [Configuration guides overview](../use-guides/configuration/index.md) · [Operation guides overview](../use-guides/operation/index.md) · [Match flow reference](../reference/match-flow.md) · [Testing and validation](../use-guides/validation-and-troubleshooting/testing-and-validation.md) · [Troubleshooting](../use-guides/validation-and-troubleshooting/troubleshooting.md) · [Production rollout with existing identities](../use-guides/deployment/existing-identities-production-rollout.md) · [Migrating from Identity Fusion v1](../use-guides/deployment/migrating-from-identity-fusion-v1.md)
-

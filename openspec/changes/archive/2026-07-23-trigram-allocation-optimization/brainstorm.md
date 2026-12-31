@@ -23,28 +23,34 @@ Redundant per-iteration string allocations in trigram extraction and index query
 
 **A. `substring(i, i + 3)` (recommended)**  
 Replace concatenation with a single substring call per window:
+
 ```typescript
 result.add(padded.substring(i, i + 3))
 ```
+
 - Same 3-character strings as concatenation for padded ASCII/LIG3-normalized input
 - One allocation per trigram (unavoidable for Set/Map keys) without two intermediate char-to-string coercions
 - Minimal diff in two functions
 
 **B. `slice(i, i + 3)`**  
 Semantically equivalent for the padded strings used here.
+
 - Rejected: `substring` matches advisor plan and existing codebase style; no meaningful difference for this use case
 
 **C. Shared internal `forEachTrigram(padded, callback)` helper**  
 Extract the sliding-window loop once, used by both functions.
+
 - Rejected: Adds abstraction for a 4-line loop; YAGNI for this change
 
 **D. Numeric trigram encoding (char codes packed into integer keys)**  
 Avoid string keys entirely in the index.
+
 - Rejected: Breaks `Map<string, …>` contract, index serialization assumptions, and test expectations; far out of scope
 
 ### Q3: Does `substring` preserve behavior?
 
 Yes. For the padded normalized strings produced by `normalizeLIG3` and the fixed `` `  ${normalized} ` `` padding:
+
 - Window count unchanged: `i` from `0` to `len - 3`
 - Each window is exactly three characters — same values as `'a' + 'b' + 'c'`
 - Existing unit tests assert exact trigram sets (e.g. `'foo'` → `['  f', ' fo', 'foo', 'oo ']`)
@@ -65,11 +71,11 @@ Replace character concatenation with `padded.substring(i, i + 3)` in both `extra
 
 ## Design Trade-offs
 
-| Trade-off | Acceptance |
-|-----------|------------|
-| Micro-optimization (saves intermediate concat allocations) | High call volume during index build + per-account queries makes it worthwhile |
-| No dedicated benchmark in this change | Existing trigram unit tests are sufficient regression guard |
-| Spec documents trigram invariants, not allocation count | Allocation is implementation detail; identical trigram sets and candidate results are the testable contracts |
+| Trade-off                                                  | Acceptance                                                                                                   |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Micro-optimization (saves intermediate concat allocations) | High call volume during index build + per-account queries makes it worthwhile                                |
+| No dedicated benchmark in this change                      | Existing trigram unit tests are sufficient regression guard                                                  |
+| Spec documents trigram invariants, not allocation count    | Allocation is implementation detail; identical trigram sets and candidate results are the testable contracts |
 
 ## Done Criteria (from advisor plan)
 

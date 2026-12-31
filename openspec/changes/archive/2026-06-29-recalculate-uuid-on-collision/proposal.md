@@ -11,9 +11,11 @@ Currently, when a unique attribute definition uses the `$UUID` macro and the gen
 ## Capabilities
 
 ### New Capabilities
+
 - `uuid-collision-recalculation`: Recalculate `$UUID` on collision instead of using `$counter`.
 
 ### Modified Capabilities
+
 - `attribute-definition-documentation`: Update the documentation requirements to describe the new collision resolution behavior for `$UUID`.
 
 ## Impact

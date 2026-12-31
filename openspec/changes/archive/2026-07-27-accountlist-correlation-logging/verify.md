@@ -10,11 +10,11 @@
 
 ## Summary
 
-| Dimension    | Status                                      |
-|--------------|---------------------------------------------|
-| Completeness | 20/20 tasks, 2 delta specs, 8 requirements  |
+| Dimension    | Status                                               |
+| ------------ | ---------------------------------------------------- |
+| Completeness | 20/20 tasks, 2 delta specs, 8 requirements           |
 | Correctness  | 8/8 requirements implemented, 13/13 scenarios tested |
-| Coherence    | Design followed; 1 minor test gap           |
+| Coherence    | Design followed; 1 minor test gap                    |
 
 ---
 
@@ -26,10 +26,10 @@
 
 ```json
 {
-  "id": "accountlist-correlation-logging",
-  "type": "change",
-  "valid": true,
-  "issues": []
+    "id": "accountlist-correlation-logging",
+    "type": "change",
+    "valid": true,
+    "issues": []
 }
 ```
 
@@ -45,10 +45,10 @@
 
 ## 3. Delta Spec Sync State
 
-| Capability              | Sync State      | Notes                                      |
-|-------------------------|-----------------|--------------------------------------------|
-| `log-service`           | ✗ Needs sync    | Delta at `specs/log-service/spec.md`       |
-| `account-list-operation`| ✗ Needs sync    | Delta at `specs/account-list-operation/spec.md` |
+| Capability               | Sync State   | Notes                                           |
+| ------------------------ | ------------ | ----------------------------------------------- |
+| `log-service`            | ✗ Needs sync | Delta at `specs/log-service/spec.md`            |
+| `account-list-operation` | ✗ Needs sync | Delta at `specs/account-list-operation/spec.md` |
 
 Expected — sync happens at `/opsx:archive`.
 
@@ -56,12 +56,12 @@ Expected — sync happens at `/opsx:archive`.
 
 ## 4. Design / Specs Coherence Spot Check
 
-| Spot Check Item | Design (D1–D4) | Implementation | Gap |
-|-----------------|----------------|----------------|-----|
-| Gate correlated-action during aggregation | Pass `undefined` callback when `isAggregationAccountListMode()` | `fusionService.ts:579`, `fusionService.ts:986`, `decisionProcessor.ts:197` | None |
-| Completed counter at PATCH resolve | `recordCorrelationCompleted` in `buildCorrelationPromise` `.then()` | `identityService.ts:400` | None |
-| Pending from queue snapshot | `correlationQueuePending` on heartbeat snapshot | `serviceRegistry.ts:259`, `operationHeartbeat.ts:286` | None |
-| Format: link/merge/completed/pending | `formatCorrelationSummaryValue` + drain segment on STATUS | `operationRunContext.ts:293`, `operationHeartbeat.ts:150` | None |
+| Spot Check Item                           | Design (D1–D4)                                                      | Implementation                                                             | Gap  |
+| ----------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------- | ---- |
+| Gate correlated-action during aggregation | Pass `undefined` callback when `isAggregationAccountListMode()`     | `fusionService.ts:579`, `fusionService.ts:986`, `decisionProcessor.ts:197` | None |
+| Completed counter at PATCH resolve        | `recordCorrelationCompleted` in `buildCorrelationPromise` `.then()` | `identityService.ts:400`                                                   | None |
+| Pending from queue snapshot               | `correlationQueuePending` on heartbeat snapshot                     | `serviceRegistry.ts:259`, `operationHeartbeat.ts:286`                      | None |
+| Format: link/merge/completed/pending      | `formatCorrelationSummaryValue` + drain segment on STATUS           | `operationRunContext.ts:293`, `operationHeartbeat.ts:150`                  | None |
 
 **Drift warnings**: None
 
@@ -71,22 +71,22 @@ Expected — sync happens at `/opsx:archive`.
 
 ### log-service
 
-| Requirement | Evidence | Tests |
-|-------------|----------|-------|
-| EVENT_SUMMARY excludes `correlated-action` during accountList | Counter never incremented in aggregation mode | `fusionService.test.ts:222` |
-| EVENT_SUMMARY `completed=` interval delta | `formatCorrelationSummaryValue` | `operationHeartbeat.test.ts:653` |
-| STATUS Output/Epilogue drain segment | `formatCorrelationDrainSegment` | `operationHeartbeat.test.ts:631` |
-| PHASE END uses `completed=`, not `correlated-action` during aggregation | Gated at source | `operationRunContext.test.ts:99` |
-| `recordCorrelationCompleted` counters | `operationRunContext.ts:214` | `operationRunContext.test.ts:58`, `identityService.test.ts:258` |
-| Heartbeat snapshot `correlationQueuePending` | `countCorrelationQueuePending` | Indirect via STATUS drain test |
+| Requirement                                                             | Evidence                                      | Tests                                                           |
+| ----------------------------------------------------------------------- | --------------------------------------------- | --------------------------------------------------------------- |
+| EVENT_SUMMARY excludes `correlated-action` during accountList           | Counter never incremented in aggregation mode | `fusionService.test.ts:222`                                     |
+| EVENT_SUMMARY `completed=` interval delta                               | `formatCorrelationSummaryValue`               | `operationHeartbeat.test.ts:653`                                |
+| STATUS Output/Epilogue drain segment                                    | `formatCorrelationDrainSegment`               | `operationHeartbeat.test.ts:631`                                |
+| PHASE END uses `completed=`, not `correlated-action` during aggregation | Gated at source                               | `operationRunContext.test.ts:99`                                |
+| `recordCorrelationCompleted` counters                                   | `operationRunContext.ts:214`                  | `operationRunContext.test.ts:58`, `identityService.test.ts:258` |
+| Heartbeat snapshot `correlationQueuePending`                            | `countCorrelationQueuePending`                | Indirect via STATUS drain test                                  |
 
 ### account-list-operation
 
-| Requirement | Evidence | Tests |
-|-------------|----------|-------|
-| PHASE END excludes `correlated-action` | Same gating as log-service | `fusionService.test.ts:222` |
+| Requirement                               | Evidence                                               | Tests                            |
+| ----------------------------------------- | ------------------------------------------------------ | -------------------------------- |
+| PHASE END excludes `correlated-action`    | Same gating as log-service                             | `fusionService.test.ts:222`      |
 | Process PHASE END reports `link=` enqueue | Existing `flushPhaseCorrelationSummary` + run counters | `operationRunContext.test.ts:99` |
-| Output/Epilogue drain visibility | `shouldShowCorrelationDrainInStatus` | Output only (see WARNING) |
+| Output/Epilogue drain visibility          | `shouldShowCorrelationDrainInStatus`                   | Output only (see WARNING)        |
 
 ---
 

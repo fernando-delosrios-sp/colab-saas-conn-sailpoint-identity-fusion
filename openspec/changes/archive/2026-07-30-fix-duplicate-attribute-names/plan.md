@@ -19,13 +19,14 @@
 ## Task 1: Dedupe helper (TDD)
 
 **Files:**
+
 - Create/modify: `src/services/schemaService/helpers.ts`
 - Test: `src/services/schemaService/__tests__/helpers.test.ts`
 
 - [ ] **Step 1:** Write failing tests for `dedupeSchemaAttributesByName`:
-  - Input `[{name:'Username'},{name:'username'}]` → output length 1, name `Username`
-  - Input `[{name:'FirstName'},{name:'firstname'},{name:'FIRSTNAME'}]` → output length 1, name `FirstName`
-  - Input `[{name:'  '}]` → skipped
+    - Input `[{name:'Username'},{name:'username'}]` → output length 1, name `Username`
+    - Input `[{name:'FirstName'},{name:'firstname'},{name:'FIRSTNAME'}]` → output length 1, name `FirstName`
+    - Input `[{name:'  '}]` → skipped
 - [ ] **Step 2:** Run `npm test -- src/services/schemaService/__tests__/helpers.test.ts` — expect FAIL
 - [ ] **Step 3:** Implement helper:
 
@@ -56,6 +57,7 @@ export function dedupeSchemaAttributesByName(
 ## Task 2: Fix buildDynamicSchema
 
 **Files:**
+
 - Modify: `src/services/schemaService/schemaService.ts`
 - Test: `src/services/schemaService/__tests__/schemaService.test.ts`
 
@@ -72,6 +74,7 @@ export function dedupeSchemaAttributesByName(
 ## Task 3: Fix setFusionAccountSchema ingestion
 
 **Files:**
+
 - Modify: `src/services/schemaService/schemaService.ts`
 - Test: `src/services/schemaService/__tests__/schemaService.test.ts`
 
@@ -101,10 +104,10 @@ export function dedupeSchemaAttributesByName(
 
 ## Spec coverage map
 
-| Spec scenario | Test task |
-|---|---|
-| Managed + identity collision | Task 2 Step 1 |
-| Multiple casings in one source | Task 2 Step 2 |
-| Schema ingestion dedup | Task 3 Step 1–2 |
-| No duplicate lowercase names | Task 2 + helper tests |
-| Discover operation output | Covered by buildDynamicSchema tests (operation is thin wrapper) |
+| Spec scenario                  | Test task                                                       |
+| ------------------------------ | --------------------------------------------------------------- |
+| Managed + identity collision   | Task 2 Step 1                                                   |
+| Multiple casings in one source | Task 2 Step 2                                                   |
+| Schema ingestion dedup         | Task 3 Step 1–2                                                 |
+| No duplicate lowercase names   | Task 2 + helper tests                                           |
+| Discover operation output      | Covered by buildDynamicSchema tests (operation is thin wrapper) |

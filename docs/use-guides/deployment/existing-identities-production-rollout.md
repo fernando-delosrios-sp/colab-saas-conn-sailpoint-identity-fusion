@@ -9,7 +9,7 @@ This guide does **not** apply when upgrading from Identity Fusion v1.x — see [
 **Related guides:** [Configuring sources and scope](../configuration/configuring-sources-and-scope.md) · [Managing correlation](../configuration/managing-correlation.md) · [Matching identities](../configuration/matching-identities.md) · [Analyze changes with dry-run](../operation/analyze-with-dry-run.md) · [Testing and validation](../validation-and-troubleshooting/testing-and-validation.md)
 
 !!! note "Didactic guide"
-    This page explains **how and when** to roll out Fusion in production. For field keys, types, defaults, and constraints, see the linked **Configuration reference**.
+This page explains **how and when** to roll out Fusion in production. For field keys, types, defaults, and constraints, see the linked **Configuration reference**.
 
 ---
 
@@ -17,9 +17,9 @@ This guide does **not** apply when upgrading from Identity Fusion v1.x — see [
 
 Migration has two tracks that must stay in order:
 
-| Track | Outcome |
-| --- | --- |
-| **1 — Fusion accounts** | Authoritative managed sources are configured in Fusion; aggregations produce **correlated Fusion accounts** whose attributes match what the new identity profile will need. **Include identities in the scope?** stays **off** for the main population. |
+| Track                            | Outcome                                                                                                                                                                                                                                                             |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1 — Fusion accounts**          | Authoritative managed sources are configured in Fusion; aggregations produce **correlated Fusion accounts** whose attributes match what the new identity profile will need. **Include identities in the scope?** stays **off** for the main population.             |
 | **2 — Identity profile cutover** | A **shadow** Fusion identity profile (higher priority than legacy profiles) is validated with **per-identity refresh** on pilots, then waves, before legacy profiles are decommissioned. **Do not** run an organization-wide identity refresh until pilots succeed. |
 
 ```mermaid
@@ -50,10 +50,10 @@ flowchart LR
 
 ## End state
 
-| Layer | Target |
-| --- | --- |
-| **ISC** | Identities use the **Fusion identity profile**; legacy profiles for the same managed sources are decommissioned. |
-| **Fusion source** | One correlated Fusion account per person in scope, with attributes that drive lifecycle and access. |
+| Layer               | Target                                                                                                                                  |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **ISC**             | Identities use the **Fusion identity profile**; legacy profiles for the same managed sources are decommissioned.                        |
+| **Fusion source**   | One correlated Fusion account per person in scope, with attributes that drive lifecycle and access.                                     |
 | **Managed sources** | Listed under Fusion **Authoritative account sources**; contributor accounts appear on Fusion `accounts` with correlation as configured. |
 
 A person is a **Fusion identity** when their identity is on the Fusion profile and owns a correlated account on the Fusion source — not merely when a Fusion account exists while the identity still sits on a legacy profile.
@@ -105,7 +105,7 @@ Run account aggregation and compare Fusion accounts (and linked identities still
 Adjust mappings and definitions until pilots match **expected** results. Use [Analyze changes with dry-run](../operation/analyze-with-dry-run.md) before changing Match thresholds.
 
 !!! warning "Disabled Fusion accounts"
-    New Fusion accounts may start **disabled** until the identity profile provisioning plan enables them. See [Troubleshooting — Accounts disabled after first aggregation](../validation-and-troubleshooting/troubleshooting.md).
+New Fusion accounts may start **disabled** until the identity profile provisioning plan enables them. See [Troubleshooting — Accounts disabled after first aggregation](../validation-and-troubleshooting/troubleshooting.md).
 
 ### Step 5 — Correlation and Match
 
@@ -165,37 +165,37 @@ If composition is wrong:
 
 ## Pilot operator checklist {#pilot-operator-checklist}
 
-| # | Check |
-| --- | --- |
-| 1 | Fusion account aggregation is current for the pilot identity. |
-| 2 | Fusion identity profile priority is **above** legacy profiles (shadow mode). |
-| 3 | **Per-identity refresh** runs for that identity only. |
-| 4 | Profile, lifecycle, roles, and key attributes are compared to the recorded **before** state. |
-| 5 | On failure: **lower** Fusion profile priority, fix configuration, repeat from step 1. |
+| #   | Check                                                                                        |
+| --- | -------------------------------------------------------------------------------------------- |
+| 1   | Fusion account aggregation is current for the pilot identity.                                |
+| 2   | Fusion identity profile priority is **above** legacy profiles (shadow mode).                 |
+| 3   | **Per-identity refresh** runs for that identity only.                                        |
+| 4   | Profile, lifecycle, roles, and key attributes are compared to the recorded **before** state. |
+| 5   | On failure: **lower** Fusion profile priority, fix configuration, repeat from step 1.        |
 
 ---
 
 ## Checkpoint summary
 
-| # | Track | Checkpoint |
-| --- | --- | --- |
-| 1 | 1 | Fusion source connected; managed authoritative sources configured; identity scope **off** |
-| 2 | 1 | Discover Schema and Entitlement Aggregation complete |
-| 3 | 1 | Pilot aggregations; optional **Do not correlate** / batch ramp |
-| 4 | 1 | Attribute parity vs legacy profile on pilots |
-| 5 | 1 | Correlation and Match validated (dry-run where applicable) |
-| 6 | 1 | Full cohort Fusion accounts; authoritative Fusion when required |
-| 7 | 2 | Fusion profile designed; shadow profile at higher priority |
-| 8 | 2 | **Per-identity refresh** pilots pass |
-| 9 | 2 | Waves complete; legacy profiles decommissioned |
+| #   | Track | Checkpoint                                                                                |
+| --- | ----- | ----------------------------------------------------------------------------------------- |
+| 1   | 1     | Fusion source connected; managed authoritative sources configured; identity scope **off** |
+| 2   | 1     | Discover Schema and Entitlement Aggregation complete                                      |
+| 3   | 1     | Pilot aggregations; optional **Do not correlate** / batch ramp                            |
+| 4   | 1     | Attribute parity vs legacy profile on pilots                                              |
+| 5   | 1     | Correlation and Match validated (dry-run where applicable)                                |
+| 6   | 1     | Full cohort Fusion accounts; authoritative Fusion when required                           |
+| 7   | 2     | Fusion profile designed; shadow profile at higher priority                                |
+| 8   | 2     | **Per-identity refresh** pilots pass                                                      |
+| 9   | 2     | Waves complete; legacy profiles decommissioned                                            |
 
 ---
 
 ## Related resources
 
-| Topic | Guide |
-| --- | --- |
-| Upgrade from Fusion v1 | [Migrating from Identity Fusion v1](migrating-from-identity-fusion-v1.md) |
-| Scope and umbrella mode | [Configuring sources and scope](../configuration/configuring-sources-and-scope.md) |
-| API performance at scale | [Tune API performance](../operation/tune-api-performance.md) |
-| Symptom recovery | [Troubleshooting](../validation-and-troubleshooting/troubleshooting.md) |
+| Topic                    | Guide                                                                              |
+| ------------------------ | ---------------------------------------------------------------------------------- |
+| Upgrade from Fusion v1   | [Migrating from Identity Fusion v1](migrating-from-identity-fusion-v1.md)          |
+| Scope and umbrella mode  | [Configuring sources and scope](../configuration/configuring-sources-and-scope.md) |
+| API performance at scale | [Tune API performance](../operation/tune-api-performance.md)                       |
+| Symptom recovery         | [Troubleshooting](../validation-and-troubleshooting/troubleshooting.md)            |

@@ -5,6 +5,7 @@
 Advisor plan 003 identified that `managedAccountsAllById` retains every full `Account` object until `outputPhase`, while `managedAccountsById` (the work queue) is depleted during matching and form processing. Two parallel maps hold identical `Account` references, inflating peak RSS when 90%+ of accounts have already been claimed from the work queue.
 
 Current readers of `managedAccountsAllById`:
+
 1. `fusionLayers.ts` — `_pruneDeletedManagedAccounts` (`.has()` only) and `_preserveMissingAccountContext` (needs `sourceName`, `nativeIdentity`)
 2. `formService.ts` — `managedAccountExists` (`.has()`), `extractAccountInfoOverride` (fallback after queue removal)
 3. `reportService.ts` — display name and ISC account URL resolution (needs `name`, `id`)
@@ -12,6 +13,7 @@ Current readers of `managedAccountsAllById`:
 5. Snapshot/restore — serializes full Account map
 
 Code readability review found the original advisor plan would:
+
 - Add redundant `managedAccountKeySet` alongside `managedAccountInfoCache`
 - Use `as any` at the form-service fallback
 - Switch fusion layers to the **depleted work queue** (incorrect — prune/preserve need full run inventory, not current queue state)
@@ -22,6 +24,7 @@ Code readability review found the original advisor plan would:
 **Q1: How should consumers access post-queue-depletion account data?**
 
 Options considered:
+
 - A) Keep `managedAccountsAllById` full Account map (status quo — high memory)
 - B) Split into `managedAccountKeySet` + `managedAccountInfoCache` (original plan — redundant structures)
 - C) Single `managedAccountInventory` map of lightweight `ManagedAccountInfo` + accessor methods on FusionRun (chosen)
@@ -35,6 +38,7 @@ Options considered:
 **Q3: How do form/report consumers look up accounts?**
 
 Migrate to FusionRun accessors:
+
 - `hasManagedAccount(key)` — existence (replaces `.has()` on AllById)
 - `getManagedAccountInfo(key)` — lightweight metadata
 - `getManagedAccountFromQueue(key)` — full Account when still in work queue (for `claimAccount` with `identityId`)
@@ -55,12 +59,12 @@ Replace `managedAccountsAllById` in snapshot with `managedAccountInventory` (ser
 
 ## Design trade-offs
 
-| Trade-off | Acceptance |
-|-----------|------------|
-| Inventory is a partial Account projection | Accepted — fields enumerated in `ManagedAccountInfo`; extend type if new consumer needs more |
-| More FusionRun methods vs raw map access | Accepted — readability and encapsulation win |
-| Snapshot no longer stores full Account objects | Accepted — inventory has fields needed for replay consumers |
-| Fusion layer signature simplification | Accepted — removes confusing `allAccountsById` threading |
+| Trade-off                                      | Acceptance                                                                                   |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Inventory is a partial Account projection      | Accepted — fields enumerated in `ManagedAccountInfo`; extend type if new consumer needs more |
+| More FusionRun methods vs raw map access       | Accepted — readability and encapsulation win                                                 |
+| Snapshot no longer stores full Account objects | Accepted — inventory has fields needed for replay consumers                                  |
+| Fusion layer signature simplification          | Accepted — removes confusing `allAccountsById` threading                                     |
 
 ## Out of scope
 

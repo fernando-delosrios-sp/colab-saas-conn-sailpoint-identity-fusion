@@ -36,9 +36,9 @@ Per-base incremental (`counterPerBase` on) already allocates once and fails on c
 ### D2: Floor computation
 
 - **Choice**: For each single-attribute incremental definition:
-  - `n = registeredValues.size`
-  - `m = max(trailing integer)` over values classified **counter-like** for that definition
-  - `floor = max(persisted, n, m)` written to StateWrapper if greater than current stored value
+    - `n = registeredValues.size`
+    - `m = max(trailing integer)` over values classified **counter-like** for that definition
+    - `floor = max(persisted, n, m)` written to StateWrapper if greater than current stored value
 - **Counter-like**: Registered string is NOT an RFC UUID; trailing digit run parses to a positive integer; optional tighten with definition-aware check (e.g. same output transforms applied to a probe, or prefix/length heuristic documented in code). Spec requires excluding RFC UUID shape at minimum.
 - **Reason**: Fujifilm: `n` alone can be 486 while max `A…` suffix is 922 — `m` is required. UUID tails must be ignored entirely.
 - **User formula `x < y => x = y`**: Adopt as `floor >= n` (registry count), not `floor = n + 1` in separate arithmetic — stored semantics already issue `stored + 1` on next `getCounter()`.

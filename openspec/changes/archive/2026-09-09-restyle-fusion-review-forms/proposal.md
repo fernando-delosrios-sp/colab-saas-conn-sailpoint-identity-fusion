@@ -5,24 +5,28 @@ Fusion review forms today are a stack of disabled TEXT fields. Reviewers already
 ## What Changes
 
 **Review form presentation**
+
 - From: Per-attribute and per-score TEXT fields; candidate sections hide when another identity is selected; only a small DESCRIPTION header for score details
 - To: Whole-form DESCRIPTION HTML aligned with the review email (account context, attributes, all candidates’ score tables, links and colors); toggle and identities SELECT stay native
 - Reason: Reviewers should see the same match evidence on the form as in email
 - Impact: Non-breaking for decision processing; pending instances keep old layout until Reset forms
 
 **Candidate visibility**
+
 - From: Hide other candidate sections when SELECT does not match that candidate
 - To: All form candidates remain visible in one HTML block (email behavior)
 - Reason: Side-by-side comparison
 - Impact: Form conditions drop per-candidate HIDE rules
 
 **Reset forms**
+
 - From: Setup deletes Fusion review form definitions matching the name pattern
 - To: Same operator flag, specified as closing in-flight Fusion reviews (definitions, and instances if they survive definition delete); docs state restyle does not migrate pending instances
 - Reason: Recut open reviews onto the new layout without a per-account reset
 - Impact: Operators run **Reset forms?** once after deploy when they want existing inbox items recut; dry-run still does not apply the flag
 
 **Out of scope**
+
 - One shared form definition for all reviews
 - Individual / single-account review reset
 

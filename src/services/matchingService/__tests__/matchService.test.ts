@@ -1118,11 +1118,7 @@ describe('MatchingService', () => {
             const record = createMatchCandidateRecord('id-1', 'Jane Doe', { employeeId: 'E123' })
             service.buildTrigramIndex([record])
 
-            const candidates = service.getCandidates(
-                managedWith({ employeeId: 'E123' }),
-                mockLog,
-                new Set(['id-1'])
-            )
+            const candidates = service.getCandidates(managedWith({ employeeId: 'E123' }), mockLog, new Set(['id-1']))
 
             expect(candidates?.size).toBe(0)
         })

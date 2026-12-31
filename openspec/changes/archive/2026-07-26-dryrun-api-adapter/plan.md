@@ -16,6 +16,7 @@
 ## Task 1: Shared write classification
 
 **Files:**
+
 - Create: `src/services/clientService/apiWriteClassification.ts`
 - Modify: `src/services/clientService/replayApiAdapter.ts`
 
@@ -28,6 +29,7 @@
 ## Task 2: DryRunApiAdapter
 
 **Files:**
+
 - Create: `src/services/clientService/dryRunApiAdapter.ts`
 - Create: `src/services/clientService/__tests__/dryRunApiAdapter.test.ts`
 
@@ -42,6 +44,7 @@
 ## Task 3: ServiceRegistry wiring
 
 **Files:**
+
 - Modify: `src/services/serviceRegistry.ts`
 - Modify: `src/services/clientService/clientService.ts` (if adapter swap requires accessor)
 - Modify: `src/operations/accountList.ts`
@@ -56,6 +59,7 @@
 ## Task 4: Unify pipeline — output phase
 
 **Files:**
+
 - Modify: `src/operations/helpers/accountListPhases.ts`
 - Modify: `src/operations/accountList.ts`
 
@@ -69,6 +73,7 @@
 ## Task 5: Remove business-logic gates
 
 **Files:**
+
 - Modify: `src/services/matchingService/matchOutcomeDispatcher.ts`
 - Modify: `src/services/correlationManager.ts`
 - Modify: `src/operations/helpers/accountListPhases.ts`
@@ -85,6 +90,7 @@
 ## Task 6: Tests and docs
 
 **Files:**
+
 - Modify: `src/operations/__tests__/accountList.test.ts`
 - Modify: `docs/operations/dry-run.md`
 - Modify: `docs/operations/account-list.md`

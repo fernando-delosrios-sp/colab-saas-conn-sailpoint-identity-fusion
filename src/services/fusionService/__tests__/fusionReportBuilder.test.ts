@@ -104,13 +104,17 @@ describe('buildFusionReport', () => {
             identityId: 'isc-alexia',
             identityName: 'Alexia Ashford',
             candidateType: 'identity',
-            scores: [{ attribute: COMBINED_SCORE_ROW_ATTRIBUTE, algorithm: 'weighted', score: 85, isMatch: true } as any],
+            scores: [
+                { attribute: COMBINED_SCORE_ROW_ATTRIBUTE, algorithm: 'weighted', score: 85, isMatch: true } as any,
+            ],
         } as any)
         fusionAccount.layers.addFusionMatch({
             identityId: undefined,
             identityName: 'A. Ashford anchor',
             candidateType: 'deferred',
-            scores: [{ attribute: COMBINED_SCORE_ROW_ATTRIBUTE, algorithm: 'weighted', score: 97, isMatch: true } as any],
+            scores: [
+                { attribute: COMBINED_SCORE_ROW_ATTRIBUTE, algorithm: 'weighted', score: 97, isMatch: true } as any,
+            ],
         } as any)
 
         const report = buildFusionReport({
@@ -158,4 +162,3 @@ describe('buildFusionReport', () => {
         })
     })
 })
-

@@ -9,6 +9,7 @@ The Fusion connector resolves account attributes through attribute mappings, nor
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Separate source title, identity alias, and identity display label into distinct, predictable fields.
 - Make report labels prefer the human-readable display label while retaining solid fallbacks.
 - Make `fusionDisplayAttribute` immutable for previous Fusion accounts.
@@ -17,6 +18,7 @@ The Fusion connector resolves account attributes through attribute mappings, nor
 - Treat identity decisions as uncorrelated managed accounts for display-attribute resolution.
 
 **Non-Goals:**
+
 - Changing the Fusion account schema definitions.
 - Changing the attribute mapping or definition evaluation logic itself.
 - Supporting manual correction of immutable schema attributes.
@@ -34,10 +36,10 @@ The Fusion connector resolves account attributes through attribute mappings, nor
 5. **Report labels use the display-label chain first.** `getFusionReportAccountLabel` falls back through `identityDisplayName`, `identityName`, `name`, and finally `managedAccountId || identityId`.
 
 6. **`fusionDisplayAttribute` rules by source:**
-   - Previous Fusion: immutable (persisted value).
-   - Identity-based: `identity.name`.
-   - Correlated managed: `identity.name` (fetch identity if only `identityId` is available).
-   - Uncorrelated managed / identity decisions: mapping/definition config only.
+    - Previous Fusion: immutable (persisted value).
+    - Identity-based: `identity.name`.
+    - Correlated managed: `identity.name` (fetch identity if only `identityId` is available).
+    - Uncorrelated managed / identity decisions: mapping/definition config only.
 
 7. **`fusionIdentityAttribute` rules:** initial value from mapping/definition; UUID fallback when value is missing and `skipAccountsWithMissingId` is false; immutable once set.
 

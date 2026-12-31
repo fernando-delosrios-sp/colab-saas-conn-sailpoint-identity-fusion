@@ -5,30 +5,35 @@ Proxy mode, external logging, and chain recording all target external infrastruc
 ## What Changes
 
 **External Settings section**
+
 - From: Proxy Settings section + external logging in Developer Settings + recording via env vars only
 - To: Advanced Settings → External Settings with gateway toggle, shared target URL/password, and sub-options (proxy, recording, logging)
 - Reason: Single place for external infrastructure configuration
 - Impact: Breaking — old config keys removed; operators reconfigure sources
 
 **Enable external processing gateway**
+
 - From: Each feature independently toggled in separate sections
 - To: Master toggle reveals target fields and sub-options; no runtime effect until sub-options are enabled
 - Reason: Clear UX — configure target once, choose capabilities
 - Impact: Non-breaking conceptually; new UI structure
 
 **External logging routing**
+
 - From: Always HTTP POST to `externalLoggingUrl` when enabled
 - To: Proxy off → HTTP POST to target URL (password ignored). Proxy on → append to disk on proxy server (`LOG_FILE` env or default path); ISC client does not external-log
 - Reason: Logs belong where processing runs
 - Impact: Behavior change when proxy + logging combined
 
 **Recording in ISC UI**
+
 - From: `RECORD_MODE` / `RECORD_CHAIN_NAME` env vars only
 - To: Recording sub-toggle (requires proxy) + recording name field → `recording.chainName` on server
 - Reason: Operators running proxy servers can name chains without env vars
 - Impact: Non-breaking for dev/CI (env vars still work)
 
 **Developer Settings cleanup**
+
 - From: Includes external logging fields
 - To: Reset/tuning fields only
 - Reason: External logging moved to External Settings

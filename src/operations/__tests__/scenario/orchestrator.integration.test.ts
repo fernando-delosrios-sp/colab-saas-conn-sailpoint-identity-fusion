@@ -156,4 +156,3 @@ describe('scenario replay orchestrator', () => {
         expect(saved.stepResults[0].stepId).toBe('step-1')
     })
 })
-

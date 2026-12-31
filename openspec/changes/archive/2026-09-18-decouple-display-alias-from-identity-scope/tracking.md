@@ -5,6 +5,6 @@
 - **Branch:**
 - **PR:**
 - **Presets:**
-  - venue: local
-  - parallelism: subagent-per-group
-  - base-branch: 2.2.0/preview
+    - venue: local
+    - parallelism: subagent-per-group
+    - base-branch: 2.2.0/preview

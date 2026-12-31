@@ -10,12 +10,14 @@ Today these attributes are handled in `attributeService.ts` via `fusionAttribute
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Guarantee `fusionDisplayAttribute` is always present.
 - Guarantee `fusionIdentityAttribute` is always present.
 - Use the identity name for the display attribute when the account is associated with an identity (identity-created or correlated).
 - Use a stable UUID for the identity attribute when no origin-based value exists.
 
 **Non-Goals:**
+
 - Changing the schema definitions in `connector-spec.json` or `schemaService.ts`.
 - Changing attribute mapping or definition evaluation logic.
 - Introducing new dependencies.

@@ -16,38 +16,43 @@ Developers and AI agents need offline access to **what matched, how, and with wh
 ## Decision chain
 
 **Q1: What data belongs in the matching-results artifact?**
+
 - **Decision:** Serialize the four tracker slices used for fusion reporting: identity-origin matches, deferred candidate matches (with per-attribute scores), analyzed non-matches, and failed matching entries. Include sweep summary counts (`processed`, `exact`, `partial`, `deferred`, `nonMatch`) when available.
 - **Reason:** Reuses existing `FusionReportAccount` / `FusionReportMatch` / `FusionReportScore` vocabulary; aligns with dry-run report shape developers already know.
 
 **Q2: Where should matching results be stored?**
+
 - **Decision:** New file `reports/matching-results.json` under the chain recording directory, written by `RecordingService` at account-list operation end (mirrors `reports/aggregation.json` pattern).
 - **Alternatives considered:**
-  - Embed in `steps.ndjson` `stateAfter` — rejected; bloats every step, tracker not on FusionRun snapshot today.
-  - Extend `aggregation.json` — rejected; different lifecycle (aggregation report epilogue vs match sweep), and current file often has empty accounts.
-  - New top-level `matching-results.ndjson` — rejected; JSON snapshot at operation end is simpler for golden comparison and docs.
+    - Embed in `steps.ndjson` `stateAfter` — rejected; bloats every step, tracker not on FusionRun snapshot today.
+    - Extend `aggregation.json` — rejected; different lifecycle (aggregation report epilogue vs match sweep), and current file often has empty accounts.
+    - New top-level `matching-results.ndjson` — rejected; JSON snapshot at operation end is simpler for golden comparison and docs.
 - **Chosen:** `reports/matching-results.json` — colocated with other report artifacts, referenced from `manifest.json` and `scenario.json`.
 
 **Q3: When should capture be enabled?**
+
 - **Decision:** Enable managed-account report capture automatically when `config.recording.mode === 'record'` during account-list operations.
 - **Reason:** Recording is dev-only; the extra score breakdown cost is acceptable for offline regression. Avoids requiring `fusionReportOnAggregation` or dry-run just to get scores in a recording.
 - **Impact:** Non-breaking; only affects record mode. Replay and production runs unchanged.
 
 **Q4: Should replay/test-recording validate matching results?**
+
 - **Decision:** Phase 1 — persist and document only. Optional golden comparison for matching results is a follow-up (test-recording already validates operation outputs).
 - **Reason:** Keeps scope focused; `fernandoRecordingReplay.test.ts` can migrate to load the artifact instead of re-running matching in a later task.
 
 **Q5: What documentation needs updating?**
+
 - **Decision:** README chain-recording table (primary developer entry point) plus a short section in `docs/guides/testing-process.md` describing artifact layout, capture timing, and JSON schema overview.
 - **Reason:** README already documents recording files; testing-process covers harness workflows.
 
 ## Design trade-offs
 
-| Trade-off | Acceptance |
-|-----------|------------|
-| Record mode enables score breakdown capture (slightly slower matching) | Acceptable — dev-only path |
-| Existing recordings lack matching-results until re-recorded | Expected — document in migration |
+| Trade-off                                                                            | Acceptance                                  |
+| ------------------------------------------------------------------------------------ | ------------------------------------------- |
+| Record mode enables score breakdown capture (slightly slower matching)               | Acceptable — dev-only path                  |
+| Existing recordings lack matching-results until re-recorded                          | Expected — document in migration            |
 | Identity-origin matches stored as minimal report rows, not raw FusionAccount objects | Acceptable — consistent with report builder |
-| No replay golden for matching-results in v1 | Acceptable — persistence + docs first |
+| No replay golden for matching-results in v1                                          | Acceptable — persistence + docs first       |
 
 ## Agreed approach
 

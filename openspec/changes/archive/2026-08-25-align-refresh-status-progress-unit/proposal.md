@@ -5,22 +5,26 @@ Refresh STATUS repeats the same count twice: `progress=19032/102407 processed(Δ
 ## What Changes
 
 **Refresh STATUS progress unit**
+
 - From: `progress=19032/102407 processed(Δ+192/10s) refreshed(19032)`
 - To: `progress=19032/102407 refreshed(Δ+192/10s)`
 - Reason: Match Fetch’s `progress=done/total {unit}(Δ…)` shape; drop a redundant cumulative.
 - Impact: Log-string change for scrapers matching `processed(Δ` during Refresh or `refreshed(N)`.
 
 **needsRefresh STATUS counter removed**
+
 - From: `recordRefreshedAccount()` / `refreshedCount` always printed on Refresh STATUS.
 - To: No extra `refreshed(N)` segment; no `recordRefreshedAccount` API.
 - Reason: Nothing else consumes the counter; subset vs visited is not worth a STATUS slot.
 - Impact: Internal API removal; tests that assert `refreshed(500)` next to a different `progress.done` must change.
 
 **Process `processed` unit unchanged**
+
 - From/To: Identity, decision, and correlated-sweep `batchProcess` still use unit `processed`.
 - Reason: Out of scope; rename later if those steps get dedicated verbs.
 
 **Refresh correlation segment**
+
 - From: Documented as sitting alongside `refreshed(N)`.
 - To: Same correlation segment next to `progress=… refreshed`.
 - Impact: Spec wording only; runtime correlation behavior unchanged.

@@ -42,34 +42,34 @@ Commit chain (base only — implementation uncommitted):
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
-| Task 6 drawio export | Used diagrams.net convert API + `export-drawio-pngs.cjs` instead of local draw.io desktop | draw.io not installed on host |
-| Subagent-driven-development | Controller executed all tasks in-session | Faster for docs-only batch; subagents not dispatched |
+| Plan task                   | What changed                                                                              | Why                                                  |
+| --------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Task 6 drawio export        | Used diagrams.net convert API + `export-drawio-pngs.cjs` instead of local draw.io desktop | draw.io not installed on host                        |
+| Subagent-driven-development | Controller executed all tasks in-session                                                  | Faster for docs-only batch; subagents not dispatched |
 
 ## 4. Skill / workflow compliance
 
-| Skill | Used |
-|-------|------|
-| superpowers:brainstorming | ✓ (change artifacts) |
-| superpowers:writing-plans | ✓ (plan.md) |
-| superpowers:using-git-worktrees | ✗ |
-| superpowers:subagent-driven-development | ✗ |
-| (transitive) superpowers:test-driven-development | ✗ |
-| (transitive) superpowers:requesting-code-review | ✗ |
-| superpowers:finishing-a-development-branch | ✗ (not reached) |
+| Skill                                            | Used                 |
+| ------------------------------------------------ | -------------------- |
+| superpowers:brainstorming                        | ✓ (change artifacts) |
+| superpowers:writing-plans                        | ✓ (plan.md)          |
+| superpowers:using-git-worktrees                  | ✗                    |
+| superpowers:subagent-driven-development          | ✗                    |
+| (transitive) superpowers:test-driven-development | ✗                    |
+| (transitive) superpowers:requesting-code-review  | ✗                    |
+| superpowers:finishing-a-development-branch       | ✗ (not reached)      |
 
 ### Deliberately Skipped Skills
 
 - **`superpowers:subagent-driven-development`**
-  - **What was skipped**: Per-task implementer + reviewer subagent dispatches
-  - **Why this cycle**: Docs-only change with 34 tightly coupled markdown/script edits; single controller session completed apply in one pass with verify PASS
-  - **How to prevent recurrence**: `scope-judgment rule` — For docs-only changes under 40 tasks with no runtime code, allow direct controller execution if verify gate passes; require subagents when touching `src/` behavior
+    - **What was skipped**: Per-task implementer + reviewer subagent dispatches
+    - **Why this cycle**: Docs-only change with 34 tightly coupled markdown/script edits; single controller session completed apply in one pass with verify PASS
+    - **How to prevent recurrence**: `scope-judgment rule` — For docs-only changes under 40 tasks with no runtime code, allow direct controller execution if verify gate passes; require subagents when touching `src/` behavior
 
 - **`superpowers:using-git-worktrees`**
-  - **What was skipped**: Isolated worktree
-  - **Why this cycle**: Change applied on current branch with uncommitted docs delta; no parallel feature work
-  - **How to prevent recurrence**: `one-off — schema boundary case` — Docs hardening on existing branch acceptable when user invoked apply without isolation request
+    - **What was skipped**: Isolated worktree
+    - **Why this cycle**: Change applied on current branch with uncommitted docs delta; no parallel feature work
+    - **How to prevent recurrence**: `one-off — schema boundary case` — Docs hardening on existing branch acceptable when user invoked apply without isolation request
 
 ## 5. Surprises
 
@@ -79,9 +79,10 @@ Commit chain (base only — implementation uncommitted):
 ## 6. Promote candidates -> long-term learning
 
 - [ ] 🟡 **Add Vitest for doc tooling scripts** -> **Promote to project CLAUDE.md** (under AGENTS.md Testing)
-  > **Why**: PAT recommender scenario has no automated coverage; manual run only
-  > **How to apply**: When adding `scripts/*.cjs` with CLI output assertions, add colocated `__tests__` fixture tests in same PR
+
+    > **Why**: PAT recommender scenario has no automated coverage; manual run only
+    > **How to apply**: When adding `scripts/*.cjs` with CLI output assertions, add colocated `__tests__` fixture tests in same PR
 
 - [ ] 📌 **Document drawio export script in CI optional job** -> **One-off** (just record, do not promote)
-  > **Why**: Manual re-export acceptable v1 per design; network-dependent convert API
-  > **Why it doesn't generalize**: Low change frequency on operation diagrams
+    > **Why**: Manual re-export acceptable v1 per design; network-dependent convert API
+    > **Why it doesn't generalize**: Low change frequency on operation diagrams

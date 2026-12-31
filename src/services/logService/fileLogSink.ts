@@ -49,5 +49,3 @@ export async function appendLogLine(message: string, baseurl?: string, now: Date
     await fs.mkdir(path.dirname(logFile), { recursive: true })
     await fs.appendFile(logFile, `${sanitized}\n`)
 }
-
-

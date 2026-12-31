@@ -30,16 +30,16 @@
 
 Spec-only change — scenarios verified by living spec merge + code cross-reference (no new automated tests required).
 
-| Scenario (spec / requirement) | Verification | Covers GIVEN/WHEN/THEN? |
-|---|---|---|
-| Process phase runs pipeline phases in order | `accountListPhases.ts` phase order | ✓ |
-| Uncorrelated sweep delegates to MatchOutcomeDispatcher | `fusionService.ts` L1410–1423 | ✓ |
-| Correlated sweep per-account runMatchSweep | `fusionService.ts` L743–761 | ✓ |
-| Scoring prep during init permitted | `fusionService.ts` L1341–1344 | ✓ |
-| MatchingService has no sweep entry point | `matchingService.ts` API | ✓ |
-| configureScoring captureBreakdown | `matchingService.ts` L139 | ✓ |
-| Uncorrelated batch vs correlated per-account | match-outcome-dispatch living spec | ✓ |
-| Retire ManagedAccountMatchingRunner | UL retired terms + ripgrep audit | ✓ |
+| Scenario (spec / requirement)                          | Verification                       | Covers GIVEN/WHEN/THEN? |
+| ------------------------------------------------------ | ---------------------------------- | ----------------------- |
+| Process phase runs pipeline phases in order            | `accountListPhases.ts` phase order | ✓                       |
+| Uncorrelated sweep delegates to MatchOutcomeDispatcher | `fusionService.ts` L1410–1423      | ✓                       |
+| Correlated sweep per-account runMatchSweep             | `fusionService.ts` L743–761        | ✓                       |
+| Scoring prep during init permitted                     | `fusionService.ts` L1341–1344      | ✓                       |
+| MatchingService has no sweep entry point               | `matchingService.ts` API           | ✓                       |
+| configureScoring captureBreakdown                      | `matchingService.ts` L139          | ✓                       |
+| Uncorrelated batch vs correlated per-account           | match-outcome-dispatch living spec | ✓                       |
+| Retire ManagedAccountMatchingRunner                    | UL retired terms + ripgrep audit   | ✓                       |
 
 **Coverage gaps**: none
 
@@ -47,13 +47,13 @@ Spec-only change — scenarios verified by living spec merge + code cross-refere
 
 ## 4. Design / Specs Coherence
 
-| Design decision | Corresponding requirement / scenario | Gap? |
-|---|---|---|
-| D1 Spec-only | No src/ changes in tasks | — |
-| D2 Correlated sweep on FusionService | Pipeline phases + UL correlated sweep | — |
-| D3 Scoring-prep allowed | Scoring prep during init scenario | — |
-| D4 Retire ManagedAccountMatchingRunner | UL + type-naming scenario | — |
-| D5 FusionRun deferred pool | MODIFIED CandidateRegistry | — |
+| Design decision                        | Corresponding requirement / scenario  | Gap? |
+| -------------------------------------- | ------------------------------------- | ---- |
+| D1 Spec-only                           | No src/ changes in tasks              | —    |
+| D2 Correlated sweep on FusionService   | Pipeline phases + UL correlated sweep | —    |
+| D3 Scoring-prep allowed                | Scoring prep during init scenario     | —    |
+| D4 Retire ManagedAccountMatchingRunner | UL + type-naming scenario             | —    |
+| D5 FusionRun deferred pool             | MODIFIED CandidateRegistry            | —    |
 
 **Material drift**: none
 
@@ -67,12 +67,12 @@ No `[~]` rows in plan.md — section blank (PASS).
 
 ## Commands
 
-| Command | Result |
-|---|---|
-| `openspec validate --all --json` | 39/39 valid |
+| Command                                                                                                 | Result                                |
+| ------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `openspec validate --all --json`                                                                        | 39/39 valid                           |
 | `rg 'ManagedAccountMatchingRunner\|MatchingService\.processUncorrelatedManagedAccounts' openspec/specs` | only negative/retired-term references |
-| `rg 'ManagedAccountMatchingRunner' src` | no matches |
-| `npm test` | not required (spec-only) |
+| `rg 'ManagedAccountMatchingRunner' src`                                                                 | no matches                            |
+| `npm test`                                                                                              | not required (spec-only)              |
 
 ---
 

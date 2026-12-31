@@ -40,37 +40,37 @@ End result: for a managed account correlated to an identity whose `displayName` 
 - **Choice:** add `public get identityAlias(): string | undefined` on `FusionAccount` (`src/model/fusionAccountAccessors.ts`). It returns `state.identityInfo?.displayName`.
 - **Reason:** one source of truth for the authoritative name. Mirrors the new ubiquitous-language spec term directly.
 - **Alternatives considered:**
-  - Reuse `state.name` and have `addIdentityLayer` overwrite it from the identity — rejected; collapses Fusion account name (internal) with identity alias (authoritative), violating the new spec.
-  - Add a separate schema field `fusionAliasAttribute` — rejected; introduces parallel configuration surface.
+    - Reuse `state.name` and have `addIdentityLayer` overwrite it from the identity — rejected; collapses Fusion account name (internal) with identity alias (authoritative), violating the new spec.
+    - Add a separate schema field `fusionAliasAttribute` — rejected; introduces parallel configuration surface.
 
 ### D2: Switch `applyDisplayAttributeOverride` to consume `identityAlias`
 
 - **Choice:** in `DefinitionService.applyDisplayAttributeOverrideIfApplicable` (`src/services/definitionService/definitionService.ts:219-225`), replace `const label = fusionAccount.identityName` with `const label = fusionAccount.identityAlias`. Update the JSDoc and the `log.info` message.
 - **Reason:** this is the field whose value comes from the authoritative `displayName`. The override is the only consumer that needs the alias; everything else (review form labels, reports, logs) keeps using `identityName`.
 - **Alternatives considered:**
-  - Lazy resolution at write time (defer the override until `getISCAccount` serializes) — rejected; spreads override logic across the codebase and complicates the existing `canResetDisplay` / `isExistingFusionAccount` short-circuit rules.
+    - Lazy resolution at write time (defer the override until `getISCAccount` serializes) — rejected; spreads override logic across the codebase and complicates the existing `canResetDisplay` / `isExistingFusionAccount` short-circuit rules.
 
 ### D3: Hydrate correlated identities via the existing `hydrateMissingIdentitiesById`
 
 - **Choice:** after the managed-source aggregation phase, collect distinct `identityId` values from `run.allManagedAccounts` and call the existing `IdentityService.hydrateMissingIdentitiesById(identityIds)` (`src/services/identityService.ts:242`).
 - **Reason:** the existing method already does exactly what we need: 50-ID chunks (well under ISC's query-length threshold), `id:("a" OR "b" ...)` query, paginated through `paginateSearchApi`, batched parallel via `promiseAllBatched`, per-batch error isolation, skips already-loaded identities, filters empty IDs.
 - **Alternatives considered:**
-  - Extend `identityScopeQuery` with an OR-clause per source — rejected; widens the global identity set, can pull tens of thousands of unrelated identities per run.
-  - Add a new `fetchCorrelatedIdentitiesForManagedAccounts` method — rejected; the existing method is correct and reusable.
+    - Extend `identityScopeQuery` with an OR-clause per source — rejected; widens the global identity set, can pull tens of thousands of unrelated identities per run.
+    - Add a new `fetchCorrelatedIdentitiesForManagedAccounts` method — rejected; the existing method is correct and reusable.
 
 ### D4: Pipeline integration order
 
 - **Choice:** in `corePipeline.ts` `fetchPhase` (or whichever phase function runs the managed-source aggregation), after `run.allManagedAccounts` is populated and before any `getISCAccount` serialization:
-  1. Collect distinct `identityId` values from the managed accounts.
-  2. Call `identities.hydrateMissingIdentitiesById(identityIds)`.
-  3. For each `FusionAccount` whose `state.originAccount` is a managed account whose `identityId` is now in `run.allIdentities` and whose `state.identityInfo` is undefined, call `fusionAccount.addIdentityLayer(identity)`. Skip protected identities.
+    1. Collect distinct `identityId` values from the managed accounts.
+    2. Call `identities.hydrateMissingIdentitiesById(identityIds)`.
+    3. For each `FusionAccount` whose `state.originAccount` is a managed account whose `identityId` is now in `run.allIdentities` and whose `state.identityInfo` is undefined, call `fusionAccount.addIdentityLayer(identity)`. Skip protected identities.
 
-  No explicit re-evaluation call to `applyDisplayAttributeOverride` is required: the existing `FusionService.getISCAccount` already calls `setCoreSchemaAttributes` → `applyDisplayAttributeOverride` immediately before serialization. Once the identity layer is applied, the next `getISCAccount` call writes the alias automatically.
+    No explicit re-evaluation call to `applyDisplayAttributeOverride` is required: the existing `FusionService.getISCAccount` already calls `setCoreSchemaAttributes` → `applyDisplayAttributeOverride` immediately before serialization. Once the identity layer is applied, the next `getISCAccount` call writes the alias automatically.
 
 - **Reason:** the existing lazy-evaluation pattern at `getISCAccount` (`src/services/fusionService/fusionService.ts:946`) means we only need to ensure `identityInfo` is populated before serialization, not re-run the override. This minimizes the surface area of the change.
 - **Alternatives considered:**
-  - Explicit re-evaluation pass after `addIdentityLayer` — rejected; redundant given the lazy evaluation in `getISCAccount`.
-  - Lazy resolution at write time without hydration — rejected (see D2).
+    - Explicit re-evaluation pass after `addIdentityLayer` — rejected; redundant given the lazy evaluation in `getISCAccount`.
+    - Lazy resolution at write time without hydration — rejected (see D2).
 
 ## Risks / Trade-offs
 

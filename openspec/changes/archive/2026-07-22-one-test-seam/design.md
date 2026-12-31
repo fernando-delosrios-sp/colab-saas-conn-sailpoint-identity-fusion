@@ -14,6 +14,7 @@ The `ServiceRegistry` constructor already supports context overrides for every s
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Replace all mock registries with a single factory that builds a real `ServiceRegistry` with only `IscApiAdapter` and `Context` substituted
 - Make `ReplayAdapter` delegate to the real pipeline instead of re-implementing it
 - Delete `mockRegistry.ts` and `registryMocking.ts`
@@ -21,6 +22,7 @@ The `ServiceRegistry` constructor already supports context overrides for every s
 - Eliminate `as any` casts on the test registry (replace with type-checked access)
 
 **Non-Goals:**
+
 - Rewriting test assertions or changing what is tested
 - Modifying production code paths
 - Adding new test coverage
@@ -33,38 +35,38 @@ The `ServiceRegistry` constructor already supports context overrides for every s
 - **Choice**: A `createTestRegistry(sourceConfigs, overrides?)` function that constructs a real `ServiceRegistry` with `FakeApiAdapter` as the adapter and optional service overrides via a typed partial `ServiceRegistry` object.
 - **Rationale**: Eliminates two duplicate mock files (~244 lines total) and ensures tests always exercise the real wiring between services. Per-test overrides (e.g., a custom `sourceService` for a specific scenario) are supported through the optional `overrides` parameter, which uses the existing context-override constructor pattern.
 - **Alternatives considered**:
-  - *Merge both mock files* — Rejected because the overlap is 80% and the real problem is mock internals, not the number of files.
-  - *Build registry from scratch in each test* — Rejected because ~15 lines of identical setup per test is boilerplate the factory eliminates.
+    - _Merge both mock files_ — Rejected because the overlap is 80% and the real problem is mock internals, not the number of files.
+    - _Build registry from scratch in each test_ — Rejected because ~15 lines of identical setup per test is boilerplate the factory eliminates.
 
 ### D2: ReplayAdapter delegates to PipelineRunner
 
 - **Choice**: `buildReplayContext` instantiates a real `ServiceRegistry` (via `createTestRegistry`) configured with `FakeApiAdapter` backed by prerecorded API responses, then calls `PipelineRunner.run()` and captures `res.send()` outputs.
 - **Rationale**: Eliminates 758 lines of duplicated pipeline logic. The adapter no longer needs to know about phase ordering, Map/Define evaluation sequence, or service wiring. Phase changes in `corePipeline.ts` automatically apply to replay tests without coordinated harness edits.
 - **Alternatives considered**:
-  - *Delete ReplayAdapter entirely* — Rejected because replay tests validate operation outputs against recorded goldens, providing value that unit tests alone don't cover.
-  - *Keep ReplayAdapter as-is but stop maintaining it* — Rejected because drift between real and replayed pipelines invalidates the test.
+    - _Delete ReplayAdapter entirely_ — Rejected because replay tests validate operation outputs against recorded goldens, providing value that unit tests alone don't cover.
+    - _Keep ReplayAdapter as-is but stop maintaining it_ — Rejected because drift between real and replayed pipelines invalidates the test.
 
 ### D3: Typed `ServiceRegistry` overrides
 
 - **Choice**: The `overrides` parameter of `createTestRegistry` accepts a `Partial<Record<keyof ServiceRegistry, unknown>>` that gets spread into the constructor context. Test files access `registry.fusion` etc. with full TypeScript types, not `as any`.
 - **Rationale**: Catches renames at compile time. Makes it obvious which service each test is overriding.
 - **Alternatives considered**:
-  - *Keep `as any` casts* — Rejected because the whole point is to make mocks type-safe.
+    - _Keep `as any` casts_ — Rejected because the whole point is to make mocks type-safe.
 
 ### D4: Leave FakeApiAdapter as-is
 
 - **Choice**: No changes to `FakeApiAdapter`'s class structure or interface.
 - **Rationale**: It already implements `IscApiAdapter`. Making it a plain object would lose the interface contract that makes the single-seam pattern type-check. The adapter stays as the canonical test double for the platform boundary.
-- **Alternatives considered**: *Replace with vi.fn()-backed plain object* — Rejected because it loses interface type checking.
+- **Alternatives considered**: _Replace with vi.fn()-backed plain object_ — Rejected because it loses interface type checking.
 
 ## Risks / Trade-offs
 
 - **[Risk]** Some tests construct ad-hoc mock objects (`{ fusion, identities, sources, log } as any`) that don't go through the factory. Porting them requires understanding each test's specific mock behavior.
-  - **Mitigation**: Port one test file at a time, run tests after each. The factory supports per-service overrides for tests that need non-default behavior.
+    - **Mitigation**: Port one test file at a time, run tests after each. The factory supports per-service overrides for tests that need non-default behavior.
 - **[Risk]** ReplayAdapter's `buildReplayContext` method delegates to the full pipeline, which may be slower than the current manual step simulation.
-  - **Mitigation**: Replay tests are integration-style and already slow; the real pipeline overhead is negligible compared to the current manual simulation which executes the same service calls.
+    - **Mitigation**: Replay tests are integration-style and already slow; the real pipeline overhead is negligible compared to the current manual simulation which executes the same service calls.
 - **[Trade-off]** Tests become slightly more coupled to `ServiceRegistry`'s dependency graph. If a new service is added, `createTestRegistry` must provide it.
-  - **Acceptance**: This is desirable — it means tests catch wiring errors at construction time rather than at runtime.
+    - **Acceptance**: This is desirable — it means tests catch wiring errors at construction time rather than at runtime.
 
 ## Migration Plan
 

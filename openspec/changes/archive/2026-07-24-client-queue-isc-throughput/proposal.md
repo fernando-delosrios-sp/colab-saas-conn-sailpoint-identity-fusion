@@ -5,24 +5,28 @@ Fetch-phase aggregations spend most wall time in the shared `ApiQueue`, but toda
 ## What Changes
 
 **Rate limiting model**
+
 - From: Uniform `requestsPerSecond` spacing (`minRequestInterval`) before each request
 - To: Sliding-window cap (default **80 requests / 10s**, max **100 / 10s**) aligned with ISC limits; legacy `requestsPerSecond` derives window cap when set alone
 - Reason: ISC limits burst within a window, not steady spacing
 - Impact: Non-breaking for operators at default 10 RPS equivalent; higher throughput when defaults/concurrency increase
 
 **Concurrency vs throttle**
+
 - From: `activeRequests++` before throttle sleep
 - To: Rate limiter schedules starts; `activeRequests` counts in-flight HTTP only
 - Reason: Restores effective parallelism for slow ISC responses
 - Impact: Non-breaking behavior change; may increase short-term request starts within window cap
 
 **Client timeout**
+
 - From: Timer rejects promise; axios call continues
 - To: `AbortSignal` cancels in-flight HTTP when `provisioningTimeout` fires
 - Reason: Frees sockets and queue slots under timeout
 - Impact: Non-breaking; failed requests fail faster and cleaner
 
 **Default connection tuning**
+
 - From: `maxConcurrentRequests: 10`, `parallelBatchSize: 8` (hidden), UI max concurrent **10**, RPS max **12**
 - To: `maxConcurrentRequests: 20`, `parallelBatchSize: 12` (exposed in Advanced Connection Settings), UI max concurrent **30**, window max **100/10s**
 - Reason: Better match ISC window + parallel pagination; operators can tune without code changes

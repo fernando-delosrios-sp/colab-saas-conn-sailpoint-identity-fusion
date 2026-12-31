@@ -9,11 +9,13 @@
 FusionService SHALL delegate all managed account matching to MatchService. FusionService SHALL NOT directly call scoring methods, manage candidate registries, or orchestrate matching sweeps.
 
 #### Scenario: Uncorrelated managed accounts delegated to MatchService
+
 - **WHEN** processUncorrelatedManagedAccounts is called
 - **THEN** MatchService.processUncorrelatedManagedAccounts SHALL be invoked with FusionRun
 - **AND** FusionService SHALL NOT call ManagedAccountMatchingRunner directly
 
 #### Scenario: Process phase delegates matching
+
 - **WHEN** the process phase runs in the pipeline
 - **THEN** MatchService SHALL handle all match sweep orchestration
 - **AND** FusionService SHALL only call MatchService entry points
@@ -23,6 +25,7 @@ FusionService SHALL delegate all managed account matching to MatchService. Fusio
 FusionService SHALL access all shared run state through FusionRun at construction time. Internal maps previously held on FusionService (fusionAccountMap, fusionIdentityMap, autoAssignedIdentityIds, analysisRecorder) SHALL move to FusionRun.
 
 #### Scenario: FusionService reads fusion accounts from FusionRun
+
 - **WHEN** FusionService needs to iterate fusion accounts
 - **THEN** it SHALL read from run.fusionAccountMap, not this.fusionAccountMap
 
@@ -31,6 +34,7 @@ FusionService SHALL access all shared run state through FusionRun at constructio
 FusionService SHALL retain responsibility for pipeline phase coordination (setup, fetch, refresh, process, output), reviewer management, identity processing delegation, ISC account output, and report generation.
 
 #### Scenario: Pipeline phases still orchestrated by FusionService
+
 - **WHEN** the aggregation pipeline runs
 - **THEN** phase transitions SHALL be coordinated by FusionService
 - **AND** MapService, DefineService, and MatchService SHALL be invoked at the appropriate phase boundaries

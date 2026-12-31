@@ -17,6 +17,7 @@
 ## Task 1: CandidateRegistry tiers and seeding
 
 **Files:**
+
 - Modify: `src/services/matchingService/candidateRegistry.ts`
 - Modify: `src/model/fusionRun.ts`
 - Modify: `src/services/fusionService/fusionService.ts`
@@ -30,6 +31,7 @@
 ## Task 2: Sequential deferred drain
 
 **Files:**
+
 - Modify: `src/services/matchingService/matchOutcomeDispatcher.ts`
 - Modify: `src/services/matchingService/matchingHelpers.ts` (remove tier heuristic if added)
 
@@ -42,9 +44,9 @@
 ## Task 3: Two-run regression and cleanup
 
 **Files:**
+
 - Test: `src/services/matchingService/__tests__/deferredEndToEnd.test.ts`
 
 - [ ] **Step 1:** Add two-run scenario test with persisted non-match seed + peer cluster.
 - [ ] **Step 2:** Run full `npm test` and `npm run lint`.
 - [ ] **Step 3:** Manual dry-run verification with user's 36-account dataset (optional if tests cover behavior).
-

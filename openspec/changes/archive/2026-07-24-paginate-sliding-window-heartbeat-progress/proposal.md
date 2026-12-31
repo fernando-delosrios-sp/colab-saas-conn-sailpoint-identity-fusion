@@ -5,24 +5,28 @@ Fetch on large tenants spends minutes in parallel account pagination while STATU
 ## What Changes
 
 **Parallel pagination concurrency model**
+
 - From: Sequential batches of `min(parallelBatchSize, maxConcurrentRequests)` pages; `await Promise.all` before next batch
 - To: Sliding window maintaining up to `parallelBatchSize` in-flight page requests per stream; next offset enqueued when any page completes
 - Reason: Eliminates straggler bubbles and improves slot utilization without raising ISC load above existing queue caps
 - Impact: Non-breaking API; faster Fetch on large sources; same global `maxConcurrentRequests` and rate window
 
 **parallelBatchSize cap**
+
 - From: `ClientService` sets `parallelBatchSize = min(configured, maxConcurrentRequests)`
 - To: Use configured `parallelBatchSize` as per-stream in-flight page limit; global queue still enforces `maxConcurrentRequests`
 - Reason: Operators can set batch size for pagination pipelining independently of global concurrency; cap was redundant and limited throughput
 - Impact: Non-breaking; update connector-spec help text
 
 **Fetch progress granularity**
+
 - From: `onPageProgress` / `setProgress` at parallel batch boundaries (~2500 accounts)
 - To: Progress updated after each page completes within the sliding window
 - Reason: Heartbeat STATUS `fetched` delta reflects steady advancement between 10s ticks
 - Impact: Additive; improves operator visibility during Fetch
 
 **Yield ordering**
+
 - From: Yields follow batch completion order (offset order within batch)
 - To: Pages yielded in ascending offset order via reorder buffer while fetches run concurrently
 - Reason: Preserves SourceService batch consumption semantics

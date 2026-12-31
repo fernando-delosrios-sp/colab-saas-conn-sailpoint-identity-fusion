@@ -27,26 +27,26 @@ openspec validate http-agent-socket-pool-tuning --json → 1/1 passed (change va
 **Uncompleted tasks** (if any):
 
 | Task | Reason for not completing | Blocks archive? |
-|---|---|---|
-| — | — | — |
+| ---- | ------------------------- | --------------- |
+| —    | —                         | —               |
 
 ---
 
 ## 3. Delta Spec Sync State
 
-| Capability | Sync State | Notes |
-|---|---|---|
+| Capability       | Sync State   | Notes                       |
+| ---------------- | ------------ | --------------------------- |
 | `client-service` | ✗ Needs sync | Expected at `/opsx:archive` |
 
 ---
 
 ## 4. Design / Specs Coherence Spot Check
 
-| Spot Check Item | design description | specs correspondence | Gap |
-|---|---|---|---|
-| D1: Pool limits | explicit agent bounds | ADDED requirement | None |
+| Spot Check Item         | design description       | specs correspondence               | Gap  |
+| ----------------------- | ------------------------ | ---------------------------------- | ---- |
+| D1: Pool limits         | explicit agent bounds    | ADDED requirement                  | None |
 | D2: Single shared agent | `baseOptions.httpsAgent` | Scenario + `sdkApiAdapter.test.ts` | None |
-| D3: No config surface | fixed constants | spec documents constructor only | None |
+| D3: No config surface   | fixed constants          | spec documents constructor only    | None |
 
 **Drift warnings** (non-blocking):
 
@@ -83,11 +83,11 @@ N/A — no `[~]` rows in plan.md.
 
 ### Summary
 
-| Dimension | Status |
-|---|---|
-| Completeness | 8/8 tasks, 1/1 requirements implemented |
-| Correctness | 1/1 reqs covered; 2/2 spec scenarios tested |
-| Coherence | Design decisions followed |
+| Dimension    | Status                                      |
+| ------------ | ------------------------------------------- |
+| Completeness | 8/8 tasks, 1/1 requirements implemented     |
+| Correctness  | 1/1 reqs covered; 2/2 spec scenarios tested |
+| Coherence    | Design decisions followed                   |
 
 ### CRITICAL
 

@@ -20,14 +20,14 @@
 
 ## 3. Spec Scenario Coverage
 
-| Scenario | Coverage |
-|----------|----------|
-| TypeScript conventions documented | `AGENTS.md:110-112` |
-| Unused binding underscore documented | `AGENTS.md:110` + ESLint |
-| Accessor backing Value suffix documented | `AGENTS.md:112` |
-| Underscore private field fails lint | `src/__tests__/privateMemberNaming.test.ts` |
-| Unused `_param` passes lint | `src/__tests__/privateMemberNaming.test.ts` |
-| Value-suffixed backing passes lint | `src/__tests__/privateMemberNaming.test.ts` |
+| Scenario                                 | Coverage                                    |
+| ---------------------------------------- | ------------------------------------------- |
+| TypeScript conventions documented        | `AGENTS.md:110-112`                         |
+| Unused binding underscore documented     | `AGENTS.md:110` + ESLint                    |
+| Accessor backing Value suffix documented | `AGENTS.md:112`                             |
+| Underscore private field fails lint      | `src/__tests__/privateMemberNaming.test.ts` |
+| Unused `_param` passes lint              | `src/__tests__/privateMemberNaming.test.ts` |
+| Value-suffixed backing passes lint       | `src/__tests__/privateMemberNaming.test.ts` |
 
 ---
 

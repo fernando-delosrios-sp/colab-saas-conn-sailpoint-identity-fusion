@@ -20,9 +20,9 @@
 
 ## 3. Delta Spec Sync State
 
-| Capability | Sync State | Notes |
-|---|---|---|
-| `schema-service` | ✓ Synced | Requirement merged into `openspec/specs/schema-service/spec.md` |
+| Capability       | Sync State | Notes                                                           |
+| ---------------- | ---------- | --------------------------------------------------------------- |
+| `schema-service` | ✓ Synced   | Requirement merged into `openspec/specs/schema-service/spec.md` |
 
 ---
 

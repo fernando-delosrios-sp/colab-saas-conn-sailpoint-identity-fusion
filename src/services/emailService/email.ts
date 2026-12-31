@@ -32,9 +32,7 @@ export function normalizeEmailValue(value: unknown): string[] {
         const trimmed = value.trim()
         if (trimmed.length === 0) return []
         if (trimmed.includes(',')) {
-            return trimmed
-                .split(',')
-                .flatMap((part) => normalizeEmailValue(part.trim()))
+            return trimmed.split(',').flatMap((part) => normalizeEmailValue(part.trim()))
         }
         return [trimmed]
     }
@@ -128,4 +126,3 @@ export function buildEmailWorkflowTriggerInput(
         body,
     }
 }
-

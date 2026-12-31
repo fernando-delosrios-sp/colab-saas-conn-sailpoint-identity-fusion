@@ -4,12 +4,12 @@
 
 `FusionAccount` will expose a single internal identifier named `managedKey`. It is set by factory methods and never mutated afterwards.
 
-| Factory | Source of `managedKey` | Example |
-|---|---|---|
-| `fromIdentity(identity)` | `IDENTITIES_SOURCE_NAME::identity.id` | `Identities::id-123` |
-| `fromManagedAccount(account)` | `account.sourceId::account.nativeIdentity` | `src-a::jdoe` |
-| `fromFusionDecision(decision)` | `decision.account.sourceId::decision.account.nativeIdentity` | `src-a::jdoe` |
-| `fromFusionAccount(account)` | `fusionSourceId::account.nativeIdentity` | `fusion-ng::Identities::id-123` |
+| Factory                        | Source of `managedKey`                                       | Example                         |
+| ------------------------------ | ------------------------------------------------------------ | ------------------------------- |
+| `fromIdentity(identity)`       | `IDENTITIES_SOURCE_NAME::identity.id`                        | `Identities::id-123`            |
+| `fromManagedAccount(account)`  | `account.sourceId::account.nativeIdentity`                   | `src-a::jdoe`                   |
+| `fromFusionDecision(decision)` | `decision.account.sourceId::decision.account.nativeIdentity` | `src-a::jdoe`                   |
+| `fromFusionAccount(account)`   | `fusionSourceId::account.nativeIdentity`                     | `fusion-ng::Identities::id-123` |
 
 The fusion source id is obtained from `SourceService.fusionSourceId` and passed into the factory.
 
@@ -18,7 +18,11 @@ The fusion source id is obtained from `SourceService.fusionSourceId` and passed 
 `FusionAccount.toISCAccount()` and `FusionService.getISCAccount()` will produce:
 
 ```ts
-key: { simple: { id: fusionAccount.managedKey } }
+key: {
+    simple: {
+        id: fusionAccount.managedKey
+    }
+}
 ```
 
 `AttributeService.getSimpleKey()` is simplified to return `SimpleKey(fusionAccount.managedKey)` when the account is not being skipped; otherwise it returns `undefined`.

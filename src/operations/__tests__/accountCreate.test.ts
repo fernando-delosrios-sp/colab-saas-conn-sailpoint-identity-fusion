@@ -41,7 +41,9 @@ function createRegistry() {
     const fusion = registry.fusion as any
     fusion.preProcessFusionAccounts = vi.fn().mockResolvedValue([])
     fusion.processIdentity = vi.fn().mockResolvedValue(undefined)
-    fusion.getFusionIdentity = vi.fn().mockReturnValue({ managedKey: 'fusion-id-1', collections: { statuses: { add: vi.fn() } } })
+    fusion.getFusionIdentity = vi
+        .fn()
+        .mockReturnValue({ managedKey: 'fusion-id-1', collections: { statuses: { add: vi.fn() } } })
     fusion.normalizePendingFormStateForOutput = vi.fn().mockResolvedValue(undefined)
     fusion.getISCAccount = vi.fn().mockResolvedValue({ id: 'isc-created' })
     fusion.forEachISCAccount = vi.fn()
@@ -112,7 +114,7 @@ describe('accountCreate', () => {
         expect(rebuildFusionAccount).toHaveBeenCalledWith(
             'fusion-id-1',
             expect.any(Object),
-            expect.objectContaining({ fusion: registry.fusion, sources: registry.sources }),
+            expect.objectContaining({ fusion: registry.fusion, sources: registry.sources })
         )
         expect(rebuilt.collections.statuses.add).toHaveBeenCalledWith(
             StatusEntitlement.Requested,
@@ -215,9 +217,7 @@ describe('accountCreate', () => {
     it('fails with observable message for unsupported action', async () => {
         const registry = createRegistry()
         mockCrashThrows(registry)
-        const { executeActions: realExecuteActions } = await vi.importActual<typeof import('../actions')>(
-            '../actions'
-        )
+        const { executeActions: realExecuteActions } = await vi.importActual<typeof import('../actions')>('../actions')
         vi.mocked(executeActions).mockImplementation(realExecuteActions)
 
         await expect(
@@ -235,9 +235,7 @@ describe('accountCreate', () => {
 
     it('dispatches Fusion report pipeline on report Add without streaming extra StdAccountListOutput objects', async () => {
         const registry = createRegistry()
-        const { executeActions: realExecuteActions } = await vi.importActual<typeof import('../actions')>(
-            '../actions'
-        )
+        const { executeActions: realExecuteActions } = await vi.importActual<typeof import('../actions')>('../actions')
         vi.mocked(executeActions).mockImplementation(realExecuteActions)
         vi.mocked(runReportPipeline).mockResolvedValue(undefined)
 
@@ -253,4 +251,3 @@ describe('accountCreate', () => {
         expect(registry.fusion.forEachISCAccount).not.toHaveBeenCalled()
     })
 })
-

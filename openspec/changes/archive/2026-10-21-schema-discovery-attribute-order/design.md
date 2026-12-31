@@ -5,6 +5,7 @@
 The current push order is fusion base attributes → managed account source schemas → identity schema attributes → attribute mappings → attribute definitions → reverse-correlation attributes. That ordering is incidental, and it means an auto-discovered managed source attribute outranks a user-configured attribute mapping or definition with the same logical name. This change makes the precedence intentional and part of the connector's spec contract.
 
 Constraints:
+
 - The dedupe algorithm is unchanged (case-insensitive, first-wins) and must stay in `dedupeSchemaAttributesByName`.
 - The schema-ingestion path (`setFusionAccountSchema`) is unchanged.
 - Discovery must keep working when the identity fetch fails (log and continue).
@@ -12,13 +13,15 @@ Constraints:
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Make `buildDynamicSchema` collect attributes in the order: attribute definitions → attribute mappings → managed account source schemas → identity schema attributes (when identity scope is enabled).
 - Give user-configured attributes (definitions, mappings) precedence over auto-discovered ones on case-insensitive name collisions, with definitions outranking mappings.
 - Encode the order in the `schema-service` and `account-discover-schema-operation` specs and cover it with tests.
 
 **Non-Goals:**
+
 - Changing the dedupe algorithm or its first-wins semantics.
-- Reordering attributes *within* a single source's attribute list.
+- Reordering attributes _within_ a single source's attribute list.
 - Moving fusion base structural attributes or reverse-correlation attributes.
 - Changing the schema-ingestion path or the ISC wire contract.
 

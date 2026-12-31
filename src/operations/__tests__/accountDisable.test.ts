@@ -93,5 +93,3 @@ describe('accountDisable', () => {
         expect(registry.res.send).not.toHaveBeenCalled()
     })
 })
-
-

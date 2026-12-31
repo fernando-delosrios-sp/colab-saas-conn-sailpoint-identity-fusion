@@ -9,7 +9,9 @@ describe('normalAttributeDefinitionsSettings readSettings', () => {
     })
 
     it('returns configured values when valid', () => {
-        const defs: NormalAttributeDefinition[] = [{ name: 'department', expression: 'expr', normalize: false, spaces: false, trim: false, refresh: false }]
+        const defs: NormalAttributeDefinition[] = [
+            { name: 'department', expression: 'expr', normalize: false, spaces: false, trim: false, refresh: false },
+        ]
         const raw = {
             normalAttributeDefinitions: defs,
         }

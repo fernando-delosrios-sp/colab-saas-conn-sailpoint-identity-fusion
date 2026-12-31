@@ -79,4 +79,3 @@ export interface ManagedAccountMatchingResult {
     analysis: ManagedAccountAnalysisContext
     resolution: 'identity-match' | 'deferred-match' | 'non-match'
 }
-

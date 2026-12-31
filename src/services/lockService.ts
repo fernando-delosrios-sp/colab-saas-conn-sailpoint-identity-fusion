@@ -1,7 +1,5 @@
 import { LogService } from './logService'
 
-
-
 export class InMemoryLockService {
     // Map from lock key to the last promise in the queue
     // Each promise represents a task waiting to acquire the lock

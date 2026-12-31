@@ -24,11 +24,11 @@ D1–D5 implemented with no material drift.
 
 ## 5. Test Gates
 
-| Command | Result |
-|---------|--------|
-| `npm test` | PASS |
-| `npm run lint` | PASS |
-| `VERIFY_RECORDING_SCENARIO=company12926-poc/fernando npm test -- verifyRecording.cli.test.ts` | PASS |
+| Command                                                                                       | Result |
+| --------------------------------------------------------------------------------------------- | ------ |
+| `npm test`                                                                                    | PASS   |
+| `npm run lint`                                                                                | PASS   |
+| `VERIFY_RECORDING_SCENARIO=company12926-poc/fernando npm test -- verifyRecording.cli.test.ts` | PASS   |
 
 ---
 

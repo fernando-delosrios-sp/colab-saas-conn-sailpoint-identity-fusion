@@ -5,12 +5,14 @@ A codebase audit using the `ponytail-audit` tool identified several instances of
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Eliminate `uuid` and `form-data` dependencies from `package.json`.
 - Replace all usages of `uuid` with `crypto.randomUUID()`.
 - Replace all usages of `form-data` with native `FormData`.
 - Remove `WorkQueue` and `LockService` interfaces, typing references directly to `FusionRun` and `InMemoryLockService`.
 
 **Non-Goals:**
+
 - Removing `transliteration` (required for global username generation).
 - Replacing `axios`/`axios-retry` with native fetch (too heavily entangled with the SailPoint SDK).
 - Refactoring `velocityjs`/`handlebars` templating.
@@ -18,16 +20,19 @@ A codebase audit using the `ponytail-audit` tool identified several instances of
 ## Decisions
 
 ### D1: Drop `uuid` for native `crypto.randomUUID()`
+
 - **Choice**: Replace the `uuid` package with Node's native `crypto.randomUUID()`.
 - **Reason**: We target modern Node environments where `crypto` handles standard v4 UUID generation effectively without third-party dependencies.
 - **Alternatives Considered**: Keeping `uuid` for cross-platform compatibility, but as a server-side connector running on Node >= 14.17, native is guaranteed to work.
 
 ### D2: Drop `form-data` for native `FormData`
+
 - **Choice**: Replace the `form-data` package with the native `FormData` object available globally in Node 18+.
 - **Reason**: Natively supported multipart parsing eliminates the need for an external package.
 - **Alternatives Considered**: Using `form-data` due to older Node versions, but the project runtime environment is modern enough.
 
 ### D3: Remove `WorkQueue` and `LockService` interfaces
+
 - **Choice**: Delete these interfaces and use `FusionRun` and `InMemoryLockService` directly.
 - **Reason**: They only have single implementations. Keeping them adds boilerplate that doesn't serve a structural or testing purpose beyond what the classes already offer.
 - **Alternatives Considered**: Keeping them for future extensibility, rejected because YAGNI. If multiple implementations are needed later, they can be reintroduced then.

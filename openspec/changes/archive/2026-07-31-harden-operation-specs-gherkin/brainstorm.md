@@ -17,15 +17,15 @@ Replace placeholder connector operation specs with precise inline Gherkin (GIVEN
 
 ## Gap inventory (code → spec)
 
-| Area | Code | Was missing from spec |
-|------|------|------------------------|
-| accountCreate | identity name, preprocess, Requested, immutability, actions | Placeholder only |
-| accountRead | ATTR_OPS_REFRESH, cascade swallow | Placeholder only |
-| accountUpdate | ATTR_OPS_NONE, actions-only, snapshot restore, correlate Remove skip | Placeholder only |
-| accountEnable/Disable | preprocess+RESET vs REFRESH+preserve asymmetry | Placeholder only |
-| testConnection | conditional JMESPath/workflow/reverse checks | Placeholder only |
-| entitlementList | status static, action dynamic reviewer:* | Placeholder only |
-| fusion-service | derived correlated, correlate PATCH, reverse attr lifecycle | Partial |
+| Area                  | Code                                                                 | Was missing from spec |
+| --------------------- | -------------------------------------------------------------------- | --------------------- |
+| accountCreate         | identity name, preprocess, Requested, immutability, actions          | Placeholder only      |
+| accountRead           | ATTR_OPS_REFRESH, cascade swallow                                    | Placeholder only      |
+| accountUpdate         | ATTR_OPS_NONE, actions-only, snapshot restore, correlate Remove skip | Placeholder only      |
+| accountEnable/Disable | preprocess+RESET vs REFRESH+preserve asymmetry                       | Placeholder only      |
+| testConnection        | conditional JMESPath/workflow/reverse checks                         | Placeholder only      |
+| entitlementList       | status static, action dynamic reviewer:*                             | Placeholder only      |
+| fusion-service        | derived correlated, correlate PATCH, reverse attr lifecycle          | Partial               |
 
 ## Approach
 

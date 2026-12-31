@@ -34,6 +34,7 @@ if (this.run.fusionAccountMap.get(existingAccount.managedKey) === existingAccoun
 ## Capabilities
 
 ### Modified Capabilities
+
 - **fusion-run** — expanded from passive state holder to active domain object with encapsulated mutation methods; absorbs FusionAccountRepository
 - **identity-processor** — simplified: delegates map searches and account registration to FusionRun
 - **fusion-service** — simplified: delegates fusion account lookup to FusionRun methods instead of wrapping them
@@ -42,6 +43,7 @@ if (this.run.fusionAccountMap.get(existingAccount.managedKey) === existingAccoun
 - **match-service** — simplified: uses `markAutoAssigned` instead of raw Set operations
 
 ### Deleted Capabilities
+
 - **fusion-account-repository** — absorbed into FusionRun
 
 ## Impact

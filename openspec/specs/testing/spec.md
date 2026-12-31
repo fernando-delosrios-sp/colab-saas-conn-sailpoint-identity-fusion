@@ -3,7 +3,9 @@
 ## Purpose
 
 This spec defines the contract for the project's automated test infrastructure: the test runner, configuration, and environment that all test files execute under.
+
 ## Requirements
+
 ### Requirement: automated tests MUST run under Vitest
 
 The project's automated test suite MUST execute under Vitest, not Jest. Files matching `src/**/*.test.ts` except those under `src/operations/__tests__/scenario/` MUST be discoverable by `npm test` and the command MUST exit with a non-zero status if any test fails. Jest, `ts-jest`, `babel-jest`, and `@types/jest` MUST NOT be present in `devDependencies` once this change is applied.
@@ -30,22 +32,27 @@ The project's automated test suite MUST execute under Vitest, not Jest. Files ma
 Test files SHALL follow the project's testing conventions for naming, placement, and configuration. Operation test files MUST use the test registry factory when constructing `ServiceRegistry` instances.
 
 #### Scenario: Test files use correct naming
+
 - **WHEN** a developer creates a test file
 - **THEN** the file is named `*.test.ts`
 
 #### Scenario: Test files are placed in correct directories
+
 - **WHEN** a developer creates a test file
 - **THEN** the file is placed in a `__tests__/` directory alongside the code it tests
 
 #### Scenario: Vitest globals are used
+
 - **WHEN** a developer writes a test file
 - **THEN** the test uses Vitest globals (describe, it, expect, etc.) without explicit imports
 
 #### Scenario: Test timeout is respected
+
 - **WHEN** a developer writes a test
 - **THEN** the test respects the 180s timeout configured in vitest.config.ts
 
 #### Scenario: Operation tests use test registry factory
+
 - **WHEN** an operation test needs a `ServiceRegistry`
 - **THEN** it constructs the registry through the canonical `createTestRegistry()` factory
 - **AND** it does not import from deleted mock files (`mockRegistry`, `registryMocking`)
@@ -55,12 +62,14 @@ Test files SHALL follow the project's testing conventions for naming, placement,
 Operation tests MUST drive execution through the real `ServiceRegistry`, substituting only the `IscApiAdapter` and `Context` dependencies. The test harness SHALL NOT contain mock registries that duplicate service internals with `as any` type casts.
 
 #### Scenario: Tests drive operations through ServiceRegistry.run
+
 - **WHEN** an operation test executes a connector operation
 - **THEN** the test calls `ServiceRegistry.run(registry, () => operation(...))` with a real `ServiceRegistry`
 - **AND** only `IscApiAdapter` and `Context` are substituted
 - **AND** no internal service methods are mocked with `vi.fn()` unless a specific test scenario requires overriding behavior
 
 #### Scenario: Single factory creates test registries
+
 - **WHEN** a test needs a `ServiceRegistry` instance
 - **THEN** the test calls a single `createTestRegistry()` factory function
 - **AND** the returned registry has full TypeScript types (no `as any` cast on the registry object)
@@ -71,6 +80,7 @@ Operation tests MUST drive execution through the real `ServiceRegistry`, substit
 The test harness MUST NOT contain multiple mock registry implementations with overlapping functionality. At most one factory function SHALL exist for building test `ServiceRegistry` instances.
 
 #### Scenario: No overlapping mock registries exist
+
 - **WHEN** a developer inspects the test harness code
 - **THEN** `src/operations/__tests__/harness/mockRegistry.ts` does not exist
 - **AND** `src/operations/__tests__/harness/registryMocking.ts` does not exist
@@ -142,10 +152,12 @@ The project MUST provide an npm script `test-recording` that verifies a named sc
 Project documentation for chain recording SHALL describe `reports/matching-results.json`: when it is written, what fields it contains (identity matches, deferred matches with scores, non-matches, failures, sweep summary), and how it relates to other artifacts (`api-log.ndjson`, `steps.ndjson`, `reports/aggregation.json`).
 
 #### Scenario: README documents matching results artifact
+
 - **WHEN** a developer reads the chain recording section of README.md
 - **THEN** the artifact table SHALL include `reports/matching-results.json` with purpose and field overview
 
 #### Scenario: Testing guide documents artifact layout
+
 - **WHEN** a developer reads `docs/guides/testing-process.md`
 - **THEN** the guide SHALL explain capture timing (account-list end in record mode) and how tests may load matching results from a recording directory
 
@@ -240,4 +252,3 @@ The project MUST provide an npm script `test:scenario` that runs Vitest against 
 - **AND** MUST NOT be the command that runs the Vitest scenario recording test suite
 
 ---
-

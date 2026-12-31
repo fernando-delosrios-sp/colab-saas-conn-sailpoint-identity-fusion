@@ -21,10 +21,12 @@
 ## Task 1: FusionRun class — core state container
 
 **Files:**
+
 - Create: `src/model/fusionRun.ts`
 - Create: `src/model/__tests__/fusionRun.test.ts`
 
 **Interfaces:**
+
 - Produces: `class FusionRun`, `interface RunStateSnapshot`, `buildRunStateSnapshot()`, `restoreRunState()`
 
 - [ ] **Step 1: Write the failing test for FusionRun construction and basic field access**
@@ -148,50 +150,50 @@ Expected: 3 tests PASS
 Add to `src/model/__tests__/fusionRun.test.ts`:
 
 ```typescript
-    it('snapshot returns serializable state', () => {
-        const run = new FusionRun()
-        run.managedAccountsById.set('k1', { name: 'a1' } as any)
-        run.fusionAccountMap.set('k2', { name: 'fa1' } as any)
-        run.matchScoringMs = 1500
+it('snapshot returns serializable state', () => {
+    const run = new FusionRun()
+    run.managedAccountsById.set('k1', { name: 'a1' } as any)
+    run.fusionAccountMap.set('k2', { name: 'fa1' } as any)
+    run.matchScoringMs = 1500
 
-        const snap = run.snapshot()
-        expect(snap.managedAccounts).toHaveLength(1)
-        expect(snap.fusionAccounts).toHaveLength(1)
-        expect(snap.matchScoringMs).toBe(1500)
-        expect(snap.autoAssignedIds).toEqual([])
-        expect(JSON.stringify(snap)).toBeTruthy()
-    })
+    const snap = run.snapshot()
+    expect(snap.managedAccounts).toHaveLength(1)
+    expect(snap.fusionAccounts).toHaveLength(1)
+    expect(snap.matchScoringMs).toBe(1500)
+    expect(snap.autoAssignedIds).toEqual([])
+    expect(JSON.stringify(snap)).toBeTruthy()
+})
 
-    it('snapshot captures auto-assigned IDs', () => {
-        const run = new FusionRun()
-        run.autoAssignedIdentityIds.add('id-a')
-        run.autoAssignedIdentityIds.add('id-b')
+it('snapshot captures auto-assigned IDs', () => {
+    const run = new FusionRun()
+    run.autoAssignedIdentityIds.add('id-a')
+    run.autoAssignedIdentityIds.add('id-b')
 
-        const snap = run.snapshot()
-        expect(snap.autoAssignedIds).toEqual(expect.arrayContaining(['id-a', 'id-b']))
-    })
+    const snap = run.snapshot()
+    expect(snap.autoAssignedIds).toEqual(expect.arrayContaining(['id-a', 'id-b']))
+})
 
-    it('restore reconstructs state from snapshot', () => {
-        const snapshot: RunStateSnapshot = {
-            managedAccounts: [{ name: 'a1' }],
-            fusionAccounts: [{ name: 'fa1' }],
-            identities: [{ id: 'id1', name: 'Identity One' }],
-            formDecisions: [],
-            autoAssignedIds: ['id-a'],
-            matchScoringMs: 2500,
-            phaseTimings: [{ phase: 'Setup', elapsed: '1.2s' }],
-        }
+it('restore reconstructs state from snapshot', () => {
+    const snapshot: RunStateSnapshot = {
+        managedAccounts: [{ name: 'a1' }],
+        fusionAccounts: [{ name: 'fa1' }],
+        identities: [{ id: 'id1', name: 'Identity One' }],
+        formDecisions: [],
+        autoAssignedIds: ['id-a'],
+        matchScoringMs: 2500,
+        phaseTimings: [{ phase: 'Setup', elapsed: '1.2s' }],
+    }
 
-        const run = new FusionRun()
-        run.restore(snapshot)
+    const run = new FusionRun()
+    run.restore(snapshot)
 
-        expect(run.managedAccountsById.size).toBe(1)
-        expect(run.fusionAccountMap.size).toBe(1)
-        expect(run.identityMap.size).toBe(1)
-        expect(run.matchScoringMs).toBe(2500)
-        expect(run.autoAssignedIdentityIds.has('id-a')).toBe(true)
-        expect(run.phaseTimings).toEqual([{ phase: 'Setup', elapsed: '1.2s' }])
-    })
+    expect(run.managedAccountsById.size).toBe(1)
+    expect(run.fusionAccountMap.size).toBe(1)
+    expect(run.identityMap.size).toBe(1)
+    expect(run.matchScoringMs).toBe(2500)
+    expect(run.autoAssignedIdentityIds.has('id-a')).toBe(true)
+    expect(run.phaseTimings).toEqual([{ phase: 'Setup', elapsed: '1.2s' }])
+})
 ```
 
 - [ ] **Step 6: Run tests to verify restore tests fail**
@@ -244,10 +246,12 @@ git commit -m "feat: add FusionRun centralized state container with snapshot/res
 ## Task 2: Wire FusionRun into ServiceRegistry
 
 **Files:**
+
 - Modify: `src/services/serviceRegistry.ts`
 - Modify: `src/services/serviceRegistry.ts` (re-export)
 
 **Interfaces:**
+
 - Consumes: `class FusionRun` from Task 1
 - Produces: `ServiceRegistry.fusionRun` field
 
@@ -268,7 +272,7 @@ Add to class body (after `public recording?: RecordingService`):
 Add at the very start of the constructor (before `this.log`):
 
 ```typescript
-        this.fusionRun = new FusionRun()
+this.fusionRun = new FusionRun()
 ```
 
 - [ ] **Step 2: Verify ServiceRegistry compiles**
@@ -288,10 +292,12 @@ git commit -m "feat: wire FusionRun into ServiceRegistry"
 ## Task 3: Move managed-account state into FusionRun
 
 **Files:**
+
 - Modify: `src/services/sourceService/sourceService.ts`
 - Modify: `src/services/serviceRegistry.ts`
 
 **Interfaces:**
+
 - Consumes: `FusionRun` from ServiceRegistry
 - Produces: SourceService reads/writes `fusionRun.managedAccountsById` instead of `this.managedAccountsById`
 
@@ -300,13 +306,15 @@ git commit -m "feat: wire FusionRun into ServiceRegistry"
 In `src/services/sourceService/sourceService.ts`:
 
 Remove the field declaration:
+
 ```typescript
-    managedAccountsById: Map<string, Account> = new Map()
+managedAccountsById: Map<string, Account> = new Map()
 ```
 
 Replace all references to `this.managedAccountsById` with `this.fusionRun.managedAccountsById`.
 
 Add a `fusionRun` parameter to the constructor:
+
 ```typescript
     constructor(
         config: FusionConfig,
@@ -321,7 +329,7 @@ Add a `fusionRun` parameter to the constructor:
 In `src/services/serviceRegistry.ts`, update SourceService instantiation:
 
 ```typescript
-        this.sources = context.sourceService ?? new SourceService(this.config, this.log, this.client, this.fusionRun)
+this.sources = context.sourceService ?? new SourceService(this.config, this.log, this.client, this.fusionRun)
 ```
 
 - [ ] **Step 3: Run SourceService tests**
@@ -341,10 +349,12 @@ git commit -m "refactor: move managedAccountsById state from SourceService to Fu
 ## Task 4: Move identity state into FusionRun
 
 **Files:**
+
 - Modify: `src/services/identityService.ts`
 - Modify: `src/services/serviceRegistry.ts`
 
 **Interfaces:**
+
 - Consumes: `FusionRun` from ServiceRegistry
 - Produces: IdentityService reads/writes `fusionRun.identityMap` instead of internal map
 
@@ -353,11 +363,13 @@ git commit -m "refactor: move managedAccountsById state from SourceService to Fu
 In `src/services/identityService.ts`, add `fusionRun: FusionRun` parameter to constructor. Replace internal `identityMap` field usage with `this.fusionRun.identityMap`.
 
 Remove field:
+
 ```typescript
     private identityMap = new Map<string, IdentityDocument>()
 ```
 
 Update constructor signature and body to use:
+
 ```typescript
     constructor(
         config: FusionConfig,
@@ -373,9 +385,8 @@ Replace `this.identityMap.get/set/delete/has` → `this.fusionRun.identityMap.ge
 - [ ] **Step 2: Update ServiceRegistry**
 
 ```typescript
-        this.identities =
-            context.identityService ??
-            new IdentityService(this.config, this.log, this.client, this.sources, this.fusionRun)
+this.identities =
+    context.identityService ?? new IdentityService(this.config, this.log, this.client, this.sources, this.fusionRun)
 ```
 
 - [ ] **Step 3: Run IdentityService tests**
@@ -395,26 +406,31 @@ git commit -m "refactor: move identityMap from IdentityService to FusionRun"
 ## Task 5: Move FusionService state into FusionRun
 
 **Files:**
+
 - Modify: `src/services/fusionService/fusionService.ts`
 - Modify: `src/services/serviceRegistry.ts`
 
 **Interfaces:**
+
 - Consumes: `FusionRun` from ServiceRegistry
 - Produces: FusionService reads/writes `fusionRun.fusionAccountMap`, `fusionRun.fusionIdentityMap`, `fusionRun.autoAssignedIdentityIds`, `fusionRun.linkedAccountKeyIndex`
 
 - [ ] **Step 1: Add FusionRun field and constructor param to FusionService**
 
 In `src/services/fusionService/fusionService.ts`, add import:
+
 ```typescript
 import { FusionRun } from '../../model/fusionRun'
 ```
 
 Add constructor parameter:
+
 ```typescript
         private fusionRun: FusionRun,
 ```
 
 Remove fields and replace references:
+
 - `private _repository: FusionAccountRepository` → replace `this._repository.fusionAccountMap` patterns with `this.fusionRun.fusionAccountMap` where possible
 - `private _fusionIdentityMap` → `this.fusionRun.fusionIdentityMap`
 - `private _autoAssignedIdentityIds` → `this.fusionRun.autoAssignedIdentityIds`
@@ -427,14 +443,21 @@ Update all internal field references to go through `this.fusionRun.*`.
 - [ ] **Step 2: Update ServiceRegistry to pass FusionRun to FusionService**
 
 ```typescript
-        this.fusion =
-            context.fusionService ??
-            new FusionService(
-                this.config, this.log, this.identities, this.sources, this.forms,
-                this.attributes, this.scoring, this.schemas,
-                commandType, operationContext as OperationContext | undefined,
-                this.fusionRun
-            )
+this.fusion =
+    context.fusionService ??
+    new FusionService(
+        this.config,
+        this.log,
+        this.identities,
+        this.sources,
+        this.forms,
+        this.attributes,
+        this.scoring,
+        this.schemas,
+        commandType,
+        operationContext as OperationContext | undefined,
+        this.fusionRun
+    )
 ```
 
 - [ ] **Step 3: Run FusionService tests**
@@ -454,6 +477,7 @@ git commit -m "refactor: move fusion account maps and matching state from Fusion
 ## Task 6: Create MapService from AttributeService map capabilities
 
 **Files:**
+
 - Create: `src/services/mapService/index.ts`
 - Create: `src/services/mapService/mapService.ts`
 - Create: `src/services/mapService/helpers.ts`
@@ -461,6 +485,7 @@ git commit -m "refactor: move fusion account maps and matching state from Fusion
 - Create: `src/services/mapService/__tests__/mapService.test.ts`
 
 **Interfaces:**
+
 - Consumes: `FusionRun`, `LogService`, `FusionConfig` (for attributeMaps, attributeMerge, sourceConfigs)
 - Produces: `class MapService { mapAttributes(fusionAccount: FusionAccount, run: FusionRun): void }`
 
@@ -532,18 +557,26 @@ export class MapService {
 ```
 
 Create `src/services/mapService/index.ts`:
+
 ```typescript
 export { MapService } from './mapService'
 ```
 
 Create `src/services/mapService/types.ts`:
+
 ```typescript
 export { AttributeMappingConfig } from '../attributeService/types'
 ```
 
 Create `src/services/mapService/helpers.ts`:
+
 ```typescript
-export { attrSplit, attrConcat, processAttributeMapping, buildAttributeMappingConfig } from '../attributeService/helpers'
+export {
+    attrSplit,
+    attrConcat,
+    processAttributeMapping,
+    buildAttributeMappingConfig,
+} from '../attributeService/helpers'
 ```
 
 - [ ] **Step 4: Run test to verify it passes**
@@ -563,6 +596,7 @@ git commit -m "feat: create MapService from AttributeService map capabilities"
 ## Task 7: Create DefineService from AttributeService define capabilities
 
 **Files:**
+
 - Create: `src/services/defineService/index.ts`
 - Create: `src/services/defineService/defineService.ts`
 - Create: `src/services/defineService/stateWrapper.ts`
@@ -574,6 +608,7 @@ git commit -m "feat: create MapService from AttributeService map capabilities"
 - Create: `src/services/defineService/__tests__/defineService.test.ts`
 
 **Interfaces:**
+
 - Consumes: `FusionRun`, `LogService`, `LockService`, `SchemaService`, `FusionConfig`
 - Produces: `class DefineService { refreshAllAttributes, refreshNormalAttributes, refreshUniqueAttributes, ... }`
 
@@ -632,11 +667,13 @@ git commit -m "feat: create DefineService from AttributeService define capabilit
 ## Task 8: Create MatchService — scoring + basic structure
 
 **Files:**
+
 - Create: `src/services/matchService/index.ts`
 - Create: `src/services/matchService/matchService.ts`
 - Create: `src/services/matchService/__tests__/matchService.test.ts`
 
 **Interfaces:**
+
 - Consumes: `FusionRun`, `FusionConfig`, `LogService`
 - Produces: `class MatchService` wrapping scoring algorithms from ScoringService
 
@@ -695,7 +732,12 @@ export class MatchService {
         candidateType?: any,
         maxIdentityMatches?: number
     ): Promise<number> {
-        return this.scoringService.scoreFusionAccount(fusionAccount, fusionIdentities, candidateType, maxIdentityMatches)
+        return this.scoringService.scoreFusionAccount(
+            fusionAccount,
+            fusionIdentities,
+            candidateType,
+            maxIdentityMatches
+        )
     }
 
     getCandidates(account: FusionAccount, excludeIds?: ReadonlySet<string>): Set<FusionAccount> | undefined {
@@ -733,15 +775,18 @@ git commit -m "feat: create MatchService wrapping ScoringService scoring algorit
 ## Task 9: Wire MapService, DefineService, MatchService into ServiceRegistry
 
 **Files:**
+
 - Modify: `src/services/serviceRegistry.ts`
 
 **Interfaces:**
+
 - Consumes: `MapService` (Task 6), `DefineService` (Task 7), `MatchService` (Task 8)
 - Produces: `ServiceRegistry.map`, `ServiceRegistry.define`, `ServiceRegistry.match` fields
 
 - [ ] **Step 1: Add new service fields and instantiation**
 
 In `src/services/serviceRegistry.ts`, add imports:
+
 ```typescript
 import { MapService } from './mapService'
 import { DefineService } from './defineService'
@@ -749,6 +794,7 @@ import { MatchService } from './matchService'
 ```
 
 Add class fields (after `public attributes: AttributeService`):
+
 ```typescript
     public map: MapService
     public define: DefineService
@@ -756,14 +802,11 @@ Add class fields (after `public attributes: AttributeService`):
 ```
 
 Add instantiation in constructor (before `this.fusion`):
+
 ```typescript
-        this.map = context.mapService ?? new MapService(this.config, this.log)
-        this.define =
-            context.defineService ??
-            new DefineService(this.config, this.schemas, this.log, this.locks)
-        this.match =
-            context.matchService ??
-            new MatchService(this.config, this.log)
+this.map = context.mapService ?? new MapService(this.config, this.log)
+this.define = context.defineService ?? new DefineService(this.config, this.schemas, this.log, this.locks)
+this.match = context.matchService ?? new MatchService(this.config, this.log)
 ```
 
 - [ ] **Step 2: Verify ServiceRegistry compiles**
@@ -783,27 +826,32 @@ git commit -m "feat: wire MapService, DefineService, MatchService into ServiceRe
 ## Task 10: Update FusionService to use MapService and DefineService
 
 **Files:**
+
 - Modify: `src/services/fusionService/fusionService.ts`
 
 **Interfaces:**
+
 - Consumes: `MapService.mapAttributes()`, `DefineService.refreshAllAttributes()`
 - Produces: FusionService delegates attribute work to Map/Define services
 
 - [ ] **Step 1: Update applyAttributeProcessing to use MapService + DefineService**
 
 In `src/services/fusionService/fusionService.ts`, update imports:
+
 ```typescript
 import { MapService } from '../mapService'
 import { DefineService } from '../defineService'
 ```
 
 Update constructor to accept MapService and DefineService:
+
 ```typescript
         private mapService: MapService,
         private defineService: DefineService,
 ```
 
 Update `applyAttributeProcessing` method:
+
 ```typescript
     public async applyAttributeProcessing(fusionAccount: FusionAccount): Promise<void> {
         this.mapService.mapAttributes(fusionAccount, this.fusionRun)
@@ -816,14 +864,22 @@ Update `applyAttributeProcessing` method:
 - [ ] **Step 2: Update ServiceRegistry to pass MapService and DefineService to FusionService**
 
 ```typescript
-        this.fusion =
-            context.fusionService ??
-            new FusionService(
-                this.config, this.log, this.identities, this.sources, this.forms,
-                this.map, this.define, this.match, this.schemas,
-                commandType, operationContext as OperationContext | undefined,
-                this.fusionRun
-            )
+this.fusion =
+    context.fusionService ??
+    new FusionService(
+        this.config,
+        this.log,
+        this.identities,
+        this.sources,
+        this.forms,
+        this.map,
+        this.define,
+        this.match,
+        this.schemas,
+        commandType,
+        operationContext as OperationContext | undefined,
+        this.fusionRun
+    )
 ```
 
 - [ ] **Step 3: Run FusionService tests**
@@ -843,20 +899,24 @@ git commit -m "refactor: update FusionService to use MapService and DefineServic
 ## Task 11: Update RecordingService to snapshot FusionRun
 
 **Files:**
+
 - Modify: `src/services/recordingService.ts`
 
 **Interfaces:**
+
 - Consumes: `FusionRun` from ServiceRegistry
 - Produces: `startOperation` receives FusionRun instead of individual services
 
 - [ ] **Step 1: Update startOperation and endOperation signatures**
 
 In `src/services/recordingService.ts`, add import:
+
 ```typescript
 import { FusionRun } from '../model/fusionRun'
 ```
 
 Update `startOperation`:
+
 ```typescript
     startOperation(
         operation: string,
@@ -885,6 +945,7 @@ Update `startOperation`:
 ```
 
 Update `endOperation`:
+
 ```typescript
     endOperation(run: FusionRun): void {
         if (!this.currentStep) return
@@ -915,6 +976,7 @@ git commit -m "refactor: simplify RecordingService to snapshot FusionRun directl
 ## Task 12: Documentation updates — specs, glossary, diagrams
 
 **Files:**
+
 - Delete: `openspec/specs/attribute-service/spec.md`
 - Create: `openspec/specs/map-service/spec.md`
 - Create: `openspec/specs/define-service/spec.md`
@@ -929,6 +991,7 @@ git commit -m "refactor: simplify RecordingService to snapshot FusionRun directl
 Run: `npx openspec archive --change "extract-map-define-match-services" -y --skip-specs 2>&1 || echo "Will manually sync"`
 
 Manually copy from `openspec/changes/extract-map-define-match-services/specs/` to `openspec/specs/`:
+
 - Copy `map-service/spec.md`, `define-service/spec.md`, `fusion-run/spec.md`
 - Rename `openspec/specs/scoring-service/` to `openspec/specs/match-service/` and update spec.md
 - Update `openspec/specs/fusion-service/spec.md` (remove match requirements)
@@ -948,6 +1011,7 @@ Add to `docs/concepts/glossary.md` under Services section:
 - [ ] **Step 3: Update diagram labels**
 
 Search and replace in `.drawio` files:
+
 - `AttributeService` → `MapService\nDefineService`
 - `ScoringService` → `MatchService`
 
@@ -970,6 +1034,7 @@ git commit -m "docs: sync specs for map/define/match services and FusionRun"
 ## Task 13: Final verification — full test suite
 
 **Files:**
+
 - Modify: any test files that need mock constructor updates
 
 - [ ] **Step 1: Run full test suite**
@@ -980,6 +1045,7 @@ Expected: All tests PASS (may need test mock updates for new constructor params)
 - [ ] **Step 2: Fix any test failures**
 
 For each failing test, update mock constructor signatures to include new params:
+
 - `new SourceService(config, log, client, fusionRun)` instead of `new SourceService(config, log, client)`
 - `new IdentityService(config, log, client, sources, fusionRun)` instead of `new IdentityService(config, log, client, sources)`
 - `new FusionService(..., fusionRun)` instead of `new FusionService(...)`
@@ -1006,6 +1072,7 @@ git commit -m "test: fix test mocks for new service constructor signatures"
 ## Task 14: Remove dead code — AttributeService and ScoringService
 
 **Files:**
+
 - Delete: `src/services/attributeService/` (entire directory)
 - Delete: `src/services/scoringService/` (entire directory)
 - Modify: `src/services/serviceRegistry.ts` (remove old imports/fields)
@@ -1013,12 +1080,14 @@ git commit -m "test: fix test mocks for new service constructor signatures"
 - [ ] **Step 1: Remove old service references from ServiceRegistry**
 
 Remove imports:
+
 ```typescript
 // DELETE: import { AttributeService } from './attributeService'
 // DELETE: import { ScoringService } from './scoringService'
 ```
 
 Remove fields:
+
 ```typescript
 // DELETE: public attributes: AttributeService
 // DELETE: public scoring: ScoringService

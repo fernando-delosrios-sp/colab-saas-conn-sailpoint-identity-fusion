@@ -5,30 +5,35 @@ Identity Fusion keeps two parallel maps of managed source accounts for each aggr
 ## What Changes
 
 **Managed account inventory model**
+
 - From: `managedAccountsAllById: Map<string, Account>` duplicated on every `setManagedAccount` write
 - To: `managedAccountInventory: Map<string, ManagedAccountInfo>` populated once in `setManagedAccount`, with `hasManagedAccount()` / `getManagedAccountInfo()` accessors
 - Reason: Retain key presence and display metadata after work-queue depletion without holding full Account objects
 - Impact: Non-breaking; same existence checks and form/report field resolution
 
 **Single write path**
+
 - From: `sourceService` calls `setManagedAccount` and separately `managedAccountsAllById.set`
 - To: Inventory populated only inside `setManagedAccount`
 - Reason: Eliminate dual-write confusion and missed sync bugs
 - Impact: Non-breaking
 
 **Fusion layer inventory access**
+
 - From: `addManagedAccountLayer(workQueue, allAccountsById, …)` threads full Account map through accountAssembly → fusionAccount → fusionLayers
 - To: Fusion layers call FusionRun inventory accessors; `allAccountsById` parameter removed
 - Reason: Simpler signatures; fusion prune/preserve MUST use full run inventory, not the depleted work queue
 - Impact: Non-breaking when inventory replaces snapshot semantics correctly
 
 **Consumer migration**
+
 - From: formService, reportService, and `resolveIscAccountIdForManagedKey` read `managedAccountsAllById`
 - To: Same services use `hasManagedAccount` / `getManagedAccountInfo`
 - Reason: One vocabulary for post-queue lookups
 - Impact: Non-breaking
 
 **Snapshot/restore**
+
 - From: Snapshot serializes `managedAccountsAllById` as full Account records
 - To: Snapshot serializes `managedAccountInventory` as `ManagedAccountInfo` records
 - Reason: Smaller snapshots aligned with runtime memory model

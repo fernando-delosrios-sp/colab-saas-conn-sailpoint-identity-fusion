@@ -1,12 +1,13 @@
 ## Why
 
-Attribute definitions cannot branch on what the current aggregation has decided about a Fusion account. `buildVelocityContext` inherits `statuses`, `actions`, and `reviews` from `attributeBag.current`, which holds the copy written at the *previous* run's output — and nothing at all for an account created this run.
+Attribute definitions cannot branch on what the current aggregation has decided about a Fusion account. `buildVelocityContext` inherits `statuses`, `actions`, and `reviews` from `attributeBag.current`, which holds the copy written at the _previous_ run's output — and nothing at all for an account created this run.
 
 For reviewer-driven configurations the staleness is a deadlock rather than a lag. A Unique `id` definition that emits a value only for reviewers renders empty on a brand-new reviewer account, `skipAccountsWithMissingId` suppresses that account, so it is never persisted and never acquires the `reviewer` status that the next run would need to read. The live values already exist on `FusionAccount`; Define simply cannot see them.
 
 ## What Changes
 
 **Velocity caller context**
+
 - From: `statuses`, `actions`, and `reviews` resolve through the prototype chain to `attributeBag.current` — the persisted collection snapshot from the previous aggregation, absent on newly created accounts.
 - To: `buildVelocityContext` sets all three as own properties from the `FusionAccount.statuses` / `.actions` / `.reviews` getters, shadowing the inherited snapshot with live **FusionCollections** state.
 - Reason: definitions must be able to test this run's decisions, and the deadlock above has no configuration workaround.

@@ -10,7 +10,9 @@ describe('uniqueAttributeDefinitionsSettings readSettings', () => {
     })
 
     it('returns configured values when valid', () => {
-        const defs: UniqueAttributeDefinition[] = [{ name: 'email', expression: 'expr', normalize: false, spaces: false, trim: false }]
+        const defs: UniqueAttributeDefinition[] = [
+            { name: 'email', expression: 'expr', normalize: false, spaces: false, trim: false },
+        ]
         const raw = {
             uniqueAttributeDefinitions: defs,
             maxAttempts: 5,

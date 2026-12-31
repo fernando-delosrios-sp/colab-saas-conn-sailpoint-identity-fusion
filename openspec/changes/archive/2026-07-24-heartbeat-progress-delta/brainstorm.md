@@ -11,6 +11,7 @@ Prior art: `operation-status-heartbeat` (archived) intentionally put delta on qu
 ## Q1: What delta should STATUS expose?
 
 **Decision:** STATUS SHALL expose **two independent deltas** on each tick:
+
 1. **Pipeline progress delta** — change in `OperationRunContext.progress.done` since the previous tick (enumerable work: fusion refresh batches, uncorrelated sweep, output send, fetch pages).
 2. **API queue completed delta** — unchanged semantics (change in `QueueStats.totalProcessed`), used for stall detection.
 
@@ -21,6 +22,7 @@ Both use the same `(Δ±N/intervalSeconds)` suffix format and the configured hea
 **Decision:** Rename the queue segment prefix from bare `queue` to **`api-queue`** and rename the counter from `processed=` to **`completed=`** (HTTP requests that finished through ApiQueue). Pipeline counter stays **`progress=done/total`** with its delta attached to that field.
 
 Example target line:
+
 ```
 STATUS phase=Refresh progress=7596/18495(Δ+2700/10s) elapsed=… api-queue active=0 queued=0 completed=635(Δ+0/10s) work-pending … mem …
 ```
@@ -28,6 +30,7 @@ STATUS phase=Refresh progress=7596/18495(Δ+2700/10s) elapsed=… api-queue acti
 When a progress **unit** is set (`processed`, `analyzed`, `sent`, `registered`, `fetched`), append it immediately after the fraction: `progress=450/800 analyzed(Δ+120/10s)`.
 
 **Alternatives rejected:**
+
 - Single combined delta — hides whether CPU or network is moving.
 - Keep `processed=` for queue — collides mentally with pipeline “processed” unit.
 
@@ -35,16 +38,17 @@ When a progress **unit** is set (`processed`, `analyzed`, `sent`, `registered`, 
 
 **Decision:** Instrument all long-running enumerable phases:
 
-| Phase | Call sites | Unit | Total source |
-|-------|-----------|------|--------------|
-| Fetch | managed-account pagination, fusion-account pagination, identity search pagination, form-instance pagination | `fetched` | `X-Total-Count` when available; else running count with `total=done` until complete |
-| Refresh | existing `batchProcess` | `processed` | already wired |
-| Process | uncorrelated sweep, record-unique registration | `analyzed`, `registered` | already wired |
-| Output | `forEachISCAccount` | `sent` | already wired |
+| Phase   | Call sites                                                                                                  | Unit                     | Total source                                                                        |
+| ------- | ----------------------------------------------------------------------------------------------------------- | ------------------------ | ----------------------------------------------------------------------------------- |
+| Fetch   | managed-account pagination, fusion-account pagination, identity search pagination, form-instance pagination | `fetched`                | `X-Total-Count` when available; else running count with `total=done` until complete |
+| Refresh | existing `batchProcess`                                                                                     | `processed`              | already wired                                                                       |
+| Process | uncorrelated sweep, record-unique registration                                                              | `analyzed`, `registered` | already wired                                                                       |
+| Output  | `forEachISCAccount`                                                                                         | `sent`                   | already wired                                                                       |
 
 Fetch instrumentation prefers updating progress at **service layer batch boundaries** (after each page/batch lands in memory) rather than per HTTP request, to align heartbeat granularity with meaningful work units.
 
 **Alternatives rejected:**
+
 - Progress only on heartbeat-eligible phases — Fetch would remain blind.
 - Per-request `setProgress` inside ApiQueue — couples queue to pipeline semantics.
 

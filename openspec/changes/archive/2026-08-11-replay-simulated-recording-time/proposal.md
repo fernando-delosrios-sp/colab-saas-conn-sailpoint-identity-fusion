@@ -5,18 +5,21 @@ Scenario replay verifies recorded goldens by running the real connector pipeline
 ## What Changes
 
 **Simulated recording time during replay**
+
 - From: Time-sensitive logic (form stale partition, related age checks) uses wall-clock `Date.now()` in all modes.
 - To: When replay mode is active, the operation run exposes a simulated "now" derived from the current step's recorded timestamp; age-sensitive logic reads that value instead of wall clock.
 - Reason: Replay must reproduce recorded aggregation semantics days or weeks after capture without re-recording.
 - Impact: Non-breaking for live aggregation and record mode; replay and offline verification only.
 
 **Replay harness sets simulated time per step**
+
 - From: `ScenarioRunner` and the replay CLI seek the API log by step timestamp but do not align runtime clocks.
 - To: Both in-process verification (`npm run test-recording`) and spawned replay CLI set simulated time at the start of each step (same source as `seekBefore`), clearing it after the step completes.
 - Reason: Keeps API cursor alignment and temporal logic consistent.
 - Impact: Non-breaking; confined to replay entry points.
 
 **Form stale evaluation uses run clock**
+
 - From: `FormLifecycle.isFormDefinitionStale()` subtracts expiration days from `Date.now()`.
 - To: Stale checks subtract expiration days from `FusionRun.currentTimeMs()` (simulated when set, else wall clock).
 - Reason: Direct fix for the fernando drift root cause; preserves production stale cleanup semantics at real time.

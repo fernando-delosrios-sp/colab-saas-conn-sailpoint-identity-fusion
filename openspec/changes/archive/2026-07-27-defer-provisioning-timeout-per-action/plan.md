@@ -15,6 +15,7 @@
 ## Task 1: Defer provisioning timeout to execution start
 
 **Files:**
+
 - Modify: `src/services/clientService/clientService.ts`
 - Modify: `src/services/clientService/__tests__/clientService.test.ts`
 
@@ -31,6 +32,7 @@
 ## Task 2: Abort reason propagation
 
 **Files:**
+
 - Modify: `src/services/clientService/queue.ts`
 - Modify: `src/services/clientService/__tests__/apiQueue.test.ts`
 
@@ -45,6 +47,7 @@
 ## Task 3: Rate-limiter wait counter
 
 **Files:**
+
 - Modify: `src/services/clientService/types.ts`
 - Modify: `src/services/clientService/queue.ts`
 - Modify: `src/services/clientService/clientService.ts` (fallback stats)
@@ -61,6 +64,7 @@
 ## Task 4: STATUS combined q
 
 **Files:**
+
 - Modify: `src/services/logService/operationHeartbeat.ts`
 - Modify: `src/services/logService/__tests__/operationHeartbeat.test.ts`
 
@@ -74,6 +78,7 @@
 ## Task 5: Documentation and full verification
 
 **Files:**
+
 - Modify: `docs/guides/advanced-connection-settings.md`
 
 - [ ] **Step 1:** Update provisioning timeout description — per HTTP attempt, not queue wait

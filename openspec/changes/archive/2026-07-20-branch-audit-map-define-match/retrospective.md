@@ -10,7 +10,7 @@
 
 - **Commit range**: `b71aaa9..8bf0e68` (6 commits)
 - **Diff size**: +57 / -167 lines across 12 files
-- **Tasks done**: 17/17 
+- **Tasks done**: 17/17
 - **Active hours**: ~2 hours
 - **Subagent dispatches**: 1
 - **New external dependencies**: none
@@ -41,19 +41,19 @@ ce7aba0 chore: verify map-define-match refactoring
 
 ## 2. Misses
 
-- 🟡 [painful  | evidence: 8bf0e68] Initial commit sequence missed the phase mismatch/RECORD_MODE changes, requiring a late commit to capture them.
-- 🟡 [painful  | evidence: 7865a36] A sed replacement command inadvertently deleted an import and a variable usage in `fusionService.ts`, which broke the build and required manual fixing.
+- 🟡 [painful | evidence: 8bf0e68] Initial commit sequence missed the phase mismatch/RECORD_MODE changes, requiring a late commit to capture them.
+- 🟡 [painful | evidence: 7865a36] A sed replacement command inadvertently deleted an import and a variable usage in `fusionService.ts`, which broke the build and required manual fixing.
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
+| Plan task | What changed              | Why                                                                                                                                     |
+| --------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | 3.1       | `fusionService` variables | A formatting deletion inadvertently removed variables `headline`, `summary`, and `MatchCandidateType` that had to be manually re-added. |
 
 ## 4. Skill / workflow compliance
 
 | Skill                                            | Used |
-|--------------------------------------------------|------|
+| ------------------------------------------------ | ---- |
 | superpowers:brainstorming                        | ✓    |
 | superpowers:writing-plans                        | ✓    |
 | superpowers:using-git-worktrees                  | ✓    |
@@ -65,9 +65,9 @@ ce7aba0 chore: verify map-define-match refactoring
 ### Deliberately Skipped Skills
 
 - **superpowers:finishing-a-development-branch**
-  - **What was skipped**: Branch finalization (PR creation/merge).
-  - **Why this cycle**: This retrospective is written *before* finalizing the branch, as mandated by the `opsx-continue` schema instructions to maintain hot context.
-  - **How to prevent recurrence**: one-off — schema boundary case, no prevention possible
+    - **What was skipped**: Branch finalization (PR creation/merge).
+    - **Why this cycle**: This retrospective is written _before_ finalizing the branch, as mandated by the `opsx-continue` schema instructions to maintain hot context.
+    - **How to prevent recurrence**: one-off — schema boundary case, no prevention possible
 
 ## 5. Surprises
 
@@ -76,6 +76,6 @@ ce7aba0 chore: verify map-define-match refactoring
 
 ## 6. Promote candidates → long-term learning
 
-- [ ] 🟡 **Prefer AST tools or precise text edits over sed for code modification** → **One-off** 
-  > **Why**: Simple sed regex replacements can easily hit the wrong line or delete necessary surrounding code if they match a pattern inadvertently.
-  > **How to apply**: When refactoring or deleting lines, always verify the exact lines and consider tools designed for structural edits instead of blind regex replace.
+- [ ] 🟡 **Prefer AST tools or precise text edits over sed for code modification** → **One-off**
+    > **Why**: Simple sed regex replacements can easily hit the wrong line or delete necessary surrounding code if they match a pattern inadvertently.
+    > **How to apply**: When refactoring or deleting lines, always verify the exact lines and consider tools designed for structural edits instead of blind regex replace.

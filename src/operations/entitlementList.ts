@@ -36,4 +36,3 @@ export const entitlementList = async (serviceRegistry: ServiceRegistry, input: S
         log.crash(`Failed to list entitlements for type ${input.type}`, error)
     }
 }
-

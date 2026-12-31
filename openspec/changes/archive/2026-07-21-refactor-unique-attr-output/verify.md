@@ -23,8 +23,8 @@
 若有失敗項目，列出 id + issues：
 
 | Item | Type | Issues |
-|---|---|---|
-| — | — | — |
+| ---- | ---- | ------ |
+| —    | —    | —      |
 
 ---
 
@@ -35,8 +35,8 @@
 **未完成任務**（若有）：
 
 | Task | 未完成原因 | 是否阻塞 archive |
-|---|---|---|
-| — | — | — |
+| ---- | ---------- | ---------------- |
+| —    | —          | —                |
 
 ---
 
@@ -45,8 +45,8 @@
 對每個 `openspec/changes/<name>/specs/` 下的 capability 目錄，與
 `openspec/specs/<capability>/spec.md` 比對：
 
-| Capability | Sync 狀態 | 備註 |
-|---|---|---|
+| Capability     | Sync 狀態 | 備註                       |
+| -------------- | --------- | -------------------------- |
 | fusion-service | ✗ 待 sync | 將在 archive 階段自動 sync |
 
 ---
@@ -56,9 +56,9 @@
 抽樣比對 `design.md` 的決策是否反映在 `specs/*.md` 的 Requirements 與
 Scenarios 中：
 
-| 抽樣項 | design 描述 | specs 對應 | 差距 |
-|---|---|---|---|
-| JIT Unique Attributes | "Refactor unique attributes to happen strictly before serialization" | `fusion-service/spec.md` updated | 無 |
+| 抽樣項                | design 描述                                                          | specs 對應                       | 差距 |
+| --------------------- | -------------------------------------------------------------------- | -------------------------------- | ---- |
+| JIT Unique Attributes | "Refactor unique attributes to happen strictly before serialization" | `fusion-service/spec.md` updated | 無   |
 
 **漂移警告**（非阻塞）：
 
@@ -85,8 +85,8 @@ output redirection 會把它導到 `openspec/changes/<name>/brainstorm.md`)。
 **洩漏清單**（若有）：
 
 | 檔案 | 內容是否已 captured 進 change | 建議動作 |
-|---|---|---|
-| — | — | — |
+| ---- | ----------------------------- | -------- |
+| —    | —                             | —        |
 
 ---
 
@@ -97,8 +97,8 @@ output redirection 會把它導到 `openspec/changes/<name>/brainstorm.md`)。
 而非合理 deferral,建議在 retrospective Misses 中記錄。
 
 | Deferred dogfood (plan §) | Equivalent automated test | Coverage assessment | 真正 gap? |
-|---|---|---|---|
-| — | — | — | — |
+| ------------------------- | ------------------------- | ------------------- | --------- |
+| —                         | —                         | —                   | —         |
 
 ---
 

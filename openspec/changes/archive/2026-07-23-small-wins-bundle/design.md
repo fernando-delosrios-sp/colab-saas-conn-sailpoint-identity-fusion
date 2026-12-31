@@ -7,12 +7,14 @@ Current behavior when all mandatory trigram attributes are missing on a managed 
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Reduce per-call allocation in `jaroSimilarity` without changing scores
 - Track and surface full-scan fallback events on `FusionRun`
 - Provide a non-copying iteration path for fusion accounts; migrate iteration-only callers
 - Preserve existing getter contracts where spread or mutation safety requires copies
 
 **Non-Goals:**
+
 - Changing full-scan fallback semantics (still scans all identities when blocking fails)
 - Trigram index or window extraction changes (covered by separate change)
 - Removing `allFusionAccounts` or `fusionMatches` copying getters
@@ -63,6 +65,7 @@ Current behavior when all mandatory trigram attributes are missing on a managed 
 N/A — This change does not involve deployment changes. Ship as a connector patch release. Rollback is reverting the commit; no config migration.
 
 **Acceptance criteria:**
+
 - `npx tsc --noEmit`, `npm test`, and `npm run lint` pass
 - Full-scan fallback test increments `run.fullScanFallbackCount`
 - Terminal summary warns when fallback count > 0

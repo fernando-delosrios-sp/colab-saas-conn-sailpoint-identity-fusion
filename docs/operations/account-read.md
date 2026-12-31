@@ -19,7 +19,6 @@ flowchart TD
     Unique --> Out([Return fresh ISC account])
 ```
 
-
 ## Architecture diagram
 
 ![Account Read architecture diagram](../assets/images/operations/accountRead.png)
@@ -49,4 +48,3 @@ flowchart TD
     - Normalizes any pending form state for output (`fusion.normalizePendingFormStateForOutput()`).
     - Converts the rebuilt fusion account into an ISC account object via `fusion.getISCAccount(fusionAccount)`.
     - Sends the result back to ISC and emits a `log.timer().end(...)` line on success.
-

@@ -109,10 +109,7 @@ export class SchemaService {
      * - For multi-valued attributes (`multi` is true): scalar values are wrapped in an array.
      * - Values are cast to the target type (`string`, `boolean`, `int`/`long`).
      */
-    private castAttributeValue(
-        value: any,
-        schemaDef: SchemaAttribute
-    ): any {
+    private castAttributeValue(value: any, schemaDef: SchemaAttribute): any {
         if (value === null || value === undefined) return null
 
         const isMulti = schemaDef.multi === true
@@ -131,7 +128,7 @@ export class SchemaService {
             if (type === 'string') {
                 if (typeof value === 'object' && value !== null) {
                     if (Array.isArray(value)) {
-                        const isObjectArray = value.some(v => typeof v === 'object' && v !== null)
+                        const isObjectArray = value.some((v) => typeof v === 'object' && v !== null)
                         if (isObjectArray) {
                             return JSON.stringify(value)
                         } else {

@@ -26,9 +26,11 @@ Vitest's API is largely Jest-compatible, so this is a low-friction runner swap. 
 ## Capabilities
 
 ### New Capabilities
+
 - (None)
 
 ### Modified Capabilities
+
 - (None)
 
 ## Impact

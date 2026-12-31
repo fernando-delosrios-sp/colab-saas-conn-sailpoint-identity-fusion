@@ -7,6 +7,7 @@ The filter stays in that one method. Account list, read, create, update, enable,
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Omit blank strings (`""` and whitespace-only) and empty arrays from the platform attribute bag
 - Drop blank string elements from a multi-valued value, then omit the attribute when no elements remain
 - Keep mixed multi-valued values with only the non-blank elements
@@ -16,6 +17,7 @@ The filter stays in that one method. Account list, read, create, update, enable,
 - Keep the existing omission of `null` and `undefined`, including on `id` and `name`
 
 **Non-Goals:**
+
 - A configuration toggle
 - Changing `castAttributeValue` / `castScalar`
 - Mutating `FusionAccount` attribute bags or collection sync

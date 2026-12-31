@@ -7,12 +7,14 @@ For identity-based Fusion accounts (`originSource === 'Identities'`), the identi
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Make the identity name accessible as `$identity.name` for identity-based Fusion accounts.
 - Make the identity name accessible as a fallback `$name` when no mapped attribute named `name` exists.
 - Make `$account.name` resolve for identity-backed origin snapshots.
 - Keep project documentation synchronized with the implemented behavior.
 
 **Non-Goals:**
+
 - Changing how `attributeBag.identity` is stored internally.
 - Changing behavior for managed-origin Fusion accounts.
 - Altering the precedence of mapped attributes in the Velocity context.

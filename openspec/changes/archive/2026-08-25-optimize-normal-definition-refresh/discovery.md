@@ -8,12 +8,12 @@
 
 ## Language terms
 
-| Term | Status |
-|------|--------|
-| **Normal attribute definition** | promote |
+| Term                            | Status                                          |
+| ------------------------------- | ----------------------------------------------- |
+| **Normal attribute definition** | promote                                         |
 | **Refresh on each aggregation** | promote — maps to `definition.refresh === true` |
-| **Static attribute** | promote — `definition.static` |
-| **Define** | promote |
+| **Static attribute**            | promote — `definition.static`                   |
+| **Define**                      | promote                                         |
 
 ## Decisions
 

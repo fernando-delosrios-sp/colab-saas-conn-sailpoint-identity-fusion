@@ -18,18 +18,18 @@ _Avoid_: connector plugin, customizer script, database driver package.
 
 - **Context**: Identity Fusion evaluates unique attribute definitions during account generation. Populating reserved unique values (e.g., legacy IDs, reserved usernames) via regular managed account aggregation floods the V8 heap with hundreds of thousands of `Account` objects, causing memory exhaustion in cloud containers.
 - **Q1: Where should the user data live?**
-  - *Option A*: Embedded inside the core Fusion connector bundle. Rejected: requires rebuilding and redeploying the connector whenever tenant values change.
-  - *Option B*: Standard SaaS customizer linked to the Fusion source instance. **Chosen**: decouples customer data updates from connector releases using native ISC `sail conn customizers` commands.
+    - _Option A_: Embedded inside the core Fusion connector bundle. Rejected: requires rebuilding and redeploying the connector whenever tenant values change.
+    - _Option B_: Standard SaaS customizer linked to the Fusion source instance. **Chosen**: decouples customer data updates from connector releases using native ISC `sail conn customizers` commands.
 - **Q2: What is the optimal storage and query format on disk and memory?**
-  - *Option A*: Parse raw JSONL/CSV during connector startup. Rejected: parsing 100k+ lines in JS creates string allocations and startup latency.
-  - *Option B*: Bloom filters. Rejected: 0.1% false-positive rate can reject valid generated values.
-  - *Option C*: Sorted 64-bit BigInt binary hash arrays (`.bin`). **Chosen**: 100,000 values consume only 800 KB of flat Buffer memory, binary search executes in ~50 nanoseconds, zero false positives, and zero V8 string allocations.
+    - _Option A_: Parse raw JSONL/CSV during connector startup. Rejected: parsing 100k+ lines in JS creates string allocations and startup latency.
+    - _Option B_: Bloom filters. Rejected: 0.1% false-positive rate can reject valid generated values.
+    - _Option C_: Sorted 64-bit BigInt binary hash arrays (`.bin`). **Chosen**: 100,000 values consume only 800 KB of flat Buffer memory, binary search executes in ~50 nanoseconds, zero false positives, and zero V8 string allocations.
 - **Q3: How does Fusion discover the customizer files?**
-  - *Option A*: Hardcode container paths (e.g. `/var/task/customizer`). Rejected: fragile across platform updates.
-  - *Option B*: Customizer's `beforeStdAccountList` hook passes `customizerIndicesDir` in `input`. **Chosen**: native `@sailpoint/connector-sdk` execution model where customizer and connector share the process and `input` object.
+    - _Option A_: Hardcode container paths (e.g. `/var/task/customizer`). Rejected: fragile across platform updates.
+    - _Option B_: Customizer's `beforeStdAccountList` hook passes `customizerIndicesDir` in `input`. **Chosen**: native `@sailpoint/connector-sdk` execution model where customizer and connector share the process and `input` object.
 - **Q4: How should loaded values be audited?**
-  - *Option A*: Silent loading. Rejected: operators cannot verify which attributes were loaded.
-  - *Option B*: Structured log tracing. **Chosen**: emit `log.info` / `log.detail` records stating the indices directory, attribute names loaded, unique value counts, and load duration.
+    - _Option A_: Silent loading. Rejected: operators cannot verify which attributes were loaded.
+    - _Option B_: Structured log tracing. **Chosen**: emit `log.info` / `log.detail` records stating the indices directory, attribute names loaded, unique value counts, and load duration.
 
 ## Open questions
 

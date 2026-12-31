@@ -13,7 +13,7 @@ Structured logging is **not** available from the ISC connector host today; all o
 
 ## Q1: What is the primary deliverable?
 
-**Decision:** A unified **operation heartbeat** that explains *where* the run is, *how far* it has progressed, *whether it is stalled*, and *what account-level activity occurred* — using standardized text line kinds, not JSON fields.
+**Decision:** A unified **operation heartbeat** that explains _where_ the run is, _how far_ it has progressed, _whether it is stalled_, and _what account-level activity occurred_ — using standardized text line kinds, not JSON fields.
 
 ## Q2: How should memory and queue heartbeats relate?
 

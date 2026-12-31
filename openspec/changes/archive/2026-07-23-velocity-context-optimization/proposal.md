@@ -5,6 +5,7 @@ Every Velocity template evaluation in `evaluateVelocityTemplate` allocates two o
 ## What Changes
 
 **Render context construction**
+
 - From: Two-step allocation — spread into `extendedContext`, then `Object.assign(Object.create(null), extendedContext)`
 - To: Single `Object.assign(Object.create(null), context, contextHelpers)` with null prototype preserved
 - Reason: Eliminate one object allocation per template evaluation

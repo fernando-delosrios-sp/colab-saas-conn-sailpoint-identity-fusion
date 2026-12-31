@@ -58,7 +58,11 @@ function createRecordingStore(config: RecordingConfig, chainName: string, baseur
 }
 
 /** Returns one store instance per tenant+chain so api-log and counters stay consistent across operations. */
-export function getOrCreateRecordingStore(config: RecordingConfig, chainName: string, baseurl?: string): RecordingStore {
+export function getOrCreateRecordingStore(
+    config: RecordingConfig,
+    chainName: string,
+    baseurl?: string
+): RecordingStore {
     const cacheKey = recordingCacheKey(chainName, baseurl)
     const cached = storeCache.get(cacheKey)
     if (cached) return cached
@@ -115,9 +119,3 @@ export function loadRecordingApiLog(chainDir: string, baseurl?: string): ApiLogE
     const store = createRecordingStore({ mode: 'replay', store: storeType, chainName }, chainName, baseurl)
     return store.loadApiLog()
 }
-
-
-
-
-
-

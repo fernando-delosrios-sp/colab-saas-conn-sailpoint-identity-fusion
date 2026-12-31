@@ -32,11 +32,11 @@
 ## Task 3: Record registration method
 
 - [x] **Step 1:** Add `DefinitionService.registerUniqueValuesFromRecordManagedAccount(account, mappingService, run)`:
-  ```typescript
-  const fa = FusionAccount.fromManagedAccount(account)
-  mappingService.mapAttributes(fa, run, { onlyTargets: this.registrationPlan.mapTargets })
-  await this.registerUniqueAttributes(fa)
-  ```
+    ```typescript
+    const fa = FusionAccount.fromManagedAccount(account)
+    mappingService.mapAttributes(fa, run, { onlyTargets: this.registrationPlan.mapTargets })
+    await this.registerUniqueAttributes(fa)
+    ```
 - [x] **Step 2:** Add batch variant iterating accounts with `yieldToEventLoop` every N accounts
 - [x] **Step 3:** Tests for mapped value, passthrough value, missing value skip
 - [x] **Step 4:** Run `npm test -- defineService` (or new test file name)
@@ -47,10 +47,10 @@
 
 - [x] **Step 1:** Add helper `isRecordUniqueRegistrationOnly(sourceName)` using existing `isRecordMatchingEnabledForSource` inverted + SourceType.Record
 - [x] **Step 2:** Implement `processRecordUniqueRegistration()`:
-  - Collect eligible accounts from `managedAccountsById`
-  - Batch register via DefinitionService batch helper
-  - Delete each from map / claim as non-match does today
-  - Return `{ registered: number }`
+    - Collect eligible accounts from `managedAccountsById`
+    - Batch register via DefinitionService batch helper
+    - Delete each from map / claim as non-match does today
+    - Return `{ registered: number }`
 - [x] **Step 3:** In `accountListPhases.ts` `processPhase`, insert between correlated sweep and uncorrelated sweep with `log.stepStart` / `track` / `stepEnd`
 - [x] **Step 4:** Update `applyNonAuthoritativeNoMatch` or extract shared call for decision path
 - [x] **Step 5:** Update fusion + dispatcher tests — pre-pass removes accounts; `scoreFusionAccount` not called

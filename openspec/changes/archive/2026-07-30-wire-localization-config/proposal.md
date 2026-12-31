@@ -5,36 +5,42 @@ Localization settings (`enableLocalization`, `defaultLanguage`, `identityLanguag
 ## What Changes
 
 **Localization gating**
+
 - From: i18n always active; config keys unused
 - To: When `enableLocalization` is false or unset, all user communications render in English without identity attribute lookups
 - Reason: Match connector-spec toggle semantics
 - Impact: Non-breaking; default-off preserves current English-only experience for unset configs
 
 **Locale resolution**
+
 - From: Hardcoded attribute probe (`preferredLanguage`, `language`, `locale`, `userLanguage`)
 - To: Shared resolver reads configured `identityLanguageAttribute` first, then legacy fallbacks, then `defaultLanguage`, then `'en'`
 - Reason: Honor operator configuration
 - Impact: Non-breaking; fallbacks preserve existing tenants
 
 **Report localization**
+
 - From: `renderFusionReportHtml` accepts `locale` but callers never pass it
 - To: `ReportService` resolves recipient locale and passes it through report rendering and localized subjects
 - Reason: Docs promise localized reports
 - Impact: Non-breaking behavior change when localization enabled
 
 **String migration**
+
 - From: English-only subjects, decision labels, aggregation warning headers, algorithm/score helpers
 - To: Translated via `translate()` / `{{i18n}}` using existing locale dictionaries
 - Reason: Partial localization is misleading
 - Impact: Non-breaking
 
 **Dictionary parity**
+
 - From: `blended` / `blended_account` missing in nine non-English locales
 - To: All locale dictionaries contain the full English key set
 - Reason: Silent English fallback
 - Impact: Non-breaking
 
 **Tests**
+
 - From: No tests for `normalizeLanguageCode`, `translate`, or localized email/report output
 - To: Vitest coverage for resolver, config gating, and rendered Spanish output
 - Reason: Prevent regression

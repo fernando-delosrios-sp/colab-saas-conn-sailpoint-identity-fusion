@@ -24,17 +24,17 @@
 
 ## 3. Spec Scenario Test Coverage
 
-| Scenario (spec / requirement) | Test (file / name) | Covers GIVEN/WHEN/THEN? |
-|---|---|---|
-| Localization disabled → `'en'` | `localization.test.ts` / returns en when disabled | ✓ |
-| Configured identity attribute | `localization.test.ts` / uses identity attribute when enabled | ✓ |
-| Fallback to defaultLanguage | `localization.test.ts` / falls back to defaultLanguage | ✓ |
-| English ultimate fallback | `localization.test.ts` / falls back to en | ✓ |
-| Spanish review email subject | `emailService.reviewEmail.test.ts` / localizes review email | ✓ |
-| Send template-compiled localized email | `emailService.reviewEmail.test.ts` / localizes review email | ✓ |
-| Aggregation report uses recipient locale | `reportService.test.ts` / renders Spanish report HTML | ✓ |
-| Dry-run report uses recipient locale | `reportService.test.ts` + `writeAndSendDryRunReport` path uses `getDefaultEffectiveLocale` | ✓ |
-| Localization disabled for reports | `localization.test.ts` / disabled returns en (shared resolver) | ✓ |
+| Scenario (spec / requirement)            | Test (file / name)                                                                         | Covers GIVEN/WHEN/THEN? |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------- |
+| Localization disabled → `'en'`           | `localization.test.ts` / returns en when disabled                                          | ✓                       |
+| Configured identity attribute            | `localization.test.ts` / uses identity attribute when enabled                              | ✓                       |
+| Fallback to defaultLanguage              | `localization.test.ts` / falls back to defaultLanguage                                     | ✓                       |
+| English ultimate fallback                | `localization.test.ts` / falls back to en                                                  | ✓                       |
+| Spanish review email subject             | `emailService.reviewEmail.test.ts` / localizes review email                                | ✓                       |
+| Send template-compiled localized email   | `emailService.reviewEmail.test.ts` / localizes review email                                | ✓                       |
+| Aggregation report uses recipient locale | `reportService.test.ts` / renders Spanish report HTML                                      | ✓                       |
+| Dry-run report uses recipient locale     | `reportService.test.ts` + `writeAndSendDryRunReport` path uses `getDefaultEffectiveLocale` | ✓                       |
+| Localization disabled for reports        | `localization.test.ts` / disabled returns en (shared resolver)                             | ✓                       |
 
 **Coverage gaps**: none
 
@@ -42,12 +42,12 @@
 
 ## 4. Design / Specs Coherence
 
-| Design decision | Corresponding requirement / scenario | Gap? |
-|---|---|---|
-| Shared resolver in `localization.ts` | Localization configuration gating scenarios | none |
-| Disabled → English | Localization disabled scenarios | none |
-| Report primary recipient locale | Localized report rendering scenarios | none |
-| Form UI deferred | Documented in `matching.md`; non-goal in design | none |
+| Design decision                      | Corresponding requirement / scenario            | Gap? |
+| ------------------------------------ | ----------------------------------------------- | ---- |
+| Shared resolver in `localization.ts` | Localization configuration gating scenarios     | none |
+| Disabled → English                   | Localization disabled scenarios                 | none |
+| Report primary recipient locale      | Localized report rendering scenarios            | none |
+| Form UI deferred                     | Documented in `matching.md`; non-goal in design | none |
 
 **Material drift**: none
 

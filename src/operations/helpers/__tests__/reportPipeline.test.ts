@@ -87,11 +87,7 @@ describe('runReportPipeline', () => {
         expect(registry.run.isDryRunMode).toBe(true)
         expect(forEachSpy).not.toHaveBeenCalled()
         expect(registry.res.send).not.toHaveBeenCalled()
-        expect(registry.reports.generateAndSendFusionReport).toHaveBeenCalledWith(
-            false,
-            expect.anything(),
-            'fusion'
-        )
+        expect(registry.reports.generateAndSendFusionReport).toHaveBeenCalledWith(false, expect.anything(), 'fusion')
     })
 
     it('Fusion report contract: wraps DryRunApiAdapter, inhibits writes, skips Output, emails fusion kind', async () => {
@@ -135,10 +131,6 @@ describe('runReportPipeline', () => {
         expect(innerWrite).not.toHaveBeenCalled()
         expect(registry.fusion.forEachISCAccount).not.toHaveBeenCalled()
         expect(registry.res.send).not.toHaveBeenCalled()
-        expect(registry.reports.generateAndSendFusionReport).toHaveBeenCalledWith(
-            false,
-            expect.anything(),
-            'fusion'
-        )
+        expect(registry.reports.generateAndSendFusionReport).toHaveBeenCalledWith(false, expect.anything(), 'fusion')
     })
 })

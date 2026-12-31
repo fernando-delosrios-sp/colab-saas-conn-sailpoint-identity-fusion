@@ -4,11 +4,11 @@
 
 Identity Fusion's Match step uses three cooperating modules under `src/services/`:
 
-| Module | Location | Role |
-|---|---|---|
-| **FusionService** | `fusionService/` | Pipeline orchestration for managed-account processing phases |
-| **MatchOutcomeDispatcher** | `matchingService/matchOutcomeDispatcher.ts` | Two-sweep match lifecycle and outcome routing |
-| **MatchingService** | `matchingService/matchingService.ts` | Stateless scoring algorithms and trigram blocking |
+| Module                     | Location                                    | Role                                                         |
+| -------------------------- | ------------------------------------------- | ------------------------------------------------------------ |
+| **FusionService**          | `fusionService/`                            | Pipeline orchestration for managed-account processing phases |
+| **MatchOutcomeDispatcher** | `matchingService/matchOutcomeDispatcher.ts` | Two-sweep match lifecycle and outcome routing                |
+| **MatchingService**        | `matchingService/matchingService.ts`        | Stateless scoring algorithms and trigram blocking            |
 
 `ServiceRegistry` constructs `MatchOutcomeDispatcher` with real collaborators and assigns it to `fusion.matchOutcomeDispatcher`. The July 2026 service-extraction change archived with MatchService extraction incomplete; living `fusion-service` spec still describes the abandoned target.
 
@@ -17,6 +17,7 @@ This change is **spec-only** — no production code edits.
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Align living specs with the shipped three-layer architecture
 - Retire stale `ManagedAccountMatchingRunner` terminology
 - Document correlated vs uncorrelated sweep invocation accurately
@@ -24,6 +25,7 @@ This change is **spec-only** — no production code edits.
 - Close high-severity drift items from `.scratch/spec-drift-report.md`
 
 **Non-Goals:**
+
 - Moving `MatchOutcomeDispatcher` ownership onto `MatchingService`
 - Refactoring FusionService pipeline phases
 - Changing match algorithms, sweep behavior, or ISC wire contracts
@@ -38,6 +40,7 @@ This change is **spec-only** — no production code edits.
 **Rationale:** Code matches `match-outcome-dispatch/spec.md`. Behavioral parity is already proven by existing test suite. Spec alignment has zero deployment risk.
 
 **Alternatives rejected:**
+
 - Move dispatcher into MatchingService — new API surface, no user benefit
 - Full MatchService extraction — reverses deliberate MatchOutcomeDispatcher extraction
 
@@ -67,11 +70,11 @@ This change is **spec-only** — no production code edits.
 
 ## Risks / Trade-offs
 
-| Risk | Mitigation |
-|---|---|
-| Spec readers expect code refactor | Proposal and design state explicitly: spec-only |
-| Residual references to ManagedAccountMatchingRunner in archived changes | Out of scope; living specs + UL only |
-| match-outcome-dispatch "once per sweep" misread | Delta clarifies correlated = per-account, uncorrelated = one batch |
+| Risk                                                                    | Mitigation                                                         |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Spec readers expect code refactor                                       | Proposal and design state explicitly: spec-only                    |
+| Residual references to ManagedAccountMatchingRunner in archived changes | Out of scope; living specs + UL only                               |
+| match-outcome-dispatch "once per sweep" misread                         | Delta clarifies correlated = per-account, uncorrelated = one batch |
 
 ## Migration Plan
 

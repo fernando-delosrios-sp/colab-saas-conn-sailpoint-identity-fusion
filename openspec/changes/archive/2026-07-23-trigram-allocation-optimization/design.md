@@ -19,12 +19,14 @@ Character concatenation coerces each char to a string before joining, creating m
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Replace concatenation with `substring(i, i + 3)` in `extractTrigrams` and `queryAttributeIndex`
 - Preserve identical trigram sets for all normalized inputs
 - Preserve identical candidate sets from `queryAttributeIndex`
 - Pass all existing `trigramIndex.test.ts` cases without modification
 
 **Non-Goals:**
+
 - Changing `normalizeLIG3` or scoring helpers
 - Refactoring index structure (`TrigramIndex`, bucket sets)
 - Shared trigram-loop abstraction

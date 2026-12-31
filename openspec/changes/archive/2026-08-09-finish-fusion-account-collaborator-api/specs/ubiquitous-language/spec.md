@@ -48,7 +48,7 @@ The connector SHALL distinguish between the authoritative identity alias, the hu
 
 - **WHEN** code needs the value used for the Fusion display attribute override or for identity lookup
 - **THEN** it SHALL use the **identity alias**, defined as the top-level `displayName` field of the `IdentityDocument` as reported by the SailPoint SDK
-  - **AND** it SHALL NOT use `IdentityDocument.name` for that purpose
+    - **AND** it SHALL NOT use `IdentityDocument.name` for that purpose
 
 #### Scenario: Fusion account name definition omits deleted State
 

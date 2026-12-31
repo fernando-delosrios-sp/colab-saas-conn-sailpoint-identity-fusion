@@ -12,11 +12,11 @@
 
 ### Summary
 
-| Dimension    | Status                          |
-|--------------|---------------------------------|
-| Completeness | 8/8 tasks, 1/1 requirements     |
+| Dimension    | Status                                     |
+| ------------ | ------------------------------------------ |
+| Completeness | 8/8 tasks, 1/1 requirements                |
 | Correctness  | 1/1 reqs implemented, 4/4 scenarios tested |
-| Coherence    | Design followed                 |
+| Coherence    | Design followed                            |
 
 ---
 
@@ -43,19 +43,19 @@
 
 ## 3. Delta Spec Sync State
 
-| Capability | Sync State | Notes |
-|---|---|---|
+| Capability         | Sync State     | Notes                                                                                                   |
+| ------------------ | -------------- | ------------------------------------------------------------------------------------------------------- |
 | `matching-service` | ✗ To be synced | ADDED requirement not yet in `openspec/specs/matching-service/spec.md` — expected until `/opsx:archive` |
 
 ---
 
 ## 4. Design / Specs Coherence Spot Check
 
-| Spot Check Item | design description | specs correspondence | Gap |
-|---|---|---|---|
-| `substring` over concat (D1) | Replace char concat with `substring(i, i + 3)` | ADDED requirement mandates padded substring windows | None |
-| Inline loop (D2) | No shared helper abstraction | Implementation keeps loops inline in both functions | None |
-| Behavioral invariants (D3) | Identical trigram/candidate results | Scenarios for padded windows, short/empty values, query dedup, empty set | None |
+| Spot Check Item              | design description                             | specs correspondence                                                     | Gap  |
+| ---------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------ | ---- |
+| `substring` over concat (D1) | Replace char concat with `substring(i, i + 3)` | ADDED requirement mandates padded substring windows                      | None |
+| Inline loop (D2)             | No shared helper abstraction                   | Implementation keeps loops inline in both functions                      | None |
+| Behavioral invariants (D3)   | Identical trigram/candidate results            | Scenarios for padded windows, short/empty values, query dedup, empty set | None |
 
 **Drift warnings**: None
 
@@ -76,18 +76,18 @@ const trigram = padded.substring(i, i + 3)
 
 **Requirement mapping**:
 
-| Requirement | Implementation | Tests |
-|---|---|---|
+| Requirement                                             | Implementation                                   | Tests                            |
+| ------------------------------------------------------- | ------------------------------------------------ | -------------------------------- |
 | Trigram window extraction uses padded substring windows | `trigramIndex.ts:17-21`, `trigramIndex.ts:60-63` | `trigramIndex.test.ts` (8 tests) |
 
 **Scenario coverage**:
 
-| Scenario | Covered? | Evidence |
-|---|---|---|
-| extractTrigrams produces standard padded windows | ✓ | `trigramIndex.test.ts:6-9` (`'foo'` → `['  f', ' fo', 'foo', 'oo ']`) |
-| extractTrigrams handles short and empty values | ✓ | `trigramIndex.test.ts:11-18` |
-| queryAttributeIndex returns identical candidates | ✓ | `trigramIndex.test.ts:48-57`, `69-77` (dedup) |
-| queryAttributeIndex returns empty set on no match | ✓ | `trigramIndex.test.ts:59-66` |
+| Scenario                                          | Covered? | Evidence                                                              |
+| ------------------------------------------------- | -------- | --------------------------------------------------------------------- |
+| extractTrigrams produces standard padded windows  | ✓        | `trigramIndex.test.ts:6-9` (`'foo'` → `['  f', ' fo', 'foo', 'oo ']`) |
+| extractTrigrams handles short and empty values    | ✓        | `trigramIndex.test.ts:11-18`                                          |
+| queryAttributeIndex returns identical candidates  | ✓        | `trigramIndex.test.ts:48-57`, `69-77` (dedup)                         |
+| queryAttributeIndex returns empty set on no match | ✓        | `trigramIndex.test.ts:59-66`                                          |
 
 **Verification runs** (apply session):
 
@@ -121,13 +121,13 @@ None.
 ### WARNING
 
 1. **Uncommitted implementation** — `trigramIndex.ts` and `openspec/changes/trigram-allocation-optimization/` are not committed.  
-   *Recommendation:* Commit before archive/PR.
+   _Recommendation:_ Commit before archive/PR.
 
 2. **Delta spec not synced** — ADDED requirement pending archive merge into `openspec/specs/matching-service/spec.md`.  
-   *Recommendation:* Run `/opsx:archive` after commit.
+   _Recommendation:_ Run `/opsx:archive` after commit.
 
 3. **Pre-existing `tsc` failures** — `formProcessor.ts` type errors unrelated to this change; task 2.1 marked complete with known baseline failure.  
-   *Recommendation:* Track separately; does not block this change.
+   _Recommendation:_ Track separately; does not block this change.
 
 ### SUGGESTION
 

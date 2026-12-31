@@ -18,9 +18,9 @@ Summary: 37 total items, 37 passed, 0 failed.
 - Specs: 36 passed
 ```
 
-| Item | Type | Issues |
-|---|---|---|
-| All 37 items | change/spec | None |
+| Item         | Type        | Issues |
+| ------------ | ----------- | ------ |
+| All 37 items | change/spec | None   |
 
 ---
 
@@ -34,22 +34,22 @@ Summary: 37 total items, 37 passed, 0 failed.
 
 ## 3. Delta Spec Sync State
 
-| Capability | Sync State | Notes |
-|---|---|---|
-| `email-service` | ✓ Synced | New capability spec created |
-| `workflow-service` | ✓ Synced | Updated workflow service spec |
-| `report-service` | ✓ Synced | Updated report service spec |
-| `messaging-service` | ✓ Synced | Legacy spec marked as deprecated/removed |
+| Capability          | Sync State | Notes                                    |
+| ------------------- | ---------- | ---------------------------------------- |
+| `email-service`     | ✓ Synced   | New capability spec created              |
+| `workflow-service`  | ✓ Synced   | Updated workflow service spec            |
+| `report-service`    | ✓ Synced   | Updated report service spec              |
+| `messaging-service` | ✓ Synced   | Legacy spec marked as deprecated/removed |
 
 ---
 
 ## 4. Design / Specs Coherence Spot Check
 
-| Spot Check Item | design description | specs correspondence | Gap |
-|---|---|---|---|
-| `EmailService` separation | Decouple compilation and sending into `EmailService` | `email-service/spec.md` defines pure compilation and sending | None |
-| `WorkflowService` prefetch | Prefetch senders in `WorkflowService` | `workflow-service/spec.md` defines prefetching and execution | None |
-| `ReportService` collaboration | Inject `EmailService` directly into `ReportService` | `report-service/spec.md` specifies `EmailService` dependency | None |
+| Spot Check Item               | design description                                   | specs correspondence                                         | Gap  |
+| ----------------------------- | ---------------------------------------------------- | ------------------------------------------------------------ | ---- |
+| `EmailService` separation     | Decouple compilation and sending into `EmailService` | `email-service/spec.md` defines pure compilation and sending | None |
+| `WorkflowService` prefetch    | Prefetch senders in `WorkflowService`                | `workflow-service/spec.md` defines prefetching and execution | None |
+| `ReportService` collaboration | Inject `EmailService` directly into `ReportService`  | `report-service/spec.md` specifies `EmailService` dependency | None |
 
 **Drift warnings**: None.
 

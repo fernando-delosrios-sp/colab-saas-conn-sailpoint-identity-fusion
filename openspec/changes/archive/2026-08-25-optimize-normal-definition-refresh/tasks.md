@@ -1,10 +1,10 @@
 ## 1. Characterization tests — refresh flag matrix (red first)
 
 - [x] 1.1 In `src/services/definitionService/__tests__/defineService.test.ts`, add describe `refresh flag semantics`:
-  - (a) `refresh: false`, existing value, `needsRefresh: false` → spy `evaluateAttributeTemplate` not called
-  - (b) `refresh: true`, existing value, `needsRefresh: false` → called
-  - (c) `refresh: false`, existing value, `needsRefresh: true` → called
-  - (d) `forceAttributeRefresh: true` with refresh false → called
+    - (a) `refresh: false`, existing value, `needsRefresh: false` → spy `evaluateAttributeTemplate` not called
+    - (b) `refresh: true`, existing value, `needsRefresh: false` → called
+    - (c) `refresh: false`, existing value, `needsRefresh: true` → called
+    - (d) `forceAttributeRefresh: true` with refresh false → called
 - [x] 1.2 Add test: all definitions `refresh: false`, account `needsRefresh: false` → `refreshNormalAttributes` returns immediately (no loop)
 - [x] 1.3 Run tests — expect RED.
 

@@ -19,7 +19,9 @@ export const runtimeDefaults = {
     fusionManualReviewScore: connectorSpecInitialValues.fusionManualReviewScore,
 } as const
 
-export function readSettings(raw: Record<string, unknown>): MatchingSettingsSection & { fusionScoreMap: Map<string, number> } {
+export function readSettings(
+    raw: Record<string, unknown>
+): MatchingSettingsSection & { fusionScoreMap: Map<string, number> } {
     const migrateLegacyExactMatchThreshold =
         !('fusionEnableAutoMerge' in raw) &&
         !('fusionEnableAutoAssignment' in raw) &&
@@ -34,7 +36,8 @@ export function readSettings(raw: Record<string, unknown>): MatchingSettingsSect
     const fusionEnableAutoMerge = extractBoolean(raw, 'fusionEnableAutoMerge') ?? runtimeDefaults.fusionEnableAutoMerge
     const fusionEnableManualReview =
         extractBoolean(raw, 'fusionEnableManualReview') ?? runtimeDefaults.fusionEnableManualReview
-    const fusionManualReviewScore = (raw.fusionManualReviewScore as number | undefined) ?? runtimeDefaults.fusionManualReviewScore
+    const fusionManualReviewScore =
+        (raw.fusionManualReviewScore as number | undefined) ?? runtimeDefaults.fusionManualReviewScore
     const fusionAutoMergeScore =
         (raw.fusionAutoMergeScore as number | undefined) ?? (migrateLegacyExactMatchThreshold ? 100 : undefined)
 

@@ -19,19 +19,20 @@
 
 ## Rename Rules (apply everywhere)
 
-| Before | After |
-|--------|-------|
-| `private _foo` (no accessor) | `private foo` |
-| `private _name` backing `get name()` | `private nameValue` |
-| `private _processX()` | `private processX()` |
-| Public `_needsRefresh` + getter | `private needsRefreshValue` + getter |
-| Unused `_log` param | unchanged |
+| Before                               | After                                |
+| ------------------------------------ | ------------------------------------ |
+| `private _foo` (no accessor)         | `private foo`                        |
+| `private _name` backing `get name()` | `private nameValue`                  |
+| `private _processX()`                | `private processX()`                 |
+| Public `_needsRefresh` + getter      | `private needsRefreshValue` + getter |
+| Unused `_log` param                  | unchanged                            |
 
 ---
 
 ### Task 1: Documentation and ESLint enforcement
 
 **Files:**
+
 - Modify: `AGENTS.md` (TypeScript conventions section ~L110)
 - Modify: `eslint.config.mjs`
 
@@ -65,6 +66,7 @@
 ### Task 2: fusionAccount.ts
 
 **Files:**
+
 - Modify: `src/model/fusionAccount.ts`
 
 **Rename map (accessor backing → Value):** `_key`→`keyValue`, `_managedKey`→`managedKeyValue`, `_iscAccountId`→`iscAccountIdValue`, `_email`→`emailValue`, `_name`→`nameValue`, `_sourceName`→`sourceNameValue`, `_type`→`typeValue`, `_modified`→`modifiedValue`, `_identityInfo`→`identityInfoValue`, `_attributeBag`→`attributeBagValue`, `_sourceAttributeMapCache`→`sourceAttributeMapCacheValue`, `_config`→`configValue`
@@ -78,6 +80,7 @@
 ### Task 3: fusionCollections.ts
 
 **Files:**
+
 - Modify: `src/model/fusionCollections.ts`
 
 - [ ] **Step 1:** For each `private _foo` with public `get foo()` / `set foo()`, rename to `fooValue`
@@ -89,6 +92,7 @@
 ### Task 4: fusionRun.ts
 
 **Files:**
+
 - Modify: `src/model/fusionRun.ts`
 
 - [ ] **Step 1:** Rename accessor backing fields to `*Value` (e.g. `_fusionAccountMap` if backed by getter, else drop `_`)
@@ -100,6 +104,7 @@
 ### Task 5: fusionLayers.ts + fusionCorrelation.ts
 
 **Files:**
+
 - Modify: `src/model/fusionLayers.ts`
 - Modify: `src/model/fusionCorrelation.ts`
 
@@ -112,6 +117,7 @@
 ### Task 6: Services sweep
 
 **Files:**
+
 - Modify: `src/services/sourceService/sourceService.ts`
 - Modify: `src/services/schemaService/schemaService.ts`
 - Modify: `src/services/matchingService/matchingService.ts` (`_scoringOptions` → `scoringOptions`)
@@ -129,6 +135,7 @@
 ### Task 7: Test updates
 
 **Files:**
+
 - Modify: `src/services/sourceService/__tests__/sourceService.test.ts` (~13 refs)
 - Modify: `src/model/__tests__/fusionRun.test.ts`
 - Modify: any other `*test*.ts` with `(obj as any)._`

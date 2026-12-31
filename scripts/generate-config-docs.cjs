@@ -98,11 +98,7 @@ function renderGuideCallout(guide, label = 'Configuration guide') {
     if (!guide) {
         return []
     }
-    return [
-        `!!! tip "${label}"`,
-        `    **[${guide.title}](${guide.path})** — ${guide.blurb}`,
-        '',
-    ]
+    return [`!!! tip "${label}"`, `    **[${guide.title}](${guide.path})** — ${guide.blurb}`, '']
 }
 
 function renderPageGuideBlock(menuLabel) {
@@ -135,7 +131,8 @@ const FIELD_EXPLANATIONS = {
     connection: {
         baseurl:
             'The tenant API base URL used for every ISC call. Must match your tenant region (for example `https://tenant.api.identitynow.com` or the EU equivalent).',
-        clientId: 'The Client ID portion of your PAT. Pair with the secret below; both are required for authentication.',
+        clientId:
+            'The Client ID portion of your PAT. Pair with the secret below; both are required for authentication.',
         clientSecret:
             'The Client Secret portion of your PAT. Stored as a secret in ISC source configuration. See [ISC PAT scopes](../reference/pat-scopes.md) for required API permissions.',
     },
@@ -163,15 +160,13 @@ const FIELD_EXPLANATIONS = {
         newAttribute: 'Target attribute name on the Fusion account schema.',
         existingAttributes:
             "Names to pull values from, tried in list order for the merge strategy. Explicit maps run in list order, so a later map can name an earlier map's new attribute. A prior mapped value for that name wins over a live snapshot of the same name. A selective map does not use earlier maps that were not requested.",
-        source:
-            'When the per-attribute merge is **Source name**, the source whose first account supplies the value. `$originSource` is a source-level token: it resolves to the prioritized (`mainAccount`) source name, then the first account on that source. It is not **Origin account** merge, which pins the exact origin snapshot.',
+        source: 'When the per-attribute merge is **Source name**, the source whose first account supplies the value. `$originSource` is a source-level token: it resolves to the prioritized (`mainAccount`) source name, then the first account on that source. It is not **Origin account** merge, which pins the exact origin snapshot.',
     },
     definition: {
         name: 'Attribute name written to the Fusion account after the Velocity template and post-processing transforms run.',
         expression:
             'Apache Velocity template that computes the attribute value. See [Velocity context reference](../reference/velocity-context.md) for helpers and context variables.',
-        static:
-            'When enabled, the attribute is evaluated only when it has no existing value. Overrides refresh behavior for immutable attributes.',
+        static: 'When enabled, the attribute is evaluated only when it has no existing value. Overrides refresh behavior for immutable attributes.',
         refresh:
             'When enabled, recalculates the attribute on every aggregation. When disabled, recalculates only when underlying source data changes.',
         case: 'Applies letter-case transformation after the Velocity template renders.',
@@ -207,7 +202,8 @@ const SELECT_OPTION_HINTS = {
     firstFound: 'Use the first non-null value in configured source order.',
     list: 'Collect all distinct non-null values into an array.',
     concatenate: 'Join distinct values in brackets with spaces (for example `[Engineering] [IT]`).',
-    authoritative: 'Full Map, Define, and Match pipeline; non-matched rows can create identities when Fusion is authoritative.',
+    authoritative:
+        'Full Map, Define, and Match pipeline; non-matched rows can create identities when Fusion is authoritative.',
     record: 'Map and Define run; unique values register without emitting Fusion accounts for non-matched rows.',
     orphan: 'Supplemental Match-only source; non-matched rows are dropped (optionally disabled on the managed source).',
     none: 'Do not trigger managed source aggregation automatically.',
@@ -325,8 +321,7 @@ function fieldExplanation(pageSlug, item) {
 const SECTION_INTRO_OVERRIDES = {
     'Connection Settings':
         '**Configure how this connector connects to Identity Security Cloud.**\n\nUse **Identity Security Cloud API URL** to specify the base URL of your ISC tenant (for example, `https://tenant.api.identitynow.com`).\n\nProvide the **Personal Access Token ID** and **Personal Access Token Secret** for an account that has the required API permissions (Sources, Identities, Accounts, Workflows/Forms). These values authenticate all connector operations.\n\nSee also: [Tune API performance](../use-guides/operation/tune-api-performance.md) · [ISC PAT scopes](../reference/pat-scopes.md).',
-    Scope:
-        '**Define which identities are in scope.**\n\nLimit processing using an **Identity Scope Query** (standard ISC search syntax). Toggle **Include identities in the scope** to establish a baseline population for Match alongside managed source accounts.\n\nSee also: [Configuring sources and scope](../use-guides/configuration/configuring-sources-and-scope.md).',
+    Scope: '**Define which identities are in scope.**\n\nLimit processing using an **Identity Scope Query** (standard ISC search syntax). Toggle **Include identities in the scope** to establish a baseline population for Match alongside managed source accounts.\n\nSee also: [Configuring sources and scope](../use-guides/configuration/configuring-sources-and-scope.md).',
     Sources:
         '**Select and configure authoritative account sources.**\n\n**Source type and behavior:** Define role (Authoritative, Records, Orphan) and handling for non-matched non-identity accounts (disable, defer).\n\n**Aggregation and correlation:** Control timing (delays, retries), optimized aggregation, and correlation strategy (in-process or reverse).\n\n**Filtering and limits:** Process subsets via API/JMESPath filters and set batch capacities.\n\nSee also: [Configuring sources and scope](../use-guides/configuration/configuring-sources-and-scope.md) · [Source types](../use-guides/configuration/source-types.md).',
     'Processing Control':
@@ -535,10 +530,14 @@ function renderIndex(menus) {
     lines.push('## Related references')
     lines.push('')
     lines.push('- [ISC PAT scopes](../reference/pat-scopes.md) — required API permissions for the connector PAT')
-    lines.push('- [Config to account-list phases](../reference/config-to-phases.md) — map settings to aggregation log phases')
+    lines.push(
+        '- [Config to account-list phases](../reference/config-to-phases.md) — map settings to aggregation log phases'
+    )
     lines.push('- [Velocity context](../reference/velocity-context.md) — helpers available in Define expressions')
     lines.push('- [Standard account schema](../reference/standard-account-schema.md) — Fusion account attribute schema')
-    lines.push('- [Entitlement list](../operations/entitlement-list.md) — status and action entitlements exposed by the connector')
+    lines.push(
+        '- [Entitlement list](../operations/entitlement-list.md) — status and action entitlements exposed by the connector'
+    )
     lines.push('')
     return `${lines.join('\n')}\n`
 }
@@ -561,9 +560,3 @@ function main() {
 }
 
 main()
-
-
-
-
-
-

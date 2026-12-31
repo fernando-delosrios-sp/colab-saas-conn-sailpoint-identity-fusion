@@ -116,5 +116,3 @@ export class NdjsonRecordingStore implements RecordingStore {
         this.dirReady = true
     }
 }
-
-

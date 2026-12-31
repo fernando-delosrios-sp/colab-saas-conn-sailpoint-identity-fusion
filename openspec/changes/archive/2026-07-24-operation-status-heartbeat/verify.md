@@ -10,11 +10,11 @@
 
 ## Summary Scorecard
 
-| Dimension    | Status |
-|--------------|--------|
+| Dimension    | Status                                                                           |
+| ------------ | -------------------------------------------------------------------------------- |
 | Completeness | 21/21 tasks ✓; 11 delta requirements assessed — all have implementation evidence |
-| Correctness  | 11/11 requirements covered; key scenarios have unit tests |
-| Coherence    | Design decisions D1–D7 followed; doc/CHANGELOG fixes applied 2026-07-24 |
+| Correctness  | 11/11 requirements covered; key scenarios have unit tests                        |
+| Coherence    | Design decisions D1–D7 followed; doc/CHANGELOG fixes applied 2026-07-24          |
 
 ---
 
@@ -30,9 +30,9 @@ operation-status-heartbeat change: valid.
 INFO-only notes on long requirement text in account-list-operation, form-service, matching-service (pre-existing).
 ```
 
-| Item | Type | Issues |
-|---|---|---|
-| — | — | None blocking |
+| Item | Type | Issues        |
+| ---- | ---- | ------------- |
+| —    | —    | None blocking |
 
 ---
 
@@ -43,8 +43,8 @@ INFO-only notes on long requirement text in account-list-operation, form-service
 **Uncompleted tasks** (if any):
 
 | Task | Reason for not completing | Blocks archive? |
-|---|---|---|
-| — | — | — |
+| ---- | ------------------------- | --------------- |
+| —    | —                         | —               |
 
 ---
 
@@ -52,12 +52,12 @@ INFO-only notes on long requirement text in account-list-operation, form-service
 
 For each capability directory under `openspec/changes/operation-status-heartbeat/specs/`, compare with `openspec/specs/<capability>/spec.md`:
 
-| Capability | Sync State | Notes |
-|---|---|---|
-| `log-service` | ✗ Needs sync | Delta adds STATUS/EVENT_SUMMARY/STALL/PHASE/STEP requirements + modifies structured-log requirement; main spec has none of these terms |
-| `account-list-operation` | ✗ Needs sync | Delta adds heartbeat, boundary, and aggregation requirements; main spec unchanged |
-| `client-service` | ✗ Needs sync | Delta adds heartbeat-consumption requirement; main spec still allows standalone queue logging pattern |
-| `ubiquitous-language` | ✗ Needs sync | Delta adds Operation heartbeat / STATUS line / EVENT_SUMMARY line glossary entries; main spec lacks them |
+| Capability               | Sync State   | Notes                                                                                                                                  |
+| ------------------------ | ------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `log-service`            | ✗ Needs sync | Delta adds STATUS/EVENT_SUMMARY/STALL/PHASE/STEP requirements + modifies structured-log requirement; main spec has none of these terms |
+| `account-list-operation` | ✗ Needs sync | Delta adds heartbeat, boundary, and aggregation requirements; main spec unchanged                                                      |
+| `client-service`         | ✗ Needs sync | Delta adds heartbeat-consumption requirement; main spec still allows standalone queue logging pattern                                  |
+| `ubiquitous-language`    | ✗ Needs sync | Delta adds Operation heartbeat / STATUS line / EVENT_SUMMARY line glossary entries; main spec lacks them                               |
 
 **Expected next step:** run `/opsx:archive` (or `/opsx:sync`) to merge deltas into `openspec/specs/`.
 
@@ -65,14 +65,14 @@ For each capability directory under `openspec/changes/operation-status-heartbeat
 
 ## 4. Design / Specs Coherence Spot Check
 
-| Spot Check Item | design description | specs correspondence | Gap |
-|---|---|---|---|
-| D1 Single heartbeat owner | `OperationHeartbeat` started/stopped from `accountList` | log-service + account-list-operation specs | None — `accountList.ts` start/stop in try/finally |
-| D4 Event aggregation | `recordEvent` + EVENT_SUMMARY flush | log-service + account-list-operation specs | None — wired in recorder, dispatcher, fusion, identity |
-| D5 Stall detection | 2 consecutive zero processed deltas | log-service spec scenario | None — `operationHeartbeat.test.ts` |
-| D6 Remove redundant progress INFO | `setProgress` only | account-list-operation spec | None — progress via context, STATUS shows progress |
-| D7 Interval alignment | 30s STATUS, silent 60s keep-alive | client-service + log-service specs | None — `statsLoggingIntervalMs`; memory log removed |
-| Operator docs | CHANGELOG + advanced-connection-settings.md | tasks.md 6.2 | None — docs updated 2026-07-24 |
+| Spot Check Item                   | design description                                      | specs correspondence                       | Gap                                                    |
+| --------------------------------- | ------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------ |
+| D1 Single heartbeat owner         | `OperationHeartbeat` started/stopped from `accountList` | log-service + account-list-operation specs | None — `accountList.ts` start/stop in try/finally      |
+| D4 Event aggregation              | `recordEvent` + EVENT_SUMMARY flush                     | log-service + account-list-operation specs | None — wired in recorder, dispatcher, fusion, identity |
+| D5 Stall detection                | 2 consecutive zero processed deltas                     | log-service spec scenario                  | None — `operationHeartbeat.test.ts`                    |
+| D6 Remove redundant progress INFO | `setProgress` only                                      | account-list-operation spec                | None — progress via context, STATUS shows progress     |
+| D7 Interval alignment             | 30s STATUS, silent 60s keep-alive                       | client-service + log-service specs         | None — `statsLoggingIntervalMs`; memory log removed    |
+| Operator docs                     | CHANGELOG + advanced-connection-settings.md             | tasks.md 6.2                               | None — docs updated 2026-07-24                         |
 
 **Drift warnings** (non-blocking):
 
@@ -91,9 +91,9 @@ For each capability directory under `openspec/changes/operation-status-heartbeat
 
 **Automated verification run during verify:**
 
-| Command | Result |
-|---|---|
-| `npm test` | 1017 passed, 2 skipped ✓ |
+| Command        | Result                                                                                                                                  |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm test`     | 1017 passed, 2 skipped ✓                                                                                                                |
 | `npm run lint` | ESLint pass; knip fails on pre-existing unused exports (`registerHandlebarsHelpers`, `RecordingConfig`) — not introduced by this change |
 
 ---
@@ -107,9 +107,9 @@ ls docs/superpowers/specs/*.md
 
 - [x] Pre-existing file from prior change cycle (2026-07-22); not produced by this change
 
-| File | Is content captured in change? | Recommended Action |
-|---|---|---|
-| `docs/superpowers/specs/2026-07-22-hydrate-correlated-identity-aliases-design.md` | N/A (different change) | Optional cleanup when archiving that change |
+| File                                                                              | Is content captured in change? | Recommended Action                          |
+| --------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------- |
+| `docs/superpowers/specs/2026-07-22-hydrate-correlated-identity-aliases-design.md` | N/A (different change)         | Optional cleanup when archiving that change |
 
 ---
 
@@ -121,18 +121,18 @@ ls docs/superpowers/specs/*.md
 
 ## Requirement → Implementation Mapping (Correctness)
 
-| Requirement | Evidence |
-|---|---|
-| Operation heartbeat STATUS lines | `operationHeartbeat.ts` (`formatStatusLine`), `logService.ts` (`startOperationHeartbeat`) |
-| EVENT_SUMMARY aggregation | `operationRunContext.ts` (`recordEvent`), `operationHeartbeat.ts` (`formatEventSummaries`) |
-| WARN STALL on flat processed | `operationHeartbeat.ts` (`formatStallWarning`, delta tracking) |
-| PHASE/STEP/EPILOGUE prefixes | `logService.ts`, `accountList.ts`, `accountListPhases.ts` |
-| OperationRunContext on registry | `serviceRegistry.ts`, `operationRunContext.ts` |
-| accountList heartbeat lifecycle | `accountList.ts:38,102` try/finally |
-| No standalone Queue Stats | `clientService.ts` — `startStatsLogging` removed; `accountList.test.ts:385` |
-| No Memory usage log line | `operationHandler.ts` — keepAlive only; `operationHandler.test.ts:185` |
-| Match/correlation aggregation | `managedAccountAnalysisRecorder.ts`, `matchOutcomeDispatcher.ts`, `fusionService.ts`, `identityService.ts` |
-| Unit test coverage | `operationHeartbeat.test.ts`, `operationRunContext.test.ts`, `accountList.test.ts`, dispatcher/recorder/fusion tests |
+| Requirement                      | Evidence                                                                                                             |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Operation heartbeat STATUS lines | `operationHeartbeat.ts` (`formatStatusLine`), `logService.ts` (`startOperationHeartbeat`)                            |
+| EVENT_SUMMARY aggregation        | `operationRunContext.ts` (`recordEvent`), `operationHeartbeat.ts` (`formatEventSummaries`)                           |
+| WARN STALL on flat processed     | `operationHeartbeat.ts` (`formatStallWarning`, delta tracking)                                                       |
+| PHASE/STEP/EPILOGUE prefixes     | `logService.ts`, `accountList.ts`, `accountListPhases.ts`                                                            |
+| OperationRunContext on registry  | `serviceRegistry.ts`, `operationRunContext.ts`                                                                       |
+| accountList heartbeat lifecycle  | `accountList.ts:38,102` try/finally                                                                                  |
+| No standalone Queue Stats        | `clientService.ts` — `startStatsLogging` removed; `accountList.test.ts:385`                                          |
+| No Memory usage log line         | `operationHandler.ts` — keepAlive only; `operationHandler.test.ts:185`                                               |
+| Match/correlation aggregation    | `managedAccountAnalysisRecorder.ts`, `matchOutcomeDispatcher.ts`, `fusionService.ts`, `identityService.ts`           |
+| Unit test coverage               | `operationHeartbeat.test.ts`, `operationRunContext.test.ts`, `accountList.test.ts`, dispatcher/recorder/fusion tests |
 
 ---
 
@@ -141,15 +141,15 @@ ls docs/superpowers/specs/*.md
 ### CRITICAL (Must fix before archive)
 
 1. **Uncommitted implementation** — all heartbeat source, tests, and change artifacts are unstaged/untracked.
-   - **Recommendation:** Stage and commit the change (or create a focused PR branch) before `/opsx:archive`.
+    - **Recommendation:** Stage and commit the change (or create a focused PR branch) before `/opsx:archive`.
 
 ### WARNING (Should fix)
 
 1. **Delta specs not synced** — four capabilities still differ from `openspec/specs/`.
-   - **Recommendation:** Run `/opsx:archive` to sync; do not archive without sync.
+    - **Recommendation:** Run `/opsx:archive` to sync; do not archive without sync.
 
 2. **Task 7.2 lint** — `npm run lint` exits 1 due to pre-existing knip findings (unrelated exports). ESLint passes; new code introduces no additional knip violations.
-   - **Recommendation:** Accept as pre-existing debt or fix knip ignores separately; do not block this change on unrelated exports.
+    - **Recommendation:** Accept as pre-existing debt or fix knip ignores separately; do not block this change on unrelated exports.
 
 ### Resolved (2026-07-24)
 

@@ -20,10 +20,12 @@
 ### Task 1: Create CandidateRegistry
 
 **Files:**
+
 - Create: `src/services/fusionService/candidateRegistry.ts`
 - Test: `src/services/fusionService/__tests__/candidateRegistry.test.ts`
 
 **Interfaces:**
+
 - Produces: `CandidateRegistry` class, `CandidateRegistryDeps` interface
 
 - [ ] **Step 1: Write the test file**
@@ -50,7 +52,11 @@ describe('CandidateRegistry', () => {
         const sources = new Map()
         sources.set('Source A', { sourceType: SourceType.Authoritative, config: { deferredMatching: true } })
         const registry = makeRegistry({ sourcesByName: sources })
-        const account = { managedKey: 'src-a::nat-1', sourceName: 'Source A', sourceType: SourceType.Authoritative } as any
+        const account = {
+            managedKey: 'src-a::nat-1',
+            sourceName: 'Source A',
+            sourceType: SourceType.Authoritative,
+        } as any
         registry.register(account)
         const candidates = registry.queryForSource('Source A')
         expect([...candidates]).toHaveLength(1)
@@ -70,7 +76,11 @@ describe('CandidateRegistry', () => {
         const sources = new Map()
         sources.set('Source C', { sourceType: SourceType.Authoritative, config: { deferredMatching: false } })
         const registry = makeRegistry({ sourcesByName: sources })
-        const account = { managedKey: 'src-c::nat-1', sourceName: 'Source C', sourceType: SourceType.Authoritative } as any
+        const account = {
+            managedKey: 'src-c::nat-1',
+            sourceName: 'Source C',
+            sourceType: SourceType.Authoritative,
+        } as any
         registry.register(account)
         expect([...registry.queryForSource('Source C')]).toHaveLength(0)
     })
@@ -204,10 +214,12 @@ git commit -m "feat: extract CandidateRegistry for per-source deferred candidate
 ### Task 2: Create ManagedAccountPassRunner
 
 **Files:**
+
 - Create: `src/services/fusionService/managedAccountPassRunner.ts`
 - Test: `src/services/fusionService/__tests__/managedAccountPassRunner.test.ts`
 
 **Interfaces:**
+
 - Consumes: `CandidateRegistry` (from Task 1), `ManagedAccountAnalyzer` (existing), `ManagedAccountAnalysisContext` (existing)
 - Produces: `ManagedAccountPassResult` type, `ManagedAccountPassRunnerState` interface, `ManagedAccountPassRunner` class
 
@@ -217,7 +229,11 @@ Create `src/services/fusionService/__tests__/managedAccountPassRunner.test.ts`:
 
 ```typescript
 import { describe, it, expect, vi } from 'vitest'
-import { ManagedAccountPassRunner, ManagedAccountPassRunnerState, ManagedAccountPassResult } from '../managedAccountPassRunner'
+import {
+    ManagedAccountPassRunner,
+    ManagedAccountPassRunnerState,
+    ManagedAccountPassResult,
+} from '../managedAccountPassRunner'
 import { CandidateRegistry } from '../candidateRegistry'
 import { SourceType } from '../../../model/config'
 
@@ -323,7 +339,11 @@ describe('ManagedAccountPassRunner', () => {
         const runner = new ManagedAccountPassRunner({
             config: { managedAccountsBatchSize: 10 } as any,
             log: { info: vi.fn(), debug: vi.fn(), warn: vi.fn(), error: vi.fn() } as any,
-            managedAccountAnalyzer: { analyzeIdentityPhase, analyzeDeferredPhase, isDeferredMatchingEnabledForSource: vi.fn().mockReturnValue(true) } as any,
+            managedAccountAnalyzer: {
+                analyzeIdentityPhase,
+                analyzeDeferredPhase,
+                isDeferredMatchingEnabledForSource: vi.fn().mockReturnValue(true),
+            } as any,
             candidateRegistry,
             processAccount: vi.fn(),
         })
@@ -361,7 +381,11 @@ describe('ManagedAccountPassRunner', () => {
         const runner = new ManagedAccountPassRunner({
             config: { managedAccountsBatchSize: 10 } as any,
             log: { info: vi.fn(), debug: vi.fn(), warn: vi.fn(), error: vi.fn() } as any,
-            managedAccountAnalyzer: { analyzeIdentityPhase, analyzeDeferredPhase: vi.fn(), isDeferredMatchingEnabledForSource: vi.fn().mockReturnValue(true) } as any,
+            managedAccountAnalyzer: {
+                analyzeIdentityPhase,
+                analyzeDeferredPhase: vi.fn(),
+                isDeferredMatchingEnabledForSource: vi.fn().mockReturnValue(true),
+            } as any,
             candidateRegistry,
             processAccount: vi.fn(),
         })
@@ -445,10 +469,7 @@ export class ManagedAccountPassRunner {
         let processedCount = 0
         const results: ManagedAccountPassResult[] = []
 
-        const logProgressEvery = Math.max(
-            1,
-            Math.min(batchSize, initialQueueSize)
-        )
+        const logProgressEvery = Math.max(1, Math.min(batchSize, initialQueueSize))
 
         const logProgress = (): void => {
             if (
@@ -465,9 +486,7 @@ export class ManagedAccountPassRunner {
         }
 
         const hasDeferredMatching = (account: Account): boolean => {
-            return this.state.managedAccountAnalyzer.isDeferredMatchingEnabledForSource(
-                account.sourceName ?? undefined
-            )
+            return this.state.managedAccountAnalyzer.isDeferredMatchingEnabledForSource(account.sourceName ?? undefined)
         }
 
         const pendingDeferred: PendingDeferred[] = []
@@ -476,9 +495,7 @@ export class ManagedAccountPassRunner {
         for (let i = 0; i < accounts.length; i += batchSize) {
             const batch = accounts.slice(i, i + batchSize)
             const phaseAResults = await Promise.all(
-                batch.map((account) =>
-                    this.state.managedAccountAnalyzer.analyzeIdentityPhase(account)
-                )
+                batch.map((account) => this.state.managedAccountAnalyzer.analyzeIdentityPhase(account))
             )
 
             for (let j = 0; j < phaseAResults.length; j++) {
@@ -537,10 +554,12 @@ git commit -m "feat: extract ManagedAccountPassRunner with two-pass parallel des
 ### Task 3: Integrate runner into FusionService
 
 **Files:**
+
 - Modify: `src/services/fusionService/fusionService.ts`
 - Modify: `src/services/fusionService/__tests__/fusionService.test.ts`
 
 **Interfaces:**
+
 - Consumes: `ManagedAccountPassRunner` (from Task 2), `CandidateRegistry` (from Task 1)
 - Removes: `analyzeManagedAccount`, `completeManagedAccountFromAnalysis`, `registerCurrentRunUnmatchedCandidate`, `currentRunUnmatchedCandidatesForSource`, `_currentRunUnmatchedCandidatesIterableForSource`, `deferredMatchingSourceKey`
 
@@ -565,18 +584,18 @@ After line 62 (`private analysisRecorder`), add:
 In the constructor, after line 139 (`this.managedAccountAnalyzer = new ManagedAccountAnalyzer(this)`), add:
 
 ```typescript
-        this.candidateRegistry = new CandidateRegistry({
-            fusionAccountMap: this._repository.fusionAccountMap,
-            sourcesByName: this.sourcesByName,
-            log: this.log,
-        })
-        this.passRunner = new ManagedAccountPassRunner({
-            config: this.config,
-            log: this.log,
-            managedAccountAnalyzer: this.managedAccountAnalyzer,
-            candidateRegistry: this.candidateRegistry,
-            processAccount: (account: Account) => this.processManagedAccount(account),
-        })
+this.candidateRegistry = new CandidateRegistry({
+    fusionAccountMap: this._repository.fusionAccountMap,
+    sourcesByName: this.sourcesByName,
+    log: this.log,
+})
+this.passRunner = new ManagedAccountPassRunner({
+    config: this.config,
+    log: this.log,
+    managedAccountAnalyzer: this.managedAccountAnalyzer,
+    candidateRegistry: this.candidateRegistry,
+    processAccount: (account: Account) => this.processManagedAccount(account),
+})
 ```
 
 - [ ] **Step 3: In `initializeManagedAccountProcessing`, replace candidate clearing**
@@ -584,13 +603,13 @@ In the constructor, after line 139 (`this.managedAccountAnalyzer = new ManagedAc
 In `initializeManagedAccountProcessing` (around line 1612), replace:
 
 ```typescript
-        this.currentRunUnmatchedFusionManagedKeysBySource.clear()
+this.currentRunUnmatchedFusionManagedKeysBySource.clear()
 ```
 
 with:
 
 ```typescript
-        this.candidateRegistry.clear()
+this.candidateRegistry.clear()
 ```
 
 - [ ] **Step 4: Replace `runUncorrelatedManagedAccountPass` body**
@@ -632,25 +651,21 @@ Replace lines 714-805 (`private async runUncorrelatedManagedAccountPass` through
 Replace lines 869-881 in `processManagedAccount` (the `analyzeManagedAccount` call and subsequent dispatch) with:
 
 ```typescript
-        const results = await this.passRunner.execute(
-            [account],
-            1,
-            Date.now()
-        )
-        if (results.length === 0) return undefined
-        const result = results[0]
-        this.analysisRecorder.recordAnalysis(result.analysis)
-        const { fusionAccount, sourceInfo, sourceType } = result.analysis
-        switch (result.resolution) {
-            case 'identity-match':
-                return this.handleIdentityBackedMatch(fusionAccount, account, sourceInfo)
-            case 'deferred-match':
-                return this.handleDeferredMatch(fusionAccount, account)
-            case 'non-match':
-                return this.handleNonMatch(fusionAccount, account, sourceType, sourceInfo)
-            default:
-                return undefined
-        }
+const results = await this.passRunner.execute([account], 1, Date.now())
+if (results.length === 0) return undefined
+const result = results[0]
+this.analysisRecorder.recordAnalysis(result.analysis)
+const { fusionAccount, sourceInfo, sourceType } = result.analysis
+switch (result.resolution) {
+    case 'identity-match':
+        return this.handleIdentityBackedMatch(fusionAccount, account, sourceInfo)
+    case 'deferred-match':
+        return this.handleDeferredMatch(fusionAccount, account)
+    case 'non-match':
+        return this.handleNonMatch(fusionAccount, account, sourceType, sourceInfo)
+    default:
+        return undefined
+}
 ```
 
 Also remove the `/* istanbul ignore next */` comment and the `const identityBackedMatches` / `newUnmatchedPeerMatches` lines below.
@@ -679,7 +694,7 @@ For `currentRunUnmatchedCandidatesForSource`, update the public method to delega
 Lines 1414-1422: replace `this.registerCurrentRunUnmatchedCandidate(fusionAccount)` with:
 
 ```typescript
-            this.candidateRegistry.register(fusionAccount)
+this.candidateRegistry.register(fusionAccount)
 ```
 
 Also update the `isDeferredMatchingEnabledForSource` check to use the candidateRegistry or managedAccountAnalyzer — the existing method still delegates to the analyzer.
@@ -695,13 +710,16 @@ Search for `vi.spyOn(fusionService as any, 'completeManagedAccountFromAnalysis')
 Search for references to `registerCurrentRunUnmatchedCandidate` or `deferredMatchingSourceKey` — update to use `candidateRegistry` equivalents.
 
 Example mock update for the analyzeManagedAccount spy:
+
 ```typescript
-    const executeSpy = vi.spyOn((fusionService as any).passRunner, 'execute').mockResolvedValue([])
+const executeSpy = vi.spyOn((fusionService as any).passRunner, 'execute').mockResolvedValue([])
 ```
 
 And for tests that expected analyzeManagedAccount to produce results:
+
 ```typescript
-    vi.spyOn((fusionService as any).passRunner, 'execute').mockResolvedValue([{
+vi.spyOn((fusionService as any).passRunner, 'execute').mockResolvedValue([
+    {
         analysis: {
             account: mockAccount,
             fusionAccount: mockFusionAccount,
@@ -711,7 +729,8 @@ And for tests that expected analyzeManagedAccount to produce results:
             hasIdentityBackedMatches: true,
         },
         resolution: 'identity-match',
-    }])
+    },
+])
 ```
 
 - [ ] **Step 9: Run existing tests to verify**

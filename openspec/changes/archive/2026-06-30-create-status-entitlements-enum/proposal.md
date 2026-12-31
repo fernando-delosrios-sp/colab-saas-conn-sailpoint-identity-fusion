@@ -14,23 +14,25 @@ Status entitlement identifiers are scattered across the codebase as bare string 
 ## Capabilities
 
 ### New Capabilities
+
 - `status-entitlements`: A typed enum that names every fusion-account status entitlement and is the single source of truth for status IDs produced and consumed by the connector.
 
 ### Modified Capabilities
+
 - (None) — no spec-level requirement is changing; this is an internal refactor that hardens the existing contract.
 
 ## Impact
 
 - **Affected code:**
-  - New: `src/model/statusEntitlement.ts`
-  - New: `src/model/__tests__/statusEntitlement.test.ts`
-  - Modified: `src/data/status.ts`
-  - Modified: `src/model/fusionAccount.ts` (string literals inside the class become enum members)
-  - Modified: `src/services/fusionService/decisionProcessor.ts`
-  - Modified: `src/services/fusionService/fusionService.ts`
-  - Modified: `src/operations/accountCreate.ts`
-  - Modified: `src/operations/helpers/dryRunHelpers.ts`
-  - Modified (tests only): `src/model/__tests__/fusionAccount.test.ts`, `src/operations/__tests__/accountCreate.test.ts`, `src/services/fusionService/__tests__/fusionService.test.ts`
+    - New: `src/model/statusEntitlement.ts`
+    - New: `src/model/__tests__/statusEntitlement.test.ts`
+    - Modified: `src/data/status.ts`
+    - Modified: `src/model/fusionAccount.ts` (string literals inside the class become enum members)
+    - Modified: `src/services/fusionService/decisionProcessor.ts`
+    - Modified: `src/services/fusionService/fusionService.ts`
+    - Modified: `src/operations/accountCreate.ts`
+    - Modified: `src/operations/helpers/dryRunHelpers.ts`
+    - Modified (tests only): `src/model/__tests__/fusionAccount.test.ts`, `src/operations/__tests__/accountCreate.test.ts`, `src/services/fusionService/__tests__/fusionService.test.ts`
 - **Public API:** No change. `FusionAccount.addStatus` / `removeStatus` / `hasStatus` keep `string` parameters, and the serialized `statuses` attribute on the fusion account is unchanged.
 - **Dependencies / build:** None. Pure TypeScript refactor.
 - **Verification:** `npm run lint`, `npm test`.

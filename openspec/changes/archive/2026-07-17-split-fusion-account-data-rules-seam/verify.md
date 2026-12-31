@@ -10,11 +10,11 @@
 
 ## Summary Scorecard
 
-| Dimension    | Status                                           |
-|--------------|--------------------------------------------------|
+| Dimension    | Status                                            |
+| ------------ | ------------------------------------------------- |
 | Completeness | 33/33 tasks complete, 4/4 spec requirements found |
-| Correctness  | 4/4 requirements implemented; 1 minor divergence      |
-| Coherence    | Design followed; facade split restored JSDoc    |
+| Correctness  | 4/4 requirements implemented; 1 minor divergence  |
+| Coherence    | Design followed; facade split restored JSDoc      |
 
 ---
 
@@ -82,12 +82,12 @@ Additional files introduced by the accessor/base split:
 
 ### Requirement Implementation Mapping
 
-| Requirement | Implementation location | Assessment |
-|-------------|------------------------|------------|
-| State owns mutable fields | `src/model/fusionAccountState.ts` | ✓ Aligned |
-| State serializes collections | `src/model/fusionAccountState.ts:88` | ⚠️ Only `current` bag updated; spec also requires `previous` |
-| Rule modules are functions on state | `src/model/fusionAccountRules/*.ts` | ✓ Aligned |
-| Facade delegates all operations | `src/model/fusionAccount.ts` / `src/model/fusionAccountBase.ts` | ✓ Aligned |
+| Requirement                         | Implementation location                                         | Assessment                                                   |
+| ----------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------ |
+| State owns mutable fields           | `src/model/fusionAccountState.ts`                               | ✓ Aligned                                                    |
+| State serializes collections        | `src/model/fusionAccountState.ts:88`                            | ⚠️ Only `current` bag updated; spec also requires `previous` |
+| Rule modules are functions on state | `src/model/fusionAccountRules/*.ts`                             | ✓ Aligned                                                    |
+| Facade delegates all operations     | `src/model/fusionAccount.ts` / `src/model/fusionAccountBase.ts` | ✓ Aligned                                                    |
 
 ### Scenario Coverage
 
@@ -104,13 +104,13 @@ Additional files introduced by the accessor/base split:
 
 ### Design Adherence (`design.md`)
 
-| Design decision | Status | Notes |
-|-----------------|--------|-------|
-| D1 — Data/rules seam | ✓ | State/rules split complete; facade is pure delegation. |
-| D2 — 7 focused rule modules | ✓ | All modules exist; `collectionRules.ts` is a shared helper. |
-| D3 — Public state fields | ✓ | `FusionAccountState` fields are public; config fields are readonly. |
-| D4 — MatchContext in layer rules | ✓ | `layerRules.ts` builds `MatchContext` from state without touching `fusionAccountMatcher.ts`. |
-| D5 — No barrel file | ✓ | `FusionAccountBase` imports each rule module explicitly; `fusionAccount.ts` is a thin re-export barrel for the public class only. |
+| Design decision                  | Status | Notes                                                                                                                             |
+| -------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| D1 — Data/rules seam             | ✓      | State/rules split complete; facade is pure delegation.                                                                            |
+| D2 — 7 focused rule modules      | ✓      | All modules exist; `collectionRules.ts` is a shared helper.                                                                       |
+| D3 — Public state fields         | ✓      | `FusionAccountState` fields are public; config fields are readonly.                                                               |
+| D4 — MatchContext in layer rules | ✓      | `layerRules.ts` builds `MatchContext` from state without touching `fusionAccountMatcher.ts`.                                      |
+| D5 — No barrel file              | ✓      | `FusionAccountBase` imports each rule module explicitly; `fusionAccount.ts` is a thin re-export barrel for the public class only. |
 
 ### Code Pattern Consistency
 
@@ -130,15 +130,15 @@ None.
 ### WARNING
 
 1. **Spec divergence: `syncCollectionAttributesToBag()` only writes to `attributeBag.current`**
-   - **Spec says**: "MUST copy ... into `attributeBag.current` **and `attributeBag.previous`**."
-   - **Evidence**: `src/model/fusionAccountState.ts:90-103` writes only to `current`.
-   - **Context**: Pre-refactor code also wrote only to `current`; likely a spec drafting error.
-   - **Recommendation**: Update the spec or the implementation to match.
+    - **Spec says**: "MUST copy ... into `attributeBag.current` **and `attributeBag.previous`**."
+    - **Evidence**: `src/model/fusionAccountState.ts:90-103` writes only to `current`.
+    - **Context**: Pre-refactor code also wrote only to `current`; likely a spec drafting error.
+    - **Recommendation**: Update the spec or the implementation to match.
 
 2. **`fusionAccountBase.ts` is 576 lines, over the ~400 line target**
-   - The base class still holds all non-accessor facade members (constructor, static config, factory methods, ~30 mutators, layer methods).
-   - It is not checked by the explicit task 7.4 command, but it is larger than the design's general goal of keeping files under ~400 lines.
-   - **Recommendation**: If desired, further split `FusionAccountBase` by moving factory methods into a `fusionAccountFactories.ts` module or by using additional mixins for mutator groups.
+    - The base class still holds all non-accessor facade members (constructor, static config, factory methods, ~30 mutators, layer methods).
+    - It is not checked by the explicit task 7.4 command, but it is larger than the design's general goal of keeping files under ~400 lines.
+    - **Recommendation**: If desired, further split `FusionAccountBase` by moving factory methods into a `fusionAccountFactories.ts` module or by using additional mixins for mutator groups.
 
 ### SUGGESTION
 

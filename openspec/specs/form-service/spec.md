@@ -22,16 +22,19 @@ The form service MUST construct outgoing form payloads from the operator-configu
 FormService SHALL read and write per-run form state through FusionRun rather than through private instance fields. FormService SHALL NOT declare dead fossil fields (`_fusionIdentityDecisions`, `_pendingReviewUrlsByReviewerId`, `_pendingCandidateIdentityIds`, `_pendingReviewUrlsByCandidateId`) that were migrated to FusionRun in a prior change.
 
 #### Scenario: FormService populates form state on FusionRun
+
 - **WHEN** FormService.processFetchedFormData processes answered form instances
 - **THEN** fusion identity decisions SHALL be pushed to run.fusionIdentityDecisions via run.addDecision()
 - **AND** pending candidate IDs SHALL be added to run.pendingCandidateIdentityIds via run.addPendingCandidateId()
 - **AND** pending review URLs SHALL be stored in run.pendingReviewUrlsByReviewerId and run.pendingReviewUrlsByCandidateId via run.addReviewUrlForReviewer() and run.addReviewUrlForCandidate()
 
 #### Scenario: FormService has no dead fossil fields
+
 - **WHEN** code review inspects FormService's class body
 - **THEN** there SHALL be no `_fusionIdentityDecisions`, `_pendingReviewUrlsByReviewerId`, `_pendingCandidateIdentityIds`, or `_pendingReviewUrlsByCandidateId` fields declared on FormService
 
 #### Scenario: resetFormDataState clears FusionRun fields
+
 - **WHEN** FormService.resetFormDataState is called
 - **THEN** run.clearDecisions(), run.clearReviewUrls(), and run.resetFormState() SHALL be called to clear or re-initialize form-related state
 - **AND** FormService SHALL NOT directly assign `this._fusionIdentityDecisions = []` or similar
@@ -41,16 +44,19 @@ FormService SHALL read and write per-run form state through FusionRun rather tha
 FormService SHALL read and write form processing counters (`formsCreated`, `formInstancesCreated`, `formsFound`, `formInstancesFound`, `answeredFormInstancesProcessed`) and delete queue state via FusionRun rather than through private instance fields.
 
 #### Scenario: Form counters live on FusionRun
+
 - **WHEN** FormService creates a form, processes an instance, or counts forms
 - **THEN** it SHALL call run.incrementFormsCreated(), run.incrementFormInstancesCreated(), etc.
 - **AND** there SHALL be no `_formsCreated`, `_formInstancesCreated`, etc. private fields on FormService
 
 #### Scenario: Delete queue state lives on FusionRun
+
 - **WHEN** FormService queues a form for deletion, processes the delete queue, or resets deletion state
 - **THEN** it SHALL use run.formsToDelete, run.formDeleteQueue, run.pendingFormDeleteTasks, run.queuedFormDeleteIds, and run.activeFormDeleteWorkers
 - **AND** there SHALL be no `formsToDelete`, `formDeleteQueue`, `pendingFormDeleteTasks`, `queuedFormDeleteIds`, or `activeFormDeleteWorkers` fields on FormService
 
 #### Scenario: Public getters for counters delegate to FusionRun
+
 - **WHEN** external code reads FormService.formsCreated or similar counter getters
 - **THEN** the getter SHALL delegate to run.formsCreated
 - **AND** the getter SHALL remain on FormService for backward compatibility but SHALL NOT own independent state
@@ -60,18 +66,21 @@ FormService SHALL read and write form processing counters (`formsCreated`, `form
 When form input is a dictionary of input definition objects, `readCorrelatedIdentityId`, `extractAccountInfoFromFormInput`, and `extractCandidateIdsFromFormInput` SHALL attempt direct property access on the expected field id (`account`, `name`, `source`, `candidates`, or `FusionAttribute.IdentityId`) before scanning remaining entries. The helpers SHALL NOT use `Object.values()` to materialize inputs for lookup. When direct key access does not yield a matching input object, the helpers SHALL iterate dictionary entries and select the first object whose `id` matches the target field and satisfies the same value/description predicates as the pre-optimization implementation. Flat form-input structures SHALL continue to be handled without regression.
 
 #### Scenario: Flat form input extracts account and candidates unchanged
+
 - **GIVEN** a flat form input `{ account: 'src::nat', name: 'Account One', source: 'HR', candidates: 'uuid-1,uuid-2' }`
 - **WHEN** `extractAccountInfoFromFormInput` and `extractCandidateIdsFromFormInput` are called
 - **THEN** account info SHALL equal `{ id: 'src::nat', name: 'Account One', sourceName: 'HR' }`
 - **AND** candidate ids SHALL equal `['uuid-1', 'uuid-2']`
 
 #### Scenario: Dictionary form input with arbitrary keys resolves by input id
+
 - **GIVEN** a dictionary form input `{ a: { id: 'account', value: 'src::nat' }, b: { id: 'candidates', value: 'id-x,id-y' } }`
 - **WHEN** `extractAccountInfoFromFormInput` and `extractCandidateIdsFromFormInput` are called
 - **THEN** account info SHALL include `id: 'src::nat'`
 - **AND** candidate ids SHALL equal `['id-x', 'id-y']`
 
 #### Scenario: Direct key lookup when dictionary keys match field ids
+
 - **GIVEN** a dictionary form input `{ account: { id: 'account', value: 'src::nat' }, candidates: { id: 'candidates', value: 'only-keyed' } }`
 - **WHEN** the extractors run
 - **THEN** account id SHALL be `'src::nat'`
@@ -79,11 +88,13 @@ When form input is a dictionary of input definition objects, `readCorrelatedIden
 - **AND** no full values-array allocation SHALL be required for lookup
 
 #### Scenario: Description fallback when value is empty
+
 - **GIVEN** a dictionary form input `{ c: { id: 'candidates', description: 'only-desc' } }`
 - **WHEN** `extractCandidateIdsFromFormInput` is called
 - **THEN** candidate ids SHALL equal `['only-desc']`
 
 #### Scenario: Correlated identity id from dictionary input
+
 - **GIVEN** a dictionary form input containing an entry whose `id` equals `FusionAttribute.IdentityId` with a non-empty `value` or `description`
 - **WHEN** `readCorrelatedIdentityId` is invoked via `createFusionDecision`
 - **THEN** the resulting decision SHALL include the correlated identity id string
@@ -93,6 +104,7 @@ When form input is a dictionary of input definition objects, `readCorrelatedIden
 When `FormService.processFetchedFormData` processes form instances for a Fusion review form that has pending (non-response) instances and `analyzeFormInstances` sets `shouldRemoveAccountFromMap` to true, FormService SHALL remove the referenced managed account from `run.managedAccountsById` before the Match phase runs. Removal SHALL use `run.claimAccount` with the composite managed-account key extracted from form input (normalized via `normalizeCompositeManagedAccountKey`). FormService SHALL perform the claim when the normalized key is present in run inventory (`run.hasManagedAccount`), preferring the work-queue entry for `identityId` when the account is still queued.
 
 #### Scenario: Pending review removes account from work queue
+
 - **GIVEN** a managed account on `run.managedAccountsById` with composite key `sourceId::nativeIdentity`
 - **AND** a Fusion review form instance in pending state references that key in form input
 - **WHEN** `processFetchedFormData` processes the instance batch
@@ -101,12 +113,14 @@ When `FormService.processFetchedFormData` processes form instances for a Fusion 
 - **AND** the account SHALL NOT remain on `run.managedAccountsById` when the uncorrelated Match sweep starts
 
 #### Scenario: Normalized form account id matches work queue key
+
 - **GIVEN** form input account id differs from the canonical key only by whitespace or equivalent composite formatting
 - **WHEN** `extractAccountInfoOverride` runs with `shouldRemoveAccountFromMap` true
 - **THEN** FormService SHALL normalize the id before lookup and claim
 - **AND** the account SHALL be removed from the work queue when inventory contains the normalized key
 
 #### Scenario: Inventory retains key after pending-review claim
+
 - **GIVEN** a pending-review claim removed the account from the work queue
 - **WHEN** `run.hasManagedAccount(normalizedKey)` is queried later in the same run
 - **THEN** it SHALL still return true
@@ -117,6 +131,7 @@ When `FormService.processFetchedFormData` processes form instances for a Fusion 
 When `getOrCreateFormDefinition` attempts to create a form definition and the ISC API responds with a conflict indicating another definition with the same name already exists, FormService SHALL retry lookup by exact name and reuse the existing definition instead of failing the partial-match path.
 
 #### Scenario: Create conflict falls back to existing definition
+
 - **GIVEN** `getFormDefinitionByName` returned no results
 - **AND** `createFormDefinition` fails with a duplicate-name conflict for form name `N`
 - **WHEN** FormService handles the error in `getOrCreateFormDefinition`

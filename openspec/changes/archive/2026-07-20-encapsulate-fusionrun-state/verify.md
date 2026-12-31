@@ -21,8 +21,8 @@
 ```
 
 | Item | Type | Issues |
-|---|---|---|
-| — | — | — |
+| ---- | ---- | ------ |
+| —    | —    | —      |
 
 ---
 
@@ -36,22 +36,22 @@
 
 ## 3. Delta Spec Sync State
 
-| Capability | Sync Status | Notes |
-|---|---|---|
+| Capability | Sync Status  | Notes                                                                                                                                                                                                   |
+| ---------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | fusion-run | ✗ Needs sync | `openspec/changes/encapsulate-fusionrun-state/specs/fusion-run/spec.md` has delta MODIFIED/ADDED/REMOVED requirements not yet synced to `openspec/specs/fusion-run/spec.md`. Archive step handles this. |
 
 ---
 
 ## 4. Design / Specs Coherence Spot Check
 
-| Sample | Design Description | Specs Correspondence | Gap |
-|---|---|---|---|
-| D1: FusionRun owns collection management | All raw Map/Set mutations become FusionRun methods | "FusionRun encapsulates collection management" + scenarios for register/remove/find | None |
-| D2: Absorb FusionAccountRepository | Methods absorbed into FusionRun, repo deleted | REMOVED requirement with migration mapping | None |
-| D3: Move findFusionAccountByIdentityManagedAccounts | Moved to FusionRun | "Finding a fusion account for an identity" scenario | None |
-| D4: Identity cache methods | addIdentity, removeIdentity, etc. | "FusionRun encapsulates identity cache operations" | None |
-| D5: Scoring state methods | markAutoAssigned, resetScoringState | "FusionRun encapsulates scoring state" | None |
-| D9: Field visibility | Production fields private, infrastructure public | MODIFIED "FusionRun is not a service" updated with SHALL/MUST | None |
+| Sample                                              | Design Description                                 | Specs Correspondence                                                                | Gap  |
+| --------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------- | ---- |
+| D1: FusionRun owns collection management            | All raw Map/Set mutations become FusionRun methods | "FusionRun encapsulates collection management" + scenarios for register/remove/find | None |
+| D2: Absorb FusionAccountRepository                  | Methods absorbed into FusionRun, repo deleted      | REMOVED requirement with migration mapping                                          | None |
+| D3: Move findFusionAccountByIdentityManagedAccounts | Moved to FusionRun                                 | "Finding a fusion account for an identity" scenario                                 | None |
+| D4: Identity cache methods                          | addIdentity, removeIdentity, etc.                  | "FusionRun encapsulates identity cache operations"                                  | None |
+| D5: Scoring state methods                           | markAutoAssigned, resetScoringState                | "FusionRun encapsulates scoring state"                                              | None |
+| D9: Field visibility                                | Production fields private, infrastructure public   | MODIFIED "FusionRun is not a service" updated with SHALL/MUST                       | None |
 
 **Drift warnings**: None
 

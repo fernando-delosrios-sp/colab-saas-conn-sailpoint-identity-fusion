@@ -15,6 +15,7 @@ Advanced Settings is a single connector-spec menu whose sections are `Developer 
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Expose a **Log level** radio (Error / Warn / Info / Debug, default Info) in a new **Log Settings** section under Advanced Settings.
 - Gate host log emission in `LogService` before message construction and caller-origin capture.
 - Preserve the platform `spConnDebugLoggingEnabled` escape hatch.
@@ -22,6 +23,7 @@ Advanced Settings is a single connector-spec menu whose sections are `Developer 
 - Preserve existing external log delivery semantics.
 
 **Non-Goals:**
+
 - Changing external logging routing (`http`/`disk`/`noop`) or the meaning of `externalLoggingLevel`.
 - Changing which line kinds exist or their content at a given level.
 - Adding per-operation or per-module level overrides.
@@ -30,31 +32,37 @@ Advanced Settings is a single connector-spec menu whose sections are `Developer 
 ## Decisions
 
 ### D1: New section `Log Settings` with radio `logLevel`
+
 - **Choice**: Add a section `Log Settings` to the Advanced Settings menu in `connector-spec.json` with one field, `logLevel` (`type: radio`, options Error=`error`, Warn=`warn`, Info=`info`, Debug=`debug`). Add `logSettings.ts` exporting `connectorSpecInitialValues = { logLevel: 'info' }`, `runtimeDefaults`, and `readSettings`; compose it in `defaults.ts` and the `readConfig.ts` pipeline; add `LogSettingsSection` to `AdvancedSettingsMenu` in `model/config.ts`.
 - **Reason**: Mirrors the existing setting-module pattern and the `externalLoggingLevel` radio; a section keeps the change additive and independently documented.
 - **Considered alternatives**: (a) add `logLevel` to External Settings — rejected, it conflates host verbosity with external delivery; (b) make it a connector-spec menu — rejected, it is a single concern, not a menu; (c) reuse `spConnDebugLoggingEnabled` — rejected, platform-owned and boolean.
 
 ### D2: Gate inside `LogService`, before construction
+
 - **Choice**: Introduce one internal emit path used by `log()`, `assert()`, and `crash()`. It computes `belowHost = LOG_LEVEL_PRIORITY[level] < LOG_LEVEL_PRIORITY[configuredLevel]` and `toExternal = shouldSendExternal(level)`. When `belowHost && !toExternal`, it returns before `formatMessage`/`getCallerInfo`. The host `logger[level]` call happens only when `!belowHost`; external delivery happens only when `toExternal`.
 - **Reason**: A single choke point fixes all call paths; skipping before formatting/stack capture is the whole point of the change.
 - **Considered alternatives**: (a) rely on pino `logger.level` — rejected, it filters too late; (b) filter at call sites — rejected, error-prone and scattered.
 
 ### D3: Precedence — platform debug toggle wins
+
 - **Choice**: `configuredLevel = spConnDebugLoggingEnabled ? 'debug' : (logLevel ?? 'info')`. Sync both `configuredLevel` and the SDK `logger.level` in the constructor and `setLogLevel`.
 - **Reason**: `LogSettings.logLevel` is now always defined (default `info`), so an explicit-set-first rule would permanently disable the platform toggle. Debug-first keeps the escape hatch and is backward compatible.
 - **Considered alternatives**: (a) setting wins — rejected, breaks the toggle; (b) most-verbose-of-the-two — equivalent outcome but harder to describe; chosen rule is simpler.
 
 ### D4: Issue summary is level-independent
+
 - **Choice**: `trackIssue` (warn/error counts and samples) runs before the gate and is unaffected by the selected level.
 - **Reason**: These counts feed dry-run/report output; lowering host verbosity must not zero warning counts in reports.
 - **Considered alternatives**: gate `trackIssue` with everything else — rejected, silently corrupts report fidelity.
 
 ### D5: External delivery gated by its own level
+
 - **Choice**: `externalLoggingLevel` continues to filter external delivery. The new early return fires only when neither the host level nor the external level admits the message.
 - **Reason**: Operators may want a quiet ISC console and a verbose external sink; the master setting must not regress that.
 - **Considered alternatives**: (a) Log level unconditionally suppresses external messages — rejected, a behavior regression for existing external-debug setups; (b) merge the two settings — rejected, they answer different questions.
 
 ### D6: Validation and fallback
+
 - **Choice**: `readSettings` accepts only `error|warn|info|debug`; any other stored value falls back to `info` (no throw). The stored key is `logLevel`.
 - **Reason**: Mirrors `externalSettings` tolerance for stored values while keeping the runtime safe.
 - **Considered alternatives**: throw on invalid value — rejected, a bad stored value should not break aggregation.

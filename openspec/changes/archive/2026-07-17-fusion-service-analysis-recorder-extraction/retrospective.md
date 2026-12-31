@@ -3,6 +3,7 @@
 ## What Was Done
 
 Extracted two cohesive modules from the FusionService god object:
+
 1. **reportAccountResolver.ts** — Pure functions for ISC account ID resolution (stateless)
 2. **managedAccountAnalysisRecorder.ts** — Stateful recorder for analysis results (class with narrow deps)
 

@@ -92,4 +92,3 @@ child.on('error', (err) => {
 child.on('exit', (code, signal) => {
     finish(signal ? 128 + (signal === 'SIGINT' ? 2 : signal === 'SIGTERM' ? 15 : 1) : (code ?? 0))
 })
-

@@ -37,7 +37,10 @@ const settingsPipeline = [
  * Bridges ISC External Settings recording name into RecordingConfig before env resolution.
  * Platform explicit `recording.mode` and env vars retain precedence via resolveRecordingConfig.
  */
-function bridgeExternalRecording(config: FusionConfig, rawRecording?: Partial<RecordingConfig>): Partial<RecordingConfig> | undefined {
+function bridgeExternalRecording(
+    config: FusionConfig,
+    rawRecording?: Partial<RecordingConfig>
+): Partial<RecordingConfig> | undefined {
     const gatewayActive = config.externalProcessingEnabled === true
     const proxyActive = config.externalProxyEnabled === true
     const recordingActive = config.externalRecordingEnabled === true
@@ -98,5 +101,3 @@ export const safeReadConfig = async (): Promise<FusionConfig> => {
 
     return config
 }
-
-

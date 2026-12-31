@@ -9,12 +9,14 @@ Scoring work is CPU-bound synchronous comparison on Node's main thread, with per
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Cap concurrent identity-comparison scoring operations with default 12
 - Expose `scoringMaxConcurrency` as an independent developer setting
 - Reuse existing `promiseAllBatched` utility for both identity and deferred scoring loops
 - Preserve batch grouping semantics (`managedAccountsBatchSize` unchanged)
 
 **Non-Goals:**
+
 - Optimizing per-comparison allocation (advisor plan 002)
 - Worker-thread parallelism
 - Changing fusion parallel batch size (`getFusionParallelBatchSize`)

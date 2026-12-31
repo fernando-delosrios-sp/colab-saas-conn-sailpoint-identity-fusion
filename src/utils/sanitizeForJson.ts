@@ -23,4 +23,3 @@ export function sanitizeApiPayload(value: unknown): unknown {
         return { _recordingError: 'Could not serialize API payload' }
     }
 }
-

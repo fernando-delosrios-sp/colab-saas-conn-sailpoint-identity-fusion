@@ -2,7 +2,12 @@
 const readline = require('readline')
 const fs = require('fs')
 const path = require('path')
-const { chainDir, parseRecordingChainRef, listChainsWithApiLog, resolveChainRefFromArgv } = require('./recording-paths.cjs')
+const {
+    chainDir,
+    parseRecordingChainRef,
+    listChainsWithApiLog,
+    resolveChainRefFromArgv,
+} = require('./recording-paths.cjs')
 const { finalizeChainArtifacts, countNdjsonLines } = require('./finalize-chain-artifacts.cjs')
 
 function runFinalize(chainRefInput) {

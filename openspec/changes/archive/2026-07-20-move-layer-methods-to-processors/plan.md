@@ -19,9 +19,11 @@
 ## Task 1: Expose state publicly on FusionAccountBase
 
 **Files:**
+
 - Modify: `src/model/fusionAccountBase.ts`
 
 **Interfaces:**
+
 - Produces: `FusionAccountBase.state` changes from `protected readonly` to `public readonly FusionAccountState`
 
 - [ ] **Step 1: Change visibility keyword**
@@ -49,15 +51,18 @@ git commit -m "refactor: make FusionAccountBase.state public readonly"
 ## Task 2: Remove layer methods from FusionAccountBase
 
 **Files:**
+
 - Modify: `src/model/fusionAccountBase.ts`
 
 **Interfaces:**
+
 - Consumes: `public readonly state` from Task 1
 - Removes: `addIdentityLayer`, `addManagedAccountLayer`, `addFusionDecisionLayer`, `addFusionMatch` methods
 
 - [ ] **Step 1: Delete the 4 layer methods and their imports**
 
 In `src/model/fusionAccountBase.ts`, remove these imports:
+
 ```typescript
 // DELETE this block:
 import {
@@ -71,6 +76,7 @@ import {
 ```
 
 Remove these methods (and their JSDoc comments):
+
 - `public addIdentityLayer(identity: IdentityDocument): void { addIdentityLayer(this.state, identity) }`
 - `public addManagedAccountLayer(workQueue: WorkQueue, allAccountsById?: Map<string, Account>, options: AddManagedAccountOptions = {}): void { addManagedAccountLayer(this.state, workQueue, allAccountsById, options) }`
 - `public addFusionDecisionLayer(decision: FusionDecision): void { addFusionDecisionLayer(this.state, decision) }`
@@ -100,9 +106,11 @@ git commit -m "refactor: remove layer pass-through methods from FusionAccountBas
 ## Task 3: Update DecisionProcessor
 
 **Files:**
+
 - Modify: `src/services/fusionService/decisionProcessor.ts`
 
 **Interfaces:**
+
 - Consumes: `public readonly state` from Task 1, free functions from `layerRules.ts`
 - Produces: Same behavior via free function calls instead of instance method calls
 
@@ -111,12 +119,17 @@ git commit -m "refactor: remove layer pass-through methods from FusionAccountBas
 In `src/services/fusionService/decisionProcessor.ts`, add to imports:
 
 ```typescript
-import { addIdentityLayer, addManagedAccountLayer, addFusionDecisionLayer } from '../../model/fusionAccountRules/layerRules'
+import {
+    addIdentityLayer,
+    addManagedAccountLayer,
+    addFusionDecisionLayer,
+} from '../../model/fusionAccountRules/layerRules'
 ```
 
 - [ ] **Step 2: Replace addIdentityLayer call**
 
 Change line 168:
+
 ```typescript
 // FROM:
 fusionAccount.addIdentityLayer(selectedIdentity)
@@ -127,6 +140,7 @@ addIdentityLayer(fusionAccount.state, selectedIdentity)
 - [ ] **Step 3: Replace addFusionDecisionLayer call**
 
 Change line 173:
+
 ```typescript
 // FROM:
 fusionAccount.addFusionDecisionLayer(fusionDecision)
@@ -137,28 +151,20 @@ addFusionDecisionLayer(fusionAccount.state, fusionDecision)
 - [ ] **Step 4: Replace addManagedAccountLayer call**
 
 Change lines 181-189:
+
 ```typescript
 // FROM:
-fusionAccount.addManagedAccountLayer(
-    this.run,
-    this.deps.sources.managedAccountsAllById,
-    {
-        pruneDeleted: this.deps.shouldPruneDeletedManagedAccounts(),
-        skipBlendHistoryForManagedKeys,
-        onBlend: (account) => this.deps.registerFusionBlend(fusionAccount, account),
-    }
-)
+fusionAccount.addManagedAccountLayer(this.run, this.deps.sources.managedAccountsAllById, {
+    pruneDeleted: this.deps.shouldPruneDeletedManagedAccounts(),
+    skipBlendHistoryForManagedKeys,
+    onBlend: (account) => this.deps.registerFusionBlend(fusionAccount, account),
+})
 // TO:
-addManagedAccountLayer(
-    fusionAccount.state,
-    this.run,
-    this.deps.sources.managedAccountsAllById,
-    {
-        pruneDeleted: this.deps.shouldPruneDeletedManagedAccounts(),
-        skipBlendHistoryForManagedKeys,
-        onBlend: (account) => this.deps.registerFusionBlend(fusionAccount, account),
-    }
-)
+addManagedAccountLayer(fusionAccount.state, this.run, this.deps.sources.managedAccountsAllById, {
+    pruneDeleted: this.deps.shouldPruneDeletedManagedAccounts(),
+    skipBlendHistoryForManagedKeys,
+    onBlend: (account) => this.deps.registerFusionBlend(fusionAccount, account),
+})
 ```
 
 - [ ] **Step 5: Run tests**
@@ -178,9 +184,11 @@ git commit -m "refactor: DecisionProcessor uses layer free functions directly"
 ## Task 4: Update IdentityProcessor
 
 **Files:**
+
 - Modify: `src/services/fusionService/identityProcessor.ts`
 
 **Interfaces:**
+
 - Consumes: `public readonly state` from Task 1, free functions from `layerRules.ts`
 
 - [ ] **Step 1: Add layerRules import**
@@ -194,6 +202,7 @@ import { addIdentityLayer, addManagedAccountLayer } from '../../model/fusionAcco
 - [ ] **Step 2: Replace addIdentityLayer calls (2 occurrences)**
 
 Line ~106:
+
 ```typescript
 // FROM:
 existingAccount.addIdentityLayer(identity)
@@ -202,6 +211,7 @@ addIdentityLayer(existingAccount.state, identity)
 ```
 
 Line ~119:
+
 ```typescript
 // FROM:
 fusionAccount.addIdentityLayer(identity)
@@ -212,26 +222,18 @@ addIdentityLayer(fusionAccount.state, identity)
 - [ ] **Step 3: Replace addManagedAccountLayer call**
 
 Lines ~124-130:
+
 ```typescript
 // FROM:
-fusionAccount.addManagedAccountLayer(
-    this.run,
-    this.deps.sources.managedAccountsAllById,
-    {
-        pruneDeleted: this.deps.shouldPruneDeletedManagedAccounts(),
-        onBlend: (account) => this.deps.registerFusionBlend(fusionAccount, account),
-    }
-)
+fusionAccount.addManagedAccountLayer(this.run, this.deps.sources.managedAccountsAllById, {
+    pruneDeleted: this.deps.shouldPruneDeletedManagedAccounts(),
+    onBlend: (account) => this.deps.registerFusionBlend(fusionAccount, account),
+})
 // TO:
-addManagedAccountLayer(
-    fusionAccount.state,
-    this.run,
-    this.deps.sources.managedAccountsAllById,
-    {
-        pruneDeleted: this.deps.shouldPruneDeletedManagedAccounts(),
-        onBlend: (account) => this.deps.registerFusionBlend(fusionAccount, account),
-    }
-)
+addManagedAccountLayer(fusionAccount.state, this.run, this.deps.sources.managedAccountsAllById, {
+    pruneDeleted: this.deps.shouldPruneDeletedManagedAccounts(),
+    onBlend: (account) => this.deps.registerFusionBlend(fusionAccount, account),
+})
 ```
 
 - [ ] **Step 4: Commit**
@@ -246,9 +248,11 @@ git commit -m "refactor: IdentityProcessor uses layer free functions directly"
 ## Task 5: Update FusionService
 
 **Files:**
+
 - Modify: `src/services/fusionService/fusionService.ts`
 
 **Interfaces:**
+
 - Consumes: `public readonly state` from Task 1, free functions from `layerRules.ts`
 
 - [ ] **Step 1: Add layerRules import**
@@ -256,12 +260,17 @@ git commit -m "refactor: IdentityProcessor uses layer free functions directly"
 In `src/services/fusionService/fusionService.ts`, add to imports:
 
 ```typescript
-import { addIdentityLayer, addManagedAccountLayer, addFusionDecisionLayer } from '../../model/fusionAccountRules/layerRules'
+import {
+    addIdentityLayer,
+    addManagedAccountLayer,
+    addFusionDecisionLayer,
+} from '../../model/fusionAccountRules/layerRules'
 ```
 
 - [ ] **Step 2: Replace addIdentityLayer call**
 
 Line ~506 (in `processFusionAccount`):
+
 ```typescript
 // FROM:
 fusionAccount.addIdentityLayer(identity)
@@ -272,6 +281,7 @@ addIdentityLayer(fusionAccount.state, identity)
 - [ ] **Step 3: Replace addFusionDecisionLayer call**
 
 Line ~514 (in `processFusionAccount`):
+
 ```typescript
 // FROM:
 fusionAccount.addFusionDecisionLayer(authorizedLinkDecision)
@@ -282,30 +292,22 @@ addFusionDecisionLayer(fusionAccount.state, authorizedLinkDecision)
 - [ ] **Step 4: Replace addManagedAccountLayer call**
 
 Lines ~547-556 (in `processFusionAccount`):
+
 ```typescript
 // FROM:
-fusionAccount.addManagedAccountLayer(
-    this.run,
-    this.sources.managedAccountsAllById,
-    {
-        pruneDeleted: this.shouldPruneDeletedManagedAccounts(),
-        addBlendHistory: true,
-        skipBlendHistoryForManagedKeys,
-        onBlend: (account) => this.registerFusionBlend(fusionAccount, account),
-    }
-)
+fusionAccount.addManagedAccountLayer(this.run, this.sources.managedAccountsAllById, {
+    pruneDeleted: this.shouldPruneDeletedManagedAccounts(),
+    addBlendHistory: true,
+    skipBlendHistoryForManagedKeys,
+    onBlend: (account) => this.registerFusionBlend(fusionAccount, account),
+})
 // TO:
-addManagedAccountLayer(
-    fusionAccount.state,
-    this.run,
-    this.sources.managedAccountsAllById,
-    {
-        pruneDeleted: this.shouldPruneDeletedManagedAccounts(),
-        addBlendHistory: true,
-        skipBlendHistoryForManagedKeys,
-        onBlend: (account) => this.registerFusionBlend(fusionAccount, account),
-    }
-)
+addManagedAccountLayer(fusionAccount.state, this.run, this.sources.managedAccountsAllById, {
+    pruneDeleted: this.shouldPruneDeletedManagedAccounts(),
+    addBlendHistory: true,
+    skipBlendHistoryForManagedKeys,
+    onBlend: (account) => this.registerFusionBlend(fusionAccount, account),
+})
 ```
 
 - [ ] **Step 5: Commit**
@@ -320,9 +322,11 @@ git commit -m "refactor: FusionService uses layer free functions directly"
 ## Task 6: Update MatchingService
 
 **Files:**
+
 - Modify: `src/services/matchingService/matchingService.ts`
 
 **Interfaces:**
+
 - Consumes: `public readonly state` from Task 1, `addFusionMatch` from `layerRules.ts`
 
 - [ ] **Step 1: Add addFusionMatch import**
@@ -336,6 +340,7 @@ import { addFusionMatch } from '../../model/fusionAccountRules/layerRules'
 - [ ] **Step 2: Replace addFusionMatch call**
 
 Line ~548 (in `compareFusionAccounts`):
+
 ```typescript
 // FROM:
 fusionAccount.addFusionMatch(fusionMatch)
@@ -355,21 +360,30 @@ git commit -m "refactor: MatchingService uses addFusionMatch free function direc
 ## Task 7: Update tests
 
 **Files:**
+
 - Modify: `src/model/__tests__/fusionAccount.test.ts`
 - Modify: `src/services/fusionService/__tests__/fusionService.test.ts`
 - Modify: `src/operations/__tests__/chain/harness/ReplayAdapter.ts`
 
 **Interfaces:**
+
 - Consumes: `public readonly state` from Task 1, free functions from `layerRules.ts`
 
 - [ ] **Step 1: Update fusionAccount.test.ts**
 
 Add import at top of `src/model/__tests__/fusionAccount.test.ts`:
+
 ```typescript
-import { addManagedAccountLayer, addIdentityLayer, addFusionDecisionLayer, addFusionMatch } from '../fusionAccountRules/layerRules'
+import {
+    addManagedAccountLayer,
+    addIdentityLayer,
+    addFusionDecisionLayer,
+    addFusionMatch,
+} from '../fusionAccountRules/layerRules'
 ```
 
 Replace all occurrences:
+
 ```typescript
 // FROM: acc.addManagedAccountLayer(run, ...)
 // TO:   addManagedAccountLayer(acc.state, run, ...)
@@ -384,8 +398,14 @@ Replace all occurrences:
 - [ ] **Step 2: Update fusionService.test.ts**
 
 Add import:
+
 ```typescript
-import { addManagedAccountLayer, addIdentityLayer, addFusionDecisionLayer, addFusionMatch } from '../../../model/fusionAccountRules/layerRules'
+import {
+    addManagedAccountLayer,
+    addIdentityLayer,
+    addFusionDecisionLayer,
+    addFusionMatch,
+} from '../../../model/fusionAccountRules/layerRules'
 ```
 
 Replace all `fusionAccount.addManagedAccountLayer(...)` → `addManagedAccountLayer(fusionAccount.state, ...)` and similarly for the other 3 methods.
@@ -393,6 +413,7 @@ Replace all `fusionAccount.addManagedAccountLayer(...)` → `addManagedAccountLa
 - [ ] **Step 3: Update ReplayAdapter.ts**
 
 Add import in `src/operations/__tests__/chain/harness/ReplayAdapter.ts`:
+
 ```typescript
 import { addManagedAccountLayer, addIdentityLayer } from '../../../../model/fusionAccountRules/layerRules'
 ```
@@ -416,6 +437,7 @@ git commit -m "test: update tests for free-function layer calls"
 ## Task 8: Final verification
 
 **Files:**
+
 - None (verification only)
 
 - [ ] **Step 1: Run full test suite**

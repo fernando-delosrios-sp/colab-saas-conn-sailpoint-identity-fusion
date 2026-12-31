@@ -9,12 +9,14 @@ Dry-run POC (18,875 accounts): output phase 949 ms total; in-loop null skip adds
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Omit `null` and `undefined` keys from ISC account attribute output
 - Implement in a single pass inside `getFusionAttributeSubset`
 - Preserve empty arrays and non-null scalar values unchanged
 - Cover with unit tests and spec delta
 
 **Non-Goals:**
+
 - Filtering empty strings, whitespace-only strings, or empty arrays
 - Config toggle for omit-vs-null behavior
 - Changing internal FusionAccount attribute bag storage

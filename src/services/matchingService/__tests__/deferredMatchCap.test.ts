@@ -39,7 +39,9 @@ describe('anchorDeferredMatchesForReview', () => {
                 identityId: '',
                 identityName: anchor.name ?? '',
                 candidateType: MatchCandidateType.Deferred,
-                scores: [{ attribute: 'Combined score', algorithm: 'weighted-mean', score: 100 - index, isMatch: true }],
+                scores: [
+                    { attribute: 'Combined score', algorithm: 'weighted-mean', score: 100 - index, isMatch: true },
+                ],
             })
         }
 

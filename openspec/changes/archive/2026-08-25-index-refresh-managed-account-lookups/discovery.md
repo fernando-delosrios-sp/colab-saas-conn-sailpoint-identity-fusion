@@ -8,10 +8,10 @@
 
 ## Language terms
 
-| Term | Status |
-|------|--------|
-| **Managed account key** | promote — lookups use `sourceId::nativeIdentity` |
-| **Managed source account** | promote — queue entries are managed source accounts |
+| Term                         | Status                                                                                      |
+| ---------------------------- | ------------------------------------------------------------------------------------------- |
+| **Managed account key**      | promote — lookups use `sourceId::nativeIdentity`                                            |
+| **Managed source account**   | promote — queue entries are managed source accounts                                         |
 | **Correlated account sweep** | conflicts-with-canonical — this change is Refresh managed-layer blending, not Process sweep |
 
 ## Decisions

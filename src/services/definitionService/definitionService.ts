@@ -26,10 +26,8 @@ import type { SourceService } from '../sourceService'
 
 const COUNTER_REFERENCE = /\$(?:!\{counter\}|\{counter\}|!counter\b|counter\b)/
 
-const RFC_UUID_PATTERN =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
-const LOOSE_HYPHENATED_UUID_PATTERN =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const RFC_UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+const LOOSE_HYPHENATED_UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const COMPACT_UUID_PATTERN = /^[0-9a-f]{32}$/i
 
 function expressionReferencesCounter(expression: string | undefined): boolean {
@@ -37,11 +35,7 @@ function expressionReferencesCounter(expression: string | undefined): boolean {
 }
 
 function isUuidLikeString(value: string): boolean {
-    return (
-        RFC_UUID_PATTERN.test(value) ||
-        LOOSE_HYPHENATED_UUID_PATTERN.test(value) ||
-        COMPACT_UUID_PATTERN.test(value)
-    )
+    return RFC_UUID_PATTERN.test(value) || LOOSE_HYPHENATED_UUID_PATTERN.test(value) || COMPACT_UUID_PATTERN.test(value)
 }
 
 /**
@@ -49,19 +43,14 @@ function isUuidLikeString(value: string): boolean {
  * in that prefix (for example `A$counter` → `A`).
  */
 function staticLiteralPrefixBeforeCounter(expression: string): string | undefined {
-    const match = expression.match(
-        /^(.*?)\$(?:!\{counter\}|\{counter\}|!counter\b|counter\b)/
-    )
+    const match = expression.match(/^(.*?)\$(?:!\{counter\}|\{counter\}|!counter\b|counter\b)/)
     if (!match) return undefined
     const prefix = match[1]
     if (/[#$]/.test(prefix)) return undefined
     return prefix
 }
 
-function parseCounterLikeTrailingInteger(
-    value: string,
-    definition: UniqueAttributeDefinition
-): number | undefined {
+function parseCounterLikeTrailingInteger(value: string, definition: UniqueAttributeDefinition): number | undefined {
     const trimmed = trimStr(value)
     if (!trimmed || isUuidLikeString(trimmed)) return undefined
 
@@ -566,24 +555,19 @@ export class DefinitionService {
             }
 
             const persisted = stateWrapper.get(key)
-            const persistedFloor =
-                typeof persisted === 'number' ? persisted : (definition.counterStart ?? 1) - 1
+            const persistedFloor = typeof persisted === 'number' ? persisted : (definition.counterStart ?? 1) - 1
             const floor = Math.max(persistedFloor, registeredValues.size, maxSuffix)
-            const current =
-                typeof persisted === 'number' ? persisted : (definition.counterStart ?? 1) - 1
+            const current = typeof persisted === 'number' ? persisted : (definition.counterStart ?? 1) - 1
 
             if (floor <= current) continue
 
             const lockKey = `counter:${key}`
             await this.locks.withLock(lockKey, async () => {
                 const stored = stateWrapper.get(key)
-                const storedNumber =
-                    typeof stored === 'number' ? stored : (definition.counterStart ?? 1) - 1
+                const storedNumber = typeof stored === 'number' ? stored : (definition.counterStart ?? 1) - 1
                 if (floor > storedNumber) {
                     stateWrapper.set(key, floor)
-                    this.log.debug(
-                        `Incremental counter registry sync raised ${key} from ${storedNumber} to ${floor}`
-                    )
+                    this.log.debug(`Incremental counter registry sync raised ${key} from ${storedNumber} to ${floor}`)
                 }
             })
         }

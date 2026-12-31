@@ -8,12 +8,7 @@ describe('FusionLayers', () => {
 
     beforeEach(() => {
         collections = new FusionCollections(50)
-        layers = new FusionLayers(
-            collections,
-            new Set(['Source A', 'Source B']),
-            new Set(),
-            3600
-        )
+        layers = new FusionLayers(collections, new Set(['Source A', 'Source B']), new Set(), 3600)
     })
 
     describe('state accessors', () => {
@@ -76,9 +71,7 @@ describe('FusionLayers', () => {
                 id: 'id-1',
                 name: 'Test Identity',
                 attributes: { email: 'test@test.com' },
-                accounts: [
-                    { source: { name: 'Source A', id: 'src-a' }, nativeIdentity: 'native-1' } as any,
-                ],
+                accounts: [{ source: { name: 'Source A', id: 'src-a' }, nativeIdentity: 'native-1' } as any],
             } as any
 
             layers.addIdentityLayer(
@@ -86,8 +79,12 @@ describe('FusionLayers', () => {
                 { identity: {} },
                 undefined,
                 undefined,
-                (email) => { capturedEmail = email },
-                (info) => { capturedInfo = info }
+                (email) => {
+                    capturedEmail = email
+                },
+                (info) => {
+                    capturedInfo = info
+                }
             )
 
             expect(capturedEmail).toBe('test@test.com')
@@ -157,5 +154,3 @@ describe('FusionLayers', () => {
         })
     })
 })
-
-

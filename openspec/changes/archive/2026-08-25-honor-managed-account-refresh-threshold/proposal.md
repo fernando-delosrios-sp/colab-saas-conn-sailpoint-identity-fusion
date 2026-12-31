@@ -5,18 +5,21 @@
 ## What Changes
 
 **Timestamp reference for managed-account refresh**
+
 - From: `isNewerThan(account.modified, undefined, thresholdMs)` in `FusionLayers.setManagedAccount`
 - To: `isNewerThan(account.modified, fusionModified, thresholdMs)` using the Fusion account `modified` already passed into `addManagedAccountLayer`
 - Reason: `isNewerThan` documents that a missing reference is epoch 0; a real ISO `modified` is always newer than 1970 + 60s
 - Impact: Unchanged previously correlated accounts skip Map and Refresh-off Define; new blends, deletions, force refresh, and Refresh-on definitions still refresh
 
 **Missing Fusion `modified`**
+
 - From: Same epoch fallback (forces refresh whenever the managed account has any `modified`)
 - To: Skip the timestamp check when Fusion `modified` is absent/empty; do not invent epoch as the reference
 - Reason: Avoid recreating the bug for rows without `modified`
 - Impact: Those rows still refresh on new blend or prune-deleted
 
 **Unchanged**
+
 - New-account blend sets `needsRefresh`
 - Prune-deleted and orphan-clear paths
 - Identity layer: `isNewerThan(identity.modified, fusionModified)` without threshold

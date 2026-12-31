@@ -42,28 +42,28 @@ Commit chain (chronological):
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
-| Subagent-driven apply | Direct session implementation | User invoked `/opsx:apply` in single agent session; scope was cohesive |
-| Task 5.4 grep | One intentional legacy restore reference in `fusionRun.ts` | Old snapshot migration, not a live dual-map |
+| Plan task             | What changed                                               | Why                                                                    |
+| --------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Subagent-driven apply | Direct session implementation                              | User invoked `/opsx:apply` in single agent session; scope was cohesive |
+| Task 5.4 grep         | One intentional legacy restore reference in `fusionRun.ts` | Old snapshot migration, not a live dual-map                            |
 
 ## 4. Skill / workflow compliance
 
-| Skill | Used |
-|-------|------|
-| superpowers:brainstorming | ✓ (brainstorm.md) |
-| superpowers:writing-plans | ✓ (plan.md) |
-| superpowers:subagent-driven-development | ✗ |
-| (transitive) test-driven-development | partial |
-| (transitive) requesting-code-review | ✗ |
+| Skill                                      | Used                  |
+| ------------------------------------------ | --------------------- |
+| superpowers:brainstorming                  | ✓ (brainstorm.md)     |
+| superpowers:writing-plans                  | ✓ (plan.md)           |
+| superpowers:subagent-driven-development    | ✗                     |
+| (transitive) test-driven-development       | partial               |
+| (transitive) requesting-code-review        | ✗                     |
 | superpowers:finishing-a-development-branch | pending (post-commit) |
 
 ### Deliberately Skipped Skills
 
 - **`superpowers:subagent-driven-development`**
-  - **What was skipped**: Per-task subagent dispatch with review gates
-  - **Why this cycle**: Focused refactor with clear design; continued from prior session
-  - **How to prevent recurrence**: Use subagents when parallel consumer migrations exceed one subsystem
+    - **What was skipped**: Per-task subagent dispatch with review gates
+    - **Why this cycle**: Focused refactor with clear design; continued from prior session
+    - **How to prevent recurrence**: Use subagents when parallel consumer migrations exceed one subsystem
 
 ## 5. Surprises
 
@@ -73,9 +73,10 @@ Commit chain (chronological):
 ## 6. Promote candidates → long-term learning
 
 - [ ] 🟡 **Use inventory accessors, never reintroduce full-account snapshot maps** → **Promote to memory**
-  > **Why**: Dual maps inflated RSS and confused work-queue vs metadata semantics
-  > **How to apply**: New managed-account readers must call `hasManagedAccount` / `getManagedAccountInfo`
+
+    > **Why**: Dual maps inflated RSS and confused work-queue vs metadata semantics
+    > **How to apply**: New managed-account readers must call `hasManagedAccount` / `getManagedAccountInfo`
 
 - [ ] 📌 **Large service files may block StrReplace** → **One-off**
-  > **Why**: Cursor ignore rules on some service paths
-  > **How to apply**: Fall back to targeted shell/python patches when StrReplace fails
+    > **Why**: Cursor ignore rules on some service paths
+    > **How to apply**: Fall back to targeted shell/python patches when StrReplace fails

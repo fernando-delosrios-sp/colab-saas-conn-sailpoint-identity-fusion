@@ -37,8 +37,7 @@ export class FusionCorrelation {
         const hasLinkedFusionIdentity = Boolean(trimStr(context?.scopedContributingFusionIdentityId))
         const noManagedCorrelationWorkRemaining =
             !hasMissingAccounts && !hasLinkedManagedAccounts && hasLinkedFusionIdentity
-        const isFullyCorrelated =
-            !hasMissingAccounts && (hasLinkedManagedAccounts || noManagedCorrelationWorkRemaining)
+        const isFullyCorrelated = !hasMissingAccounts && (hasLinkedManagedAccounts || noManagedCorrelationWorkRemaining)
 
         if (isFullyCorrelated) {
             this.collections.statuses.remove(StatusEntitlement.Uncorrelated)
@@ -95,7 +94,3 @@ export class FusionCorrelation {
         this.resolvePendingReviewUrls()
     }
 }
-
-
-
-

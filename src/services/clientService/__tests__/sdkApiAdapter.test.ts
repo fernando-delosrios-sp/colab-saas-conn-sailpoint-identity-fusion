@@ -2,7 +2,15 @@ import type { Mock } from 'vitest'
 import { FusionConfig } from '../../../model/config'
 import { LogService } from '../../logService'
 
-const { agentOptions, AgentMock, configurationArgs, ConfigurationMock, apiConfigByCtor, axiosCreateMock, requestInterceptor } = vi.hoisted(() => {
+const {
+    agentOptions,
+    AgentMock,
+    configurationArgs,
+    ConfigurationMock,
+    apiConfigByCtor,
+    axiosCreateMock,
+    requestInterceptor,
+} = vi.hoisted(() => {
     const agentOptions: Record<string, unknown>[] = []
     const AgentMock = vi.fn(function (this: { options: Record<string, unknown> }, options: Record<string, unknown>) {
         agentOptions.push(options)
@@ -32,7 +40,15 @@ const { agentOptions, AgentMock, configurationArgs, ConfigurationMock, apiConfig
     }
     const axiosCreateMock = vi.fn(() => axiosInstance)
 
-    return { agentOptions, AgentMock, configurationArgs, ConfigurationMock, apiConfigByCtor, axiosCreateMock, requestInterceptor: () => requestInterceptor }
+    return {
+        agentOptions,
+        AgentMock,
+        configurationArgs,
+        ConfigurationMock,
+        apiConfigByCtor,
+        axiosCreateMock,
+        requestInterceptor: () => requestInterceptor,
+    }
 })
 
 function mockApiCtor() {
@@ -115,7 +131,9 @@ describe('SdkApiAdapter', () => {
 
         const agentInstance = AgentMock.mock.instances[0]
         expect(configurationArgs[0]?.baseOptions).toEqual({ httpsAgent: agentInstance })
-        expect((adapter.config as { baseOptions?: { httpsAgent?: unknown } }).baseOptions?.httpsAgent).toBe(agentInstance)
+        expect((adapter.config as { baseOptions?: { httpsAgent?: unknown } }).baseOptions?.httpsAgent).toBe(
+            agentInstance
+        )
     })
 
     it('reuses the same Configuration for lazy-loaded SDK API getters', () => {
@@ -159,5 +177,3 @@ describe('SdkApiAdapter', () => {
         expect(result.signal).toBeUndefined()
     })
 })
-
-

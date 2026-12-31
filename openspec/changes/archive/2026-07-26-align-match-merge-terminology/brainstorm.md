@@ -9,19 +9,24 @@ Partial alignment already exists (`decisionProcessor`: "merge into existing"; `c
 ## Decision chain
 
 **Q1: Wire format — keep `assign-existing-identity` for backwards compatibility?**
+
 - **Answer:** No. Rename to `merge-existing-identity`. No aliases.
 
 **Q2: Config — rename labels only or keys too?**
+
 - **Answer:** Rename both keys and labels. No backwards compatibility.
 - Keys: `fusionEnableAutoAssignment` → `fusionEnableAutoMerge`, `fusionAutoAssignmentScore` → `fusionAutoMergeScore`
 
 **Q3: Review form UI copy?**
+
 - **Answer:** Rename ("merge with existing identity" instead of "link to existing identity").
 
 **Q4: Fusion account history messages?**
+
 - **Answer:** Rename (e.g. "Auto-merged … into existing identity", "Merged … by …").
 
 **Q5: `Authorized` status entitlement wire value (`authorized`)?**
+
 - **Answer:** Keep wire value unchanged. Redefine glossary: status after **manual merge** (not "manually correlated").
 
 ## Agreed approach
@@ -30,11 +35,11 @@ Partial alignment already exists (`decisionProcessor`: "merge into existing"; `c
 
 ### Canonical terms (new)
 
-| Term | Definition |
-|------|------------|
-| **Merge** | Match outcome: provisional/managed account combined with an existing Fusion identity |
-| **Manual merge** | Reviewer-selected merge; sets `authorized` status |
-| **Automatic merge** | Threshold bypass merge; sets `auto` status |
+| Term                | Definition                                                                           |
+| ------------------- | ------------------------------------------------------------------------------------ |
+| **Merge**           | Match outcome: provisional/managed account combined with an existing Fusion identity |
+| **Manual merge**    | Reviewer-selected merge; sets `authorized` status                                    |
+| **Automatic merge** | Threshold bypass merge; sets `auto` status                                           |
 
 ### Relationship to existing terms
 

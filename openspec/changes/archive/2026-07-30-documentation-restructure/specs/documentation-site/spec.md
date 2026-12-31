@@ -132,4 +132,3 @@ The project MUST NOT copy the entire README to `docs/index.md` via `scripts/sync
 - **GIVEN** `scripts/sync-docs-home.cjs` performed a full README copy before restructure
 - **WHEN** the restructure is complete and `npm run docs:prepare` runs
 - **THEN** `docs/index.md` SHALL NOT be overwritten with the full README contents
-

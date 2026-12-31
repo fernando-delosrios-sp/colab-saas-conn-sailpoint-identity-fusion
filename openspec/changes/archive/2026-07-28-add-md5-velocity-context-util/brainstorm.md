@@ -13,6 +13,7 @@ The codebase already uses Node.js `crypto` elsewhere (`createHash('sha256')` in 
 ### Q1: What API shape should the helper expose?
 
 **Options:**
+
 1. **Direct callable `$MD5(input)`** — simplest call site; MD5 registered as a function in context
 2. **Namespaced object `MD5.hash(input)`** — matches `$JSON.stringify`, `$Normalize.phone` pattern
 3. **Method on `Normalize`** — groups with string transforms but MD5 is hashing, not normalization
@@ -22,6 +23,7 @@ The codebase already uses Node.js `crypto` elsewhere (`createHash('sha256')` in 
 ### Q2: What should empty or invalid input return?
 
 **Options:**
+
 1. Return `''` on null/undefined/non-string/empty trimmed input (matches `JSON.stringify` / `Normalize` fallback behavior)
 2. Throw or return the raw input unchanged
 
@@ -30,6 +32,7 @@ The codebase already uses Node.js `crypto` elsewhere (`createHash('sha256')` in 
 ### Q3: What digest format?
 
 **Options:**
+
 1. Lowercase hex (32 chars) — universal MD5 convention
 2. Uppercase hex
 3. Base64
@@ -39,6 +42,7 @@ The codebase already uses Node.js `crypto` elsewhere (`createHash('sha256')` in 
 ### Q4: Which spec owns this behavior?
 
 **Options:**
+
 1. Modify existing `definition-service` spec (Velocity render context requirement)
 2. New standalone capability spec
 

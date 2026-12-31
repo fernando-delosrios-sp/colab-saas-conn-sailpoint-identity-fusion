@@ -43,35 +43,35 @@ f420c46 refactor: integrate ManagedAccountPassRunner into FusionService
 
 ## 3. Plan Deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
-| 3.6 Wire `CandidateRegistry.clear()` | Added `candidateRegistry.register(fusionAccount)` for every existing `fusionAccountMap` entry immediately after `clear()` in `initializeManagedAccountProcessing` | Pre-existing unmatched candidates were previously pre-loaded via `currentRunUnmatchedFusionManagedKeysBySource`. Moving this to `CandidateRegistry` required preserving the same pre-registration behavior so deferred matching can see existing non-match fusion accounts. |
-| 3.7 Update `processCorrelatedManagedAccounts` / `processUncorrelatedManagedAccounts` | The public `analyzeUncorrelatedAccounts()` method was also refactored to use `passRunner.execute()` | The method duplicated the old `analyzeManagedAccount` logic; converting it to the runner was a natural extension of the refactor and keeps all managed-account analysis on a single path. |
-| D4 `processAccount` return type | Implementation used `Promise<any>` instead of `Promise<FusionAccount \| undefined>` | The field is unused, so the stricter type had no runtime impact. Should be tightened if the field is retained. |
+| Plan task                                                                            | What changed                                                                                                                                                      | Why                                                                                                                                                                                                                                                                         |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 3.6 Wire `CandidateRegistry.clear()`                                                 | Added `candidateRegistry.register(fusionAccount)` for every existing `fusionAccountMap` entry immediately after `clear()` in `initializeManagedAccountProcessing` | Pre-existing unmatched candidates were previously pre-loaded via `currentRunUnmatchedFusionManagedKeysBySource`. Moving this to `CandidateRegistry` required preserving the same pre-registration behavior so deferred matching can see existing non-match fusion accounts. |
+| 3.7 Update `processCorrelatedManagedAccounts` / `processUncorrelatedManagedAccounts` | The public `analyzeUncorrelatedAccounts()` method was also refactored to use `passRunner.execute()`                                                               | The method duplicated the old `analyzeManagedAccount` logic; converting it to the runner was a natural extension of the refactor and keeps all managed-account analysis on a single path.                                                                                   |
+| D4 `processAccount` return type                                                      | Implementation used `Promise<any>` instead of `Promise<FusionAccount \| undefined>`                                                                               | The field is unused, so the stricter type had no runtime impact. Should be tightened if the field is retained.                                                                                                                                                              |
 
 ## 4. Skill / Workflow Compliance
 
-| Skill / workflow | Status |
-|------------------|--------|
-| superpowers:brainstorming | n/a — artifacts were already created; this session focused on verification and archive |
-| superpowers:writing-plans | n/a — plan was pre-existing |
-| superpowers:using-git-worktrees | ✓ Worktree `fernando-extract-managed-account-pass-runner` was created and used for implementation |
-| superpowers:subagent-driven-development | ✗ Not used — this platform executed tasks directly without subagent delegation |
-| (transitive) superpowers:test-driven-development | ✓ New tests were written before/ alongside implementation; all tests pass |
-| (transitive) superpowers:requesting-code-review | ✗ No formal code-review subagent was dispatched |
-| superpowers:finishing-a-development-branch | Pending — to be invoked after archive and worktree merge |
+| Skill / workflow                                 | Status                                                                                            |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| superpowers:brainstorming                        | n/a — artifacts were already created; this session focused on verification and archive            |
+| superpowers:writing-plans                        | n/a — plan was pre-existing                                                                       |
+| superpowers:using-git-worktrees                  | ✓ Worktree `fernando-extract-managed-account-pass-runner` was created and used for implementation |
+| superpowers:subagent-driven-development          | ✗ Not used — this platform executed tasks directly without subagent delegation                    |
+| (transitive) superpowers:test-driven-development | ✓ New tests were written before/ alongside implementation; all tests pass                         |
+| (transitive) superpowers:requesting-code-review  | ✗ No formal code-review subagent was dispatched                                                   |
+| superpowers:finishing-a-development-branch       | Pending — to be invoked after archive and worktree merge                                          |
 
 ### Deliberately Skipped Skills
 
 - **superpowers:subagent-driven-development**
-  - **What was skipped**: Full subagent delegation per task.
-  - **Why this cycle**: The executing platform does not support the `Task` tool for subagent dispatch, and the `superpowers:subagent-driven-development` skill could not be loaded/invoked.
-  - **How to prevent recurrence**: On platforms without subagent support, prefer the `spec-driven` schema instead of `superpowers-bridge`, or document the manual fallback in the adopter `CLAUDE.md` fragment.
+    - **What was skipped**: Full subagent delegation per task.
+    - **Why this cycle**: The executing platform does not support the `Task` tool for subagent dispatch, and the `superpowers:subagent-driven-development` skill could not be loaded/invoked.
+    - **How to prevent recurrence**: On platforms without subagent support, prefer the `spec-driven` schema instead of `superpowers-bridge`, or document the manual fallback in the adopter `CLAUDE.md` fragment.
 
 - **superpowers:requesting-code-review**
-  - **What was skipped**: Automated code-review subagent.
-  - **Why this cycle**: Dependent on `subagent-driven-development`, which was not available.
-  - **How to prevent recurrence**: Same as above — use `spec-driven` schema when subagent support is absent, or perform a manual `requesting-code-review` skill invocation before PR.
+    - **What was skipped**: Automated code-review subagent.
+    - **Why this cycle**: Dependent on `subagent-driven-development`, which was not available.
+    - **How to prevent recurrence**: Same as above — use `spec-driven` schema when subagent support is absent, or perform a manual `requesting-code-review` skill invocation before PR.
 
 ## 5. Surprises
 
@@ -81,19 +81,19 @@ f420c46 refactor: integrate ManagedAccountPassRunner into FusionService
 ## 6. Promote Candidates → Long-Term Learning
 
 - [ ] 📌 **Pre-existing base-branch errors block typecheck claims** — `npm run typecheck` should be run on the base branch before starting a change, and failures should be documented in the change proposal.
-  - `→ **Promote to** schema`
-  - `> **Why**: Task 5.1 was marked complete even though the project failed typecheck due to an unrelated base-branch error.`
-  - `> **Recommendation**: Add a PRECHECK to the apply/verify phases that runs typecheck on the base branch and blocks task completion if it fails.`
+    - `→ **Promote to** schema`
+    - `> **Why**: Task 5.1 was marked complete even though the project failed typecheck due to an unrelated base-branch error.`
+    - `> **Recommendation**: Add a PRECHECK to the apply/verify phases that runs typecheck on the base branch and blocks task completion if it fails.`
 
 - [ ] 📌 **Dead interface fields in design documents** — `processAccount` in `ManagedAccountPassRunnerState` was never used by the implementation.
-  - `→ **Promote to** skill / writing-plans`
-  - `> **Why**: Design artifacts should not specify dependencies that the implementation does not need; it creates dead code and confusion.`
-  - `> **Recommendation**: When writing design.md, include a "Used by" column for each state interface field, or require a post-implementation review of the state interface against actual usage.`
+    - `→ **Promote to** skill / writing-plans`
+    - `> **Why**: Design artifacts should not specify dependencies that the implementation does not need; it creates dead code and confusion.`
+    - `> **Recommendation**: When writing design.md, include a "Used by" column for each state interface field, or require a post-implementation review of the state interface against actual usage.`
 
 - [ ] 📌 **Manual subagent fallback for superpowers-bridge** — The schema assumes subagent support, but not all platforms provide it.
-  - `→ **Promote to** schema / CLAUDE.md`
-  - `> **Why**: The schema cannot be fully followed without subagent support, yet the skill activation requirement caused the apply phase to expect it.`
-  - `> **Recommendation**: Add a platform capability check to the schema's pre-flight; if subagents are unavailable, route to `spec-driven` or document the manual fallback explicitly.`
+    - `→ **Promote to** schema / CLAUDE.md`
+    - `> **Why**: The schema cannot be fully followed without subagent support, yet the skill activation requirement caused the apply phase to expect it.`
+    - `> **Recommendation**: Add a platform capability check to the schema's pre-flight; if subagents are unavailable, route to `spec-driven` or document the manual fallback explicitly.`
 
 ## 7. Next Steps
 

@@ -51,5 +51,5 @@ None blocking. Chunk size N is a design constant (not a new connector-spec setti
 - Managed accounts already ingest per HTTP page via `setManagedAccount`; after last page, no extra giant continuation — no behavior change required unless a leftover concat exists.
 - Parallel Fetch tasks (`Promise.all` of identities, managed, fusion, forms) overwrite a single `setProgress` slot today (`fetched`). Ingest SHALL set unit to `ingested` so STATUS unit change resets the heartbeat baseline (existing `resetProgressBaselineIfContextChanged`).
 - Empty result: skip ingest progress (no STATUS unit flicker).
-- Small N (below chunk size): one pass, optional single yield at end, progress  N/N once.
+- Small N (below chunk size): one pass, optional single yield at end, progress N/N once.
 - Yielding MUST allow `setInterval` keep-alive and OperationHeartbeat ticks to run between chunks; tests can fake timers / mock `setImmediate`.

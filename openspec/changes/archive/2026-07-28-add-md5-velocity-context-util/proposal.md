@@ -5,6 +5,7 @@ Attribute definition templates often need deterministic hashed values — for ex
 ## What Changes
 
 **MD5 Velocity context helper**
+
 - From: No hashing utility available in `$Normalize`, `$JSON`, or other context helpers
 - To: `$MD5(input)` returns a lowercase hex MD5 digest of the input string
 - Reason: Enable in-template deterministic hashing for attribute definitions

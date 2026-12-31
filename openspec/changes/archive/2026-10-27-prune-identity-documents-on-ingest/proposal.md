@@ -5,12 +5,14 @@ During Phase 2 (Fetch), the connector ingests raw ISC IdentityDocument payloads 
 ## What Changes
 
 **Identity Document Attribute Pruning**
+
 - From: `IdentityService.fetchIdentities` caches the entire raw `identity.attributes` dictionary for every identity in `FusionRun.identityMap`.
 - To: `IdentityService` prunes `identity.attributes` on page arrival to retain only keys present in the run's `referencedAttributeSet` plus standard core attributes (`displayName`, `email`, `name`, `id`).
 - Reason: The vast majority of custom and auxiliary identity attributes are never referenced by Fusion schemas, mapping rules, or Velocity templates.
 - Impact: Non-breaking; reduces per-identity memory footprint significantly.
 
 **Identity Linked Account Filtering**
+
 - From: `IdentityDocument.accounts` retains all linked accounts across the entire tenant, including unmanaged external systems (AWS, ServiceNow, Slack, SAP).
 - To: `IdentityDocument.accounts` is filtered on page arrival to keep only accounts belonging to the Fusion source or configured managed sources, retaining minimal fields (`id`, `nativeIdentity`, `name`, `disabled`, `source`).
 - Reason: Fusion only uses linked accounts to identify existing Fusion accounts and resolve managed source links; external accounts are never read.
@@ -19,6 +21,7 @@ During Phase 2 (Fetch), the connector ingests raw ISC IdentityDocument payloads 
 ## Capabilities
 
 ### Modified Capabilities
+
 - `identity-service`: Prunes identity attributes and filters linked accounts on page arrival during bulk and single identity fetch.
 - `ubiquitous-language`: Defines canonical vocabulary for Identity Document Pruning and Identity Account Filtering.
 

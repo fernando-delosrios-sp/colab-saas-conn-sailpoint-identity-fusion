@@ -39,28 +39,28 @@ Commit chain (chronological):
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
+| Plan task         | What changed                                      | Why                                                                    |
+| ----------------- | ------------------------------------------------- | ---------------------------------------------------------------------- |
 | 2.1 rename script | Added `connector-spec-help-lib.cjs` shared module | Avoid duplicating validation/slim logic between check, slim, and tests |
 
 ## 4. Skill / workflow compliance
 
-| Skill                                            | Used |
-|--------------------------------------------------|------|
-| superpowers:brainstorming                        | ✓ (via propose artifacts) |
-| superpowers:writing-plans                        | ✓ (plan.md) |
-| superpowers:using-git-worktrees                  | ✗ |
-| superpowers:subagent-driven-development          | ✗ |
+| Skill                                            | Used                                       |
+| ------------------------------------------------ | ------------------------------------------ |
+| superpowers:brainstorming                        | ✓ (via propose artifacts)                  |
+| superpowers:writing-plans                        | ✓ (plan.md)                                |
+| superpowers:using-git-worktrees                  | ✗                                          |
+| superpowers:subagent-driven-development          | ✗                                          |
 | (transitive) superpowers:test-driven-development | partial (tests added after implementation) |
-| (transitive) superpowers:requesting-code-review  | ✗ |
-| superpowers:finishing-a-development-branch       | pending |
+| (transitive) superpowers:requesting-code-review  | ✗                                          |
+| superpowers:finishing-a-development-branch       | pending                                    |
 
 ### Deliberately Skipped Skills
 
 - **`superpowers:subagent-driven-development`**
-  - **What was skipped**: Per-task subagent dispatch
-  - **Why this cycle**: Focused docs/scripts change executable in single session without parallel task isolation
-  - **How to prevent recurrence**: scope-judgment rule — use subagents when plan has 5+ independent code areas touching runtime services
+    - **What was skipped**: Per-task subagent dispatch
+    - **Why this cycle**: Focused docs/scripts change executable in single session without parallel task isolation
+    - **How to prevent recurrence**: scope-judgment rule — use subagents when plan has 5+ independent code areas touching runtime services
 
 ## 5. Surprises
 
@@ -69,5 +69,5 @@ Commit chain (chronological):
 ## 6. Promote candidates -> long-term learning
 
 - [ ] 📌 **Run slim script before adding new connector-spec fields** -> **Promote to AGENTS.md** (Documentation section)
-  > **Why**: New fields often copy verbose help patterns; slim script + lint is faster than manual cleanup
-  > **How to apply**: When editing `connector-spec.json`, run `node scripts/slim-connector-spec-help.cjs` then `npm run lint`
+    > **Why**: New fields often copy verbose help patterns; slim script + lint is faster than manual cleanup
+    > **How to apply**: When editing `connector-spec.json`, run `node scripts/slim-connector-spec-help.cjs` then `npm run lint`

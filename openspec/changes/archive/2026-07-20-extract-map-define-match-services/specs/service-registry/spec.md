@@ -7,6 +7,7 @@
 ServiceRegistry SHALL instantiate FusionRun as the first service container, before any other services, so that stateless services can receive it at construction time.
 
 #### Scenario: FusionRun instantiated before services
+
 - **WHEN** ServiceRegistry is constructed
 - **THEN** FusionRun SHALL be the first object created
 - **AND** all subsequent service instantiations SHALL receive FusionRun as a constructor parameter
@@ -16,6 +17,7 @@ ServiceRegistry SHALL instantiate FusionRun as the first service container, befo
 ServiceRegistry SHALL instantiate MapService and DefineService in the constructor, in dependency order, replacing the previous AttributeService instantiation.
 
 #### Scenario: MapService and DefineService replace AttributeService
+
 - **WHEN** ServiceRegistry is constructed
 - **THEN** MapService SHALL be instantiated with config and log
 - **AND** DefineService SHALL be instantiated with config, schemas, log, locks, and FusionRun
@@ -26,6 +28,7 @@ ServiceRegistry SHALL instantiate MapService and DefineService in the constructo
 ServiceRegistry SHALL instantiate MatchService in the constructor, replacing the previous ScoringService instantiation, with expanded dependencies.
 
 #### Scenario: MatchService replaces ScoringService
+
 - **WHEN** ServiceRegistry is constructed
 - **THEN** MatchService SHALL be instantiated with config, log, FusionRun, forms, and defineService
 - **AND** No ScoringService SHALL be instantiated

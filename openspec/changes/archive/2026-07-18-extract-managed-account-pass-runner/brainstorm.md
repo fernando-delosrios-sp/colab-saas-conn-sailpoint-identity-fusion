@@ -25,6 +25,7 @@ The team has already extracted several collaborators from FusionService: `Manage
 **Finding:** The sequential constraint is synthetic. It exists because candidate registration is interleaved with identity scoring within each source group. Phase B must wait for Phase A to complete so candidates are registered. But there's no inherent reason Phase B can't run in parallel — the candidate pool just needs to be complete first.
 
 **Decision:** Redesign from two-phase to two-pass.
+
 - Pass 1: All accounts identity-scored in parallel batches → candidates registered
 - Barrier: Candidate pool frozen
 - Pass 2: All deferred-pending accounts peer-scored in parallel batches
@@ -34,11 +35,13 @@ The team has already extracted several collaborators from FusionService: `Manage
 ### Q2: Should the runner return results or inject callbacks?
 
 **Options:**
+
 - A: Runner returns `ManagedAccountPassResult[]`; FusionService iterates, records, and dispatches
 - B: Runner receives callback (`completeManagedAccountFromAnalysis`) as dependency
 - C: Runner dispatches to handlers directly via injected dependencies
 
 **Decision:** Option A — analysis-result approach.
+
 - Keeps runner as pure orchestrator
 - Eliminates the need for `completeManagedAccountFromAnalysis` and the `deferredPhaseExecuted` flag
 - FusionService handles side effects (recording, dispatching) after the runner returns
@@ -50,6 +53,7 @@ The team has already extracted several collaborators from FusionService: `Manage
 ### Q4: Should CandidateRegistry be a separate collaborator?
 
 **Decision:** Yes. Extract `CandidateRegistry` class with `register(account)`, `queryForSource(sourceName)`, no-op barrier enforced by runner control flow.
+
 - Makes the register-then-query lifecycle explicit
 - Can be tested independently
 - Replaces `registerCurrentRunUnmatchedCandidate` and `currentRunUnmatchedCandidatesForSource` on FusionService
@@ -71,6 +75,7 @@ The team has already extracted several collaborators from FusionService: `Manage
 ### Q8: Barrier implementation — active or trusted?
 
 **Options:**
+
 - A: Active barrier — `CandidateRegistry.freeze()` throws on subsequent registrations
 - B: Trusted barrier — no-op; runner's control flow is the actual barrier
 
@@ -80,24 +85,26 @@ The team has already extracted several collaborators from FusionService: `Manage
 
 ## Design Trade-offs
 
-| Aspect | Current | Proposed |
-|--------|---------|-----------|
-| Phase B latency | O(N × scoring_ms) sequential | O(N/batchSize × scoring_ms) parallel |
-| Candidate lifecycle | Implicit (interleaved) | Explicit (register → barrier → query) |
-| Result dispatch | Two sites (processManagedAccount, completeManagedAccountFromAnalysis) | One site (flat switch on result resolution) |
-| Recording calls | 2 for unmatched deferred accounts | 1 per account |
-| Lines in FusionService | ~160L (pass + analyze + complete) | ~30L (delegate + iterate + dispatch) |
-| Testability | Requires full FusionService | Runner tested in isolation |
+| Aspect                 | Current                                                               | Proposed                                    |
+| ---------------------- | --------------------------------------------------------------------- | ------------------------------------------- |
+| Phase B latency        | O(N × scoring_ms) sequential                                          | O(N/batchSize × scoring_ms) parallel        |
+| Candidate lifecycle    | Implicit (interleaved)                                                | Explicit (register → barrier → query)       |
+| Result dispatch        | Two sites (processManagedAccount, completeManagedAccountFromAnalysis) | One site (flat switch on result resolution) |
+| Recording calls        | 2 for unmatched deferred accounts                                     | 1 per account                               |
+| Lines in FusionService | ~160L (pass + analyze + complete)                                     | ~30L (delegate + iterate + dispatch)        |
+| Testability            | Requires full FusionService                                           | Runner tested in isolation                  |
 
 ## Scope Boundary
 
 **In scope:**
+
 - Extract `ManagedAccountPassRunner` + `CandidateRegistry`
 - Two-pass algorithm redesign
 - Retire `analyzeManagedAccount`, eliminate `completeManagedAccountFromAnalysis`
 - Fix double-recording
 
 **Out of scope:**
+
 - Cross-source candidate pooling
 - Scoring service changes
 - Identity processor / decision processor changes

@@ -35,20 +35,20 @@
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
-| Shared compare in orchestrator | `scenario-replay-compare.cjs` mirrors TS | Node CJS scripts cannot import TS without build step |
-| Manual replay smoke (plan task 8) | Mocked orchestrator integration tests | Sufficient for CI; live dogfood optional |
+| Plan task                         | What changed                             | Why                                                  |
+| --------------------------------- | ---------------------------------------- | ---------------------------------------------------- |
+| Shared compare in orchestrator    | `scenario-replay-compare.cjs` mirrors TS | Node CJS scripts cannot import TS without build step |
+| Manual replay smoke (plan task 8) | Mocked orchestrator integration tests    | Sufficient for CI; live dogfood optional             |
 
 ## 4. Skill / workflow compliance
 
-| Skill | Used |
-|-------|------|
-| superpowers:brainstorming | ✓ (brainstorm.md) |
-| superpowers:writing-plans | ✓ (plan.md) |
-| superpowers:subagent-driven-development | partial (3 subagents for bulk tasks) |
-| superpowers:verification-before-completion | ✓ (npm test, openspec validate) |
-| superpowers:finishing-a-development-branch | pending (post-archive) |
+| Skill                                      | Used                                 |
+| ------------------------------------------ | ------------------------------------ |
+| superpowers:brainstorming                  | ✓ (brainstorm.md)                    |
+| superpowers:writing-plans                  | ✓ (plan.md)                          |
+| superpowers:subagent-driven-development    | partial (3 subagents for bulk tasks) |
+| superpowers:verification-before-completion | ✓ (npm test, openspec validate)      |
+| superpowers:finishing-a-development-branch | pending (post-archive)               |
 
 ## 5. Surprises
 
@@ -58,9 +58,10 @@
 ## 6. Promote candidates → long-term learning
 
 - [ ] 🟡 **CJS script / TS module parity** → **Promote to testing conventions**
-  > **Why**: Orchestrator scripts need CJS; compare logic duplicated with sync test guard
-  > **How to apply**: When extracting shared TS utilities for CLI use, add CJS mirror + parity test in same PR
+
+    > **Why**: Orchestrator scripts need CJS; compare logic duplicated with sync test guard
+    > **How to apply**: When extracting shared TS utilities for CLI use, add CJS mirror + parity test in same PR
 
 - [ ] 📌 **ReplayAdapter → PipelineRunner** → **Follow-up OpenSpec change**
-  > **Why**: Delta spec MODIFIED requirement still open from prior cycle
-  > **How to apply**: Dedicated change to refactor ReplayAdapter to delegate to real pipeline
+    > **Why**: Delta spec MODIFIED requirement still open from prior cycle
+    > **How to apply**: Dedicated change to refactor ReplayAdapter to delegate to real pipeline

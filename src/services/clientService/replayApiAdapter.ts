@@ -87,9 +87,7 @@ export class ReplayApiAdapter implements IscApiAdapter {
         const queue = this.readQueues.get(key)
         const cursor = this.readCursors.get(key) ?? 0
         if (!queue || cursor >= queue.length) {
-            throw new ConnectorError(
-                `Replay: unrecorded API call: ${apiName}.${method}(${JSON.stringify(args)})`
-            )
+            throw new ConnectorError(`Replay: unrecorded API call: ${apiName}.${method}(${JSON.stringify(args)})`)
         }
         this.readCursors.set(key, cursor + 1)
         return this.resolveRecordedEntry(queue[cursor], apiName, method)
@@ -101,9 +99,7 @@ export class ReplayApiAdapter implements IscApiAdapter {
         if (isWriteMethod(method)) {
             const idx = this.findUnconsumedWriteIndex(apiName, method, key)
             if (idx === -1) {
-                throw new ConnectorError(
-                    `Replay: unrecorded write call: ${apiName}.${method}(${JSON.stringify(args)})`
-                )
+                throw new ConnectorError(`Replay: unrecorded write call: ${apiName}.${method}(${JSON.stringify(args)})`)
             }
             this.consumedWrites.add(idx)
             return this.resolveRecordedEntry(this.writeLog[idx], apiName, method)
@@ -113,29 +109,52 @@ export class ReplayApiAdapter implements IscApiAdapter {
     }
 
     private createApiProxy<T>(apiName: string): T {
-        return new Proxy(
-            {} as Record<string, unknown>,
-            {
-                get: (_target: unknown, method: string): unknown => {
-                    return (...args: unknown[]) => this.resolveReplayCall(apiName, method, args)
-                },
-            }
-        ) as unknown as T
+        return new Proxy({} as Record<string, unknown>, {
+            get: (_target: unknown, method: string): unknown => {
+                return (...args: unknown[]) => this.resolveReplayCall(apiName, method, args)
+            },
+        }) as unknown as T
     }
 
-    get accountsApi(): IscApiAdapter['accountsApi'] { return this.createApiProxy('accounts') }
-    get identitiesApi(): IscApiAdapter['identitiesApi'] { return this.createApiProxy('identities') }
-    get searchApi(): IscApiAdapter['searchApi'] { return this.createApiProxy('search') }
-    get sourcesApi(): IscApiAdapter['sourcesApi'] { return this.createApiProxy('sources') }
-    get customFormsApi(): IscApiAdapter['customFormsApi'] { return this.createApiProxy('customForms') }
-    get workflowsApi(): IscApiAdapter['workflowsApi'] { return this.createApiProxy('workflows') }
-    get entitlementsApi(): IscApiAdapter['entitlementsApi'] { return this.createApiProxy('entitlements') }
-    get transformsApi(): IscApiAdapter['transformsApi'] { return this.createApiProxy('transforms') }
-    get governanceGroupsApi(): IscApiAdapter['governanceGroupsApi'] { return this.createApiProxy('governanceGroups') }
-    get taskManagementApi(): IscApiAdapter['taskManagementApi'] { return this.createApiProxy('taskManagement') }
-    get identityProfilesApi(): IscApiAdapter['identityProfilesApi'] { return this.createApiProxy('identityProfiles') }
-    get identityAttributesApi(): IscApiAdapter['identityAttributesApi'] { return this.createApiProxy('identityAttributes') }
-    get machineAccountsApi(): IscApiAdapter['machineAccountsApi'] { return this.createApiProxy('machineAccounts') }
+    get accountsApi(): IscApiAdapter['accountsApi'] {
+        return this.createApiProxy('accounts')
+    }
+    get identitiesApi(): IscApiAdapter['identitiesApi'] {
+        return this.createApiProxy('identities')
+    }
+    get searchApi(): IscApiAdapter['searchApi'] {
+        return this.createApiProxy('search')
+    }
+    get sourcesApi(): IscApiAdapter['sourcesApi'] {
+        return this.createApiProxy('sources')
+    }
+    get customFormsApi(): IscApiAdapter['customFormsApi'] {
+        return this.createApiProxy('customForms')
+    }
+    get workflowsApi(): IscApiAdapter['workflowsApi'] {
+        return this.createApiProxy('workflows')
+    }
+    get entitlementsApi(): IscApiAdapter['entitlementsApi'] {
+        return this.createApiProxy('entitlements')
+    }
+    get transformsApi(): IscApiAdapter['transformsApi'] {
+        return this.createApiProxy('transforms')
+    }
+    get governanceGroupsApi(): IscApiAdapter['governanceGroupsApi'] {
+        return this.createApiProxy('governanceGroups')
+    }
+    get taskManagementApi(): IscApiAdapter['taskManagementApi'] {
+        return this.createApiProxy('taskManagement')
+    }
+    get identityProfilesApi(): IscApiAdapter['identityProfilesApi'] {
+        return this.createApiProxy('identityProfiles')
+    }
+    get identityAttributesApi(): IscApiAdapter['identityAttributesApi'] {
+        return this.createApiProxy('identityAttributes')
+    }
+    get machineAccountsApi(): IscApiAdapter['machineAccountsApi'] {
+        return this.createApiProxy('machineAccounts')
+    }
 }
 
 export function loadApiLog(fileOrDirPath: string): ApiLogEntry[] {
@@ -152,9 +171,3 @@ export function loadApiLog(fileOrDirPath: string): ApiLogEntry[] {
     })
     return entries
 }
-
-
-
-
-
-

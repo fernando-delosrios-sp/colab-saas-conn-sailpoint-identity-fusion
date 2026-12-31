@@ -4,10 +4,13 @@ import { FormService } from '../../../services/formService/formService'
 
 /** Minimal client.call mock that supports sequential pagination used by form instance fetch. */
 function createFormClientCallMock(customFormsMock: Record<string, unknown>) {
-    return async (fn: (api: { customForms: typeof customFormsMock }, params?: unknown) => Promise<unknown>, policy?: {
-        paginate?: { mode: string; baseParams?: Record<string, unknown> }
-        onPageProgress?: (loaded: number, total?: number) => void
-    }) => {
+    return async (
+        fn: (api: { customForms: typeof customFormsMock }, params?: unknown) => Promise<unknown>,
+        policy?: {
+            paginate?: { mode: string; baseParams?: Record<string, unknown> }
+            onPageProgress?: (loaded: number, total?: number) => void
+        }
+    ) => {
         const api = { customForms: customFormsMock }
         if (policy?.paginate?.mode === 'sequential') {
             const params = { ...(policy.paginate.baseParams ?? {}), limit: 250, offset: 0 }
@@ -54,7 +57,13 @@ describe('replay harness simulated recording time', () => {
                 fusionFormNamePattern: 'Fusion',
                 fusionFormExpirationDays: 7,
             } as any,
-            { warn: vi.fn(), info: vi.fn(), debug: vi.fn(), setProgress: vi.fn(), track: vi.fn(() => ({ done: vi.fn() })) } as any,
+            {
+                warn: vi.fn(),
+                info: vi.fn(),
+                debug: vi.fn(),
+                setProgress: vi.fn(),
+                track: vi.fn(() => ({ done: vi.fn() })),
+            } as any,
             {
                 customFormsApi: customFormsMock,
                 call: createFormClientCallMock(customFormsMock),

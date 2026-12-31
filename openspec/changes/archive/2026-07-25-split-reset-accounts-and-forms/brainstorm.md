@@ -49,11 +49,11 @@ Operators cannot reset accounts without deleting in-flight review forms, nor del
 
 ## Design trade-offs
 
-| Approach | Pros | Cons |
-|----------|------|------|
+| Approach                     | Pros                                                              | Cons                                                                                                         |
+| ---------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Independent toggles (chosen) | Maximum operator control; forms-only cleanup without account wipe | Accounts-only reset leaves stale forms; forms-only reset may immediately re-queue managed accounts for Match |
-| Coupled child toggle | Simpler mental model | Cannot delete forms without account reset |
-| Single toggle with enum | One setting | Poor UX; harder to discover |
+| Coupled child toggle         | Simpler mental model                                              | Cannot delete forms without account reset                                                                    |
+| Single toggle with enum      | One setting                                                       | Poor UX; harder to discover                                                                                  |
 
 ## Risks to document
 

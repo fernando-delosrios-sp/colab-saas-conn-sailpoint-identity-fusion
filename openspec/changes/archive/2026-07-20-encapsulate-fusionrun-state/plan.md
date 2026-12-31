@@ -13,10 +13,12 @@
 ## Task 1: Add Fusion Account Registry methods to FusionRun
 
 **Files:**
+
 - Modify: `src/model/fusionRun.ts`
 - Modify: `src/services/fusionService/fusionAccountRepository.ts` (read existing for absorption)
 
 **Interfaces:**
+
 - Consumes: `FusionAccount` (from `../../model/account`), `IdentityDocument` (from `sailpoint-api-client`), `AggregationTracker` (from `../services/fusionService/aggregationTracker`), `LogService` (from `../services/logService`)
 - Produces: `registerFusionAccount(fa, tracker?)`, `removeFusionAccount(fa): boolean`, `getFusionIdentity(id): FusionAccount | undefined`, `getFusionAccountByManagedKey(key): FusionAccount | undefined`, `hasFusionIdentity(id): boolean`, `findFusionAccountForIdentity(identity, sourceNames): FusionAccount | undefined`, `totalFusionAccountCount`, `allFusionAccounts`, `allFusionIdentities`, `fusionIdentitiesExcluding`
 
@@ -205,9 +207,11 @@ Expected: No errors.
 ## Task 2: Add identity cache methods to FusionRun
 
 **Files:**
+
 - Modify: `src/model/fusionRun.ts`
 
 **Interfaces:**
+
 - Produces: `addIdentity(id, doc)`, `removeIdentity(id)`, `clearIdentities()`, `getIdentity(id)`, `hasIdentity(id)`
 
 - [ ] **Step 1: Add identity cache methods**
@@ -243,9 +247,11 @@ Run: `npx tsc --noEmit src/model/fusionRun.ts`
 ## Task 3: Add scoring, index, decision, and review URL methods
 
 **Files:**
+
 - Modify: `src/model/fusionRun.ts`
 
 **Interfaces:**
+
 - Produces: `markAutoAssigned`, `isAutoAssigned`, `resetScoringState`, `initLinkedAccountIndex`, `clearLinkedAccountIndex`, `addDecision`, `clearDecisions`, `addReviewUrlForReviewer`, `addReviewUrlForCandidate`, `addPendingCandidateId`, `getReviewerUrls`, `getCandidateUrls`, `clearNonMatchedKeys`
 
 - [ ] **Step 1: Add scoring state methods**
@@ -334,6 +340,7 @@ Run: `npx tsc --noEmit src/model/fusionRun.ts`
 ## Task 4: Migrate identityProcessor.ts
 
 **Files:**
+
 - Modify: `src/services/fusionService/identityProcessor.ts`
 
 - [ ] **Step 1: Replace `processIdentity` method**
@@ -406,6 +413,7 @@ Run: `npx tsc --noEmit src/services/fusionService/identityProcessor.ts`
 ## Task 5: Migrate fusionService.ts
 
 **Files:**
+
 - Modify: `src/services/fusionService/fusionService.ts`
 
 - [ ] **Step 1: Remove duplicate getFusionIdentity and getFusionAccountByManagedKey methods**
@@ -455,11 +463,13 @@ Run: `npx tsc --noEmit`
 ## Task 6: Migrate identityService.ts
 
 **Files:**
+
 - Modify: `src/services/identityService.ts`
 
 - [ ] **Step 1: Replace identity cache mutations in fetchIdentities**
 
 Before:
+
 ```typescript
 this.run.identityMap.clear()
 // ...fetch loop...
@@ -469,6 +479,7 @@ this.run.identityMap.delete('-')
 ```
 
 After:
+
 ```typescript
 this.run.clearIdentities()
 // ...fetch loop...
@@ -493,6 +504,7 @@ Run: `npx tsc --noEmit src/services/identityService.ts`
 ## Task 7: Migrate formService.ts
 
 **Files:**
+
 - Modify: `src/services/formService/formService.ts`
 
 - [ ] **Step 1: Replace decision array mutations**
@@ -520,6 +532,7 @@ Run: `npx tsc --noEmit`
 ## Task 8: Migrate managedAccountOutcomeHandler.ts and decisionProcessor.ts
 
 **Files:**
+
 - Modify: `src/services/matchingService/managedAccountOutcomeHandler.ts`
 - Modify: `src/services/fusionService/decisionProcessor.ts`
 
@@ -540,6 +553,7 @@ Run: `npx tsc --noEmit`
 ## Task 9: Migrate FusionAccountRepository callers
 
 **Files:**
+
 - Modify: `src/services/fusionService/fusionService.ts`
 - Modify: `src/services/fusionService/identityProcessor.ts` (if `setFusionAccount` is used via IdentityProcessorDeps)
 
@@ -573,6 +587,7 @@ Run: `npx tsc --noEmit`
 ## Task 10: Make fields private and delete FusionAccountRepository
 
 **Files:**
+
 - Modify: `src/model/fusionRun.ts`
 - Delete: `src/services/fusionService/fusionAccountRepository.ts`
 
@@ -620,6 +635,7 @@ Run: `npx tsc --noEmit`
 ## Task 11: Update tests
 
 **Files:**
+
 - Modify: `src/model/__tests__/fusionRun.test.ts`
 - Modify: test files with raw map access
 
@@ -758,6 +774,7 @@ describe('FusionRun collection methods', () => {
 Find tests using raw map access patterns (e.g., `run.fusionIdentityMap.get(...)`) and update to use public methods.
 
 For tests that must access private fields (e.g., verifying internal state), use:
+
 ```typescript
 const run = new FusionRun() as any
 run.fusionIdentityMap.set(...)

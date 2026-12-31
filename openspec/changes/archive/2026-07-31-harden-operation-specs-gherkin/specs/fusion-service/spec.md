@@ -56,4 +56,3 @@ For each configured managed source with `correlationMode: reverse` and a defined
 - **WHEN** the account-update operation rebuilds the Fusion account before processing action changes
 - **THEN** the connector SHALL capture reverse-correlation attribute values before rebuild
 - **AND** SHALL restore those values after action processing and before generating the ISC account output
-

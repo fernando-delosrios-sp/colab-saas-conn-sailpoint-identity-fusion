@@ -12,9 +12,11 @@ The `maxLength` cap is applied inside `evaluateVelocityTemplate` (i.e. immediate
 ## Capabilities
 
 ### New Capabilities
+
 - (none)
 
 ### Modified Capabilities
+
 - `attribute-definition-documentation`: the documented behaviour of `maxLength` must be updated to state that it is applied **after** all other output transforms (trim, case, spaces, normalize), and that when `$counter` is in use the counter length is reserved from the available budget before truncation.
 
 ## Impact

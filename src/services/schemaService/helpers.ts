@@ -62,4 +62,3 @@ export const apiSchemaToAccountSchema = (apiSchema: SchemaV2025): AccountSchema 
 
     return accountSchema
 }
-

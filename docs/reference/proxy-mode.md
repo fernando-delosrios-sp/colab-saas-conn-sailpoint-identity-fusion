@@ -182,14 +182,14 @@ The proxy server is the Identity Fusion NG connector run in "server mode."
 
 ### Prerequisites
 
-| Requirement              | Details                                       |
-| ------------------------ | --------------------------------------------- |
-| **Connector code**       | Same Identity Fusion NG connector codebase    |
-| **Runtime environment**  | Node.js 24+ (Active LTS)                      |
+| Requirement              | Details                                                                |
+| ------------------------ | ---------------------------------------------------------------------- |
+| **Connector code**       | Same Identity Fusion NG connector codebase                             |
+| **Runtime environment**  | Node.js 24+ (Active LTS)                                               |
 | **Environment variable** | `PROXY_PASSWORD` set to same value as ISC **External target password** |
-| **Optional**             | `LOG_FILE` for external logging path on the proxy server                 |
-| **HTTP server**          | Endpoint accepting POST requests              |
-| **Network access**       | Access to ISC APIs and configured sources     |
+| **Optional**             | `LOG_FILE` for external logging path on the proxy server               |
+| **HTTP server**          | Endpoint accepting POST requests                                       |
+| **Network access**       | Access to ISC APIs and configured sources                              |
 
 ### Server mode detection
 
@@ -580,20 +580,17 @@ spec:
 
 ## Summary
 
-| Aspect              | Key points                                                                                     |
-| ------------------- | ---------------------------------------------------------------------------------------------- |
-| **Purpose**         | Delegate processing to your infrastructure for network, security, or custom logic requirements |
-| **Architecture**    | Client (ISC) forwards requests → Server (your infrastructure) processes → Returns results      |
+| Aspect              | Key points                                                                                             |
+| ------------------- | ------------------------------------------------------------------------------------------------------ |
+| **Purpose**         | Delegate processing to your infrastructure for network, security, or custom logic requirements         |
+| **Architecture**    | Client (ISC) forwards requests → Server (your infrastructure) processes → Returns results              |
 | **Client config**   | Enable proxy mode; set Proxy URL and password in ISC ([field reference](../configuration/advanced.md)) |
-| **Server config**   | Set `PROXY_PASSWORD` env var; implement HTTP POST endpoint; return NDJSON or JSON array        |
-| **Security**        | HTTPS (required for production); strong proxy password; network restrictions                   |
-| **Testing**         | Local testing → network testing → ISC integration → functional → performance                   |
-| **Troubleshooting** | Check URL, password, firewall, HTTPS cert; review server logs                                  |
+| **Server config**   | Set `PROXY_PASSWORD` env var; implement HTTP POST endpoint; return NDJSON or JSON array                |
+| **Security**        | HTTPS (required for production); strong proxy password; network restrictions                           |
+| **Testing**         | Local testing → network testing → ISC integration → functional → performance                           |
+| **Troubleshooting** | Check URL, password, firewall, HTTPS cert; review server logs                                          |
 
 **Next steps:**
 
 - For general troubleshooting, see [Troubleshooting](../use-guides/validation-and-troubleshooting/troubleshooting.md).
 - For connection settings and resilience, see [Tune API performance](../use-guides/operation/tune-api-performance.md).
-
-
-

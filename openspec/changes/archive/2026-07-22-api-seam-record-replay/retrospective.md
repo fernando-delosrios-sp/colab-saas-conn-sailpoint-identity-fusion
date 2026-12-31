@@ -53,51 +53,51 @@ c758052 test: add ReplayApiAdapter drift detection and loadApiLog tests
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
-| 3.5 | `isWriteMethod` heuristics simplified — instead of sorting keys in `stableKey`, used plain `JSON.stringify(args)` | Reviewer noted `Object.keys(null)` crash risk; `JSON.stringify(args)` is sufficient for positional SDK args (no object-key ordering issue in practice) |
-| 4.3 | Singleton pattern kept on `RecordingService` (not removed) | Removing singleton would break `RecordingService.getInstance()` calls in signal handlers; safer to keep and reset on finalize |
-| 6.4 | Service-method mock removal deferred | Belongs to a separate change — too large for this cycle and requires per-test api-log setup |
-| 9.7 | Integration test deferred | Requires live ISC connectivity and recorded fixtures |
+| Plan task | What changed                                                                                                      | Why                                                                                                                                                    |
+| --------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 3.5       | `isWriteMethod` heuristics simplified — instead of sorting keys in `stableKey`, used plain `JSON.stringify(args)` | Reviewer noted `Object.keys(null)` crash risk; `JSON.stringify(args)` is sufficient for positional SDK args (no object-key ordering issue in practice) |
+| 4.3       | Singleton pattern kept on `RecordingService` (not removed)                                                        | Removing singleton would break `RecordingService.getInstance()` calls in signal handlers; safer to keep and reset on finalize                          |
+| 6.4       | Service-method mock removal deferred                                                                              | Belongs to a separate change — too large for this cycle and requires per-test api-log setup                                                            |
+| 9.7       | Integration test deferred                                                                                         | Requires live ISC connectivity and recorded fixtures                                                                                                   |
 
 ## 4. Skill / workflow compliance
 
-| Skill                                            | Used |
-|--------------------------------------------------|------|
-| superpowers:brainstorming                        | ✗    |
-| superpowers:writing-plans                        | ✓    |
-| superpowers:using-git-worktrees                  | ✗    |
-| superpowers:subagent-driven-development          | ✓ (partial) |
-| (transitive) superpowers:test-driven-development | ✗    |
+| Skill                                            | Used                   |
+| ------------------------------------------------ | ---------------------- |
+| superpowers:brainstorming                        | ✗                      |
+| superpowers:writing-plans                        | ✓                      |
+| superpowers:using-git-worktrees                  | ✗                      |
+| superpowers:subagent-driven-development          | ✓ (partial)            |
+| (transitive) superpowers:test-driven-development | ✗                      |
 | (transitive) superpowers:requesting-code-review  | ✗ (inline review only) |
-| superpowers:finishing-a-development-branch       | ✗    |
+| superpowers:finishing-a-development-branch       | ✗                      |
 
 ### Deliberately Skipped Skills
 
 - **`superpowers:brainstorming`**
-  - **What was skipped**: Entire skill — no separate brainstorm artifact created
-  - **Why this cycle**: The architecture review (`ARCHITECTURE-REVIEW-RECORD-REPLAY.md`) served as the equivalent brainstorm; design decisions were already captured in that artifact and mapped directly into proposal.md + design.md
-  - **How to prevent recurrence**: `CLAUDE.md trigger` — add rule: "Architecture review output (ARCHITECTURE-REVIEW.md) can substitute for brainstorm artifact when it contains explicit deepening candidates with before/after visualizations"
+    - **What was skipped**: Entire skill — no separate brainstorm artifact created
+    - **Why this cycle**: The architecture review (`ARCHITECTURE-REVIEW-RECORD-REPLAY.md`) served as the equivalent brainstorm; design decisions were already captured in that artifact and mapped directly into proposal.md + design.md
+    - **How to prevent recurrence**: `CLAUDE.md trigger` — add rule: "Architecture review output (ARCHITECTURE-REVIEW.md) can substitute for brainstorm artifact when it contains explicit deepening candidates with before/after visualizations"
 
 - **`superpowers:using-git-worktrees`**
-  - **What was skipped**: Entire skill — no isolated worktree created
-  - **Why this cycle**: User was already on a feature branch (`map-define-match`); the change was scoped to new files + small modifications to existing files with no risk of main-branch interference
-  - **How to prevent recurrence**: `scope-judgment rule` — worktree required when >5 existing production files modified OR when change touches core pipeline code (corePipeline.ts, fusionService.ts); not needed for new-file creation + adapter plumbing
+    - **What was skipped**: Entire skill — no isolated worktree created
+    - **Why this cycle**: User was already on a feature branch (`map-define-match`); the change was scoped to new files + small modifications to existing files with no risk of main-branch interference
+    - **How to prevent recurrence**: `scope-judgment rule` — worktree required when >5 existing production files modified OR when change touches core pipeline code (corePipeline.ts, fusionService.ts); not needed for new-file creation + adapter plumbing
 
 - **`superpowers:test-driven-development`**
-  - **What was skipped**: Transitive TDD requirement per subagent — Tasks 1-3 used review-after-implementation, not RED-GREEN-REFACTOR
-  - **Why this cycle**: Plan.md contained complete implementation code for Tasks 2-3 (transcription tasks); writing a failing test first would test the plan's code, not the implementation's correctness. The review loop caught the test gap (Task 1 fix: `9c86698`) and the code bug (Task 3 fix: `09c6ff5`), validating that review-after is effective for transcription
-  - **How to prevent recurrence**: `skill description tightening` — `test-driven-development` SKILL.md should distinguish "design tasks" (no code in plan, TDD required) from "transcription tasks" (complete code in plan, review-after with test gap check acceptable). Current skill mandates TDD unconditionally.
+    - **What was skipped**: Transitive TDD requirement per subagent — Tasks 1-3 used review-after-implementation, not RED-GREEN-REFACTOR
+    - **Why this cycle**: Plan.md contained complete implementation code for Tasks 2-3 (transcription tasks); writing a failing test first would test the plan's code, not the implementation's correctness. The review loop caught the test gap (Task 1 fix: `9c86698`) and the code bug (Task 3 fix: `09c6ff5`), validating that review-after is effective for transcription
+    - **How to prevent recurrence**: `skill description tightening` — `test-driven-development` SKILL.md should distinguish "design tasks" (no code in plan, TDD required) from "transcription tasks" (complete code in plan, review-after with test gap check acceptable). Current skill mandates TDD unconditionally.
 
 - **`superpowers:requesting-code-review`**
-  - **What was skipped**: Final whole-branch review subagent
-  - **Why this cycle**: Per-task review gates (8 subagent dispatches for Tasks 1-3) already provided line-level spec compliance + code quality review. The diff is concentrated in new files (3 new, 6 modified) with zero production path changes — full-branch review overhead is disproportionate. Tests (1010/1012 pass) provide regression safety net.
-  - **How to prevent recurrence**: `scope-judgment rule` — final branch review required when >3 existing production files are modified with behavioral changes; optional when changes are additive (new files, new config paths gated behind `recording.mode === 'off'` default)
+    - **What was skipped**: Final whole-branch review subagent
+    - **Why this cycle**: Per-task review gates (8 subagent dispatches for Tasks 1-3) already provided line-level spec compliance + code quality review. The diff is concentrated in new files (3 new, 6 modified) with zero production path changes — full-branch review overhead is disproportionate. Tests (1010/1012 pass) provide regression safety net.
+    - **How to prevent recurrence**: `scope-judgment rule` — final branch review required when >3 existing production files are modified with behavioral changes; optional when changes are additive (new files, new config paths gated behind `recording.mode === 'off'` default)
 
 - **`superpowers:finishing-a-development-branch`**
-  - **What was skipped**: Branch completion workflow
-  - **Why this cycle**: Archive step not yet run; retrospective is written but finishing-a-development-branch is the LAST step (after archive). This is a temporal skip — will run after archive.
-  - **How to prevent recurrence**: N/A — this is the correct ordering per schema (retrospective → archive → finishing-a-development-branch)
+    - **What was skipped**: Branch completion workflow
+    - **Why this cycle**: Archive step not yet run; retrospective is written but finishing-a-development-branch is the LAST step (after archive). This is a temporal skip — will run after archive.
+    - **How to prevent recurrence**: N/A — this is the correct ordering per schema (retrospective → archive → finishing-a-development-branch)
 
 ## 5. Surprises
 
@@ -107,13 +107,15 @@ c758052 test: add ReplayApiAdapter drift detection and loadApiLog tests
 ## 6. Promote candidates -> long-term learning
 
 - [ ] 📌 **RecordingApiAdapter needs unit tests** -> **Promote to memory** (type: feedback)
-  > **Why**: Proxy-based decorator with Promise unwrapping, symbol guards, and callback firing is non-trivial logic that review caught in ReplayApiAdapter (stableKey crash) but not in RecordingApiAdapter (untested proxy paths).
-  > **How to apply**: When creating a new Adapter implementation that wraps another Adapter, treat the Proxy handler and all 12 getters as test surfaces.
+
+    > **Why**: Proxy-based decorator with Promise unwrapping, symbol guards, and callback firing is non-trivial logic that review caught in ReplayApiAdapter (stableKey crash) but not in RecordingApiAdapter (untested proxy paths).
+    > **How to apply**: When creating a new Adapter implementation that wraps another Adapter, treat the Proxy handler and all 12 getters as test surfaces.
 
 - [ ] 🟡 **Architecture review can substitute for brainstorm artifact** -> **Promote to project CLAUDE.md** (under workflow routing section)
-  > **Why**: The architecture review (`ARCHITECTURE-REVIEW-RECORD-REPLAY.md`) served as equivalent brainstorm — it named the deepening candidate, analyzed before/after, and mapped dependencies. Writing a separate brainstorm.md would have duplicated this analysis.
-  > **How to apply**: When operating on a repo with an existing architecture review (ARCHITECTURE-REVIEW*.md) that names specific deepening candidates with file paths, use its candidate cards as the brainstorm context. Still create brainstorm.md as a skeleton linking to the review.
+
+    > **Why**: The architecture review (`ARCHITECTURE-REVIEW-RECORD-REPLAY.md`) served as equivalent brainstorm — it named the deepening candidate, analyzed before/after, and mapped dependencies. Writing a separate brainstorm.md would have duplicated this analysis.
+    > **How to apply**: When operating on a repo with an existing architecture review (ARCHITECTURE-REVIEW*.md) that names specific deepening candidates with file paths, use its candidate cards as the brainstorm context. Still create brainstorm.md as a skeleton linking to the review.
 
 - [ ] 📌 **Transcription tasks in plan.md don't benefit from subagent TDD loops** -> **Promote to memory** (type: feedback)
-  > **Why**: Tasks 2-3 had complete implementation code in the plan. The subagent just transcribed + compiled. The review loop caught one real bug (stableKey null-safety) and one nit (import type), for a cost ratio of ~15min/task vs ~2min inline.
-  > **How to apply**: When plan.md's task contains complete file-content code blocks (not pseudocode/skeletons), inline implementation is preferred. Dispatch subagents only for tasks requiring design judgment or multi-file coordination.
+    > **Why**: Tasks 2-3 had complete implementation code in the plan. The subagent just transcribed + compiled. The review loop caught one real bug (stableKey null-safety) and one nit (import type), for a cost ratio of ~15min/task vs ~2min inline.
+    > **How to apply**: When plan.md's task contains complete file-content code blocks (not pseudocode/skeletons), inline implementation is preferred. Dispatch subagents only for tasks requiring design judgment or multi-file coordination.

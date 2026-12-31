@@ -69,5 +69,3 @@ describe('record-scenario CLI script', () => {
         expect(output).toContain('externalRecordingEnabled')
     })
 })
-
-

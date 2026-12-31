@@ -92,4 +92,3 @@ describe('testConnection', () => {
         expect(registry.workflows.fetchSender).not.toHaveBeenCalled()
     })
 })
-

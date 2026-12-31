@@ -6,22 +6,24 @@
 
 However, three callers still maintain their own copies of `isAggregationAccountListMode()` and `FusionService` also keeps a copy of `shouldPruneDeletedManagedAccounts()`. The callers need these methods for their own logic:
 
-| Caller | Method | Call sites | Reason caller needs it |
-|---|---|---|---|
-| `FusionService` | `isAggregationAccountListMode()` | 3 (constructor, report capture, prune-delete) | Gates report capture mode and prune-delete decisions |
-| `FusionService` | `shouldPruneDeletedManagedAccounts()` | 0 external (dead code) | Was used by old managed-account flow; now only AccountAssembly uses it |
-| `DecisionProcessor` | `isAggregationAccountListMode()` | 1 (`resolveIdentityBestEffort`) | Decides whether to eagerly fetch identity during aggregation |
-| `MatchOutcomeDispatcher` | `isAggregationAccountListMode()` | 1 (`dispatchOutcome`) | Gates whether to process outcomes during aggregation |
+| Caller                   | Method                                | Call sites                                    | Reason caller needs it                                                 |
+| ------------------------ | ------------------------------------- | --------------------------------------------- | ---------------------------------------------------------------------- |
+| `FusionService`          | `isAggregationAccountListMode()`      | 3 (constructor, report capture, prune-delete) | Gates report capture mode and prune-delete decisions                   |
+| `FusionService`          | `shouldPruneDeletedManagedAccounts()` | 0 external (dead code)                        | Was used by old managed-account flow; now only AccountAssembly uses it |
+| `DecisionProcessor`      | `isAggregationAccountListMode()`      | 1 (`resolveIdentityBestEffort`)               | Decides whether to eagerly fetch identity during aggregation           |
+| `MatchOutcomeDispatcher` | `isAggregationAccountListMode()`      | 1 (`dispatchOutcome`)                         | Gates whether to process outcomes during aggregation                   |
 
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Eliminate all 4 duplicated method copies across 3 files
 - Expose `isAggregationAccountListMode()` and `shouldPruneDeletedManagedAccounts()` as public on `AccountAssembly`
 - Update all 6 call sites to delegate to `AccountAssembly`
 - Remove duplicated `commandType`/`operationContext` state from `DecisionProcessor` that only powers the duplicate method
 
 **Non-Goals:**
+
 - Changing behavioral logic — pure structural de-duplication
 - Removing `isAggregationAccountListMode()` from `AccountAssembly` internal use — it stays, just becomes public
 - Changing the connector's external behavior or ISC API surface
@@ -34,11 +36,13 @@ However, three callers still maintain their own copies of `isAggregationAccountL
 `isAggregationAccountListMode()` and `shouldPruneDeletedManagedAccounts()` currently live as private methods on `AccountAssembly`. Two options for exposing them:
 
 **Option A (chosen)**: Change visibility from `private` to `public` on `AccountAssembly`.
+
 - Callers already hold a reference to `AccountAssembly` (via `this.accountAssembly` or `this.deps.accountAssembly`)
 - Zero new imports, zero new files
 - Single source of truth for the logic and its dependencies (`commandType`, `operationContext`)
 
 **Option B**: Extract to a standalone utility function.
+
 - Would require passing `commandType` and `operationContext` as parameters
 - Callers in `DecisionProcessor` would still need to store these values, defeating the goal of removing duplicated state
 - Adds a new import to each caller
@@ -54,6 +58,7 @@ However, three callers still maintain their own copies of `isAggregationAccountL
 ### D3: Keep `isAggregationAccountListMode()` public on FusionService via delegation or remove it
 
 `FusionService.isAggregationAccountListMode()` (L202) is used in 3 places within `FusionService` itself:
+
 1. L132: Constructor — sets `this.run.fusionReportOnAggregation` flag
 2. L177: Constructor — gates managed-account loading
 3. L216: `shouldCaptureManagedAccountReportData()` — gates report slice population
@@ -77,6 +82,7 @@ All three are internal to `FusionService`. No external callers exist.
 ### D6: Call site migration — one commit per file
 
 Each file is updated atomically:
+
 1. `accountAssembly.ts` — change two methods from `private` to `public`
 2. `fusionService.ts` — remove two duplicated methods, update 3 internal call sites
 3. `decisionProcessor.ts` — remove one method + unused constructor params, update 1 call site

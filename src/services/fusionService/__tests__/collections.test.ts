@@ -154,9 +154,13 @@ describe('collections utilities', () => {
             ])
             const seen: number[] = []
 
-            const result = await forEachBatched(source.values(), async (value) => {
-                seen.push(value)
-            }, 2)
+            const result = await forEachBatched(
+                source.values(),
+                async (value) => {
+                    seen.push(value)
+                },
+                2
+            )
 
             expect(result).toBe(3)
             expect(seen).toEqual([1, 2, 3])
@@ -189,4 +193,3 @@ describe('collections utilities', () => {
         })
     })
 })
-

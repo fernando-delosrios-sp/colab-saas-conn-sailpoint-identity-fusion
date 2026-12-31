@@ -14,12 +14,14 @@ The null-prototype object prevents Velocity from resolving `$constructor` / `$__
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Reduce render context allocations from two objects to one per `evaluateVelocityTemplate` call
 - Preserve null-prototype security invariant
 - Preserve helper-over-context merge precedence (contextHelpers override context on key collision)
 - Pass all existing definition-service Velocity tests without modification
 
 **Non-Goals:**
+
 - Velocity template cache optimization (advisor plan 002)
 - Changing `contextHelpers` structure or adding new helpers
 - Benchmarking allocation counts

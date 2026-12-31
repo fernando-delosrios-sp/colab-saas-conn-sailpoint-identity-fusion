@@ -23,15 +23,15 @@ The connector's default schema attribute names (`history`, `statuses`, `actions`
 ## Impact
 
 - **Affected code:**
-  - Modified: `src/data/schema.ts` (add enum)
-  - New: `src/data/__tests__/schema.test.ts` (contract test)
-  - Modified: `src/model/fusionAccount.ts` (string literals become enum members)
-  - Modified: `src/model/fusionAccountUtils.ts`
-  - Modified: `src/operations/helpers/rebuildFusionAccount.ts`
-  - Modified: `src/operations/helpers/buildDryRunPayload.ts`
-  - Modified: `src/operations/helpers/dryRunHelpers.ts`
-  - Modified: `src/services/attributeService/attributeService.ts` (replace literals and drop 3 module consts)
-  - Modified: `src/services/schemaService/schemaService.ts` (replace `groupAttribute: 'actions'` literal)
+    - Modified: `src/data/schema.ts` (add enum)
+    - New: `src/data/__tests__/schema.test.ts` (contract test)
+    - Modified: `src/model/fusionAccount.ts` (string literals become enum members)
+    - Modified: `src/model/fusionAccountUtils.ts`
+    - Modified: `src/operations/helpers/rebuildFusionAccount.ts`
+    - Modified: `src/operations/helpers/buildDryRunPayload.ts`
+    - Modified: `src/operations/helpers/dryRunHelpers.ts`
+    - Modified: `src/services/attributeService/attributeService.ts` (replace literals and drop 3 module consts)
+    - Modified: `src/services/schemaService/schemaService.ts` (replace `groupAttribute: 'actions'` literal)
 - **Public API:** No change. Persisted `accounts` / `missing-accounts` / `statuses` / `actions` / `reviews` / `sources` / `history` / `mainAccount` / `originSource` / `originAccount` arrays round-trip as `string[]` with the same string values. `FusionAccount` public methods keep `string` parameters.
 - **Dependencies / build:** None. Pure TypeScript refactor.
 - **Verification:** `npm run lint`, `npm test`.

@@ -5,24 +5,28 @@ The spec drift audit flagged **SourceService parallel map** because `fusion-run/
 ## What Changes
 
 **Cross-service source metadata ownership**
+
 - From: FusionRun is sole owner; SourceService must not store source metadata internally
 - To: FusionRun owns run-scoped `sourcesByName` for cross-service reads; SourceService MAY maintain an id-keyed discovery index (`sourcesById`) populated atomically at discovery for ISC API operations keyed by `sourceId`
 - Reason: Matches shipped access patterns (name for matching/forms; id for fetch/aggregation)
 - Impact: Spec-only; non-breaking
 
 **Post-identity `sourcesByName` lifecycle**
+
 - From: Implied full discovery inventory for entire run
 - To: After `initializeSourceReviewers`, `run.sourcesByName` SHALL contain managed sources only; fusion source metadata remains on SourceService (`sourcesById`, `_allSources`, `fusionSourceId`)
 - Reason: Matches `FusionService.initializeSourceReviewers` behavior
 - Impact: Spec-only
 
 **Run snapshot source metadata**
+
 - From: Unspecified id vs name index in snapshots
 - To: `RunStateSnapshot` SHALL continue to serialize `sourcesByName` only; id-keyed lookups after restore require SourceService discovery bootstrap
 - Reason: Matches current recording use; no schema migration needed
 - Impact: Spec-only
 
 **Drift report attribution**
+
 - From: Listed under `source-service/spec.md`
 - To: Primary contract in `fusion-run/spec.md` and `source-service/spec.md` source-metadata sections
 - Reason: Accurate spec ownership

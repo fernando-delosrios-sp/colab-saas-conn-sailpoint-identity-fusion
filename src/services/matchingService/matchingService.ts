@@ -258,7 +258,11 @@ export class MatchingService {
     }
 
     /** Return the name-normalized form of `rawValue` for `account`, computing and caching on first access. */
-    private getNameNormalized(account: MatchCandidateRecord | FusionAccount, attrName: string, rawValue: string): string {
+    private getNameNormalized(
+        account: MatchCandidateRecord | FusionAccount,
+        attrName: string,
+        rawValue: string
+    ): string {
         if (!this.run) return normalizeNameForMatcher(rawValue)
         let byAttr = this.run.nameNormalizedCache.get(account)
         if (!byAttr) {
@@ -313,7 +317,9 @@ export class MatchingService {
         this.run.trigramIndexBuilt = false
     }
 
-    private toBlockingCandidateRecord(identity: MatchCandidateRecord | FusionAccount): MatchCandidateRecord | undefined {
+    private toBlockingCandidateRecord(
+        identity: MatchCandidateRecord | FusionAccount
+    ): MatchCandidateRecord | undefined {
         if (!(identity instanceof FusionAccount)) return identity
         const identityId = identity.identityId
         if (!identityId) return undefined
@@ -549,7 +555,10 @@ export class MatchingService {
      * Deferred candidate matching compares a managed account against current-run non-matched deferred candidates.
      * Guard against accidental self-comparison to prevent a perfect self-match.
      */
-    private isSameDeferredCandidate(fusionAccount: FusionAccount, fusionIdentity: MatchCandidateRecord | FusionAccount): boolean {
+    private isSameDeferredCandidate(
+        fusionAccount: FusionAccount,
+        fusionIdentity: MatchCandidateRecord | FusionAccount
+    ): boolean {
         if (fusionAccount === fusionIdentity) return true
         // Match Candidate Records carry no managed account keys, so they cannot be the same deferred candidate.
         if (!('layers' in fusionIdentity)) return false
@@ -843,7 +852,10 @@ export class MatchingService {
      * Fast-path combined score evaluation without allocating score breakdown arrays.
      * On pass, `ruleNumericScratch` holds one numeric result per configured rule.
      */
-    private evaluateCombinedScorePass(fusionAccount: FusionAccount, fusionIdentity: MatchCandidateRecord | FusionAccount): boolean {
+    private evaluateCombinedScorePass(
+        fusionAccount: FusionAccount,
+        fusionIdentity: MatchCandidateRecord | FusionAccount
+    ): boolean {
         this.ruleNumericScratch.length = 0
         let hasFailedMandatory = false
         let weightedSum = 0

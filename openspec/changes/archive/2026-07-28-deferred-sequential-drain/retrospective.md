@@ -41,40 +41,40 @@ Commit chain (chronological):
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
-| 1.2 | Added alias instead of rename | Keep existing call sites; align with ubiquitous-language "anchor" term |
-| 2.x | Cross-source parallel drain implemented (spec D5 MAY) | User assessment + performance; safe because pools are per-source |
-| 4.2 | Left unchecked with documented deferral | Manual dataset not available in agent session |
+| Plan task | What changed                                          | Why                                                                    |
+| --------- | ----------------------------------------------------- | ---------------------------------------------------------------------- |
+| 1.2       | Added alias instead of rename                         | Keep existing call sites; align with ubiquitous-language "anchor" term |
+| 2.x       | Cross-source parallel drain implemented (spec D5 MAY) | User assessment + performance; safe because pools are per-source       |
+| 4.2       | Left unchecked with documented deferral               | Manual dataset not available in agent session                          |
 
 ## 4. Skill / workflow compliance
 
-| Skill | Used |
-|-------|------|
-| superpowers:brainstorming | ✓ (brainstorm.md artifact) |
-| superpowers:writing-plans | ✓ (plan.md artifact) |
-| superpowers:using-git-worktrees | ✗ |
-| superpowers:subagent-driven-development | ✗ |
+| Skill                                            | Used                                        |
+| ------------------------------------------------ | ------------------------------------------- |
+| superpowers:brainstorming                        | ✓ (brainstorm.md artifact)                  |
+| superpowers:writing-plans                        | ✓ (plan.md artifact)                        |
+| superpowers:using-git-worktrees                  | ✗                                           |
+| superpowers:subagent-driven-development          | ✗                                           |
 | (transitive) superpowers:test-driven-development | ✓ (tests added/updated with implementation) |
-| (transitive) superpowers:requesting-code-review | ✗ |
-| superpowers:finishing-a-development-branch | ✓ (this step) |
+| (transitive) superpowers:requesting-code-review  | ✗                                           |
+| superpowers:finishing-a-development-branch       | ✓ (this step)                               |
 
 ### Deliberately Skipped Skills
 
 - **`superpowers:using-git-worktrees`**
-  - **What was skipped**: Isolated worktree setup
-  - **Why this cycle**: Single active change on existing feature branch `2.2.0/preview`; no parallel branch work
-  - **How to prevent recurrence**: one-off — schema boundary case when branch already exists
+    - **What was skipped**: Isolated worktree setup
+    - **Why this cycle**: Single active change on existing feature branch `2.2.0/preview`; no parallel branch work
+    - **How to prevent recurrence**: one-off — schema boundary case when branch already exists
 
 - **`superpowers:subagent-driven-development`**
-  - **What was skipped**: Per-task implementer/reviewer subagent dispatch
-  - **Why this cycle**: User invoked `/opsx-apply` in single agent session; controller implemented directly
-  - **How to prevent recurrence**: scope-judgment rule — when user says "go" mid-cycle, complete commit/archive in-session rather than re-dispatch
+    - **What was skipped**: Per-task implementer/reviewer subagent dispatch
+    - **Why this cycle**: User invoked `/opsx-apply` in single agent session; controller implemented directly
+    - **How to prevent recurrence**: scope-judgment rule — when user says "go" mid-cycle, complete commit/archive in-session rather than re-dispatch
 
 - **`superpowers:requesting-code-review`**
-  - **What was skipped**: Formal subagent code review before archive
-  - **Why this cycle**: Verify artifact + 1219 tests served as gate; no PR yet
-  - **How to prevent recurrence**: CLAUDE.md trigger — run Bugbot or PR review before merge to main
+    - **What was skipped**: Formal subagent code review before archive
+    - **Why this cycle**: Verify artifact + 1219 tests served as gate; no PR yet
+    - **How to prevent recurrence**: CLAUDE.md trigger — run Bugbot or PR review before merge to main
 
 ## 5. Surprises
 
@@ -84,9 +84,10 @@ Commit chain (chronological):
 ## 6. Promote candidates → long-term learning
 
 - [ ] 🟡 **Run full test suite after lint-only refactors in scoring paths** → **Promote to project AGENTS.md** (under Running Tests)
-  > **Why**: `config` destructuring drop caused 41 failures invisible to targeted tests
-  > **How to apply**: After editing `matchOutcomeDispatcher.ts` or identity/deferred scoring, run `npm test` not just lint
+
+    > **Why**: `config` destructuring drop caused 41 failures invisible to targeted tests
+    > **How to apply**: After editing `matchOutcomeDispatcher.ts` or identity/deferred scoring, run `npm test` not just lint
 
 - [ ] 📌 **Manual multi-pass dry-run checklist for deferred matching changes** → **One-off** (record, do not promote)
-  > **Why**: 36-account dataset validates operator-specific scale; not reproducible in CI
-  > **How to apply**: Before production release of deferred-matching changes, run two-pass dry-run on authoritative source
+    > **Why**: 36-account dataset validates operator-specific scale; not reproducible in CI
+    > **How to apply**: Before production release of deferred-matching changes, run two-pass dry-run on authoritative source

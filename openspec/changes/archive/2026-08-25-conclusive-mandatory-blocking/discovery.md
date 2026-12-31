@@ -13,13 +13,16 @@ _Avoid_: calling this a "full scan fallback" (that term remains for `undefined` 
 ## Decisions
 
 **D1: Threshold-0 mandatory attributes are not indexed**
+
 - Such rules pass with score 0 (`isMatch = score >= 0`); excluding identities without the attribute drops true matches. Do not index them.
 
 **D2: Empty set vs undefined**
+
 - `undefined`: index not built or no usable mandatory rules → caller full-scans.
 - Empty `Set`: account lacks all indexed mandatory values → zero comparisons (mandatory rules fail for every identity).
 
 **D3: Separate counter**
+
 - `mandatoryMissingBlockCount` for empty-set blocks; stop incrementing `fullScanFallbackCount` for this case (behavior change).
 
 ## Open Questions

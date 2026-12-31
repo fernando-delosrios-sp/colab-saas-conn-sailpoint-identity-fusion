@@ -15,6 +15,7 @@
 ## Task 1: resolveRecordingConfig bridge
 
 **Files:**
+
 - Create: `src/data/config/resolveRecordingConfig.ts`
 - Modify: `src/data/config/readConfig.ts`, `src/model/config.ts`, `src/model/fusionRun.ts`
 - Create: `src/data/config/__tests__/resolveRecordingConfig.test.ts`
@@ -32,6 +33,7 @@
 ## Task 2: RecordingStore interface + NdjsonRecordingStore
 
 **Files:**
+
 - Create: `src/services/recordingService/recordingStore.ts`
 - Create: `src/services/recordingService/ndjsonRecordingStore.ts`
 - Modify: `src/services/recordingService.ts`
@@ -47,6 +49,7 @@
 ## Task 3: Lifecycle — per-run instance, finalize-once
 
 **Files:**
+
 - Modify: `src/services/recordingService.ts`, `src/services/serviceRegistry.ts`, `src/utils/operationHandler.ts`
 
 - [ ] **Step 1:** Remove `RecordingService.init` singleton pattern; construct in `ServiceRegistry` when `recMode === 'record'`
@@ -61,6 +64,7 @@
 ## Task 4: Replay loading via manifest
 
 **Files:**
+
 - Modify: `src/services/clientService/replayApiAdapter.ts`, `src/services/serviceRegistry.ts`
 - Modify: `src/services/clientService/__tests__/replayApiAdapter.test.ts`
 
@@ -74,6 +78,7 @@
 ## Task 5: Phase and report artifacts
 
 **Files:**
+
 - Modify: `src/services/logService/helpers.ts`, `src/operations/helpers/accountListPhases.ts`
 
 - [ ] **Step 1:** In phase/step helpers, when recording active, append summary to store `phases` collection
@@ -85,6 +90,7 @@
 ## Task 6: record-chain.js verification
 
 **Files:**
+
 - Modify: `scripts/record-chain.js`
 
 - [ ] **Step 1:** Log expected artifact directory and file list on startup
@@ -106,6 +112,7 @@
 ## Commit guidance
 
 Suggested commits:
+
 1. `fix(config): bridge RECORD_MODE env vars via resolveRecordingConfig`
 2. `feat(recording): add pluggable RecordingStore with NDJSON default`
 3. `fix(recording): finalize-once lifecycle and retain steps.ndjson`

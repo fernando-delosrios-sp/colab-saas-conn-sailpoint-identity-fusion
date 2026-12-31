@@ -15,4 +15,3 @@
 
 - [x] 3.1 Archive change to merge deltas into `openspec/specs/`
 - [x] 3.2 Ubiquitous-language term review (one-by-one, separate sub-loop)
-

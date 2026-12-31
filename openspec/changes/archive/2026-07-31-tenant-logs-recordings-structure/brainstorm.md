@@ -4,10 +4,10 @@
 
 External Settings unification (2026-07-30) introduced role-aware external logging and ISC-driven recording on the proxy server. Disk paths today are flat:
 
-| Artifact | Current default path |
-|----------|---------------------|
+| Artifact                     | Current default path         |
+| ---------------------------- | ---------------------------- |
 | External logs (proxy server) | `logs/fusion-{YYYYMMDD}.log` |
-| Chain recordings | `recordings/{chainName}/` |
+| Chain recordings             | `recordings/{chainName}/`    |
 
 When one proxy host serves multiple ISC tenants, logs and recordings collide in shared directories. Operators cannot isolate artifacts per tenant without manual `LOG_FILE` overrides or custom deployment layouts.
 

@@ -6,10 +6,10 @@
 - [x] Rename `FusionAccount.nativeIdentityOrUndefined` getter to `managedKeyOrUndefined`.
 - [x] Remove all internal references to `nativeIdentity` in `FusionAccount`.
 - [x] Update factory `managedKey` derivation:
-  - [x] `fromIdentity`: `IDENTITIES_SOURCE_NAME::identity.id`
-  - [x] `fromManagedAccount`: `sourceId::account.nativeIdentity`
-  - [x] `fromFusionDecision`: `decision.account.sourceId::decision.account.nativeIdentity`
-  - [x] `fromFusionAccount`: `fusionSourceId::account.nativeIdentity` (requires passing fusion source id)
+    - [x] `fromIdentity`: `IDENTITIES_SOURCE_NAME::identity.id`
+    - [x] `fromManagedAccount`: `sourceId::account.nativeIdentity`
+    - [x] `fromFusionDecision`: `decision.account.sourceId::decision.account.nativeIdentity`
+    - [x] `fromFusionAccount`: `fusionSourceId::account.nativeIdentity` (requires passing fusion source id)
 - [x] Remove `resolveCompositeManagedKeyFromFusionRecord` and its import.
 - [x] Change `setKey()` to set `_key` only.
 - [x] Update `initializeAttributeState` and any other internal uses of the old `nativeIdentity` parameter to use `managedKey`.

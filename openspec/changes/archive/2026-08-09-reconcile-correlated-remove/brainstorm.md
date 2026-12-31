@@ -21,11 +21,11 @@ Exploration traced a cross-spec tension: `account-update-operation` (added in `2
 
 **Options considered:**
 
-| Option | Behavior | Trade-off |
-|--------|----------|-----------|
-| A. Housekeeping (current code) | Remove from actions set + skip recompute | Allows correlated to disappear while identity is fully correlated — wrong semantics |
-| B. Silent no-op + recompute | Ignore Remove; output reflects derived state | Safe but hides invalid platform ops |
-| C. **Reject with error** | Operation fails with observable message | Explicit contract; surfaces misconfiguration |
+| Option                         | Behavior                                     | Trade-off                                                                           |
+| ------------------------------ | -------------------------------------------- | ----------------------------------------------------------------------------------- |
+| A. Housekeeping (current code) | Remove from actions set + skip recompute     | Allows correlated to disappear while identity is fully correlated — wrong semantics |
+| B. Silent no-op + recompute    | Ignore Remove; output reflects derived state | Safe but hides invalid platform ops                                                 |
+| C. **Reject with error**       | Operation fails with observable message      | Explicit contract; surfaces misconfiguration                                        |
 
 **Decision: C — Reject with error** (user confirmed)
 

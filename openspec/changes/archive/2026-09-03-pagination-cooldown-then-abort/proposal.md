@@ -5,18 +5,21 @@ Identity Fusion pages ISC `listAccounts` with a sliding window of rising `offset
 ## What Changes
 
 **Pagination circuit (cooldown then abort)**
+
 - From: Any page HTTP failure (after per-item retries) throws `PaginationError` immediately; 504s are retried like any 5xx (default 20) while sibling offsets stay in flight and new offsets keep enqueueing
 - To: Consecutive **gateway failures** (HTTP 504 or request timeout) on one paginated `client.call` **shed** that stream (no new pages; abort in-flight page HTTP), **cooldown** once, **probe** the next needed page once; probe success resumes the configured window; probe failure or a second streak throws `PaginationError`
 - Reason: Stop stacking skip-scans on an overloaded ISC while still giving transient congestion one chance
 - Impact: Non-breaking public `call()` shape; Fetch/account-list can fail earlier and louder on 504 storms; other queue traffic continues
 
 **Gateway-failure retry cap on page fetches**
+
 - From: Paginated page requests inherit `maxRetries` (default 20) for all retryable errors including 504
 - To: Page fetches in a paginated call use a tight retry cap on gateway failures so the pagination circuit sees the streak instead of 20 copies of the same OFFSET
 - Reason: Per-request cooldown already exists and was the amplifier
 - Impact: Non-paginated `call()` retry policy unchanged; 429 still uses Retry-After
 
 **Vocabulary**
+
 - From: No canonical terms for this failure path
 - To: Glossary defines gateway failure, pagination circuit, cooldown, and probe
 - Reason: Operators and code must not confuse this with queue retry or a global kill switch

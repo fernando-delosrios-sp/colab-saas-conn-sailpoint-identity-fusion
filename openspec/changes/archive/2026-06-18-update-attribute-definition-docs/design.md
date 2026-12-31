@@ -11,6 +11,7 @@ The `define.md` guide is the most accurate of the three (it already has `$isUniq
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Make the in-app help (`connector-spec.json`) match what the code actually does.
 - Make the per-attribute table in `README.md` reflect the actual Normal vs. Unique model and the correct `maxAttempts` default (20).
 - Rewrite the type-by-type sections in `define.md` so UUID and incremental counter are described as sub-modes of Unique.
@@ -18,6 +19,7 @@ The `define.md` guide is the most accurate of the three (it already has `$isUniq
 - Validate the JSON is still well-formed and the docs build cleanly.
 
 **Non-Goals:**
+
 - No code changes. This is a documentation-only change.
 - No new capabilities, no behavior changes.
 - No schema changes to `connector-spec.json` (only string content changes inside `helpKey` / `sectionHelpMessage`).
@@ -32,9 +34,9 @@ The `define.md` guide is the most accurate of the three (it already has `$isUniq
 3. **Use the nested snapshot key convention (`source.id`, `source.name`, `schema.id`, `schema.name`) as the primary form.** The legacy flat keys (`_source`, `_sourceId`, `_name`, `_managedKey`) are still resolved by `src/utils/velocityAccountSnapshot.ts:8-42` for backward compatibility, but the nested form is the canonical one in the implementation. Legacy keys can be mentioned in a parenthetical "legacy form" note if helpful, but the nested form is the default.
 
 4. **Replace the "Attribute Type" column or rewrite its body in `README.md`.** Two options were considered:
-   - **Option A: Remove the "Attribute Type" column entirely**, leaving only `Normal` and `Unique` to be implied by the section each definition lives in. Simpler table; less explanatory.
-   - **Option B: Keep an "Attribute Type" column but list only `Normal` and `Unique`**, with a footnote that UUID and incremental counter are sub-modes of Unique.
-   - **Decision:** Option B — keep the column for clarity, but make it accurate. The user still benefits from seeing at-a-glance which definitions have uniqueness semantics.
+    - **Option A: Remove the "Attribute Type" column entirely**, leaving only `Normal` and `Unique` to be implied by the section each definition lives in. Simpler table; less explanatory.
+    - **Option B: Keep an "Attribute Type" column but list only `Normal` and `Unique`**, with a footnote that UUID and incremental counter are sub-modes of Unique.
+    - **Decision:** Option B — keep the column for clarity, but make it accurate. The user still benefits from seeing at-a-glance which definitions have uniqueness semantics.
 
 5. **Replace "UUID type" and "Counter-based type" sections in `define.md` with sub-mode sections under "Unique type".** This matches the model and removes the "any expression is ignored" myth for UUID mode.
 

@@ -27,10 +27,7 @@ import {
 import { SourceInfo } from './types'
 
 type ReverseCorrelationArtifact =
-    | 'fusion_schema_attribute'
-    | 'identity_attribute'
-    | 'identity_profile_mapping'
-    | 'managed_source_correlation'
+    'fusion_schema_attribute' | 'identity_attribute' | 'identity_profile_mapping' | 'managed_source_correlation'
 
 export interface ReverseCorrelationSetupStatus {
     isConsistent: boolean
@@ -219,7 +216,8 @@ export async function setupReverseCorrelationSources(
             await ensureSetup(sc, schemaAttrNames)
         } catch (error) {
             log.error(
-                `Reverse correlation setup failed for source "${sc.name}" (attribute="${sc.correlationAttribute ?? 'unset'}"): ${error instanceof Error ? error.message : String(error)
+                `Reverse correlation setup failed for source "${sc.name}" (attribute="${sc.correlationAttribute ?? 'unset'}"): ${
+                    error instanceof Error ? error.message : String(error)
                 }`
             )
             throw error
@@ -307,9 +305,7 @@ export async function ensureFusionSchemaAttribute(
     const accountSchema = schemas.find((s) => s.name === 'account')
     assert(accountSchema, 'Fusion source account schema not found')
 
-    const existingAttr = accountSchema.attributes?.find(
-        (a) => a.name?.toLowerCase() === attributeName.toLowerCase()
-    )
+    const existingAttr = accountSchema.attributes?.find((a) => a.name?.toLowerCase() === attributeName.toLowerCase())
     if (existingAttr) {
         log.debug(`Fusion schema attribute "${attributeName}" already exists`)
         return
@@ -337,10 +333,10 @@ export async function ensureFusionSchemaAttribute(
         schemaV2025: updatedSchema,
     }
 
-    const updated = await client.call(
-        (api) => api.sources.putSourceSchema(requestParameters).then((r) => r.data),
-        { priority: QueuePriority.HIGH, context: `SourceService>ensureFusionSchemaAttribute ${attributeName}` }
-    )
+    const updated = await client.call((api) => api.sources.putSourceSchema(requestParameters).then((r) => r.data), {
+        priority: QueuePriority.HIGH,
+        context: `SourceService>ensureFusionSchemaAttribute ${attributeName}`,
+    })
     if (!updated) {
         throw new ConnectorError(
             `Failed to add reverse correlation attribute "${attributeName}" to Fusion source schema.`,
@@ -356,7 +352,15 @@ export async function ensureFusionSchemaAttribute(
 function buildSearchableIdentityAttributePayload(
     name: string,
     displayName: string
-): { name: string; displayName: string; searchable: true; type: 'string'; multi: false; standard: false; system: false } {
+): {
+    name: string
+    displayName: string
+    searchable: true
+    type: 'string'
+    multi: false
+    standard: false
+    system: false
+} {
     return {
         name,
         displayName,
@@ -411,7 +415,11 @@ export async function ensureIdentityAttribute(
     try {
         created = await client.call(
             (api) => api.identityAttributes.createIdentityAttribute(createPayload).then((r) => r.data),
-            { priority: QueuePriority.HIGH, context: `SourceService>ensureIdentityAttribute create ${attributeName}`, throwOnError: true }
+            {
+                priority: QueuePriority.HIGH,
+                context: `SourceService>ensureIdentityAttribute create ${attributeName}`,
+                throwOnError: true,
+            }
         )
     } catch (error: unknown) {
         if (isIdentityAttributeAlreadyExistsError(error)) {
@@ -426,7 +434,10 @@ export async function ensureIdentityAttribute(
                             identityAttributeV2025: buildSearchableIdentityAttributePayload(attributeName, displayName),
                         })
                         .then((r) => r.data),
-                { priority: QueuePriority.HIGH, context: `SourceService>ensureIdentityAttribute update-after-conflict ${attributeName}` }
+                {
+                    priority: QueuePriority.HIGH,
+                    context: `SourceService>ensureIdentityAttribute update-after-conflict ${attributeName}`,
+                }
             )
             if (updated) {
                 log.info(
@@ -450,9 +461,13 @@ export async function ensureIdentityAttribute(
 }
 
 function isIdentityAttributeAlreadyExistsError(error: unknown): boolean {
-    const responseData = (error as {
-        response?: { data?: { detailCode?: unknown; detailMessage?: unknown; messages?: Array<{ text?: unknown }> } }
-    } | null)?.response?.data
+    const responseData = (
+        error as {
+            response?: {
+                data?: { detailCode?: unknown; detailMessage?: unknown; messages?: Array<{ text?: unknown }> }
+            }
+        } | null
+    )?.response?.data
     const detailCode = String(responseData?.detailCode ?? '').toLowerCase()
     const detailMessage = String(responseData?.detailMessage ?? '').toLowerCase()
     const message = error instanceof Error ? error.message.toLowerCase() : String(error ?? '').toLowerCase()
@@ -477,13 +492,13 @@ export async function ensureIdentityProfileMapping(
         if (!requiresFullReverseCorrelationArtifacts(sourceConfig)) {
             log.warn(
                 `No identity profile found with authoritative source "${fusionSource?.name ?? fusionSourceId}" while configuring reverse correlation attribute "${attributeName}". ` +
-                'Skipping identity profile mapping (non-authoritative source).'
+                    'Skipping identity profile mapping (non-authoritative source).'
             )
             return
         }
         throw new ConnectorError(
             `No identity profile found with authoritative source "${fusionSource?.name ?? fusionSourceId}" while configuring reverse correlation attribute "${attributeName}". ` +
-            IDENTITY_PROFILE_PENDING_OPERATIONS_HINT,
+                IDENTITY_PROFILE_PENDING_OPERATIONS_HINT,
             ConnectorErrorType.Generic
         )
     }
@@ -507,12 +522,14 @@ async function getMatchingIdentityProfiles(
     const profiles = await deps.client.call<IdentityProfileWithLegacySource>(
         (api: IscApiSurface, params: IdentityProfilesV2025ApiListIdentityProfilesRequest) =>
             api.identityProfiles.listIdentityProfiles(params),
-        { priority: QueuePriority.HIGH, context: 'SourceService>ensureIdentityProfileMapping listProfiles', paginate: { mode: 'sequential' } }
+        {
+            priority: QueuePriority.HIGH,
+            context: 'SourceService>ensureIdentityProfileMapping listProfiles',
+            paginate: { mode: 'sequential' },
+        }
     )
 
-    return profiles.filter(
-        (p) => p.authoritativeSource?.id === fusionSourceId || p.source?.id === fusionSourceId
-    )
+    return profiles.filter((p) => p.authoritativeSource?.id === fusionSourceId || p.source?.id === fusionSourceId)
 }
 
 async function upsertIdentityProfileTransform(
@@ -541,13 +558,11 @@ async function upsertIdentityProfileTransform(
     if (existingIndex >= 0) {
         const existing = transforms[existingIndex]
         if (isDesiredIdentityProfileTransform(existing, attributeName, fusionSourceName, fusionSourceId)) {
-            log.info(
-                `Identity profile ${profile.id} already maps "${attributeName}" from source "${fusionSourceName}"`
-            )
+            log.info(`Identity profile ${profile.id} already maps "${attributeName}" from source "${fusionSourceName}"`)
         } else {
             log.info(
                 `Identity profile ${profile.id} already defines a mapping for identity attribute "${attributeName}"; ` +
-                'leaving it unchanged so a custom transform is not overwritten.'
+                    'leaving it unchanged so a custom transform is not overwritten.'
             )
         }
         return
@@ -557,30 +572,37 @@ async function upsertIdentityProfileTransform(
     const hasIdentityAttributeConfig = !!profile.identityAttributeConfig
     const jsonPatchOperationV2025 = hasIdentityAttributeConfig
         ? [
-            {
-                op: 'replace' as JsonPatchOperationV2025OpV2025,
-                path: '/identityAttributeConfig/attributeTransforms',
-                value: nextTransforms,
-            },
-        ]
+              {
+                  op: 'replace' as JsonPatchOperationV2025OpV2025,
+                  path: '/identityAttributeConfig/attributeTransforms',
+                  value: nextTransforms,
+              },
+          ]
         : [
-            {
-                op: 'add' as JsonPatchOperationV2025OpV2025,
-                path: '/identityAttributeConfig',
-                value: {
-                    attributeTransforms: nextTransforms,
-                },
-            },
-        ]
+              {
+                  op: 'add' as JsonPatchOperationV2025OpV2025,
+                  path: '/identityAttributeConfig',
+                  value: {
+                      attributeTransforms: nextTransforms,
+                  },
+              },
+          ]
 
     let updatedProfile: IdentityProfileV2025 | undefined
     try {
         updatedProfile = await client.call(
-            (api) => api.identityProfiles.updateIdentityProfile({
-                identityProfileId: profile.id!,
-                jsonPatchOperationV2025,
-            }).then((r) => r.data),
-            { priority: QueuePriority.HIGH, context: `SourceService>ensureIdentityProfileMapping upsert ${attributeName} profile=${profile.id}`, throwOnError: true }
+            (api) =>
+                api.identityProfiles
+                    .updateIdentityProfile({
+                        identityProfileId: profile.id!,
+                        jsonPatchOperationV2025,
+                    })
+                    .then((r) => r.data),
+            {
+                priority: QueuePriority.HIGH,
+                context: `SourceService>ensureIdentityProfileMapping upsert ${attributeName} profile=${profile.id}`,
+                throwOnError: true,
+            }
         )
     } catch (error: unknown) {
         throw new ConnectorError(
@@ -591,7 +613,7 @@ async function upsertIdentityProfileTransform(
     if (!updatedProfile) {
         throw new ConnectorError(
             `Failed to update identity profile ${profile.id} for reverse correlation attribute "${attributeName}". ` +
-            IDENTITY_PROFILE_PENDING_OPERATIONS_HINT,
+                IDENTITY_PROFILE_PENDING_OPERATIONS_HINT,
             ConnectorErrorType.Generic
         )
     }
@@ -606,7 +628,7 @@ async function upsertIdentityProfileTransform(
     if (!verified) {
         throw new ConnectorError(
             `Identity profile mapping verification failed for profile ${profile.id} and attribute "${attributeName}". ` +
-            IDENTITY_PROFILE_PENDING_OPERATIONS_HINT,
+                IDENTITY_PROFILE_PENDING_OPERATIONS_HINT,
             ConnectorErrorType.Generic
         )
     }
@@ -714,7 +736,11 @@ async function hasIdentityProfileMapping(
     const profiles = await deps.client.call<IdentityProfileWithLegacySource>(
         (api: IscApiSurface, params: IdentityProfilesV2025ApiListIdentityProfilesRequest) =>
             api.identityProfiles.listIdentityProfiles(params),
-        { priority: QueuePriority.HIGH, context: `SourceService>hasIdentityProfileMapping listProfiles ${attributeName}`, paginate: { mode: 'sequential' } }
+        {
+            priority: QueuePriority.HIGH,
+            context: `SourceService>hasIdentityProfileMapping listProfiles ${attributeName}`,
+            paginate: { mode: 'sequential' },
+        }
     )
     const matchingProfiles = profiles.filter(
         (p) => p.authoritativeSource?.id === fusionSourceId || p.source?.id === fusionSourceId
@@ -722,9 +748,7 @@ async function hasIdentityProfileMapping(
     if (matchingProfiles.length === 0) {
         return false
     }
-    return matchingProfiles.every((profile) =>
-        profileHasIdentityAttributeTransform(profile, attributeName)
-    )
+    return matchingProfiles.every((profile) => profileHasIdentityAttributeTransform(profile, attributeName))
 }
 
 export async function waitForIdentityProfileMapping(
@@ -788,8 +812,7 @@ function isDesiredIdentityProfileTransform(
         return false
     }
     const transformAttrs = (transform?.transformDefinition?.attributes ?? {}) as Record<string, unknown>
-    const sourceMatches =
-        transformAttrs.sourceName === fusionSourceName || transformAttrs.sourceId === fusionSourceId
+    const sourceMatches = transformAttrs.sourceName === fusionSourceName || transformAttrs.sourceId === fusionSourceId
     return sourceMatches && transformAttrs.attributeName === attributeName
 }
 

@@ -30,22 +30,22 @@ This change removes that layer so persisted attributes, runtime lookups, and doc
 - **Choice:** Non-composite managed account references are dropped during normalization with a diagnostic warning. Account-read and aggregation continue.
 - **Reason:** Avoids blocking production runs for tenants with stale rows; matches existing `FusionLayers` normalization behavior.
 - **Considered alternatives:**
-  - *Fail-fast on first invalid key* — rejected; too disruptive during migration window.
-  - *Auto-resolve raw ID via ISC API* — rejected; reimplements the compatibility layer.
+    - _Fail-fast on first invalid key_ — rejected; too disruptive during migration window.
+    - _Auto-resolve raw ID via ISC API_ — rejected; reimplements the compatibility layer.
 
 ### D2: Remove all `?? rawKey` normalization fallbacks
 
 - **Choice:** Production code uses `normalizeCompositeManagedAccountKey(value)` result only; when undefined, treat as absent/invalid.
 - **Reason:** Fallbacks defeat normalization and propagate invalid keys into candidate registry, correlation, and form claim paths.
 - **Considered alternatives:**
-  - *Keep fallbacks with deprecation log* — rejected; prolongs dual contract.
+    - _Keep fallbacks with deprecation log_ — rejected; prolongs dual contract.
 
 ### D3: `originAccount` validation is context-sensitive
 
 - **Choice:** When `originSource` (or equivalent metadata) is `Identities`, accept plain identity IDs. When origin is a managed source, require composite key.
 - **Reason:** Identity-origin baselines legitimately store identity UUIDs; managed-origin accounts must use composite keys.
 - **Considered alternatives:**
-  - *Require composite for all originAccount values* — rejected; would break identity-origin rows (`Identities::identityId` is used internally but persisted `originAccount` is often the raw identity ID).
+    - _Require composite for all originAccount values_ — rejected; would break identity-origin rows (`Identities::identityId` is used internally but persisted `originAccount` is often the raw identity ID).
 
 ### D4: Log message reframing
 

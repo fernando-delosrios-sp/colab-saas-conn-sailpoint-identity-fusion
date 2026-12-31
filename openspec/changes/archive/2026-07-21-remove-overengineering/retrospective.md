@@ -47,14 +47,14 @@ b77293a refactor: remove LockService interface
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
+| Plan task | What changed | Why                      |
+| --------- | ------------ | ------------------------ |
 | -         | None         | Plan was executed as-is. |
 
 ## 4. Skill / workflow compliance
 
 | Skill                                            | Used |
-|--------------------------------------------------|------|
+| ------------------------------------------------ | ---- |
 | superpowers:brainstorming                        | ✓    |
 | superpowers:writing-plans                        | ✓    |
 | superpowers:using-git-worktrees                  | ✓    |
@@ -76,5 +76,5 @@ b77293a refactor: remove LockService interface
 每條 candidate 用 `- [ ]` checklist:
 
 - [x] 📌 **Typecheck health checks** → **One-off**
-  > **Why**: Pre-existing typecheck errors can mask newly introduced issues or create noise in CI/CD pipelines.
-  > **How to apply**: Ensure baseline codebase has `npm run typecheck` passing before starting a new cycle, or isolate `tsc` to specific paths.
+    > **Why**: Pre-existing typecheck errors can mask newly introduced issues or create noise in CI/CD pipelines.
+    > **How to apply**: Ensure baseline codebase has `npm run typecheck` passing before starting a new cycle, or isolate `tsc` to specific paths.

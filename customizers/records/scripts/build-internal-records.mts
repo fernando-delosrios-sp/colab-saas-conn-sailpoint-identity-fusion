@@ -1,7 +1,10 @@
 import * as path from 'path'
 import { fileURLToPath } from 'node:url'
 import { stdin as input } from 'process'
-import { packInternalRecords, createCliInternalRecordPrompter } from '../../../src/services/sourceService/internalRecordPack.ts'
+import {
+    packInternalRecords,
+    createCliInternalRecordPrompter,
+} from '../../../src/services/sourceService/internalRecordPack.ts'
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url))
 const recordsDir = path.resolve(scriptDir, '../records')

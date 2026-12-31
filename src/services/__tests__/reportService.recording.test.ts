@@ -4,10 +4,7 @@ import { SourceType } from '../../model/config'
 import { ReportService } from '../reportService'
 
 function loadStep23State() {
-    const stepsPath = path.join(
-        process.cwd(),
-        'recordings/company12926-poc/fernando/steps.ndjson'
-    )
+    const stepsPath = path.join(process.cwd(), 'recordings/company12926-poc/fernando/steps.ndjson')
     const line = fs
         .readFileSync(stepsPath, 'utf-8')
         .split('\n')
@@ -47,13 +44,18 @@ describe.skipIf(!isRecordingAvailable())('ReportService recording: company12926-
             hydrateMissingIdentitiesById: vi.fn(async () => undefined),
         }
 
-        const managedAccountInventory = new Map<string, any>(
-            Object.entries(state.managedAccountInventory ?? {})
-        )
+        const managedAccountInventory = new Map<string, any>(Object.entries(state.managedAccountInventory ?? {}))
 
         const service = new ReportService(
             'https://company12926-poc.identitynow-demo.com',
-            { getAggregationIssueSummary: vi.fn(() => ({ warningCount: 0, errorCount: 0, warningSamples: [], errorSamples: [] })) } as any,
+            {
+                getAggregationIssueSummary: vi.fn(() => ({
+                    warningCount: 0,
+                    errorCount: 0,
+                    warningSamples: [],
+                    errorSamples: [],
+                })),
+            } as any,
             {
                 fusionAccountCount: 0,
                 getSourceByNameSafe: vi.fn((name?: string) =>
@@ -109,4 +111,3 @@ describe.skipIf(!isRecordingAvailable())('ReportService recording: company12926-
         expect(decisions[0].reviewerName).not.toBe(reviewerId)
     })
 })
-

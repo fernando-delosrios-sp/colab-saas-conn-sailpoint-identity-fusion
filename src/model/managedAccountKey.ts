@@ -77,4 +77,3 @@ export function getManagedAccountKeyFromAccount(account: Account): string | unde
     const rawKey = buildManagedAccountKey(account as ManagedKeyAccountLike)
     return rawKey ? normalizeCompositeManagedAccountKey(rawKey) : undefined
 }
-

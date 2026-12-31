@@ -5,23 +5,27 @@ Trigram blocking currently indexes every mandatory matching attribute regardless
 ## What Changes
 
 **Index guard for mandatory trigram attributes**
+
 - From: `buildTrigramIndex` indexes all rules with `mandatory === true`.
 - To: Index only mandatory rules whose effective `fusionScore` is strictly greater than zero.
 - Reason: Threshold-0 mandatory rules cannot eliminate candidates safely.
 - Impact: `matchingService.ts` `buildTrigramIndex`; regression test.
 
 **Empty candidate set when account lacks all indexed mandatory values**
+
 - From: `getCandidates` returns `undefined` → dispatcher scores `allFusionIdentities`.
 - To: Return empty `Set` → `scoreFusionAccount` performs zero comparisons.
 - Reason: No identity can pass when every indexed mandatory attribute is missing on the account side.
 - Impact: `getCandidates`, `matchOutcomeDispatcher` tests.
 
 **Mandatory missing block counter**
+
 - From: Same path incremented `fullScanFallbackCount` and triggered "full scan fallback" warnings.
 - To: Increment `mandatoryMissingBlockCount`; process epilogue reports it separately from `fullScanFallbackCount`.
 - Reason: Operator signal must not imply a full scan occurred when none did.
 
 **Unchanged**
+
 - `undefined` when trigram index is not built or no indexable mandatory attributes exist (caller still full-scans).
 - Mandatory rules still evaluate missing values (never skipped via `effectiveSkipMatchIfMissing`).
 

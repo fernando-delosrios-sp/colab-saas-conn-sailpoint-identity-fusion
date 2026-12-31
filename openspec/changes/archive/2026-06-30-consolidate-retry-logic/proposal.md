@@ -15,9 +15,11 @@
 ## Capabilities
 
 ### New Capabilities
+
 - (None)
 
 ### Modified Capabilities
+
 - `client-service-retry`: Unified retry condition and delay calculation across axios-retry and `ApiQueue` paths, with consistent exponential backoff and jittered `retry-after` support.
 
 ## Impact

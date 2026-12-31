@@ -112,4 +112,3 @@ describe('accountEnable', () => {
         expect(registry.log.crash).toHaveBeenCalledWith('Failed to enable account fusion-1', error)
     })
 })
-

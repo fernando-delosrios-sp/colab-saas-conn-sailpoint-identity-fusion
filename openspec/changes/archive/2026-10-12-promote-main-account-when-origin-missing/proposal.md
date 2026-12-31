@@ -5,12 +5,14 @@ When a Fusion account's origin is gone, Main account merge keeps the last Fusion
 ## What Changes
 
 **Origin-absent main account handoff**
+
 - From: `mainAccount` changes only when an operator or an attribute map writes it. If the origin snapshot is not loaded, Main account merge preserves the values already on the Fusion account. A stored `mainAccount` stays after the origin returns.
 - To: Processing Control toggle `promoteMainAccountWhenOriginMissing`, label "Promote first found managed account to main account when origin account is missing", default off when the key is absent. While on, `processFusionAccount` runs after the managed-account layer and origin-in-scope resolution, and before Map. If the origin is not a current contributor, set `mainAccount` to the first live managed account. If the origin is a current contributor again, clear `mainAccount`, including an operator-stored value. No live managed account: clear it. A changed value sets `needsRefresh` so Map follows it in that same run. `originAccount` stays immutable. An explicit map that writes `mainAccount` can replace the value later in that Map.
 - Reason: Attributes should follow a remaining managed account only when an operator asks, and the origin should lead again when it returns.
 - Impact: **Non-breaking** while the toggle is off (existing sources and new sources). **Behavior change** for sources that turn it on: stored `mainAccount` is cleared whenever the origin is still present, and set to the first live managed account whenever the origin is not.
 
 **Unchanged**
+
 - Main account merge, Origin account merge, and First found merge algebra.
 - `missing-accounts` (uncorrelated keys) and designated snapshot unavailable. A skipped refresh or an unresolved identity-scope check does not count as the origin being absent.
 - Turning the toggle off later does not revert a `mainAccount` already written.

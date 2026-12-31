@@ -20,10 +20,12 @@
 ## Task 1: Update `openspec/specs/ubiquitous-language/spec.md`
 
 **Files:**
+
 - Modify: `openspec/specs/ubiquitous-language/spec.md:271-282`
 - Test: `npm run lint:markdown`
 
 **Interfaces:**
+
 - Produces: new "Identity reference and Fusion account naming" section and updated "Retired terms" requirement.
 
 - [ ] **Step 1:** Insert the new section after the "Account taxonomy" section
@@ -33,11 +35,11 @@
 
 The connector refers to an ISC identity and to the Fusion account itself through three distinct names. They are separated so the authoritative value used for the Fusion display attribute is not confused with the user-friendly report label.
 
-| Term | Definition |
-|------|------------|
-| **Identity alias** | The authoritative account name of the correlated ISC identity, taken from the top-level `displayName` field of the `IdentityDocument` as reported by the SailPoint SDK. This is the only value used for the Fusion account display attribute override (`fusionDisplayAttribute`). |
-| **Identity name** | A human-friendly reference label for the correlated identity. Computed as `IdentityDocument.attributes.displayName`, falling back to `IdentityDocument.name`, then to `FusionAccount.name`. Used in reports, review form candidates, emails, logs, and other user-facing references where a readable label is required. Replaces the former **identity display name** concept. |
-| **Fusion account name** | The `name` property of a `FusionAccount` (`state.name`). It mirrors the ISC `Account.name` / `Identity.name` field of the persisted account and is used for internal logging, history entries, and conflict tracking. It is not the output display attribute unless the display attribute override is configured to consume it. |
+| Term                    | Definition                                                                                                                                                                                                                                                                                                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Identity alias**      | The authoritative account name of the correlated ISC identity, taken from the top-level `displayName` field of the `IdentityDocument` as reported by the SailPoint SDK. This is the only value used for the Fusion account display attribute override (`fusionDisplayAttribute`).                                                                                              |
+| **Identity name**       | A human-friendly reference label for the correlated identity. Computed as `IdentityDocument.attributes.displayName`, falling back to `IdentityDocument.name`, then to `FusionAccount.name`. Used in reports, review form candidates, emails, logs, and other user-facing references where a readable label is required. Replaces the former **identity display name** concept. |
+| **Fusion account name** | The `name` property of a `FusionAccount` (`state.name`). It mirrors the ISC `Account.name` / `Identity.name` field of the persisted account and is used for internal logging, history entries, and conflict tracking. It is not the output display attribute unless the display attribute override is configured to consume it.                                                |
 
 #### Scenario: Populating the Fusion display attribute
 
@@ -96,10 +98,12 @@ git commit -m "docs(ubiquitous-language): define identity alias, identity name, 
 ## Task 2: Update `docs/concepts/glossary.md`
 
 **Files:**
+
 - Modify: `docs/concepts/glossary.md:18-19`
 - Test: `npm run lint:markdown`
 
 **Interfaces:**
+
 - Consumes: the new section from `openspec/specs/ubiquitous-language/spec.md`.
 - Produces: aligned glossary section.
 
@@ -108,11 +112,11 @@ git commit -m "docs(ubiquitous-language): define identity alias, identity name, 
 ```markdown
 ## Identity reference and Fusion account naming
 
-| Term | Definition |
-|------|------------|
-| **Identity alias** | The authoritative account name of the correlated ISC identity, taken from the top-level `displayName` field of the `IdentityDocument` as reported by the SailPoint SDK. This is the only value used for the Fusion account display attribute override (`fusionDisplayAttribute`). |
-| **Identity name** | A human-friendly reference label for the correlated identity. Computed as `IdentityDocument.attributes.displayName`, falling back to `IdentityDocument.name`, then to `FusionAccount.name`. Used in reports, review form candidates, emails, logs, and other user-facing references where a readable label is required. Replaces the former **identity display name** concept. |
-| **Fusion account name** | The `name` property of a `FusionAccount` (`state.name`). It mirrors the ISC `Account.name` / `Identity.name` field of the persisted account and is used for internal logging, history entries, and conflict tracking. It is not the output display attribute unless the display attribute override is configured to consume it. |
+| Term                    | Definition                                                                                                                                                                                                                                                                                                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Identity alias**      | The authoritative account name of the correlated ISC identity, taken from the top-level `displayName` field of the `IdentityDocument` as reported by the SailPoint SDK. This is the only value used for the Fusion account display attribute override (`fusionDisplayAttribute`).                                                                                              |
+| **Identity name**       | A human-friendly reference label for the correlated identity. Computed as `IdentityDocument.attributes.displayName`, falling back to `IdentityDocument.name`, then to `FusionAccount.name`. Used in reports, review form candidates, emails, logs, and other user-facing references where a readable label is required. Replaces the former **identity display name** concept. |
+| **Fusion account name** | The `name` property of a `FusionAccount` (`state.name`). It mirrors the ISC `Account.name` / `Identity.name` field of the persisted account and is used for internal logging, history entries, and conflict tracking. It is not the output display attribute unless the display attribute override is configured to consume it.                                                |
 ```
 
 - [ ] **Step 2:** Run markdown lint
@@ -132,6 +136,7 @@ git commit -m "docs(glossary): mirror identity naming terms from ubiquitous lang
 ## Task 3: Final verification
 
 **Files:**
+
 - Read-only: `openspec/specs/ubiquitous-language/spec.md`, `docs/concepts/glossary.md`
 
 - [ ] **Step 1:** Confirm both files contain the same three definitions.

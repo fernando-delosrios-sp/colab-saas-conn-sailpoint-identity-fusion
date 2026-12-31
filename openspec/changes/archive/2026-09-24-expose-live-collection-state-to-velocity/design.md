@@ -1,8 +1,8 @@
 ## Context
 
-`DefinitionService.buildVelocityContext` builds the caller context as `Object.create(fusionAccount.attributeBag.current)` and then assigns a fixed set of own properties (`identity`, `accounts`, `previous`, `sources`, `account`, `originSource`, `originAccount`). The prototype trick is deliberate and already specified: the requirement *DefinitionService Velocity caller context does not clone the current bag* forbids shallow-copying the bag and names those keys as own properties that must shadow same-named bag attributes.
+`DefinitionService.buildVelocityContext` builds the caller context as `Object.create(fusionAccount.attributeBag.current)` and then assigns a fixed set of own properties (`identity`, `accounts`, `previous`, `sources`, `account`, `originSource`, `originAccount`). The prototype trick is deliberate and already specified: the requirement _DefinitionService Velocity caller context does not clone the current bag_ forbids shallow-copying the bag and names those keys as own properties that must shadow same-named bag attributes.
 
-`statuses`, `actions`, and `reviews` are not in that set, so they resolve through the prototype to the attribute bag. The bag receives them only from `syncToBag`, whose aggregation-path caller is `getISCAccount` — which runs *after* `refreshUniqueAttributes` in `processOutputBatch`. A template therefore reads the previous aggregation's values on a reloaded account, and nothing on an account created this run.
+`statuses`, `actions`, and `reviews` are not in that set, so they resolve through the prototype to the attribute bag. The bag receives them only from `syncToBag`, whose aggregation-path caller is `getISCAccount` — which runs _after_ `refreshUniqueAttributes` in `processOutputBatch`. A template therefore reads the previous aggregation's values on a reloaded account, and nothing on an account created this run.
 
 The live values are already public on the model: `FusionAccount.statuses`, `.actions`, and `.reviews` each return an array built from the corresponding `FusionCollections` set. The gap is purely that Define does not bind them.
 

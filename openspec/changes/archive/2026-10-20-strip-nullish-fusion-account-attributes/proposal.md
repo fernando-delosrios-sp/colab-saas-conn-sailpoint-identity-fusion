@@ -5,12 +5,14 @@ Null and undefined attribute keys are removed only inside `SchemaService.getFusi
 ## What Changes
 
 **Fusion account attribute bags**
+
 - From: `FusionAccount.applyFactorySeed` copies `current` and `previous` as given, including keys whose value is `null` or `undefined`. Map may copy a `null` identity-bag value onto the current bag because it only deletes `undefined`.
 - To: Seeding `current` and `previous` omits nullish keys. Replacing the current bag omits them again. Map's identity-bag fallback does not copy `null`. Boolean `false`, numeric `0`, blank strings, and empty arrays stay on the Fusion account.
 - Reason: The account that flows through Map, Define, and output should already be free of keys that have no value.
 - Impact: Non-breaking for the platform payload, which already omitted these keys. `$previous` sees a missing key instead of an explicit null. Source snapshots and `attributeBag.identity` are unchanged.
 
 **Platform attribute subset**
+
 - From: `getFusionAttributeSubset` omits schema attributes whose value is `null` or `undefined`, and also omits blank strings and empty arrays after cast.
 - To: The subset still skips a schema attribute that is absent (`undefined`), so it does not invent null keys for the rest of the schema. It no longer strips a present `null`. It still omits blank strings and empty arrays after cast, with the same `id` and `name` exemption, and it still keeps `false` and `0`.
 - Reason: Skipping absent attributes is projection. Stripping `null` is the late cleanup this change moves onto the Fusion account.

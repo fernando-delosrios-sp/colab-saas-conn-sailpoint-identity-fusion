@@ -294,5 +294,3 @@ export function printScenarioVerifyReport(result: ScenarioVerifyResult, scenario
     }
     console.log('')
 }
-
-

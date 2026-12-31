@@ -6,12 +6,12 @@ The codebase documents `_` prefix on field names as **conventionally-private** m
 
 Current state is mixed:
 
-| Pattern | Approx. count | Example |
-|---------|---------------|---------|
-| `private _foo` + `this._foo` | ~87 unique fields, ~505 refs | `FusionRun`, `FusionAccount`, `FusionCollections` |
-| `private foo` (no underscore) | ~497 refs | `MatchingService.matchingConfigs`, most services |
-| `_foo` without `private` | 6 fields | `FusionLayers._needsRefresh` |
-| `_param` for unused | Already correct | `constructor(_log: LogService)` |
+| Pattern                       | Approx. count                | Example                                           |
+| ----------------------------- | ---------------------------- | ------------------------------------------------- |
+| `private _foo` + `this._foo`  | ~87 unique fields, ~505 refs | `FusionRun`, `FusionAccount`, `FusionCollections` |
+| `private foo` (no underscore) | ~497 refs                    | `MatchingService.matchingConfigs`, most services  |
+| `_foo` without `private`      | 6 fields                     | `FusionLayers._needsRefresh`                      |
+| `_param` for unused           | Already correct              | `constructor(_log: LogService)`                   |
 
 Heavy files: `fusionRun.ts`, `fusionCollections.ts`, `fusionAccount.ts`, `fusionLayers.ts`, plus smaller counts in services.
 
@@ -57,14 +57,14 @@ Collision check: all 54 accessor-backing fields — zero same-file clashes with 
 
 ## Migration Categories
 
-| Category | Count | Transform |
-|----------|-------|-----------|
-| Accessor backing | ~54 | `_name` → `nameValue` (private) |
-| Plain private fields | ~39 | `_registry` → `registry` |
-| Private methods | ~17 | `_processX` → `processX` |
-| FusionLayers public `_` fields | ~6 | `_needsRefresh` → `private needsRefreshValue` + getter/setter |
-| Already correct | ~497 | Leave as-is |
-| Unused params/vars | ~15 | Keep `_` prefix |
+| Category                       | Count | Transform                                                     |
+| ------------------------------ | ----- | ------------------------------------------------------------- |
+| Accessor backing               | ~54   | `_name` → `nameValue` (private)                               |
+| Plain private fields           | ~39   | `_registry` → `registry`                                      |
+| Private methods                | ~17   | `_processX` → `processX`                                      |
+| FusionLayers public `_` fields | ~6    | `_needsRefresh` → `private needsRefreshValue` + getter/setter |
+| Already correct                | ~497  | Leave as-is                                                   |
+| Unused params/vars             | ~15   | Keep `_` prefix                                               |
 
 ## FusionLayers Encapsulation Gap
 

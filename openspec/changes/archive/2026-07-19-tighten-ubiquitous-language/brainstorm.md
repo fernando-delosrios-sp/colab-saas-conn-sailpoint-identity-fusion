@@ -18,6 +18,7 @@ The project already has an OpenSpec `ubiquitous-language` spec and a `docs/conce
 ### Q1: What is the canonical term for a Fusion account seeded from an ISC identity?
 
 **Options:**
+
 - A: "identity-based Fusion account" (current glossary)
 - B: "identity-origin Fusion account"
 
@@ -28,6 +29,7 @@ The project already has an OpenSpec `ubiquitous-language` spec and a `docs/conce
 **Finding:** The product step is Map-Define-Match, but "matching" is also used for the scoring activity, creating ambiguity.
 
 **Decision:**
+
 - **Matching** = the process of determining whether a new Fusion account is potentially part of an existing identity.
 - **Scoring** = the similarity-calculation method used by matching.
 - The product step remains **Match** (capitalized).
@@ -37,15 +39,17 @@ The project already has an OpenSpec `ubiquitous-language` spec and a `docs/conce
 **Finding:** Both words are implementation-shaped, not domain-shaped. "Pass" was used for matching attempts (Pass 1, Pass 2) and "phase" for both pipeline stages and analyzer methods.
 
 **Decision:**
+
 - **Phase** = a major stage of a connector operation pipeline (identity documents phase, fusion accounts phase, managed accounts phase, report phase).
 - **Sweep** = a traversal of a set of accounts with a single purpose within a phase.
-  - **Correlated account sweep** = resolve already-linked managed accounts and queue uncorrelated ones.
-  - **Matching sweeps** = identity scoring sweep, deferred scoring sweep.
+    - **Correlated account sweep** = resolve already-linked managed accounts and queue uncorrelated ones.
+    - **Matching sweeps** = identity scoring sweep, deferred scoring sweep.
 - Retire "pass" entirely.
 
 ### Q4: What is the canonical term for a managed-account Fusion account before its fate is decided?
 
 **Options:**
+
 - A: "preliminary Fusion account"
 - B: "provisional Fusion account"
 - C: "draft Fusion account"
@@ -57,6 +61,7 @@ The project already has an OpenSpec `ubiquitous-language` spec and a `docs/conce
 **Finding:** The code uses `MatchCandidateType.NewUnmatched` with public wire value `'new-unmatched'`, but the dry-run payload already maps it to `'deferred'`.
 
 **Decision:**
+
 - Candidate types are **identity** and **deferred**.
 - Rename `NewUnmatched` → `Deferred` and `'new-unmatched'` → `'deferred'` everywhere.
 - Avoid "peer candidate"; use "deferred candidate."
@@ -66,6 +71,7 @@ The project already has an OpenSpec `ubiquitous-language` spec and a `docs/conce
 **Finding:** "Run" and "aggregation" are overloaded. ISC itself overloads "aggregation" (managed source aggregation vs Fusion source aggregation).
 
 **Decision:**
+
 - Refer to the specific operation: **accountList operation**, **dryRun operation**.
 - **Aggregation** = the ISC operation that refreshes account data for a source.
 - **Managed source aggregation** = aggregation triggered by Fusion on a configured source.
@@ -86,6 +92,7 @@ The project already has an OpenSpec `ubiquitous-language` spec and a `docs/conce
 ### Q9: What is the source of truth and enforcement mechanism?
 
 **Decision:**
+
 - OpenSpec `ubiquitous-language/spec.md` is the master.
 - `docs/concepts/glossary.md` is the user-friendly mirror.
 - Add an instruction to `.agents/AGENTS.md` requiring AI agents to use canonical terms.
@@ -94,32 +101,34 @@ The project already has an OpenSpec `ubiquitous-language` spec and a `docs/conce
 
 ## Design Trade-offs
 
-| Aspect | Current | Proposed |
-|--------|---------|----------|
-| Matching traversal | "Pass 1 / Pass 2" | "Identity scoring sweep / deferred scoring sweep" |
-| Pre-pass work | "Correlated pre-pass" | "Correlated account sweep" |
-| Runner class | `ManagedAccountPassRunner` | `ManagedAccountMatchingRunner` |
-| Analyzer methods | `analyzeIdentityPhase` / `analyzeDeferredPhase` | `scoreIdentityCandidates` / `scoreDeferredCandidates` |
-| Candidate type | `new-unmatched` | `deferred` |
-| Identity-seeded account | "identity-based" | "identity-origin" |
-| Transient account | unnamed | "provisional Fusion account" |
-| Execution unit | "processing run" | specific operation name (accountList, dryRun, etc.) |
+| Aspect                  | Current                                         | Proposed                                              |
+| ----------------------- | ----------------------------------------------- | ----------------------------------------------------- |
+| Matching traversal      | "Pass 1 / Pass 2"                               | "Identity scoring sweep / deferred scoring sweep"     |
+| Pre-pass work           | "Correlated pre-pass"                           | "Correlated account sweep"                            |
+| Runner class            | `ManagedAccountPassRunner`                      | `ManagedAccountMatchingRunner`                        |
+| Analyzer methods        | `analyzeIdentityPhase` / `analyzeDeferredPhase` | `scoreIdentityCandidates` / `scoreDeferredCandidates` |
+| Candidate type          | `new-unmatched`                                 | `deferred`                                            |
+| Identity-seeded account | "identity-based"                                | "identity-origin"                                     |
+| Transient account       | unnamed                                         | "provisional Fusion account"                          |
+| Execution unit          | "processing run"                                | specific operation name (accountList, dryRun, etc.)   |
 
 ## Scope Boundary
 
 **In scope:**
+
 - Rewrite `openspec/specs/ubiquitous-language/spec.md` as comprehensive master.
 - Update `docs/concepts/glossary.md` as user-friendly mirror.
 - Add instruction to `.agents/AGENTS.md`.
 - Rename code symbols to match canonical terms:
-  - `ManagedAccountPassRunner` → `ManagedAccountMatchingRunner`
-  - `analyzeIdentityPhase` / `analyzeDeferredPhase` → `scoreIdentityCandidates` / `scoreDeferredCandidates`
-  - `MatchCandidateType.NewUnmatched` → `MatchCandidateType.Deferred`
-  - `candidateType: 'new-unmatched'` → `'deferred'`
-  - `hasNewUnmatchedPeerMatches` → `hasDeferredMatches`
-  - Remove dry-run wire mapping `new-unmatched` → `deferred`
+    - `ManagedAccountPassRunner` → `ManagedAccountMatchingRunner`
+    - `analyzeIdentityPhase` / `analyzeDeferredPhase` → `scoreIdentityCandidates` / `scoreDeferredCandidates`
+    - `MatchCandidateType.NewUnmatched` → `MatchCandidateType.Deferred`
+    - `candidateType: 'new-unmatched'` → `'deferred'`
+    - `hasNewUnmatchedPeerMatches` → `hasDeferredMatches`
+    - Remove dry-run wire mapping `new-unmatched` → `deferred`
 
 **Out of scope:**
+
 - Behavioral changes to matching algorithms, scoring, or configuration.
 - New features or capabilities.
 - Automated linter or CI enforcement beyond the agent instruction.

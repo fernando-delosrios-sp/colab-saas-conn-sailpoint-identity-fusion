@@ -17,10 +17,10 @@
 - [ ] **Step 1:** Edit `connector-spec.json` — change key `reset` to `resetAccounts`, add `resetForms` toggle after it with helpKey describing independent behavior and auto-disable
 - [ ] **Step 2:** Update `src/model/config.ts` — replace `reset: boolean` with `resetAccounts: boolean` and `resetForms: boolean` on `DeveloperSettingsSection`
 - [ ] **Step 3:** Update `src/data/config/settings/developerSettings.ts`:
-  ```typescript
-  resetAccounts: extractBoolean(raw, 'resetAccounts') ?? extractBoolean(raw, 'reset') ?? false,
-  resetForms: extractBoolean(raw, 'resetForms') ?? false,
-  ```
+    ```typescript
+    resetAccounts: extractBoolean(raw, 'resetAccounts') ?? extractBoolean(raw, 'reset') ?? false,
+    resetForms: extractBoolean(raw, 'resetForms') ?? false,
+    ```
 - [ ] **Step 4:** Update `developerSettings.test.ts` — test defaults, legacy fallback, prefer `resetAccounts` over `reset`
 - [ ] **Step 5:** Run `npm test -- src/data/config/settings/__tests__/developerSettings.test.ts`
 
@@ -35,29 +35,29 @@
 ## Task 3: Setup phase branching
 
 - [ ] **Step 1:** Replace `applyFusionReset` in `accountListPhases.ts`:
-  ```typescript
-  async function applyFusionFormsReset(sr) {
-      await sr.forms.deleteExistingForms()
-      await sr.fusion.disableResetForms()
-  }
-  async function applyFusionAccountReset(sr) {
-      await sr.fusion.disableResetAccounts()
-      await sr.fusion.resetState()
-      await sr.sources.resetBatchCumulativeCount()
-  }
-  ```
+    ```typescript
+    async function applyFusionFormsReset(sr) {
+        await sr.forms.deleteExistingForms()
+        await sr.fusion.disableResetForms()
+    }
+    async function applyFusionAccountReset(sr) {
+        await sr.fusion.disableResetAccounts()
+        await sr.fusion.resetState()
+        await sr.sources.resetBatchCumulativeCount()
+    }
+    ```
 - [ ] **Step 2:** In `setupPhase`, before account-reset check:
-  ```typescript
-  if (isPersistent && fusion.isResetForms()) {
-      log.info('Reset forms flag detected, deleting fusion review forms')
-      await applyFusionFormsReset(serviceRegistry)
-  }
-  if (fusion.isResetAccounts()) {
-      log.info('Reset accounts flag detected, clearing state and exiting')
-      if (isPersistent) await applyFusionAccountReset(serviceRegistry)
-      return false
-  }
-  ```
+    ```typescript
+    if (isPersistent && fusion.isResetForms()) {
+        log.info('Reset forms flag detected, deleting fusion review forms')
+        await applyFusionFormsReset(serviceRegistry)
+    }
+    if (fusion.isResetAccounts()) {
+        log.info('Reset accounts flag detected, clearing state and exiting')
+        if (isPersistent) await applyFusionAccountReset(serviceRegistry)
+        return false
+    }
+    ```
 - [ ] **Step 3:** Add `src/operations/helpers/__tests__/accountListReset.test.ts` with mocked ServiceRegistry covering: accounts-only, forms-only, both, neither, dry-run
 - [ ] **Step 4:** Run new tests
 

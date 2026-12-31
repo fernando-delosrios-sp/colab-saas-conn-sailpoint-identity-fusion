@@ -57,10 +57,7 @@ describe('compareOutputs helpers', () => {
     })
 
     it('sortAccountOutputs orders by account id', () => {
-        const sorted = sortAccountOutputs([
-            { attributes: { id: 'z' } },
-            { attributes: { id: 'a' } },
-        ])
+        const sorted = sortAccountOutputs([{ attributes: { id: 'z' } }, { attributes: { id: 'a' } }])
         expect(sorted.map((item) => accountOutputSortKey(item))).toEqual(['a', 'z'])
     })
 

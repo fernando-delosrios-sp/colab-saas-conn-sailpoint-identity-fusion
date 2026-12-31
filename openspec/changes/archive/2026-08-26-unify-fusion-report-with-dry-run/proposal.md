@@ -5,19 +5,22 @@
 ## What Changes
 
 **Report and review vocabulary**
+
 - From: Fusion report used for entitlement, ad-hoc HTML, aggregation email, and loosely for review traffic
 - To: Dry-run report, Fusion report, aggregation report, Fusion Review decision section, Fusion review
 - Reason: One noun cannot cover analysis, post-run summary, and review notification
 - Impact: Non-breaking for ISC APIs; docs, glossary, email titles, and entitlement copy change
 
 **Fusion report Match preview**
+
 - From: `report` action runs phases 1–4 without dry-run adapter; Match resolution short-circuits because the command is not account-list
 - To: Fusion report is the same Match preview as dry-run (full outcome tree, writes inhibited), triggered from ISC; no account-list stream on update/create
 - Reason: User-locked meaning of Fusion report
 - Impact: Non-breaking for tenants (still no persist); HTML cards may include outcomes previously omitted
 
 **Report titles**
-- From: Dry-run uses a distinct title; aggregation and `report` action both use *Identity Fusion Report*; `reportType` is unused at render
+
+- From: Dry-run uses a distinct title; aggregation and `report` action both use _Identity Fusion Report_; `reportType` is unused at render
 - To: Distinct titles for dry-run report, Fusion report, and aggregation report; same Handlebars family
 - Reason: Titles must match glossary
 - Impact: Recipients see different subject lines

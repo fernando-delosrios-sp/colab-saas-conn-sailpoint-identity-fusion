@@ -18,12 +18,14 @@ User-confirmed domain model: **correlated is derived state**, not revocable like
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Reject Remove for `correlate` / `correlated` in `correlateAction` with message `Correlated entitlement cannot be removed: <value>`
 - Remove skip-recompute machinery from account-update pipeline
 - Align living specs (account-update, fusion-service, ubiquitous-language) with derived-entitlement model
 - Cover reject behavior with unit tests
 
 **Non-Goals:**
+
 - Changing correlate Add behavior or `FusionCorrelation.updateStatus` on build/aggregation paths
 - account-create Remove handling (create only processes Add today)
 - Changing how `fusion`, `report`, or `reviewer` Remove behaves
@@ -38,6 +40,7 @@ User-confirmed domain model: **correlated is derived state**, not revocable like
 **Reason:** User explicitly chose reject over silent no-op. Makes invalid ops visible; matches `Invalid reviewer action value:` pattern for action-level validation.
 
 **Alternatives rejected:**
+
 - Housekeeping (current) — violates derived-entitlement semantics
 - Silent no-op + recompute — hides invalid platform behavior
 
@@ -48,6 +51,7 @@ User-confirmed domain model: **correlated is derived state**, not revocable like
 **Reason:** Single enforcement point for any future caller of `executeActions` with Remove; keeps account-update pipeline generic.
 
 **Alternatives rejected:**
+
 - Pre-check in `accountUpdateHelpers` only — duplicates logic if other paths dispatch actions
 
 ### D3: Delete skip-recompute machinery
@@ -64,11 +68,11 @@ User-confirmed domain model: **correlated is derived state**, not revocable like
 
 ## Risks / Trade-offs
 
-| Risk | Mitigation |
-|------|------------|
-| ISC auto-sends Remove after correlate Add | User accepted explicit failure; document in changelog; validate in tenant if issues arise |
-| Breaking change for incorrect integrations | Observable error message aids diagnosis |
-| Test suite assumes housekeeping behavior | Update `correlateAction.test.ts` and `accountUpdate.test.ts` in same change |
+| Risk                                       | Mitigation                                                                                |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| ISC auto-sends Remove after correlate Add  | User accepted explicit failure; document in changelog; validate in tenant if issues arise |
+| Breaking change for incorrect integrations | Observable error message aids diagnosis                                                   |
+| Test suite assumes housekeeping behavior   | Update `correlateAction.test.ts` and `accountUpdate.test.ts` in same change               |
 
 ## Migration Plan
 

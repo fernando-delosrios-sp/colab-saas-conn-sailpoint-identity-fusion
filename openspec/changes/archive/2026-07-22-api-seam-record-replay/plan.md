@@ -14,12 +14,14 @@
 ## Task 1: RecordingConfig — centralize recording flags
 
 **Files:**
+
 - Modify: `src/model/config.ts` (add RecordingConfig type, add field to FusionConfig)
 - Modify: `src/model/fusionRun.ts:169-171` (read isRecordMode from config)
 - Modify: `src/services/recordingService.ts:37,130,147` (accept RecordingConfig, stop reading env)
 - Modify: `scripts/record-chain.js:41-43` (pass config.recording instead of env vars)
 
 **Interfaces:**
+
 - Produces: `RecordingConfig { mode: 'off' | 'record' | 'replay', chainName?: string, verbose?: boolean }` on `FusionConfig.recording`
 - Produces: `FusionRun` constructor accepts optional `config?: FusionConfig` param
 
@@ -154,9 +156,11 @@ git commit -m "feat: add RecordingConfig to FusionConfig, centralize recording f
 ## Task 2: Create RecordingApiAdapter
 
 **Files:**
+
 - Create: `src/services/clientService/recordingApiAdapter.ts`
 
 **Interfaces:**
+
 - Produces: `export class RecordingApiAdapter implements IscApiAdapter`
 - Produces: `export interface ApiLogEntry { api: string; method: string; args: unknown[]; response: unknown; timestamp: string }`
 
@@ -198,15 +202,19 @@ export class RecordingApiAdapter implements IscApiAdapter {
         this.config = inner.config
     }
 
-    private proxyApi<T extends object>(apiGetter: keyof IscApiAdapter extends `get ${infer G}` | string ? never : string, apiName: string): T {
+    private proxyApi<T extends object>(
+        apiGetter: keyof IscApiAdapter extends `get ${infer G}` | string ? never : string,
+        apiName: string
+    ): T {
         const cached = this.proxyCache.get(apiName)
         if (cached) return cached as T
 
-        const realApi = (this.inner as Record<string, unknown>)[`_${apiName}`] as T | undefined
-            ?? (this.inner as Record<string, unknown>)[apiName] as T | undefined
+        const realApi =
+            ((this.inner as Record<string, unknown>)[`_${apiName}`] as T | undefined) ??
+            ((this.inner as Record<string, unknown>)[apiName] as T | undefined) ??
             // SDK api getter name pattern: accountsApi -> _accountsApi
             // Fallback: try the getter directly
-            ?? (this.inner as any)[apiName]
+            (this.inner as any)[apiName]
 
         const proxy = new Proxy(realApi ?? {}, {
             get: (_target, method: string) => {
@@ -232,18 +240,42 @@ export class RecordingApiAdapter implements IscApiAdapter {
         return proxy as T
     }
 
-    get accountsApi() { return this.proxyApi('accountsApi', 'accountsApi') }
-    get identitiesApi() { return this.proxyApi('identitiesApi', 'identitiesApi') }
-    get searchApi() { return this.proxyApi('searchApi', 'searchApi') }
-    get sourcesApi() { return this.proxyApi('sourcesApi', 'sourcesApi') }
-    get customFormsApi() { return this.proxyApi('customFormsApi', 'customFormsApi') }
-    get workflowsApi() { return this.proxyApi('workflowsApi', 'workflowsApi') }
-    get entitlementsApi() { return this.proxyApi('entitlementsApi', 'entitlementsApi') }
-    get transformsApi() { return this.proxyApi('transformsApi', 'transformsApi') }
-    get governanceGroupsApi() { return this.proxyApi('governanceGroupsApi', 'governanceGroupsApi') }
-    get taskManagementApi() { return this.proxyApi('taskManagementApi', 'taskManagementApi') }
-    get identityProfilesApi() { return this.proxyApi('identityProfilesApi', 'identityProfilesApi') }
-    get identityAttributesApi() { return this.proxyApi('identityAttributesApi', 'identityAttributesApi') }
+    get accountsApi() {
+        return this.proxyApi('accountsApi', 'accountsApi')
+    }
+    get identitiesApi() {
+        return this.proxyApi('identitiesApi', 'identitiesApi')
+    }
+    get searchApi() {
+        return this.proxyApi('searchApi', 'searchApi')
+    }
+    get sourcesApi() {
+        return this.proxyApi('sourcesApi', 'sourcesApi')
+    }
+    get customFormsApi() {
+        return this.proxyApi('customFormsApi', 'customFormsApi')
+    }
+    get workflowsApi() {
+        return this.proxyApi('workflowsApi', 'workflowsApi')
+    }
+    get entitlementsApi() {
+        return this.proxyApi('entitlementsApi', 'entitlementsApi')
+    }
+    get transformsApi() {
+        return this.proxyApi('transformsApi', 'transformsApi')
+    }
+    get governanceGroupsApi() {
+        return this.proxyApi('governanceGroupsApi', 'governanceGroupsApi')
+    }
+    get taskManagementApi() {
+        return this.proxyApi('taskManagementApi', 'taskManagementApi')
+    }
+    get identityProfilesApi() {
+        return this.proxyApi('identityProfilesApi', 'identityProfilesApi')
+    }
+    get identityAttributesApi() {
+        return this.proxyApi('identityAttributesApi', 'identityAttributesApi')
+    }
 }
 ```
 
@@ -287,18 +319,42 @@ export class RecordingApiAdapter implements IscApiAdapter {
         })
     }
 
-    get accountsApi() { return this.createApiProxy('accounts', this.inner.accountsApi) }
-    get identitiesApi() { return this.createApiProxy('identities', this.inner.identitiesApi) }
-    get searchApi() { return this.createApiProxy('search', this.inner.searchApi) }
-    get sourcesApi() { return this.createApiProxy('sources', this.inner.sourcesApi) }
-    get customFormsApi() { return this.createApiProxy('customForms', this.inner.customFormsApi) }
-    get workflowsApi() { return this.createApiProxy('workflows', this.inner.workflowsApi) }
-    get entitlementsApi() { return this.createApiProxy('entitlements', this.inner.entitlementsApi) }
-    get transformsApi() { return this.createApiProxy('transforms', this.inner.transformsApi) }
-    get governanceGroupsApi() { return this.createApiProxy('governanceGroups', this.inner.governanceGroupsApi) }
-    get taskManagementApi() { return this.createApiProxy('taskManagement', this.inner.taskManagementApi) }
-    get identityProfilesApi() { return this.createApiProxy('identityProfiles', this.inner.identityProfilesApi) }
-    get identityAttributesApi() { return this.createApiProxy('identityAttributes', this.inner.identityAttributesApi) }
+    get accountsApi() {
+        return this.createApiProxy('accounts', this.inner.accountsApi)
+    }
+    get identitiesApi() {
+        return this.createApiProxy('identities', this.inner.identitiesApi)
+    }
+    get searchApi() {
+        return this.createApiProxy('search', this.inner.searchApi)
+    }
+    get sourcesApi() {
+        return this.createApiProxy('sources', this.inner.sourcesApi)
+    }
+    get customFormsApi() {
+        return this.createApiProxy('customForms', this.inner.customFormsApi)
+    }
+    get workflowsApi() {
+        return this.createApiProxy('workflows', this.inner.workflowsApi)
+    }
+    get entitlementsApi() {
+        return this.createApiProxy('entitlements', this.inner.entitlementsApi)
+    }
+    get transformsApi() {
+        return this.createApiProxy('transforms', this.inner.transformsApi)
+    }
+    get governanceGroupsApi() {
+        return this.createApiProxy('governanceGroups', this.inner.governanceGroupsApi)
+    }
+    get taskManagementApi() {
+        return this.createApiProxy('taskManagement', this.inner.taskManagementApi)
+    }
+    get identityProfilesApi() {
+        return this.createApiProxy('identityProfiles', this.inner.identityProfilesApi)
+    }
+    get identityAttributesApi() {
+        return this.createApiProxy('identityAttributes', this.inner.identityAttributesApi)
+    }
 }
 ```
 
@@ -320,9 +376,11 @@ git commit -m "feat: add RecordingApiAdapter — records ISC API calls to api-lo
 ## Task 3: Create ReplayApiAdapter
 
 **Files:**
+
 - Create: `src/services/clientService/replayApiAdapter.ts`
 
 **Interfaces:**
+
 - Produces: `export class ReplayApiAdapter implements IscApiAdapter`
 - Produces: `export function loadApiLog(path: string): Promise<ApiLogEntry[]>`
 - Consumes: `ApiLogEntry` from `./recordingApiAdapter`
@@ -344,17 +402,35 @@ function stableKey(apiName: string, method: string, args: unknown[]): string {
 }
 
 const WRITE_METHODS = new Set([
-    'post', 'put', 'patch', 'delete', 'createFormDefinition', 'createFormInstance',
-    'updateFormInstance', 'deleteFormDefinition', 'createFormInstanceReviewer',
-    'importSourceSchema', 'exportSourceSchema', 'updateSourceSchema',
-    'createConfiguration', 'updateConfiguration',
+    'post',
+    'put',
+    'patch',
+    'delete',
+    'createFormDefinition',
+    'createFormInstance',
+    'updateFormInstance',
+    'deleteFormDefinition',
+    'createFormInstanceReviewer',
+    'importSourceSchema',
+    'exportSourceSchema',
+    'updateSourceSchema',
+    'createConfiguration',
+    'updateConfiguration',
 ])
 
 function isWriteMethod(method: string): boolean {
     const lower = method.toLowerCase()
-    return WRITE_METHODS.has(method) || lower.startsWith('create') || lower.startsWith('update')
-        || lower.startsWith('delete') || lower.startsWith('patch') || lower.startsWith('post')
-        || lower.startsWith('put') || lower.startsWith('import') || lower.startsWith('export')
+    return (
+        WRITE_METHODS.has(method) ||
+        lower.startsWith('create') ||
+        lower.startsWith('update') ||
+        lower.startsWith('delete') ||
+        lower.startsWith('patch') ||
+        lower.startsWith('post') ||
+        lower.startsWith('put') ||
+        lower.startsWith('import') ||
+        lower.startsWith('export')
+    )
 }
 
 export class ReplayApiAdapter implements IscApiAdapter {
@@ -386,9 +462,11 @@ export class ReplayApiAdapter implements IscApiAdapter {
                     if (isWriteMethod(method)) {
                         // Find an unconsumed write matching these args
                         const idx = adapter.writeLog.findIndex(
-                            (e, i) => e.api === apiName && e.method === method
-                                && stableKey(e.api, e.method, e.args as unknown[]) === key
-                                && !adapter.consumedWrites.has(i)
+                            (e, i) =>
+                                e.api === apiName &&
+                                e.method === method &&
+                                stableKey(e.api, e.method, e.args as unknown[]) === key &&
+                                !adapter.consumedWrites.has(i)
                         )
                         if (idx === -1) {
                             throw new ConnectorError(
@@ -411,18 +489,42 @@ export class ReplayApiAdapter implements IscApiAdapter {
         })
     }
 
-    get accountsApi() { return this.createApiProxy('accounts') as any }
-    get identitiesApi() { return this.createApiProxy('identities') as any }
-    get searchApi() { return this.createApiProxy('search') as any }
-    get sourcesApi() { return this.createApiProxy('sources') as any }
-    get customFormsApi() { return this.createApiProxy('customForms') as any }
-    get workflowsApi() { return this.createApiProxy('workflows') as any }
-    get entitlementsApi() { return this.createApiProxy('entitlements') as any }
-    get transformsApi() { return this.createApiProxy('transforms') as any }
-    get governanceGroupsApi() { return this.createApiProxy('governanceGroups') as any }
-    get taskManagementApi() { return this.createApiProxy('taskManagement') as any }
-    get identityProfilesApi() { return this.createApiProxy('identityProfiles') as any }
-    get identityAttributesApi() { return this.createApiProxy('identityAttributes') as any }
+    get accountsApi() {
+        return this.createApiProxy('accounts') as any
+    }
+    get identitiesApi() {
+        return this.createApiProxy('identities') as any
+    }
+    get searchApi() {
+        return this.createApiProxy('search') as any
+    }
+    get sourcesApi() {
+        return this.createApiProxy('sources') as any
+    }
+    get customFormsApi() {
+        return this.createApiProxy('customForms') as any
+    }
+    get workflowsApi() {
+        return this.createApiProxy('workflows') as any
+    }
+    get entitlementsApi() {
+        return this.createApiProxy('entitlements') as any
+    }
+    get transformsApi() {
+        return this.createApiProxy('transforms') as any
+    }
+    get governanceGroupsApi() {
+        return this.createApiProxy('governanceGroups') as any
+    }
+    get taskManagementApi() {
+        return this.createApiProxy('taskManagement') as any
+    }
+    get identityProfilesApi() {
+        return this.createApiProxy('identityProfiles') as any
+    }
+    get identityAttributesApi() {
+        return this.createApiProxy('identityAttributes') as any
+    }
 }
 
 export async function loadApiLog(filePath: string): Promise<ApiLogEntry[]> {
@@ -451,6 +553,7 @@ git commit -m "feat: add ReplayApiAdapter — serves recorded API responses with
 ## Task 4: Wire adapters in ServiceRegistry
 
 **Files:**
+
 - Modify: `src/services/serviceRegistry.ts` (wire adapters based on config.recording.mode)
 
 ### Step-by-step
@@ -481,11 +584,11 @@ if (recMode === 'replay') {
     const apiLogPath = config.recording?.chainName
         ? path.resolve('test-data', 'recordings', config.recording.chainName, 'api-log.ndjson')
         : ''
-    // loadApiLog called synchronously? Or needs await. 
+    // loadApiLog called synchronously? Or needs await.
     // If it's async, ServiceRegistry constructor would need to be async.
     // Simpler: pass entries to ReplayApiAdapter constructor.
     // For now, support sync load from file.
-    const entries = /* sync load */ 
+    const entries = /* sync load */
     adapter = new ReplayApiAdapter(entries)
 } else {
     adapter = new SdkApiAdapter(config, this.log)
@@ -500,7 +603,7 @@ if (recMode === 'record') {
     )
     // Re-wrap: clientService needs RecordingApiAdapter
     // BUT clientService was already constructed with the inner SdkApiAdapter!
-    // Need to rewire: construct adapter, then RecordingApiAdapter wraps it, 
+    // Need to rewire: construct adapter, then RecordingApiAdapter wraps it,
     // then pass RecordingApiAdapter to ClientService.
 }
 ```
@@ -614,6 +717,7 @@ git commit -m "feat: wire RecordingApiAdapter/ReplayApiAdapter in ServiceRegistr
 ## Task 5: Update RecordingService lifecycle
 
 **Files:**
+
 - Modify: `src/services/recordingService.ts` (api-log path, onApiCall method, finalize improvements)
 - Modify: `src/utils/operationHandler.ts` (call finalize in finally)
 
@@ -706,6 +810,7 @@ git commit -m "feat: add api-log persistence to RecordingService, finalize on op
 ## Task 6: Refactor ReplayAdapter (chain harness)
 
 **Files:**
+
 - Modify: `src/operations/__tests__/chain/harness/ReplayAdapter.ts` (delegate to real pipeline)
 - Modify: `src/operations/__tests__/harness/operationTestRegistry.ts` (support ReplayApiAdapter)
 
@@ -721,9 +826,7 @@ Read `src/operations/__tests__/chain/harness/ReplayAdapter.ts` lines 161-280 (bu
 import { ReplayApiAdapter, loadApiLog } from '../../../../services/clientService/replayApiAdapter'
 
 // Inside buildReplayContext:
-const apiLogEntries = scenario.apiLogPath
-    ? await loadApiLog(scenario.apiLogPath)
-    : []
+const apiLogEntries = scenario.apiLogPath ? await loadApiLog(scenario.apiLogPath) : []
 const replayAdapter = new ReplayApiAdapter(apiLogEntries)
 ```
 
@@ -750,7 +853,9 @@ import { PipelineRunner } from '../../../helpers/corePipeline'
 
 const outputs: unknown[] = []
 const mockRes = {
-    send: (value: unknown) => { outputs.push(value) },
+    send: (value: unknown) => {
+        outputs.push(value)
+    },
 }
 
 await ServiceRegistry.run(registry, async () => {
@@ -788,6 +893,7 @@ git commit -m "refactor: ReplayAdapter delegates to real pipeline with ReplayApi
 ## Task 7: Delete FakeApiAdapter
 
 **Files:**
+
 - Delete: `src/operations/__tests__/chain/harness/fakeApiAdapter.ts`
 - Modify: `src/operations/__tests__/harness/operationTestRegistry.ts` (use ReplayApiAdapter)
 - Modify: Any test files that import FakeApiAdapter
@@ -814,6 +920,7 @@ import { ReplayApiAdapter } from '../../services/clientService/replayApiAdapter'
 - [ ] **Step 3: Update each test file that imported FakeApiAdapter**
 
 For each file found in step 1:
+
 - Replace `import { FakeApiAdapter } from '...'` with `import { ReplayApiAdapter } from '...'`
 - Replace `new FakeApiAdapter(...)` with `new ReplayApiAdapter([], ...)`
 
@@ -846,6 +953,7 @@ git commit -m "refactor: delete FakeApiAdapter, replace with ReplayApiAdapter"
 ## Task 8: Update chain and operation tests
 
 **Files:**
+
 - Modify: `src/operations/__tests__/chain/chain.replay.test.ts`
 - Modify: `src/operations/__tests__/chain/explore.test.ts`
 - Modify: Any operation test files that reference FakeApiAdapter
@@ -890,6 +998,7 @@ npm test
 ```
 
 Fix any failures. Common issues:
+
 - Tests expecting `FakeApiAdapter`'s empty-object behavior now hit `ReplayApiAdapter`'s "unrecorded API call" error — need to add entries to the api-log or accept the error as valid drift detection
 - Type conversion issues from `as any` → typed adapter
 
@@ -958,6 +1067,7 @@ Expected: referenced in `buildScenario` return value.
 - [ ] **Step 7: Record + replay integration test (manual)**
 
 If test data recordings exist:
+
 ```bash
 npm run record  # record a chain
 npm test -- src/operations/__tests__/chain/chain.replay.test.ts

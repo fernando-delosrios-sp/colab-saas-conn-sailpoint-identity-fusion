@@ -1,8 +1,4 @@
-import {
-    buildEmailWorkflowTriggerInput,
-    formatWorkflowRecipientList,
-    normalizeEmailValue,
-} from '../email'
+import { buildEmailWorkflowTriggerInput, formatWorkflowRecipientList, normalizeEmailValue } from '../email'
 
 describe('email workflow recipient formatting', () => {
     it('uses a plain string for a single recipient', () => {
@@ -26,9 +22,6 @@ describe('email workflow recipient formatting', () => {
     })
 
     it('splits comma-separated dry-run email strings', () => {
-        expect(normalizeEmailValue('a@example.com, b@example.com')).toEqual([
-            'a@example.com',
-            'b@example.com',
-        ])
+        expect(normalizeEmailValue('a@example.com, b@example.com')).toEqual(['a@example.com', 'b@example.com'])
     })
 })

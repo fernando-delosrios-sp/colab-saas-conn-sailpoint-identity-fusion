@@ -102,12 +102,8 @@ In `processNormalDefinition`, after immutable/static checks, add:
 ```typescript
 const shouldEvaluate =
     definition.refresh ||
-    definition.static === false && (
-        fusionAccount.needsRefresh ||
-        fusionAccount.needsReset ||
-        this.forceAttributeRefresh ||
-        !hasExistingValue
-    )
+    (definition.static === false &&
+        (fusionAccount.needsRefresh || fusionAccount.needsReset || this.forceAttributeRefresh || !hasExistingValue))
 ```
 
 Refine: **Static** existing path already returns early for existing fusion accounts. For refresh=No with existing value and no account-level refresh triggers, **return early** before `evaluateAttributeTemplate`.
@@ -119,10 +115,7 @@ Refine: **Static** existing path already returns early for existing fusion accou
 Change to:
 
 ```typescript
-const shouldRefresh =
-    fusionAccount.needsRefresh ||
-    fusionAccount.needsReset ||
-    this.forceAttributeRefresh
+const shouldRefresh = fusionAccount.needsRefresh || fusionAccount.needsReset || this.forceAttributeRefresh
 if (!shouldRefresh) return
 ```
 
@@ -142,6 +135,7 @@ Where `isSkippedStatic` mirrors static early-return for existing rows.
 ### D3: Render context reuse
 
 Add `createRenderContextFromCaller(callerContext: RenderContext): RenderContext` in `formatting.ts`:
+
 - `const renderContext = Object.create(null)`
 - `Object.assign(renderContext, contextHelpers)` — helpers as own properties
 - Set prototype of a **wrapper** OR use `Object.assign(renderContext, copyVelocityCallerContext(callerContext))` once per account

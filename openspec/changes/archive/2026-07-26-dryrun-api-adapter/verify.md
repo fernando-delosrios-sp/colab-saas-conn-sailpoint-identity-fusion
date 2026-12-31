@@ -11,11 +11,11 @@
 
 ## Summary Scorecard
 
-| Dimension | Status |
-|-----------|--------|
-| Completeness | 18/18 tasks ✓ · delta specs synced via archive |
-| Correctness | 11/11 requirements · replay guard + ServiceRegistry tests added |
-| Coherence | Design D6 aligned with implementation |
+| Dimension    | Status                                                          |
+| ------------ | --------------------------------------------------------------- |
+| Completeness | 18/18 tasks ✓ · delta specs synced via archive                  |
+| Correctness  | 11/11 requirements · replay guard + ServiceRegistry tests added |
+| Coherence    | Design D6 aligned with implementation                           |
 
 ---
 
@@ -34,11 +34,11 @@
 
 ## 3. Delta Spec Sync State
 
-| Capability | Sync State | Notes |
-|------------|------------|-------|
-| `account-list-operation` | ✓ Synced | Archived 2026-07-26 |
-| `client-service` | ✓ Synced | 6 requirements added |
-| `fusion-service` | ✓ Synced | Dry-run counter scenario added |
+| Capability               | Sync State | Notes                          |
+| ------------------------ | ---------- | ------------------------------ |
+| `account-list-operation` | ✓ Synced   | Archived 2026-07-26            |
+| `client-service`         | ✓ Synced   | 6 requirements added           |
+| `fusion-service`         | ✓ Synced   | Dry-run counter scenario added |
 
 ---
 
@@ -58,14 +58,14 @@
 
 **Warning fixes applied**:
 
-| Warning | Fix |
-|---------|-----|
-| Replay-mode guard untested | `accountList.test.ts` replay rejection test |
+| Warning                        | Fix                                                     |
+| ------------------------------ | ------------------------------------------------------- |
+| Replay-mode guard untested     | `accountList.test.ts` replay rejection test             |
 | activateDryRunMode harness gap | `serviceRegistry.test.ts` wrap + write inhibition tests |
-| Design D6 drift | `design.md` D6 updated |
-| CHANGELOG missing | Entry added for 2026-07-26 |
-| DryRunApiAdapter not exported | `clientService/index.ts` |
-| Delta specs not synced | `openspec archive dryrun-api-adapter -y` |
+| Design D6 drift                | `design.md` D6 updated                                  |
+| CHANGELOG missing              | Entry added for 2026-07-26                              |
+| DryRunApiAdapter not exported  | `clientService/index.ts`                                |
+| Delta specs not synced         | `openspec archive dryrun-api-adapter -y`                |
 
 ---
 

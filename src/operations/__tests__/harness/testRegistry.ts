@@ -72,4 +72,3 @@ export function createTestRegistry(options: TestRegistryOptions = {}): ServiceRe
 
     return new ServiceRegistry(config, context, { send: vi.fn() } as any, 'test')
 }
-

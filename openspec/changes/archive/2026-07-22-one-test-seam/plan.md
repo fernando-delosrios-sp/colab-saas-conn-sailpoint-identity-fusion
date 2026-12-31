@@ -56,6 +56,7 @@ Add `export type TestRegistry = ServiceRegistry` so tests reference the real typ
 ### 2.2 Refactor `createRegistry` helper
 
 Replace the local `createRegistry()` wrapper with:
+
 ```typescript
 function createRegistry() {
     return createTestRegistry({
@@ -108,6 +109,7 @@ Same pattern as 3.1.
 - This is the primary consumer of `mockRegistry.ts` — verify all scenarios pass
 
 **Verify**: Run each test file individually after porting:
+
 ```
 npx vitest run src/operations/__tests__/accountRead.test.ts
 npx vitest run src/operations/__tests__/accountCreate.test.ts
@@ -142,6 +144,7 @@ Same check and port as 4.1.
 ### 5.1 Replace mock registry with createTestRegistry
 
 In `buildReplayContext`:
+
 ```diff
 - import { createBaseOperationRegistry, SourceConfigLike } from '../../harness/mockRegistry'
 + import { createTestRegistry } from '../../harness/testRegistry'
@@ -157,6 +160,7 @@ Remove the mock implementations of `processFusionAccounts`, `processIdentities`,
 ### 5.3 Delegate to real pipeline
 
 Replace manual step execution with:
+
 ```typescript
 import { PipelineRunner } from '../../../../helpers/corePipeline'
 

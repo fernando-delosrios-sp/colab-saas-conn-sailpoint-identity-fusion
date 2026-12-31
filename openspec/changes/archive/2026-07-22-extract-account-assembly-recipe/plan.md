@@ -20,18 +20,23 @@
 ### Task 1: Expose mode gates on AccountAssembly
 
 **Files:**
+
 - Modify: `src/services/accountAssembly/accountAssembly.ts:42,49`
 
 **Interfaces:**
+
 - Produces: `AccountAssembly.isAggregationAccountListMode(): boolean` (public), `AccountAssembly.shouldPruneDeletedManagedAccounts(): boolean` (public)
 
 - [ ] **Step 1: Change `isAggregationAccountListMode()` from `private` to `public`**
 
 In `src/services/accountAssembly/accountAssembly.ts`, change line 42:
+
 ```typescript
 private isAggregationAccountListMode(): boolean {
 ```
+
 to:
+
 ```typescript
 public isAggregationAccountListMode(): boolean {
 ```
@@ -39,10 +44,13 @@ public isAggregationAccountListMode(): boolean {
 - [ ] **Step 2: Change `shouldPruneDeletedManagedAccounts()` from `private` to `public`**
 
 In `src/services/accountAssembly/accountAssembly.ts`, change line 49:
+
 ```typescript
 private shouldPruneDeletedManagedAccounts(): boolean {
 ```
+
 to:
+
 ```typescript
 public shouldPruneDeletedManagedAccounts(): boolean {
 ```
@@ -64,9 +72,11 @@ git commit -m "feat: expose isAggregationAccountListMode and shouldPruneDeletedM
 ### Task 2: Remove duplicated methods from FusionService
 
 **Files:**
+
 - Modify: `src/services/fusionService/fusionService.ts:132,177,202-207,216,1063-1071`
 
 **Interfaces:**
+
 - Consumes: `AccountAssembly.isAggregationAccountListMode(): boolean`
 - Consumes: `AccountAssembly.shouldPruneDeletedManagedAccounts(): boolean`
 
@@ -85,6 +95,7 @@ At L216, replace `this.isAggregationAccountListMode()` with `this.accountAssembl
 - [ ] **Step 4: Delete `isAggregationAccountListMode()` method (L202-207)**
 
 Remove the entire method definition (lines 202-207):
+
 ```typescript
 public isAggregationAccountListMode(): boolean {
     return (
@@ -97,6 +108,7 @@ public isAggregationAccountListMode(): boolean {
 - [ ] **Step 5: Delete `shouldPruneDeletedManagedAccounts()` method (L1063-1071)**
 
 Remove the entire method definition (lines 1063-1071):
+
 ```typescript
 public shouldPruneDeletedManagedAccounts(): boolean {
     return (
@@ -126,25 +138,33 @@ git commit -m "refactor: delegate mode-gate methods to AccountAssembly in Fusion
 ### Task 3: Remove duplicated method from DecisionProcessor
 
 **Files:**
+
 - Modify: `src/services/fusionService/decisionProcessor.ts:35-44,267`
 
 **Interfaces:**
+
 - Consumes: `AccountAssembly.isAggregationAccountListMode(): boolean`
 
 - [ ] **Step 1: Replace call in `resolveIdentityBestEffort` (L267)**
 
 In `src/services/fusionService/decisionProcessor.ts`, change:
+
 ```typescript
 return this.isAggregationAccountListMode() ? this.deps.identities.fetchIdentityById(identityId) : undefined
 ```
+
 to:
+
 ```typescript
-return this.deps.accountAssembly.isAggregationAccountListMode() ? this.deps.identities.fetchIdentityById(identityId) : undefined
+return this.deps.accountAssembly.isAggregationAccountListMode()
+    ? this.deps.identities.fetchIdentityById(identityId)
+    : undefined
 ```
 
 - [ ] **Step 2: Delete `isAggregationAccountListMode()` method (L39-44)**
 
 Remove the method definition:
+
 ```typescript
 private isAggregationAccountListMode(): boolean {
     return (
@@ -157,6 +177,7 @@ private isAggregationAccountListMode(): boolean {
 - [ ] **Step 3: Remove unused `commandType` and `operationContext` constructor params**
 
 If these two params were only used by the deleted `isAggregationAccountListMode()`, remove them from:
+
 - The constructor parameter list
 - The class field declarations
 - The `DecisionProcessorDeps` interface (if they live there)
@@ -184,18 +205,23 @@ git commit -m "refactor: delegate isAggregationAccountListMode to AccountAssembl
 ### Task 4: Remove duplicated method from MatchOutcomeDispatcher
 
 **Files:**
+
 - Modify: `src/services/matchingService/matchOutcomeDispatcher.ts:238-243,462`
 
 **Interfaces:**
+
 - Consumes: `AccountAssembly.isAggregationAccountListMode(): boolean`
 
 - [ ] **Step 1: Replace call in `dispatchOutcome` (L462)**
 
 In `src/services/matchingService/matchOutcomeDispatcher.ts`, change:
+
 ```typescript
 if (!this.isAggregationAccountListMode()) {
 ```
+
 to:
+
 ```typescript
 if (!this.deps.accountAssembly.isAggregationAccountListMode()) {
 ```
@@ -203,6 +229,7 @@ if (!this.deps.accountAssembly.isAggregationAccountListMode()) {
 - [ ] **Step 2: Delete `isAggregationAccountListMode()` method (L238-243)**
 
 Remove the method definition:
+
 ```typescript
 private isAggregationAccountListMode(): boolean {
     return (
@@ -229,6 +256,7 @@ git commit -m "refactor: delegate isAggregationAccountListMode to AccountAssembl
 ### Task 5: Final verification
 
 **Files:**
+
 - No file changes — verification only
 
 - [ ] **Step 1: Full typecheck**
@@ -254,9 +282,11 @@ Expected: Builds successfully to `dist/`
 - [ ] **Step 5: Confirm no remaining duplicates**
 
 Run:
+
 ```bash
 npx tsc --noEmit 2>&1 | grep -E "(fusionService|decisionProcessor|matchOutcomeDispatcher)" | grep "isAggregationAccountListMode" || echo "No remaining duplicates found in tsc output"
 ```
+
 Expected: `No remaining duplicates found in tsc output`
 
 - [ ] **Step 6: Commit**

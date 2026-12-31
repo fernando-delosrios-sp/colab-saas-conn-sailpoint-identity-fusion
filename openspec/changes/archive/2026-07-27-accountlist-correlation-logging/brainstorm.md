@@ -34,15 +34,16 @@ Gate `recordCorrelatedActionGranted()` behind `!isAggregationMode` at call sites
 
 **Options considered:**
 
-| Option | Pros | Cons |
-|--------|------|------|
-| DETAIL line at Process end only | Simple | No live drain visibility during Output/Epilogue |
-| Rely on existing queue-pending | No code change | Hard to connect to link= counts |
-| **STATUS/EVENT_SUMMARY drain metrics** | Live completed + pending alongside link counts | Slightly more counter plumbing |
+| Option                                 | Pros                                           | Cons                                            |
+| -------------------------------------- | ---------------------------------------------- | ----------------------------------------------- |
+| DETAIL line at Process end only        | Simple                                         | No live drain visibility during Output/Epilogue |
+| Rely on existing queue-pending         | No code change                                 | Hard to connect to link= counts                 |
+| **STATUS/EVENT_SUMMARY drain metrics** | Live completed + pending alongside link counts | Slightly more counter plumbing                  |
 
 **Decision: STATUS/EVENT_SUMMARY drain metrics** (user selected).
 
 Format: `correlations link=triggers/accounts completed=N pending=M` where:
+
 - `completed` — PATCH promises resolved successfully (interval delta on EVENT_SUMMARY)
 - `pending` — queue snapshot count of `IdentityService>correlateAccounts` labels (STATUS during Output/Epilogue)
 

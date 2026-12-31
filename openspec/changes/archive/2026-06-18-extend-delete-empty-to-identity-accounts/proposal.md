@@ -13,9 +13,11 @@ The connector's "Delete accounts with no authoritative accounts left" option (`d
 ## Capabilities
 
 ### New Capabilities
+
 - `identity-origin-orphan-detection`: Detect identity-origin Fusion accounts whose origin identity is absent from the configured identity scope and mark them orphan when no managed accounts remain.
 
 ### Modified Capabilities
+
 - None. Existing orphan behavior for managed-origin accounts is preserved.
 
 ## Impact

@@ -174,6 +174,3 @@ export const rebuildFusionAccount = async (
 
     return await fusion.processFusionAccount(account, attributeOperations, originIdentityInScope)
 }
-
-
-

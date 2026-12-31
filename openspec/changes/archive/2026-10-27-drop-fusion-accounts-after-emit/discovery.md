@@ -16,11 +16,11 @@ _Avoid_: speculative streaming, partial output.
 
 - **Context**: Large-tenant aggregations (100k+ identities) face high memory pressure when keeping all full `FusionAccount` instances in memory through the entire uncorrelated match sweep.
 - **Q1**: Should `FusionAccount` instances be kept in memory or emitted early and dropped?
-  - *Chosen*: Introduce an opt-in toggle (`fusionDropAccountsAfterEmit`, default `false`). Default keeps current behavior; toggle enables early emit and drop.
+    - _Chosen_: Introduce an opt-in toggle (`fusionDropAccountsAfterEmit`, default `false`). Default keeps current behavior; toggle enables early emit and drop.
 - **Q2**: What should be retained for matching and review forms when `FusionAccount`s are dropped?
-  - *Chosen*: Create a decoupled `MatchCandidateRecord` containing `identityId`, `identityName`, and the projected attribute bag needed by Matching, FormService, and ReportBuilder. Zero network calls for forms or reports.
+    - _Chosen_: Create a decoupled `MatchCandidateRecord` containing `identityId`, `identityName`, and the projected attribute bag needed by Matching, FormService, and ReportBuilder. Zero network calls for forms or reports.
 - **Q3**: How should auto-matched accounts be handled when their `FusionAccount` has already been emitted and dropped?
-  - *Chosen*: Re-fetch the target identity on-demand via the ISC API (`fetchIdentityById`), rebuild the `FusionAccount` with the new managed account layer, re-evaluate defined attributes, and re-emit the updated `ISCAccount` to the response stream (leveraging ISC last-write-wins).
+    - _Chosen_: Re-fetch the target identity on-demand via the ISC API (`fetchIdentityById`), rebuild the `FusionAccount` with the new managed account layer, re-evaluate defined attributes, and re-emit the updated `ISCAccount` to the response stream (leveraging ISC last-write-wins).
 
 ## Open questions
 

@@ -119,18 +119,21 @@ First found, Source name, list, concatenate, Main account, and Origin account me
 The MappingService SHALL provide attribute consolidation from managed source accounts into the Fusion account schema. It SHALL apply configurable merge strategies (first-found, source-specific, concatenate, distinct-list, Main account, Origin account) in the ordered sequence defined by the source configuration, except that Main account and Origin account strategies read a single account snapshot and do not walk source order. A lookup name with a prior mapped value SHALL use that value and SHALL NOT use a live snapshot value for that name.
 
 #### Scenario: Attribute merged with first-found strategy
+
 - **WHEN** MappingService.mapAttributes is called with a FusionAccount and configured source order
 - **AND** no lookup name has a prior mapped value
 - **THEN** for each mapped attribute, the first non-empty value across sources in order SHALL be selected
 - **AND** the result SHALL be written to fusionAccount.attributeBag.current
 
 #### Scenario: Attribute merged with source-specific strategy
+
 - **WHEN** an attribute map specifies a source name and merge strategy is "source"
 - **AND** no lookup name has a prior mapped value
 - **THEN** only accounts from the specified source SHALL be consulted
 - **AND** the first match within that source SHALL be used
 
 #### Scenario: Identity-type accounts skip mapping
+
 - **WHEN** a FusionAccount has type FusionAccountKind.Identity
 - **THEN** mapAttributes SHALL return immediately without modifying the attribute bag
 
@@ -175,6 +178,7 @@ When the merge strategy is Main account or Origin account, MappingService SHALL 
 When the merge strategy is Main account (`mainAccount`), MappingService SHALL read mapped attribute values from a single snapshot: the `mainAccount` managed account when that key is present and found in the source attribute map this run, otherwise the origin snapshot. MappingService SHALL NOT consult other sources or sibling accounts on the same source. If the chosen snapshot object is present and has no value for the mapped attributes, MappingService SHALL treat the result as empty (undefined). If the chosen snapshot is **designated snapshot unavailable** (not present in the source attribute map / snapshot index at all), MappingService SHALL NOT treat the result as empty for delete purposes; it SHALL preserve `attributeBag.current` for that attribute. A lookup name with a prior mapped value SHALL use that value and SHALL NOT fall through to another snapshot or to preservation for that name.
 
 #### Scenario: Main account merge uses mainAccount snapshot when found
+
 - **GIVEN** a Fusion account whose origin snapshot has `jobTitle` `"Engineer"`
 - **AND** `mainAccount` identifies a managed account that has `jobTitle` `"Manager"`
 - **AND** the mapping for `jobTitle` uses Main account merge
@@ -183,6 +187,7 @@ When the merge strategy is Main account (`mainAccount`), MappingService SHALL re
 - **THEN** `jobTitle` SHALL be `"Manager"`
 
 #### Scenario: Main account merge falls back to origin snapshot when mainAccount is unset
+
 - **GIVEN** a Fusion account with no valid `mainAccount`
 - **AND** the origin snapshot has `jobTitle` `"Engineer"`
 - **AND** another source account has `jobTitle` `"Manager"`
@@ -192,6 +197,7 @@ When the merge strategy is Main account (`mainAccount`), MappingService SHALL re
 - **THEN** `jobTitle` SHALL be `"Engineer"`
 
 #### Scenario: Main account merge does not fall through when the chosen snapshot lacks the attribute
+
 - **GIVEN** a Fusion account whose `mainAccount` snapshot has no `jobTitle`
 - **AND** another source account has `jobTitle` `"Manager"`
 - **AND** the mapping for `jobTitle` uses Main account merge
@@ -200,6 +206,7 @@ When the merge strategy is Main account (`mainAccount`), MappingService SHALL re
 - **THEN** `jobTitle` SHALL NOT be taken from the other source account
 
 #### Scenario: Main account merge preserves current when designated snapshot is unavailable
+
 - **GIVEN** a Fusion account whose persisted bag has `jobTitle` `"Engineer"`
 - **AND** neither the `mainAccount` snapshot nor the origin snapshot is present this invocation
 - **AND** another live snapshot has `jobTitle` `"Manager"`
@@ -213,6 +220,7 @@ When the merge strategy is Main account (`mainAccount`), MappingService SHALL re
 When the merge strategy is Origin account (`originAccount`), MappingService SHALL read mapped attribute values from the origin snapshot only and SHALL ignore `mainAccount`. MappingService SHALL NOT consult other sources or sibling accounts. If the origin snapshot object is present and has no value for the mapped attributes, MappingService SHALL treat the result as empty (undefined). If the origin snapshot is **designated snapshot unavailable**, MappingService SHALL preserve `attributeBag.current` for that attribute rather than deleting it. A lookup name with a prior mapped value SHALL use that value and SHALL NOT fall through to another snapshot or to preservation for that name.
 
 #### Scenario: Origin account merge ignores mainAccount
+
 - **GIVEN** a Fusion account whose origin snapshot has `jobTitle` `"Engineer"`
 - **AND** `mainAccount` identifies a managed account that has `jobTitle` `"Manager"`
 - **AND** the mapping for `jobTitle` uses Origin account merge
@@ -221,6 +229,7 @@ When the merge strategy is Origin account (`originAccount`), MappingService SHAL
 - **THEN** `jobTitle` SHALL be `"Engineer"`
 
 #### Scenario: Origin account merge uses the Identities identity bag for identity-origin Fusion accounts
+
 - **GIVEN** an identity-origin Fusion account (`originSource` is Identities)
 - **AND** the identity bag has `department` `"HR"`
 - **AND** a linked managed account has `department` `"IT"`
@@ -231,6 +240,7 @@ When the merge strategy is Origin account (`originAccount`), MappingService SHAL
 - **THEN** `department` SHALL be `"HR"`
 
 #### Scenario: Origin account merge pins the origin account key not the first account on originSource
+
 - **GIVEN** two managed accounts from the origin source on the Fusion account
 - **AND** `originAccount` identifies the second of those accounts
 - **AND** only the origin account has `email` `"origin@acme.com"`
@@ -240,6 +250,7 @@ When the merge strategy is Origin account (`originAccount`), MappingService SHAL
 - **THEN** `email` SHALL be `"origin@acme.com"`
 
 #### Scenario: Origin account merge preserves current when origin snapshot is unavailable
+
 - **GIVEN** a Fusion account whose persisted bag has `email` `"kept@acme.com"`
 - **AND** the origin snapshot is not present this invocation
 - **AND** another live snapshot has `email` `"other@acme.com"`

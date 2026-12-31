@@ -9,8 +9,7 @@ import {
 } from '../reportAccountResolver'
 
 describe('reportAccountResolver', () => {
-    const makeSources = (resolvedId?: string) =>
-        ({ resolveIscAccountIdForManagedKey: vi.fn(() => resolvedId) }) as any
+    const makeSources = (resolvedId?: string) => ({ resolveIscAccountIdForManagedKey: vi.fn(() => resolvedId) }) as any
 
     it('prefers the account iscAccountId when present', () => {
         const account = { iscAccountId: 'isc-123', managedAccountId: 'src::nat-1' } as FusionAccount
@@ -63,7 +62,10 @@ describe('reportAccountResolver', () => {
 
         expect(resolveReportAccountIdValue('src-a::native-1', sources)).toBe('isc-from-inventory')
         expect(
-            resolveReportAccountId({ iscAccountId: undefined, managedAccountId: 'src-a::native-1' } as FusionAccount, sources)
+            resolveReportAccountId(
+                { iscAccountId: undefined, managedAccountId: 'src-a::native-1' } as FusionAccount,
+                sources
+            )
         ).toBe('isc-from-inventory')
     })
 
@@ -82,4 +84,3 @@ describe('reportAccountResolver', () => {
         ).toBe('isc-from-inventory')
     })
 })
-

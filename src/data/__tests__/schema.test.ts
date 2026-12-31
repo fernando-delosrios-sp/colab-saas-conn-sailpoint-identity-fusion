@@ -48,4 +48,3 @@ describe('fusionAccountSchemaAttributes descriptions', () => {
         expect(description).not.toMatch(/legacy|backwards compat/i)
     })
 })
-

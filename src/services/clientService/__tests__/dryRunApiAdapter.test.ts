@@ -118,4 +118,3 @@ describe('DryRunApiAdapter', () => {
         expect(writeEntries).toHaveLength(0)
     })
 })
-

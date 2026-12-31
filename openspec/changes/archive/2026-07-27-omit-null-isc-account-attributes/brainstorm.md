@@ -39,11 +39,11 @@ Performance analysis: in-loop skip adds negligible overhead (~0 ms at POC scale)
 
 **Options considered:**
 
-| Approach | Pros | Cons |
-|---|---|---|
-| A. Skip in `getFusionAttributeSubset` loop | Single pass, zero extra iteration, aligns with existing cast loop | Couples omission to schema subsetting |
-| B. Post-filter in `getISCAccount` after subset | Keeps subsetter pure | Second pass over keys; extra object churn |
-| C. Filter in SDK send layer | Transparent to services | Wrong layer; affects all operations inconsistently |
+| Approach                                       | Pros                                                              | Cons                                               |
+| ---------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------- |
+| A. Skip in `getFusionAttributeSubset` loop     | Single pass, zero extra iteration, aligns with existing cast loop | Couples omission to schema subsetting              |
+| B. Post-filter in `getISCAccount` after subset | Keeps subsetter pure                                              | Second pass over keys; extra object churn          |
+| C. Filter in SDK send layer                    | Transparent to services                                           | Wrong layer; affects all operations inconsistently |
 
 **Decision:** **A — in-loop skip inside `getFusionAttributeSubset`**. One branch per attribute; skip assign when casted value is nullish. Early-continue before cast when input is nullish saves cast work.
 

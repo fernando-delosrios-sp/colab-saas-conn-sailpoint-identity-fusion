@@ -35,7 +35,7 @@ The **Incremental counter** glossary entry SHALL state that **Use incremental co
 
 ### Requirement: Glossary $counter entry distinguishes incremental mode
 
-The **$counter** glossary entry SHALL state that collision-based disambiguation renders `$counter` empty on the first attempt, and that incremental mode renders the next padded number. The entry SHALL state that a conditional expression may omit the counter when it equals zero. The entry SHALL NOT describe `$counter` as empty on the first attempt for incremental mode.
+The **$counter** glossary entry SHALL state that collision-based disambiguation renders `$counter`empty on the first attempt, and that incremental mode renders the next padded number. The entry SHALL state that a conditional expression may omit the counter when it equals zero. The entry SHALL NOT describe`$counter` as empty on the first attempt for incremental mode.
 
 #### Scenario: $counter entry distinguishes incremental mode
 

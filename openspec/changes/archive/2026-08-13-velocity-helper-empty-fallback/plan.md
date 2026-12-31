@@ -21,6 +21,7 @@
 ## Task 1: Shared fallback utility
 
 **Files:**
+
 - Create: `src/services/definitionService/contextHelpers/velocityFallback.ts`
 
 - [ ] **Step 1:** Create `withVelocityHelperFallback`:
@@ -54,6 +55,7 @@ export function withVelocityHelperFallback<T extends (...args: any[]) => any>(
 ## Task 2: Refactor Normalize and Datefns
 
 **Files:**
+
 - Modify: `src/services/definitionService/contextHelpers/normalize.ts`
 - Modify: `src/services/definitionService/contextHelpers/dateUtils.ts`
 
@@ -65,14 +67,15 @@ export function withVelocityHelperFallback<T extends (...args: any[]) => any>(
 ## Task 3: Wrap JSON.parse and AddressParse
 
 **Files:**
+
 - Modify: `src/services/definitionService/contextHelpers/json.ts`
 - Modify: `src/services/definitionService/contextHelpers/addressParse.ts`
 
 - [ ] **Step 1:** Write failing tests in `formatting.test.ts`:
-  - `$JSON.parse("invalid")` → undefined
-  - `$JSON.parse($missing)` → undefined
-  - `$AddressParse.getCityState($city)` with missing city → undefined
-  - `$AddressParse.parse($address)` with missing address → undefined
+    - `$JSON.parse("invalid")` → undefined
+    - `$JSON.parse($missing)` → undefined
+    - `$AddressParse.getCityState($city)` with missing city → undefined
+    - `$AddressParse.parse($address)` with missing address → undefined
 - [ ] **Step 2:** Run tests — confirm new tests fail
 - [ ] **Step 3:** Wrap `JSONHelper.parse` and AddressParse methods via `withVelocityHelperFallback`
 - [ ] **Step 4:** Run tests — confirm all pass
@@ -81,6 +84,7 @@ export function withVelocityHelperFallback<T extends (...args: any[]) => any>(
 ## Task 4: Documentation
 
 **Files:**
+
 - Modify: `docs/reference/velocity-context.md`
 
 - [ ] **Step 1:** Add subsection documenting that custom helpers return empty output (no attribute value) on missing/invalid input

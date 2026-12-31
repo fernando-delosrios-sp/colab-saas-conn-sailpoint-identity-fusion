@@ -2,7 +2,7 @@
 
 ## Scope
 
-In: resolve the Fusion review form locale per reviewer (identity language attribute, then `defaultLanguage`, then English) for both the per-instance DESCRIPTION HTML and the form definition labels, by grouping an account's reviewers by resolved locale and issuing one definition plus one instance set per locale group. Out: localizing anything outside review forms (emails and reports already resolve per recipient), adding new supported languages, and per-reviewer form *content* differences beyond language.
+In: resolve the Fusion review form locale per reviewer (identity language attribute, then `defaultLanguage`, then English) for both the per-instance DESCRIPTION HTML and the form definition labels, by grouping an account's reviewers by resolved locale and issuing one definition plus one instance set per locale group. Out: localizing anything outside review forms (emails and reports already resolve per recipient), adding new supported languages, and per-reviewer form _content_ differences beyond language.
 
 ## Language
 

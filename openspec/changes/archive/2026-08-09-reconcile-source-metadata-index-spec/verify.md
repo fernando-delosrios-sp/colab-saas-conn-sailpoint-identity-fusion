@@ -29,8 +29,8 @@ reconcile-source-metadata-index-spec (change): valid
 **Uncompleted tasks:**
 
 | Task | Reason |
-|---|---|
-| — | none |
+| ---- | ------ |
+| —    | none   |
 
 ---
 
@@ -38,9 +38,9 @@ reconcile-source-metadata-index-spec (change): valid
 
 Spec-only change — verification is structural validation plus living-spec content audit.
 
-| Scenario (spec / requirement) | Test (file / name) | Covers GIVEN/WHEN/THEN? |
-|---|---|---|
-| All delta scenarios | `openspec validate --all --json` + living spec audit | ✓ spec-only |
+| Scenario (spec / requirement) | Test (file / name)                                   | Covers GIVEN/WHEN/THEN? |
+| ----------------------------- | ---------------------------------------------------- | ----------------------- |
+| All delta scenarios           | `openspec validate --all --json` + living spec audit | ✓ spec-only             |
 
 **Coverage gaps:**
 
@@ -50,12 +50,12 @@ Spec-only change — verification is structural validation plus living-spec cont
 
 ## 4. Design / Specs Coherence
 
-| Design decision | Corresponding requirement / scenario | Gap? |
-|---|---|---|
-| Spec-only | proposal What Changes | — |
-| Managed-only post-identity map | fusion-run: Managed-only name map after reviewer initialization | — |
-| Name-only snapshots | fusion-run: Snapshot serializes name-indexed source metadata only | — |
-| sourcesById discovery index | source-service: Discovery populates all indexes atomically | — |
+| Design decision                | Corresponding requirement / scenario                              | Gap? |
+| ------------------------------ | ----------------------------------------------------------------- | ---- |
+| Spec-only                      | proposal What Changes                                             | —    |
+| Managed-only post-identity map | fusion-run: Managed-only name map after reviewer initialization   | —    |
+| Name-only snapshots            | fusion-run: Snapshot serializes name-indexed source metadata only | —    |
+| sourcesById discovery index    | source-service: Discovery populates all indexes atomically        | —    |
 
 **Material drift:**
 

@@ -40,7 +40,8 @@ export function readSettings(raw: Record<string, unknown>): ReviewSettingsSectio
 
     return {
         fusionFormAttributes: (raw.fusionFormAttributes as string[] | undefined) ?? [],
-        fusionFormExpirationDays: (raw.fusionFormExpirationDays as number | undefined) ?? runtimeDefaults.fusionFormExpirationDays,
+        fusionFormExpirationDays:
+            (raw.fusionFormExpirationDays as number | undefined) ?? runtimeDefaults.fusionFormExpirationDays,
         fusionMaxCandidatesForForm: Math.trunc(rawMaxCandidates),
         fusionOwnerIsGlobalReviewer: raw.fusionOwnerIsGlobalReviewer as boolean | undefined,
         fusionReportOnAggregation: raw.fusionReportOnAggregation as boolean | undefined,
@@ -49,5 +50,3 @@ export function readSettings(raw: Record<string, unknown>): ReviewSettingsSectio
         identityLanguageAttribute: trimStr(raw.identityLanguageAttribute as string | undefined),
     }
 }
-
-

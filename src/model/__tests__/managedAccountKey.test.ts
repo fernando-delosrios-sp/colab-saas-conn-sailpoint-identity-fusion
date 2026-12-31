@@ -38,4 +38,3 @@ describe('managedAccountKey helpers', () => {
         expect(normalizeCompositeManagedAccountKey(' source-a :: native-1 ')).toBe('source-a::native-1')
     })
 })
-

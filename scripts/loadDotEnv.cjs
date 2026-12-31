@@ -7,7 +7,10 @@ function loadDotEnv(cwd = process.cwd()) {
     if (!fs.existsSync(envPath)) {
         return
     }
-    for (const line of fs.readFileSync(envPath, 'utf8').replace(/^\uFEFF/, '').split('\n')) {
+    for (const line of fs
+        .readFileSync(envPath, 'utf8')
+        .replace(/^\uFEFF/, '')
+        .split('\n')) {
         const trimmed = line.trim()
         if (!trimmed || trimmed.startsWith('#')) {
             continue
@@ -18,10 +21,7 @@ function loadDotEnv(cwd = process.cwd()) {
         }
         const key = trimmed.slice(0, eq).trim()
         let value = trimmed.slice(eq + 1).trim()
-        if (
-            (value.startsWith('"') && value.endsWith('"')) ||
-            (value.startsWith("'") && value.endsWith("'"))
-        ) {
+        if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
             value = value.slice(1, -1)
         }
         if (process.env[key] === undefined) {

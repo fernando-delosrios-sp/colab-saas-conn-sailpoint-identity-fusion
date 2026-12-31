@@ -25,11 +25,13 @@ Additionally, state is scattered across services (SourceService, IdentityService
 ## Capabilities
 
 ### New Capabilities
+
 - **map-service** — stateless service for attribute consolidation (Map phase)
 - **define-service** — stateless service for attribute computation and unique value generation (Define phase)
 - **fusion-run** — centralized state container with snapshot/restore for recording and replay
 
 ### Modified Capabilities
+
 - **fusion-service** — loses match handling, gains delegation to MatchService; scope reduced to orchestration
 - **scoring-service** — renamed to **match-service**, scope expanded to include match outcome dispatch
 - **recording-service** — simplified: snapshots FusionRun instead of individual services
@@ -37,6 +39,7 @@ Additionally, state is scattered across services (SourceService, IdentityService
 - **ubiquitous-language** — new terms (MapService, DefineService, MatchService, FusionRun); retired terms (AttributeService, ScoringService)
 
 ### Deleted Capabilities
+
 - **attribute-service** — replaced by map-service + define-service
 
 ## Impact

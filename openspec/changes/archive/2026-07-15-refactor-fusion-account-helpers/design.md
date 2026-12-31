@@ -9,6 +9,7 @@ There is also a latent bug in `FusionAccount.initializeBasicProperties`: `_missi
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Split `rebuildFusionAccount` into small, named helpers that each do one thing.
 - Remove direct raw-attribute reads from `rebuildFusionAccount` in favor of existing utilities/model methods.
 - Remove direct attribute-bag mutation from `accountUpdate` in favor of `FusionAccount.setReverseCorrelationAttribute` / `clearReverseCorrelationAttribute`.
@@ -16,6 +17,7 @@ There is also a latent bug in `FusionAccount.initializeBasicProperties`: `_missi
 - Keep all helpers free of the full service registry; accept only the data or minimal callbacks they need.
 
 **Non-Goals:**
+
 - No new public API or behavior contract changes.
 - No changes to `processFusionAccount`, `FusionAccount` public API beyond the initialization fix, or service internals.
 - No new dependencies.
@@ -33,10 +35,7 @@ function collectManagedAccountKeys(
     isManagedSource: (sourceName: string) => boolean
 ): Set<string>
 
-function parseManagedAccountKeys(
-    accountIds: Iterable<string>,
-    log: LogService
-): ParsedAccountKey[]
+function parseManagedAccountKeys(accountIds: Iterable<string>, log: LogService): ParsedAccountKey[]
 
 async function cascadeAggregateSources(
     sourceIds: Iterable<string>,

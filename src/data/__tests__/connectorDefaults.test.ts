@@ -1,6 +1,10 @@
 import { readFileSync } from 'fs'
 import * as path from 'path'
-import { connectorSpecInitialValues, defaultFusionMaxCandidatesForForm, resolveFusionMaxCandidatesForForm } from '../config'
+import {
+    connectorSpecInitialValues,
+    defaultFusionMaxCandidatesForForm,
+    resolveFusionMaxCandidatesForForm,
+} from '../config'
 
 describe('connector defaults alignment', () => {
     it('defaultFusionMaxCandidatesForForm matches connectorSpecInitialValues', () => {
@@ -22,4 +26,3 @@ describe('connector defaults alignment', () => {
         expect(actualInitialValues).toEqual(specInitialValues)
     })
 })
-

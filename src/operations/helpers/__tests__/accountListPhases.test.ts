@@ -72,7 +72,9 @@ function buildEpilogueRegistry(options: {
     const registry = {
         log,
         reports: {
-            buildAggregationReportSnapshot: vi.fn().mockResolvedValue({ version: '1', stats: { managedAccountsFound: 2 } }),
+            buildAggregationReportSnapshot: vi
+                .fn()
+                .mockResolvedValue({ version: '1', stats: { managedAccountsFound: 2 } }),
         },
         fusion: {
             fusionReportOnAggregation: options.fusionReportOnAggregation ?? false,

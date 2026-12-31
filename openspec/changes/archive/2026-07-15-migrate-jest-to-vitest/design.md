@@ -56,6 +56,7 @@ BEFORE                                              AFTER
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Switch the test runner from Jest to Vitest in a single change.
 - Preserve all existing test outcomes; no behavioral changes to test logic.
 - Reduce per-run memory footprint and wall-clock time enough to stop SSH drops in AI sessions.
@@ -63,6 +64,7 @@ BEFORE                                              AFTER
 - Retire the test-only toolchain: `ts-jest`, `babel-jest`, `@babel/core`, `@babel/preset-env`, `@types/jest`.
 
 **Non-Goals:**
+
 - No new public API or capability changes.
 - No changes to production code in `src/` (only test files and config).
 - No CI test gate (currently absent; would be a separate change).

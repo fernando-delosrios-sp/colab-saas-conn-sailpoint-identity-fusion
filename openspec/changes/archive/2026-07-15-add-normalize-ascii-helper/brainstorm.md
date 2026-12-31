@@ -11,6 +11,7 @@ Admins building email addresses, usernames, or IDs from names need diacritic han
 ### Q1: Modify existing helpers or create a new one?
 
 **Options:**
+
 - A: Add optional parameter to `Normalize.name`/`fullName`
 - B: Create a new standalone helper
 
@@ -23,6 +24,7 @@ Rationale: `Normalize.name` does proper-casing; `Normalize.ascii` does diacritic
 ### Q2: How does language selection work?
 
 **Options:**
+
 - A: Source-level config field
 - B: Template-level language parameter
 - C: Both (config default + template override)
@@ -36,6 +38,7 @@ Rationale: Template authors already know the source system's language. A config 
 ### Q3: Which languages need custom rules?
 
 **Options:**
+
 - A: DACH only (`de`)
 - B: DACH + Nordic
 - C: All languages with established digraph conventions
@@ -49,6 +52,7 @@ Rationale: The `transliteration` library (already a dependency) handles most Lat
 ### Q4: How to handle unknown languages or missing parameter?
 
 **Options:**
+
 - A: Preserve diacritics (no-op)
 - B: Fall back to `transliteration` library (strip diacritics)
 
@@ -71,6 +75,7 @@ This avoids duplicating entries for every locale variant.
 ### Q6: Output casing?
 
 **Options:**
+
 - A: Preserve input case
 - B: Always lowercase
 
@@ -83,11 +88,13 @@ Rationale: The replacement maps only need lowercase keys. Users chain with `$Nor
 ## Rule Sets
 
 ### DACH (German)
+
 ```
 ä → ae    ö → oe    ü → ue    ß → ss
 ```
 
 ### Nordic (Norwegian, Danish, Swedish)
+
 ```
 ä → ae    ö → oe    å → aa    ø → oe
 ```
@@ -95,20 +102,20 @@ Rationale: The replacement maps only need lowercase keys. Users chain with `$Nor
 ## Language → Rule Set Mapping
 
 | Language code | Rule set |
-|--------------|----------|
-| `de`         | DACH     |
-| `no`         | Nordic   |
-| `da`         | Nordic   |
-| `sv`         | Nordic   |
+| ------------- | -------- |
+| `de`          | DACH     |
+| `no`          | Nordic   |
+| `da`          | Nordic   |
+| `sv`          | Nordic   |
 
 All variants (e.g., `de-DE`, `de-AT`, `de-CH`, `no-NO`, `da-DK`, `sv-SE`) resolve hierarchically.
 
 ## Files Affected
 
-| File | Change |
-|------|--------|
-| `src/services/attributeService/contextHelpers/normalize.ts` | Add `normalizeAscii` function, maps, resolver, export |
-| `src/services/attributeService/__tests__/formatting.test.ts` | Add `Normalize.ascii()` test block |
+| File                                                         | Change                                                |
+| ------------------------------------------------------------ | ----------------------------------------------------- |
+| `src/services/attributeService/contextHelpers/normalize.ts`  | Add `normalizeAscii` function, maps, resolver, export |
+| `src/services/attributeService/__tests__/formatting.test.ts` | Add `Normalize.ascii()` test block                    |
 
 ## Non-Goals
 

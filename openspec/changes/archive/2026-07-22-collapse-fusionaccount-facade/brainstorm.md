@@ -26,11 +26,11 @@ The current architecture was an intermediate step that solved the god-class prob
 
 Options considered:
 
-| Approach | Pros | Cons |
-|----------|------|------|
-| **A. Keep facade, inline rules into methods** | Minimal caller changes; same API | Still ~70 methods on one class; no encapsulation gain |
-| **B. Three sub-objects (collections, correlation, layers) with private state** | Clear domain boundaries; state is private; callers see domain-level groupings | Caller migration needed (~20 files); learning curve for sub-object API |
-| **C. Full domain model (Account, Identity, Review, etc.)** | Most expressive | Too many classes; callers must know which class to use; over-engineered |
+| Approach                                                                       | Pros                                                                          | Cons                                                                    |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| **A. Keep facade, inline rules into methods**                                  | Minimal caller changes; same API                                              | Still ~70 methods on one class; no encapsulation gain                   |
+| **B. Three sub-objects (collections, correlation, layers) with private state** | Clear domain boundaries; state is private; callers see domain-level groupings | Caller migration needed (~20 files); learning curve for sub-object API  |
+| **C. Full domain model (Account, Identity, Review, etc.)**                     | Most expressive                                                               | Too many classes; callers must know which class to use; over-engineered |
 
 **Decision: Approach B** — Three behavior-rich sub-objects owned by FusionAccount.
 
@@ -51,6 +51,7 @@ This directly implements the ARCHITECTURE-REVIEW recommendation: "Regroup façad
 ### Q5: What about the hidden global `configure()`?
 
 Options:
+
 - **A. Keep static `configure(config)`** — same hidden invariant
 - **B. Pass config to constructor** — explicit dependency
 - **C. Pass config to factory methods as parameter** — even more explicit
@@ -74,6 +75,7 @@ Migration is done atomically — all callers updated in one PR, verified by type
 ### Q7: What about the duplicate accessors?
 
 Current facade has overlapping accessors:
+
 - `identityId` vs `identityIdAttribute` → consolidated to `fusionAccount.identity.id`
 - `attributes` vs `currentAttributes` vs `attributeBag` → `fusionAccount.getAttribute()` stays; `attributeBag` is exposed as readonly reference
 

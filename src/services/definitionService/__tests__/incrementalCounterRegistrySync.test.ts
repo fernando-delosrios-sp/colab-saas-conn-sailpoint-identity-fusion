@@ -48,10 +48,7 @@ describe('DefinitionService.syncIncrementalCountersFromRegistry', () => {
             },
         ])
         await service.initializeCounters()
-        registerValues(service, 'lifetimeOneId', [
-            ...Array.from({ length: 486 }, (_, i) => `A${i + 1}`),
-            'A922',
-        ])
+        registerValues(service, 'lifetimeOneId', [...Array.from({ length: 486 }, (_, i) => `A${i + 1}`), 'A922'])
 
         await service.syncIncrementalCountersFromRegistry()
 
@@ -260,9 +257,7 @@ describe('DefinitionService global incremental generation', () => {
         await service.refreshUniqueAttributes(next)
 
         expect(next.attributes.UID).toBeUndefined()
-        expect(mockLog.error).toHaveBeenCalledWith(
-            expect.stringContaining('Incremental counter collision')
-        )
+        expect(mockLog.error).toHaveBeenCalledWith(expect.stringContaining('Incremental counter collision'))
         expect(await service.getStateObject()).toEqual({ UID: 1 })
     })
 

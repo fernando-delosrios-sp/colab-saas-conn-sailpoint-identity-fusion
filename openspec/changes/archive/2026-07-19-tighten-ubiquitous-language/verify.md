@@ -28,22 +28,22 @@ All specs validated successfully.
 
 ## 3. Delta Spec Sync State
 
-| Capability | Sync State | Notes |
-|---|---|---|
+| Capability          | Sync State   | Notes                                                                                                                                |
+| ------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
 | ubiquitous-language | ✗ Needs sync | Delta spec (151 lines) differs from main spec (293 lines). Delta uses OpenSpec delta format with `## MODIFIED Requirements` headers. |
 
 ---
 
 ## 4. Design / Specs Coherence Spot Check
 
-| Design Decision | Spec Coverage | Notes |
-|---|---|---|
-| D1: Account taxonomy | ✓ Covered | Master spec defines authoritative accounts, Fusion accounts, identity-origin, provisional, Fusion identity. |
-| D2: Operation/phase/sweep | ✓ Covered | Spec defines operation (command), operation run (execution), phase (major stage), sweep (traversal). |
-| D3: Matching vs scoring | ✓ Covered | Spec distinguishes matching (business process) from scoring (similarity calculation). |
-| D4: Candidate types | ✓ Covered | Spec defines identity candidate and deferred candidate (replaces new-unmatched). |
-| D5: Symbol naming | ✓ Covered | Spec includes retired-terms table with mappings. |
-| D6: AI agent instruction | ✓ Covered | `.agents/AGENTS.md` updated with ubiquitous-language instruction. |
+| Design Decision           | Spec Coverage | Notes                                                                                                       |
+| ------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------- |
+| D1: Account taxonomy      | ✓ Covered     | Master spec defines authoritative accounts, Fusion accounts, identity-origin, provisional, Fusion identity. |
+| D2: Operation/phase/sweep | ✓ Covered     | Spec defines operation (command), operation run (execution), phase (major stage), sweep (traversal).        |
+| D3: Matching vs scoring   | ✓ Covered     | Spec distinguishes matching (business process) from scoring (similarity calculation).                       |
+| D4: Candidate types       | ✓ Covered     | Spec defines identity candidate and deferred candidate (replaces new-unmatched).                            |
+| D5: Symbol naming         | ✓ Covered     | Spec includes retired-terms table with mappings.                                                            |
+| D6: AI agent instruction  | ✓ Covered     | `.agents/AGENTS.md` updated with ubiquitous-language instruction.                                           |
 
 **Drift warnings:** None observed.
 

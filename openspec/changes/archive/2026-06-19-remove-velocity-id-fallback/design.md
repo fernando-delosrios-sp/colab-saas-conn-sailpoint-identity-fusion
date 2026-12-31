@@ -3,19 +3,20 @@
 The Velocity context still carries legacy flat-key fallbacks for account-snapshot matching and field access. Production snapshots have used the nested `source`/`schema` shape for some time, but the codebase retains two categories of backward-compatibility code:
 
 1. **Matching fallbacks in `AttributeService`** (`src/services/attributeService/attributeService.ts`):
-   - `getOrderedAccountsForContext()` promotes the account whose `getManagedAccountSnapshotKey()` equals `mainAccount`, but also accepts `trimStr(account?._id) === mainAccountId`.
-   - `findAccountByIdInSourceMap()` similarly falls back to `_id` when looking up a managed account by id.
-   - These branches are unreachable in production because `AttributeService` populates snapshots only with nested `source`/`schema`, but they mislead readers and tests into thinking `_id` is a supported matching key.
+    - `getOrderedAccountsForContext()` promotes the account whose `getManagedAccountSnapshotKey()` equals `mainAccount`, but also accepts `trimStr(account?._id) === mainAccountId`.
+    - `findAccountByIdInSourceMap()` similarly falls back to `_id` when looking up a managed account by id.
+    - These branches are unreachable in production because `AttributeService` populates snapshots only with nested `source`/`schema`, but they mislead readers and tests into thinking `_id` is a supported matching key.
 
 2. **Field-access fallbacks in `velocityAccountSnapshot.ts`** (`src/utils/velocityAccountSnapshot.ts`):
-   - `velocitySnapshotSourceName`, `velocitySnapshotSourceId`, `velocitySnapshotSchemaName`, and `velocitySnapshotSchemaId` read nested objects first, then fall back to `_source`, `_sourceId`, `_name`, and `_managedKey`.
-   - These flat keys are not documented in current user-facing docs, but the utility still resolves them, creating drift between the canonical shape and what the code actually accepts.
+    - `velocitySnapshotSourceName`, `velocitySnapshotSourceId`, `velocitySnapshotSchemaName`, and `velocitySnapshotSchemaId` read nested objects first, then fall back to `_source`, `_sourceId`, `_name`, and `_managedKey`.
+    - These flat keys are not documented in current user-facing docs, but the utility still resolves them, creating drift between the canonical shape and what the code actually accepts.
 
 User-facing documentation in `README.md`, `docs/index.md`, and `docs/guides/define.md` continues to describe `_id` as a legacy field present on Velocity snapshots, reinforcing the outdated contract.
 
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Remove the `_id` matching fallback from `AttributeService.getOrderedAccountsForContext()` and `AttributeService.findAccountByIdInSourceMap()`.
 - Remove `_id` from hand-constructed account snapshots in `attributeService.test.ts`.
 - Remove or clarify the misleading test `does not resolve managed $account by transient account.id fallback`.
@@ -25,6 +26,7 @@ User-facing documentation in `README.md`, `docs/index.md`, and `docs/guides/defi
 - Keep all existing behavior unchanged for snapshots that already use the nested `source`/`schema` shape.
 
 **Non-Goals:**
+
 - Changing how account snapshots are produced upstream (e.g., in `FusionService`, `SourceService`, or aggregation flows).
 - Changing the nested `source`/`schema` data model.
 - Modifying `resolveOriginAccountObjectForVelocity` logic beyond removing stale test implications.
@@ -55,13 +57,13 @@ User-facing documentation in `README.md`, `docs/index.md`, and `docs/guides/defi
 ## Migration Plan
 
 - Code changes are confined to:
-  - `src/services/attributeService/attributeService.ts`
-  - `src/utils/velocityAccountSnapshot.ts`
-  - `src/services/attributeService/__tests__/attributeService.test.ts`
-  - `src/utils/__tests__/velocityAccountSnapshot.test.ts`
-  - `README.md`
-  - `docs/guides/define.md`
-  - regenerated `docs/index.md`
+    - `src/services/attributeService/attributeService.ts`
+    - `src/utils/velocityAccountSnapshot.ts`
+    - `src/services/attributeService/__tests__/attributeService.test.ts`
+    - `src/utils/__tests__/velocityAccountSnapshot.test.ts`
+    - `README.md`
+    - `docs/guides/define.md`
+    - regenerated `docs/index.md`
 - No database migration or state transformation is required.
 - Rollback: revert the commit and restore the fallback branches.
 

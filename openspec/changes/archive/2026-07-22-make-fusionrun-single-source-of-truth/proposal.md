@@ -16,10 +16,10 @@ The snapshot/replay recording seam silently captures a subset of the truth — c
 1. **Delete dead fields**: 4 FormService fossils (`_fusionIdentityDecisions`, `_pendingReviewUrlsByReviewerId`, `_pendingCandidateIdentityIds`, `_pendingReviewUrlsByCandidateId`), dead `SourceService.managedAccountsByIdentityId`, and FusionService pass-through getters that expose raw access.
 
 2. **Move per-run state to FusionRun**:
-   - **From FusionService**: `AggregationTracker` (`_tracker`), managed account processing state machine (`_managedAccountProcessingState`, `_managedAccountProcessingStartedAt`, `_managedAccountProcessingBatchSize`)
-   - **From MatchingService**: trigram index (`trigramIndexByAttribute`), normalization caches (`normalizedCache`, `nameNormalizedCache`)
-   - **From FormService**: form lifecycle counters (`formsCreated`, `formInstancesCreated`, `formsFound`, `formInstancesFound`, `answeredFormInstancesProcessed`), delete queue machinery (`formsToDelete`, `formDeleteQueue`, `pendingFormDeleteTasks`, `queuedFormDeleteIds`, `activeFormDeleteWorkers`)
-   - **From SourceService**: canonical `managedAccountsAllById` (make FusionRun the owner; SourceService becomes a writer)
+    - **From FusionService**: `AggregationTracker` (`_tracker`), managed account processing state machine (`_managedAccountProcessingState`, `_managedAccountProcessingStartedAt`, `_managedAccountProcessingBatchSize`)
+    - **From MatchingService**: trigram index (`trigramIndexByAttribute`), normalization caches (`normalizedCache`, `nameNormalizedCache`)
+    - **From FormService**: form lifecycle counters (`formsCreated`, `formInstancesCreated`, `formsFound`, `formInstancesFound`, `answeredFormInstancesProcessed`), delete queue machinery (`formsToDelete`, `formDeleteQueue`, `pendingFormDeleteTasks`, `queuedFormDeleteIds`, `activeFormDeleteWorkers`)
+    - **From SourceService**: canonical `managedAccountsAllById` (make FusionRun the owner; SourceService becomes a writer)
 
 3. **Consolidate `managedAccountsAllById`**: promote from optional fossil to non-optional canonical field on FusionRun.
 
@@ -28,6 +28,7 @@ The snapshot/replay recording seam silently captures a subset of the truth — c
 ## Capabilities
 
 ### Modified Capabilities
+
 - **fusion-run** — absorbs tracker, counters, trigram index, sweep machine, delete queue state; snapshot/restore expanded
 - **fusion-service** — delegates tracker and sweep machine to FusionRun; pass-through getters removed
 - **matching-service** — delegates trigram index and normalization caches to FusionRun

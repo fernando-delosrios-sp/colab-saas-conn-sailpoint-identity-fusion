@@ -86,11 +86,11 @@ Simulated time MUST NOT leak outside replay/record verification:
 
 ## Approaches compared
 
-| Approach | Pros | Cons |
-|----------|------|------|
-| **A: Run-scoped simulated now** | Correct semantics; small surface; tests real stale logic at recorded date | Requires plumbing one accessor |
-| **B: Global Date abstraction** | Uniform | Large refactor; easy to miss call sites |
-| **C: Disable stale cleanup in replay** | One-line behavioral skip | Masks stale-form path; diverges from recorded run |
+| Approach                               | Pros                                                                      | Cons                                              |
+| -------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------- |
+| **A: Run-scoped simulated now**        | Correct semantics; small surface; tests real stale logic at recorded date | Requires plumbing one accessor                    |
+| **B: Global Date abstraction**         | Uniform                                                                   | Large refactor; easy to miss call sites           |
+| **C: Disable stale cleanup in replay** | One-line behavioral skip                                                  | Masks stale-form path; diverges from recorded run |
 
 **Recommendation: A.**
 

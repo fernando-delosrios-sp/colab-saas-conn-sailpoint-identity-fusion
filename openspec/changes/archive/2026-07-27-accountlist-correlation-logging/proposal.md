@@ -7,18 +7,21 @@ The correlation-activity-logging change (2026-07-27) introduced link/merge/corre
 ## What Changes
 
 **Remove correlated-action from accountList logging**
+
 - From: `recordCorrelatedActionGranted()` fires during aggregation Refresh, Process, and Output via `updateCorrelationStatus`; EVENT_SUMMARY and PHASE END include `correlated-action=`.
 - To: correlated-action counter suppressed when `isAggregationMode`; accountList logs use `correlations link=… merge=…` only (plus skipped when non-zero).
 - Reason: correlated-action is the accountUpdate entitlement grant, not optimistic output attribute state.
 - Impact: non-breaking format change; grep patterns for `correlated-action=` no longer apply to accountList.
 
 **Add correlation drain metrics to STATUS and EVENT_SUMMARY**
+
 - From: enqueue visibility via link=triggers/accounts; drain only via generic `queue-pending=IdentityService>correlateAccounts×N`.
 - To: `completed=N` (PATCH resolved) and `pending=N` (queue snapshot) segments alongside link/merge during Output and Epilogue STATUS; interval `completed=+N/interval` on EVENT_SUMMARY.
 - Reason: operators need to see background PATCH progress vs enqueued totals.
 - Impact: additive INFO segments; no behavior change to correlation logic.
 
 **Instrumentation at PATCH resolve boundary**
+
 - From: no completed counter; pending inferred only from queue labels.
 - To: `recordCorrelationCompleted({ kind })` on IdentityService PATCH success; heartbeat snapshot includes correlation queue pending count.
 - Reason: counters must reflect actual API completion, not optimistic in-memory state.

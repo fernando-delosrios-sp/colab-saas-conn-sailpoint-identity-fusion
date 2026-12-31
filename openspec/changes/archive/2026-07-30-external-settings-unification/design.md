@@ -2,11 +2,11 @@
 
 Identity Fusion NG supports three external-infrastructure capabilities today:
 
-| Capability | Config location | Runtime |
-|------------|-----------------|---------|
-| Proxy mode | Advanced → Proxy Settings | ISC client forwards ops; server processes with `PROXY_PASSWORD` |
-| External logging | Advanced → Developer Settings | `LogService` HTTP POST to configured URL |
-| Recording | Env vars only | `RecordingService` on processing host |
+| Capability       | Config location               | Runtime                                                         |
+| ---------------- | ----------------------------- | --------------------------------------------------------------- |
+| Proxy mode       | Advanced → Proxy Settings     | ISC client forwards ops; server processes with `PROXY_PASSWORD` |
+| External logging | Advanced → Developer Settings | `LogService` HTTP POST to configured URL                        |
+| Recording        | Env vars only                 | `RecordingService` on processing host                           |
 
 Proxy and logging use different URLs. Recording is invisible in ISC UI. A standalone `log-server.js` receives HTTP logs when operators want centralized log capture.
 

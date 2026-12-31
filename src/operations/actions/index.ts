@@ -9,8 +9,6 @@ import { resetAction } from './resetAction'
 import { FusionAction } from '../../model/fusionAction'
 import { ActionChange } from './types'
 
-
-
 const ACTION_HANDLERS: Record<
     string,
     (account: FusionAccount, change: ActionChange, registry: ServiceRegistry) => Promise<void>

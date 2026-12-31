@@ -22,31 +22,35 @@ Redundant `Object.values()` allocations and O(n) linear scans on dictionary-shap
 
 **A. Direct key lookup + `for...in` fallback (recommended)**  
 Check `dict[fieldId]` first (O(1) when keys align with field ids). Fall back to iterating object keys with `for...in` when values are keyed differently but still contain matching `id` properties.
+
 - Eliminates `Object.values()` array allocation
 - Preserves compatibility with non-key-aligned dictionary structures (existing tests use keys `a`, `b`, `c`)
 - Minimal diff localized to extraction helpers
 
 **B. Pre-build id→input Map once per formInput**  
 Single pass to index all inputs by `id`, then O(1) lookups.
+
 - Rejected: Overkill for 3–4 field reads per form instance; adds Map allocation and helper abstraction
 
 **C. Key-only lookup (drop fallback scan)**  
 Assume dictionary keys always equal field ids.
+
 - Rejected: Existing tests and production forms use arbitrary keys (`a`, `b`, `c`); would break behavior
 
 **D. Shared `lookupFormField(dict, fieldId)` helper**  
 Extract common direct-key + fallback pattern once.
+
 - Considered but deferred: Advisor plan inlines pattern per function; two helpers with slightly different value checks may not justify abstraction yet (YAGNI)
 
 ### Q3: Does direct lookup preserve behavior?
 
 Yes. For each extractor:
 
-| Function | Field(s) | Flat path | Dictionary path |
-|----------|----------|-----------|-----------------|
-| `readCorrelatedIdentityId` | `FusionAttribute.IdentityId` | unchanged (`readString`) | direct key + fallback |
-| `extractAccountInfoFromFormInput` | `account`, `name`, `source` | unchanged | direct key + fallback per field |
-| `extractCandidateIdsFromFormInput` | `candidates` | unchanged | direct key + fallback |
+| Function                           | Field(s)                     | Flat path                | Dictionary path                 |
+| ---------------------------------- | ---------------------------- | ------------------------ | ------------------------------- |
+| `readCorrelatedIdentityId`         | `FusionAttribute.IdentityId` | unchanged (`readString`) | direct key + fallback           |
+| `extractAccountInfoFromFormInput`  | `account`, `name`, `source`  | unchanged                | direct key + fallback per field |
+| `extractCandidateIdsFromFormInput` | `candidates`                 | unchanged                | direct key + fallback           |
 
 Existing unit tests cover flat structure, dictionary with arbitrary keys, and `description` fallback when `value` is empty.
 
@@ -63,11 +67,11 @@ Replace `Object.values(...).find(...)` with direct property lookup on the expect
 
 ## Design Trade-offs
 
-| Trade-off | Acceptance |
-|-----------|------------|
+| Trade-off                                                      | Acceptance                                                                     |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | Micro-optimization (avoids values-array allocation per lookup) | Form processing runs per answered instance; multiple fields extracted per call |
-| Inline pattern vs shared helper | Keep inline per advisor plan; revisit if a fourth caller appears |
-| No dedicated benchmark | Existing `formProcessor.test.ts` guards behavior |
+| Inline pattern vs shared helper                                | Keep inline per advisor plan; revisit if a fourth caller appears               |
+| No dedicated benchmark                                         | Existing `formProcessor.test.ts` guards behavior                               |
 
 ## Done Criteria (from advisor plan)
 

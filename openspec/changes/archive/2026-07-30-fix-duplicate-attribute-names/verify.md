@@ -22,14 +22,14 @@
 
 ## 3. Spec Scenario Test Coverage
 
-| Scenario | Test | Status |
-|---|---|---|
-| Managed source + identity collision | `schemaService.test.ts` FirstName/firstname | ✓ |
-| Multiple casings in one source | `schemaService.test.ts` Username/username | ✓ |
-| Schema ingestion dedup | `schemaService.test.ts` setFusionAccountSchema (2 tests) | ✓ |
-| No duplicate lowercase names | Collision tests + helpers dedupe suite | ✓ |
-| Discover after merging | buildDynamicSchema regression tests | ✓ |
-| Discover acceptable to ISC API | Single variant per logical name asserted | ✓ |
+| Scenario                            | Test                                                     | Status |
+| ----------------------------------- | -------------------------------------------------------- | ------ |
+| Managed source + identity collision | `schemaService.test.ts` FirstName/firstname              | ✓      |
+| Multiple casings in one source      | `schemaService.test.ts` Username/username                | ✓      |
+| Schema ingestion dedup              | `schemaService.test.ts` setFusionAccountSchema (2 tests) | ✓      |
+| No duplicate lowercase names        | Collision tests + helpers dedupe suite                   | ✓      |
+| Discover after merging              | buildDynamicSchema regression tests                      | ✓      |
+| Discover acceptable to ISC API      | Single variant per logical name asserted                 | ✓      |
 
 **Coverage gaps**: none
 
@@ -39,13 +39,13 @@
 
 ## 4. Design / Specs Coherence
 
-| Design decision | Implementation | Status |
-|---|---|---|
-| D1: Skip-on-collision, first wins | `dedupeSchemaAttributesByName` + both call sites | ✓ |
-| D2: Shared helper at discover + ingest | `helpers.ts:35-49`, `schemaService.ts:183`, `schemaService.ts:448` | ✓ |
-| D3: Dedupe at setFusionAccountSchema | `schemaService.ts:181-184` | ✓ |
-| D4: Preserve merge order | Collect then dedupe preserves insertion order | ✓ |
-| Debug log on skip | Helper + tests | ✓ |
+| Design decision                        | Implementation                                                     | Status |
+| -------------------------------------- | ------------------------------------------------------------------ | ------ |
+| D1: Skip-on-collision, first wins      | `dedupeSchemaAttributesByName` + both call sites                   | ✓      |
+| D2: Shared helper at discover + ingest | `helpers.ts:35-49`, `schemaService.ts:183`, `schemaService.ts:448` | ✓      |
+| D3: Dedupe at setFusionAccountSchema   | `schemaService.ts:181-184`                                         | ✓      |
+| D4: Preserve merge order               | Collect then dedupe preserves insertion order                      | ✓      |
+| Debug log on skip                      | Helper + tests                                                     | ✓      |
 
 **Material drift**: none
 

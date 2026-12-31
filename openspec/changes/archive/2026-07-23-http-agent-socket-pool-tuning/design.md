@@ -12,11 +12,13 @@ Keep-alive is enabled but pool sizing uses Node.js defaults (`maxSockets` effect
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Configure explicit `maxSockets`, `maxFreeSockets`, `keepAliveMsecs`, and `timeout` on the shared `https.Agent`
 - Preserve keep-alive connection reuse and existing SDK/queue behavior
 - Pass all existing client service tests without modification
 
 **Non-Goals:**
+
 - Changing `createRetriesConfig` or axios retry settings
 - Modifying `ApiQueue` concurrency, priority, or retry logic
 - Exposing pool limits as connector configuration

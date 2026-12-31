@@ -59,11 +59,11 @@ New guide: `docs/use-guides/configuration/match-tuning-cookbooks.md`
 
 ## Design trade-offs
 
-| Trade-off | Acceptance |
-| --- | --- |
+| Trade-off                                     | Acceptance                                                         |
+| --------------------------------------------- | ------------------------------------------------------------------ |
 | Getting started under Use guides vs top-level | Keeps nav count stable; update documentation-site spec accordingly |
-| Manual drawio PNG export vs CI automation | Manual export for v1; document command; automate later if painful |
-| Cookbooks as separate page vs appendix | Separate page for discoverability in Configuration guides nav |
+| Manual drawio PNG export vs CI automation     | Manual export for v1; document command; automate later if painful  |
+| Cookbooks as separate page vs appendix        | Separate page for discoverability in Configuration guides nav      |
 
 ## Agreed outcome
 

@@ -27,40 +27,40 @@ idn:identity-profile-attribute:manage
 
 ## Scope-by-scope rationale
 
-| Scope | API calls covered |
-| --- | --- |
-| `idn:accounts:manage` | List fusion and managed accounts; correlate managed accounts to identities (`PATCH /accounts/{id}`) |
-| `idn:accounts-state:manage` | Disable managed accounts on the Orphan **Disable non-matching accounts** path via `POST /accounts/{id}/disable` |
-| `idn:mis-account:manage` | Set machine-account owner identity on Orphan **Ownership mode** via `PATCH /machine-accounts/{id}` (`ownerIdentity`) |
-| `idn:identity:read` | `GET /identities/{id}` — email address fallback for reviewers and report recipients when Search does not return `emailAddress` |
-| `sp:search:read` | Identity lookups: scope query, fetch by ID/name, aggregation event search |
-| `idn:sources:manage` | List/get/update sources; correlation config; load-accounts aggregation |
-| `idn:source-schema:manage` | Read Fusion and managed source schemas; add reverse-correlation schema attributes |
-| `sp:forms:manage` | Form definitions and instances for Match manual review (search, create, get-by-key, patch, delete definitions; search, create, patch instances) |
-| `sp:workflow:manage` | Email sender and delayed-aggregation workflows (list, create, get, patch) |
-| `sp:workflow-execute:external` | Deliver emails via `testWorkflow` on a disabled workflow |
-| `idn:workgroup:read` | Resolve Fusion source owner (when it is a governance group) and management workgroup members as global reviewers or report recipients |
-| `idn:task-management:read` | Poll aggregation task completion when `aggregationMode: before` |
-| `idn:identity-profile:manage` | Add attribute transforms for reverse correlation |
-| `idn:identity-profile-attribute:manage` | List identity attributes for Discover Schema; create or enable searchable identity attributes for reverse correlation |
+| Scope                                   | API calls covered                                                                                                                               |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `idn:accounts:manage`                   | List fusion and managed accounts; correlate managed accounts to identities (`PATCH /accounts/{id}`)                                             |
+| `idn:accounts-state:manage`             | Disable managed accounts on the Orphan **Disable non-matching accounts** path via `POST /accounts/{id}/disable`                                 |
+| `idn:mis-account:manage`                | Set machine-account owner identity on Orphan **Ownership mode** via `PATCH /machine-accounts/{id}` (`ownerIdentity`)                            |
+| `idn:identity:read`                     | `GET /identities/{id}` — email address fallback for reviewers and report recipients when Search does not return `emailAddress`                  |
+| `sp:search:read`                        | Identity lookups: scope query, fetch by ID/name, aggregation event search                                                                       |
+| `idn:sources:manage`                    | List/get/update sources; correlation config; load-accounts aggregation                                                                          |
+| `idn:source-schema:manage`              | Read Fusion and managed source schemas; add reverse-correlation schema attributes                                                               |
+| `sp:forms:manage`                       | Form definitions and instances for Match manual review (search, create, get-by-key, patch, delete definitions; search, create, patch instances) |
+| `sp:workflow:manage`                    | Email sender and delayed-aggregation workflows (list, create, get, patch)                                                                       |
+| `sp:workflow-execute:external`          | Deliver emails via `testWorkflow` on a disabled workflow                                                                                        |
+| `idn:workgroup:read`                    | Resolve Fusion source owner (when it is a governance group) and management workgroup members as global reviewers or report recipients           |
+| `idn:task-management:read`              | Poll aggregation task completion when `aggregationMode: before`                                                                                 |
+| `idn:identity-profile:manage`           | Add attribute transforms for reverse correlation                                                                                                |
+| `idn:identity-profile-attribute:manage` | List identity attributes for Discover Schema; create or enable searchable identity attributes for reverse correlation                           |
 
 ## Conditional scopes
 
 These scopes appear in both the full set and the conditional table because they are required only when specific features are enabled. Omit them for deployments that do not use those features.
 
-| Scope | Required when… |
-| --- | --- |
-| `idn:accounts-state:manage` | **Disable non-matching accounts** on an Orphan source |
-| `idn:mis-account:manage` | Orphan **Ownership mode** (`sourceType: orphan` + `orphanProcessingMode: ownership`) |
-| `idn:identity:read` | Match review, aggregation/Fusion report email, or **Owners are global reviewers?** (identity profile fetch for email) |
-| `idn:identity-profile-attribute:read` | **Include identities in the scope?** is on (default) — Discover Schema lists identity attributes. Skip if you already grant `:manage` |
-| `idn:task-management:read` | `aggregationMode: before` is set on any managed source |
-| `sp:forms:manage` | Match step is enabled (manual review workflow) |
-| `sp:workflow:manage` | Review or report email, or delayed aggregation |
-| `sp:workflow-execute:external` | Review or report email, or delayed aggregation |
-| `idn:workgroup:read` | Fusion source owner is a governance group, a management workgroup is assigned, **Owners are global reviewers?**, or report email resolves those members |
-| `idn:identity-profile:manage` | `correlationMode: reverse` is set on any managed source |
-| `idn:identity-profile-attribute:manage` | `correlationMode: reverse` is set on any managed source (also satisfies identity-attribute list) |
+| Scope                                   | Required when…                                                                                                                                          |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `idn:accounts-state:manage`             | **Disable non-matching accounts** on an Orphan source                                                                                                   |
+| `idn:mis-account:manage`                | Orphan **Ownership mode** (`sourceType: orphan` + `orphanProcessingMode: ownership`)                                                                    |
+| `idn:identity:read`                     | Match review, aggregation/Fusion report email, or **Owners are global reviewers?** (identity profile fetch for email)                                   |
+| `idn:identity-profile-attribute:read`   | **Include identities in the scope?** is on (default) — Discover Schema lists identity attributes. Skip if you already grant `:manage`                   |
+| `idn:task-management:read`              | `aggregationMode: before` is set on any managed source                                                                                                  |
+| `sp:forms:manage`                       | Match step is enabled (manual review workflow)                                                                                                          |
+| `sp:workflow:manage`                    | Review or report email, or delayed aggregation                                                                                                          |
+| `sp:workflow-execute:external`          | Review or report email, or delayed aggregation                                                                                                          |
+| `idn:workgroup:read`                    | Fusion source owner is a governance group, a management workgroup is assigned, **Owners are global reviewers?**, or report email resolves those members |
+| `idn:identity-profile:manage`           | `correlationMode: reverse` is set on any managed source                                                                                                 |
+| `idn:identity-profile-attribute:manage` | `correlationMode: reverse` is set on any managed source (also satisfies identity-attribute list)                                                        |
 
 ## Core minimum (Map and Define only)
 

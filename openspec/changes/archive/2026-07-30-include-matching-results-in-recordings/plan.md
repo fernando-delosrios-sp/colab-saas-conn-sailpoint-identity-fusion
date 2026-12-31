@@ -9,6 +9,7 @@
 **Tech Stack:** TypeScript, Node.js 24, Vitest, existing RecordingService / FusionReport types
 
 **References:**
+
 - Design: [design.md](./design.md)
 - Tasks: [tasks.md](./tasks.md)
 - Specs: [specs/recording-service/spec.md](./specs/recording-service/spec.md), [specs/testing/spec.md](./specs/testing/spec.md)
@@ -27,14 +28,14 @@
 
 - [ ] **Step 1:** Write failing test — construct FusionService with `run.isRecordMode = true`, account-list mode, verify `shouldCaptureManagedAccountReportData()` path populates tracker on mock analysis
 - [ ] **Step 2:** Update `shouldCaptureManagedAccountReportData()`:
-  ```typescript
-  return (
-      this.run.isRecordMode ||
-      this.fusionReportOnAggregation ||
-      !this.accountAssembly.isAggregationAccountListMode() ||
-      this.shouldCaptureReportData
-  )
-  ```
+    ```typescript
+    return (
+        this.run.isRecordMode ||
+        this.fusionReportOnAggregation ||
+        !this.accountAssembly.isAggregationAccountListMode() ||
+        this.shouldCaptureReportData
+    )
+    ```
 - [ ] **Step 3:** Run targeted tests — `npm test -- src/services/fusionService/__tests__/fusionService.report.test.ts`
 
 ---

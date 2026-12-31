@@ -11,6 +11,7 @@ The recent `extract-managed-account-pass-runner` change made the terminology pro
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Establish a single, comprehensive, precise ubiquitous-language spec as the source of truth.
 - Rewrite `docs/concepts/glossary.md` as a user-friendly mirror of the spec.
 - Add an instruction to `.agents/AGENTS.md` so AI agents use canonical terms.
@@ -18,6 +19,7 @@ The recent `extract-managed-account-pass-runner` change made the terminology pro
 - Remove the dry-run wire translation that maps `new-unmatched` to `deferred`.
 
 **Non-Goals:**
+
 - Change matching algorithms, scoring behavior, or configuration schema.
 - Introduce new runtime capabilities.
 - Build an automated linter or CI gate for terminology.
@@ -34,29 +36,29 @@ The recent `extract-managed-account-pass-runner` change made the terminology pro
 ### D2: Matching vs scoring
 
 - **Choice:**
-  - **Matching** = the process of determining whether a new Fusion account is potentially part of an existing identity.
-  - **Scoring** = the similarity-calculation method used by matching.
-  - The product step remains **Match** (capitalized, like Map and Define).
+    - **Matching** = the process of determining whether a new Fusion account is potentially part of an existing identity.
+    - **Scoring** = the similarity-calculation method used by matching.
+    - The product step remains **Match** (capitalized, like Map and Define).
 - **Rationale:** Separates the business process from the implementation technique.
 - **Alternatives considered:** Rename the step to Compare or Resolve (rejected — Map-Define-Match is established product language).
 
 ### D3: Phase vs sweep
 
 - **Choice:**
-  - **Phase** = a major stage of a connector operation pipeline (identity documents phase, fusion accounts phase, managed accounts phase, report phase).
-  - **Sweep** = a traversal of a set of accounts with a single purpose within a phase.
+    - **Phase** = a major stage of a connector operation pipeline (identity documents phase, fusion accounts phase, managed accounts phase, report phase).
+    - **Sweep** = a traversal of a set of accounts with a single purpose within a phase.
 - **Rationale:** "Pass" and "phase" were both overloaded and implementation-oriented; "sweep" is a precise, distinct traversal term.
 - **Alternatives considered:** Round (rejected — slightly less common in data-matching contexts), comparison (rejected — too narrow; the sweep also registers candidates and classifies results).
 
 ### D4: Account taxonomy
 
 - **Choice:**
-  - **ISC account** = any account object from ISC.
-  - **Managed source account** = an ISC account from a configured Fusion source.
-  - **Fusion account** = the consolidated account produced by Map and Define.
-  - **Fusion identity** = a Fusion account correlated to an ISC identity.
-  - **Identity-origin Fusion account** = a Fusion account seeded from an ISC identity.
-  - **Provisional Fusion account** = a Fusion account created from a managed source account before its match fate is decided.
+    - **ISC account** = any account object from ISC.
+    - **Managed source account** = an ISC account from a configured Fusion source.
+    - **Fusion account** = the consolidated account produced by Map and Define.
+    - **Fusion identity** = a Fusion account correlated to an ISC identity.
+    - **Identity-origin Fusion account** = a Fusion account seeded from an ISC identity.
+    - **Provisional Fusion account** = a Fusion account created from a managed source account before its match fate is decided.
 - **Rationale:** "Origin" describes source, not nature; "provisional" captures the pre-decision state.
 - **Alternatives considered:** "Identity-based" (rejected — implies the account's nature rather than its origin), "preliminary" (rejected — "provisional" is more standard in merge/identity contexts).
 
@@ -75,12 +77,12 @@ The recent `extract-managed-account-pass-runner` change made the terminology pro
 ### D7: Code symbol renames
 
 - **Choice:**
-  - `ManagedAccountPassRunner` → `ManagedAccountMatchingRunner`
-  - `analyzeIdentityPhase` → `scoreIdentityCandidates`
-  - `analyzeDeferredPhase` → `scoreDeferredCandidates`
-  - `hasNewUnmatchedPeerMatches` → `hasDeferredMatches`
-  - `MatchCandidateType.NewUnmatched` → `MatchCandidateType.Deferred`
-  - `candidateType: 'new-unmatched'` → `candidateType: 'deferred'`
+    - `ManagedAccountPassRunner` → `ManagedAccountMatchingRunner`
+    - `analyzeIdentityPhase` → `scoreIdentityCandidates`
+    - `analyzeDeferredPhase` → `scoreDeferredCandidates`
+    - `hasNewUnmatchedPeerMatches` → `hasDeferredMatches`
+    - `MatchCandidateType.NewUnmatched` → `MatchCandidateType.Deferred`
+    - `candidateType: 'new-unmatched'` → `candidateType: 'deferred'`
 - **Rationale:** The new names directly reflect the canonical terms.
 - **Alternatives considered:** Rename runner to `ManagedAccountScoringRunner` (rejected — it does more than scoring; it orchestrates candidate registration and result classification).
 

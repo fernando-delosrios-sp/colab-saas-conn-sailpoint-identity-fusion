@@ -8,11 +8,11 @@ FormService holds per-run mutable state (`_fusionIdentityDecisions`, `_pendingCa
 
 Move 4 public per-run state fields from FormService to FusionRun:
 
-| FormService field | → FusionRun field | Type |
-|---|---|---|
-| `_fusionIdentityDecisions` | `fusionIdentityDecisions` | `FusionDecision[]` |
-| `_pendingCandidateIdentityIds` | `pendingCandidateIdentityIds` | `Set<string>` |
-| `_pendingReviewUrlsByReviewerId` | `pendingReviewUrlsByReviewerId` | `Map<string, string[]>` |
+| FormService field                 | → FusionRun field                | Type                    |
+| --------------------------------- | -------------------------------- | ----------------------- |
+| `_fusionIdentityDecisions`        | `fusionIdentityDecisions`        | `FusionDecision[]`      |
+| `_pendingCandidateIdentityIds`    | `pendingCandidateIdentityIds`    | `Set<string>`           |
+| `_pendingReviewUrlsByReviewerId`  | `pendingReviewUrlsByReviewerId`  | `Map<string, string[]>` |
 | `_pendingReviewUrlsByCandidateId` | `pendingReviewUrlsByCandidateId` | `Map<string, string[]>` |
 
 FormService methods that write to these fields will receive and mutate `run` directly. FormService getters will be removed — callers read from `run` directly.

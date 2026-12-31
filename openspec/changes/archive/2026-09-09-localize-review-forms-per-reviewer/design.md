@@ -18,7 +18,7 @@ The DESCRIPTION HTML restyle moved the account panel and candidate tables into p
 
 - Localizing emails or reports (already per recipient)
 - New supported languages
-- Per-reviewer form *content* differences beyond language (candidates, attributes, SEARCH_V2 query)
+- Per-reviewer form _content_ differences beyond language (candidates, attributes, SEARCH_V2 query)
 - Reissuing an in-flight instance when the reviewer's language attribute changes
 - A tenant-wide shared form definition
 

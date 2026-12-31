@@ -70,4 +70,3 @@ export function queryAttributeIndex(index: TrigramIndex, accountValue: string): 
     }
     return candidates
 }
-

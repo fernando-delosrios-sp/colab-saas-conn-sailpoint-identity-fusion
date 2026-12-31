@@ -31,28 +31,28 @@ flowchart LR
 
 **Recommended:** enable capture on a proxy deployment via ISC **External Settings**:
 
-| Field | Value |
-| --- | --- |
-| Enable external processing? | On |
-| Enable proxy mode? | On (required for filesystem writes on the proxy host) |
-| Enable chain recording? | On |
-| Recording chain name (`recordingName`) | Scenario segment only (for example `baseline-hr-ad`) |
+| Field                                  | Value                                                 |
+| -------------------------------------- | ----------------------------------------------------- |
+| Enable external processing?            | On                                                    |
+| Enable proxy mode?                     | On (required for filesystem writes on the proxy host) |
+| Enable chain recording?                | On                                                    |
+| Recording chain name (`recordingName`) | Scenario segment only (for example `baseline-hr-ad`)  |
 
 `safeReadConfig()` bridges this into `config.recording.mode = 'record'` and `config.recording.scenarioName` on the proxy server unless explicit `recording.mode` or env vars override.
 
 ### Artifact files
 
-| File | Purpose |
-| --- | --- |
-| `api-log.ndjson` | Append-only ISC API request/response pairs |
-| `steps.ndjson` | Per-operation inputs, outputs, and state snapshots |
-| `phases.ndjson` | Phase boundary summaries (when account-list runs) |
-| `scenario.json` | Compiled replay scenario (written on process exit) |
-| `manifest.json` | Store type, artifact paths, and entry counts |
-| `reports/aggregation.json` | Local aggregation report snapshot (when generated) |
+| File                            | Purpose                                                                     |
+| ------------------------------- | --------------------------------------------------------------------------- |
+| `api-log.ndjson`                | Append-only ISC API request/response pairs                                  |
+| `steps.ndjson`                  | Per-operation inputs, outputs, and state snapshots                          |
+| `phases.ndjson`                 | Phase boundary summaries (when account-list runs)                           |
+| `scenario.json`                 | Compiled replay scenario (written on process exit)                          |
+| `manifest.json`                 | Store type, artifact paths, and entry counts                                |
+| `reports/aggregation.json`      | Local aggregation report snapshot (when generated)                          |
 | `reports/matching-results.json` | Per-account match outcomes with score breakdowns (record-mode account-list) |
-| `replay-report.json` | Per-step results from the last automated replay run |
-| `connector.log` | Stdout/stderr capture from local scripts |
+| `replay-report.json`            | Per-step results from the last automated replay run                         |
+| `connector.log`                 | Stdout/stderr capture from local scripts                                    |
 
 `reports/matching-results.json` is written at the end of each record-mode account-list operation. Re-record existing scenarios to populate it.
 
@@ -60,12 +60,12 @@ flowchart LR
 
 When External Settings fields are unset, env vars on the proxy host can enable recording:
 
-| Variable | Effect |
-| --- | --- |
-| `RECORD_MODE=record` | Force record mode |
-| `RECORD_SCENARIO_NAME` | Scenario segment (preferred) |
-| `RECORD_CHAIN_NAME` | Deprecated alias for scenario name |
-| `VERBOSE_RECORDING` | Extra recording diagnostics |
+| Variable               | Effect                             |
+| ---------------------- | ---------------------------------- |
+| `RECORD_MODE=record`   | Force record mode                  |
+| `RECORD_SCENARIO_NAME` | Scenario segment (preferred)       |
+| `RECORD_CHAIN_NAME`    | Deprecated alias for scenario name |
+| `VERBOSE_RECORDING`    | Extra recording diagnostics        |
 
 ### Legacy `npm run record` (deprecated)
 
@@ -89,11 +89,11 @@ npm run replay -- "company12926-poc/fernando"
 
 **Debug flags:**
 
-| Flag | Effect |
-| --- | --- |
-| `--no-verify` | Run steps without golden comparison |
-| `--step <id>` | Run a single step (for example `step-3`) |
-| `--pause-on-fail` | Wait for Enter after a failed step |
+| Flag              | Effect                                   |
+| ----------------- | ---------------------------------------- |
+| `--no-verify`     | Run steps without golden comparison      |
+| `--step <id>`     | Run a single step (for example `step-3`) |
+| `--pause-on-fail` | Wait for Enter after a failed step       |
 
 Omit the scenario argument to pick from scenarios that have a non-empty `api-log.ndjson`. **Quote refs that contain `/`** so the shell does not split them.
 
@@ -125,10 +125,10 @@ npm run test-recording -- "company12926-poc/fernando"
 
 Auto-runs all steps in `scenario.json`, compares outputs against recorded goldens, prints drift details, and exits non-zero on failure.
 
-| Command | Use when |
-| --- | --- |
-| `npm run replay` | Interactive debugging with live connector output |
-| `npm run test-recording` | Fast headless regression in CI or before commit |
+| Command                  | Use when                                         |
+| ------------------------ | ------------------------------------------------ |
+| `npm run replay`         | Interactive debugging with live connector output |
+| `npm run test-recording` | Fast headless regression in CI or before commit  |
 
 Refresh stale report artifacts after connector upgrades:
 
@@ -160,4 +160,3 @@ Written after record-mode account-list completes:
 - `failedMatches` — accounts where matching failed
 
 Record mode automatically enables managed-account report capture. Scenarios recorded before this artifact existed must be re-recorded.
-

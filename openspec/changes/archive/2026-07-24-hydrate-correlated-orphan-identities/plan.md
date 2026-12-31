@@ -20,6 +20,7 @@
 ## Task 1: Narrow hydration helper
 
 **Files:**
+
 - Modify: `src/operations/helpers/accountListPhases.ts`
 - Test: `src/operations/helpers/__tests__/hydrateCorrelatedManagedAccountIdentities.test.ts`
 
@@ -46,6 +47,7 @@ for (const managed of deps.managedAccounts) {
 ## Task 2: Remove fetch-phase call
 
 **Files:**
+
 - Modify: `src/operations/helpers/accountListPhases.ts`
 
 - [ ] **Step 1:** Delete hydration block from `fetchPhase` (lines ~199–209)
@@ -57,6 +59,7 @@ for (const managed of deps.managedAccounts) {
 ## Task 3: Add process-phase hydration before correlated sweep
 
 **Files:**
+
 - Modify: `src/operations/helpers/accountListPhases.ts`
 
 - [ ] **Step 1:** In `processPhase`, after `await fusion.initializeManagedAccountProcessing()` and before `log.stepStart('correlated-sweep')`, add:
@@ -80,6 +83,7 @@ log.stepEnd('orphan-identity-hydration', { hydrated: hydrationResult.hydrated })
 ## Task 4: Apply identity layer in correlated orphan branch
 
 **Files:**
+
 - Modify: `src/services/matchingService/matchOutcomeDispatcher.ts`
 - Test: `src/services/matchingService/__tests__/matchOutcomeDispatcher.test.ts`
 
@@ -105,6 +109,7 @@ if (identityId) {
 ## Task 5: End-to-end alias assertion
 
 **Files:**
+
 - Modify: `src/operations/helpers/__tests__/hydrateCorrelatedManagedAccountIdentities.test.ts`
 
 - [ ] **Step 1:** Update e2e test to simulate post-refresh queue (only orphan on queue) + dispatcher path or document combined test in dispatcher suite

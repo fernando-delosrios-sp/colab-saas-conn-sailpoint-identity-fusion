@@ -5,6 +5,7 @@
 FusionRun was designed as a centralized state container (see `2026-07-20-extract-map-define-match-services`), but its design stopped at "gather all the Maps in one place." It's a struct with public fields — no encapsulation, no invariants, no domain methods beyond the `WorkQueue` interface.
 
 The `FusionAccountRepository` was introduced later as a partial abstraction layer for fusion account CRUD. However:
+
 - `identityProcessor.ts` bypasses it entirely (direct Map manipulation)
 - `fusionService.ts` has duplicate `getFusionIdentity` and `getFusionAccountByManagedKey` methods that do the same Map lookups
 - The repository adds an indirection without solving the encapsulation problem
@@ -14,6 +15,7 @@ This design completes the FusionRun extraction by turning it from a passive data
 ## Goals / Non-Goals
 
 **Goals:**
+
 - All collection mutations go through named methods on FusionRun
 - Callers no longer know about FusionRun's internal storage topology (one map vs two maps)
 - `FusionAccountRepository` is absorbed into FusionRun
@@ -21,6 +23,7 @@ This design completes the FusionRun extraction by turning it from a passive data
 - Backward compatible: existing public fields become `private` where possible, or remain accessible only through methods
 
 **Non-Goals:**
+
 - Changing the WorkQueue interface
 - Changing the snapshot/restore serialization format
 - Adding new domain logic beyond what already exists scattered in callers
@@ -33,6 +36,7 @@ This design completes the FusionRun extraction by turning it from a passive data
 Every raw Map/Set/Array mutation currently performed by external callers becomes a FusionRun method. The principle: if you need to know WHICH map holds a FusionAccount or HOW it's stored, you're in the wrong class.
 
 **Before (caller knows internal structure):**
+
 ```typescript
 if (this.run.fusionAccountMap.get(existingAccount.managedKey) === existingAccount) {
     this.run.fusionAccountMap.delete(existingAccount.managedKey)
@@ -47,6 +51,7 @@ if (this.run.fusionAccountMap.get(existingAccount.managedKey) === existingAccoun
 ```
 
 **After (caller tells FusionRun what it wants):**
+
 ```typescript
 this.run.removeFusionAccount(existingAccount)
 ```
@@ -56,6 +61,7 @@ this.run.removeFusionAccount(existingAccount)
 ### D2: Absorb FusionAccountRepository, don't delegate
 
 FusionRun gets all methods currently on FusionAccountRepository:
+
 - `registerFusionAccount(fa, tracker?)` — absorbs `setFusionAccount` with conflict tracking
 - `getFusionIdentity(id)` / `getFusionAccountByManagedKey(key)` / `hasFusionIdentity(id)`
 - `clearCurrentRunState()` — absorbed as individual methods
@@ -75,6 +81,7 @@ This method currently lives as a private method on `IdentityProcessor` but it's 
 ### D4: Identity cache methods on FusionRun
 
 The `identityMap` is currently mutated directly by `identityService.ts`. New methods:
+
 - `addIdentity(id, doc)` — simple set
 - `removeIdentity(id)` — simple delete
 - `clearIdentities()` — clears the map
@@ -87,6 +94,7 @@ The current "protected identity" dance (`set('-')` then `delete('-')`) moves to 
 ### D5: Scoring state methods
 
 Currently `autoAssignedIdentityIds` (Set) and `matchScoringMs` (number) are mutated directly:
+
 - `markAutoAssigned(id)` — Set.add
 - `isAutoAssigned(id)` — Set.has
 - `resetScoringState()` — clears autoAssignedIds + resets matchScoringMs (replaces the scatter of `.clear()` + `= 0` across fusionService.ts)
@@ -106,6 +114,7 @@ These replace direct assignment in fusionService.ts.
 ### D8: Review URL tracking methods
 
 The "get ?? [], push, set" pattern repeated across formService.ts becomes:
+
 - `addReviewUrlForReviewer(reviewerId, url)` — handles the three-step pattern
 - `addReviewUrlForCandidate(candidateId, url)` — same
 - `addPendingCandidateId(id)` — Set.add
@@ -120,6 +129,7 @@ The current `fusion-run` spec states: "FusionRun SHALL NOT contain business logi
 ### D9: Field visibility
 
 Production fields become `private`:
+
 - `fusionAccountMap`, `fusionIdentityMap`, `identityMap`
 - `autoAssignedIdentityIds`, `linkedAccountKeyIndex`
 - `fusionIdentityDecisions`, `pendingCandidateIdentityIds`
@@ -127,6 +137,7 @@ Production fields become `private`:
 - `currentRunNonMatchedKeysBySource`
 
 Infrastructure fields (set once at init) remain public:
+
 - `analysisRecorder?`, `tracker?`, `managedAccountsAllById?`
 - `managedSources[]`, `sourcesByName`, `fusionBlends[]`
 - `phaseTimings[]`, `matchScoringMs`
@@ -202,15 +213,15 @@ FusionRun
 
 ## Caller Impact Summary
 
-| Caller | Before | After |
-|--------|--------|-------|
-| `identityProcessor.ts` | Raw map `.get/.has/.set/.delete`, custom map-iteration logic | `hasFusionIdentity`, `findFusionAccountForIdentity`, `removeFusionAccount`, `registerFusionAccount` |
-| `fusionService.ts` | Duplicate wrapper methods + raw field assignments | `resetScoringState`, `initLinkedAccountIndex`, `clearLinkedAccountIndex`, direct FusionRun method calls |
-| `identityService.ts` | Raw `identityMap.clear/set/delete` + protected identity dance | `clearIdentities`, `addIdentity`, `removeIdentity`, `getIdentity` |
-| `formService.ts` | Raw array push/assign + Map get/set + Set add | `addDecision`, `clearDecisions`, `addReviewUrlForReviewer`, `addReviewUrlForCandidate`, `addPendingCandidateId` |
-| `managedAccountOutcomeHandler.ts` | Raw `autoAssignedIdentityIds.add` | `markAutoAssigned` |
-| `decisionProcessor.ts` | Raw `fusionIdentityMap.get` | `getFusionIdentity` |
-| `fusionAccountRepository.ts` | **Deleted** | Methods absorbed into FusionRun |
+| Caller                            | Before                                                        | After                                                                                                           |
+| --------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `identityProcessor.ts`            | Raw map `.get/.has/.set/.delete`, custom map-iteration logic  | `hasFusionIdentity`, `findFusionAccountForIdentity`, `removeFusionAccount`, `registerFusionAccount`             |
+| `fusionService.ts`                | Duplicate wrapper methods + raw field assignments             | `resetScoringState`, `initLinkedAccountIndex`, `clearLinkedAccountIndex`, direct FusionRun method calls         |
+| `identityService.ts`              | Raw `identityMap.clear/set/delete` + protected identity dance | `clearIdentities`, `addIdentity`, `removeIdentity`, `getIdentity`                                               |
+| `formService.ts`                  | Raw array push/assign + Map get/set + Set add                 | `addDecision`, `clearDecisions`, `addReviewUrlForReviewer`, `addReviewUrlForCandidate`, `addPendingCandidateId` |
+| `managedAccountOutcomeHandler.ts` | Raw `autoAssignedIdentityIds.add`                             | `markAutoAssigned`                                                                                              |
+| `decisionProcessor.ts`            | Raw `fusionIdentityMap.get`                                   | `getFusionIdentity`                                                                                             |
+| `fusionAccountRepository.ts`      | **Deleted**                                                   | Methods absorbed into FusionRun                                                                                 |
 
 ## Risks / Trade-offs
 

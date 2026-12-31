@@ -9,8 +9,7 @@
  * @see https://developer.sailpoint.com/docs/connectivity/saas-connectivity/connector-spec
  */
 
-const DOCS_BASE_URL =
-    'https://fernando-delosrios-sp.github.io/colab-saas-conn-sailpoint-identity-fusion/'
+const DOCS_BASE_URL = 'https://fernando-delosrios-sp.github.io/colab-saas-conn-sailpoint-identity-fusion/'
 const { version: INSTALLED_CONNECTOR_VERSION } = require('../package.json')
 
 /** Common typo: dot instead of hyphen in GitHub username */
@@ -54,10 +53,7 @@ function seeAlso(links) {
  * @param {string} url
  */
 function normalizeDocUrl(url) {
-    return String(url)
-        .trim()
-        .replace(/#.*$/, '')
-        .replace(/\/+$/, '')
+    return String(url).trim().replace(/#.*$/, '').replace(/\/+$/, '')
 }
 
 /**
@@ -89,9 +85,7 @@ const SECTION_HELP = {
     Scope: {
         sectionHelpMessage:
             '<strong>Define which identities are in scope.</strong><br><br>Limit processing using an <strong>Identity Scope Query</strong> (standard ISC search syntax). Toggle <strong>Include identities in the scope</strong> to establish a baseline population for Match alongside managed source accounts.' +
-            seeAlso([
-                ['use-guides/configuration/configuring-sources-and-scope/', 'Configuring sources and scope'],
-            ]),
+            seeAlso([['use-guides/configuration/configuring-sources-and-scope/', 'Configuring sources and scope']]),
         docLinkLabel: 'Source settings reference',
         docLinkPath: 'configuration/source/',
     },
@@ -108,18 +102,14 @@ const SECTION_HELP = {
     'Processing Control': {
         sectionHelpMessage:
             '<strong>Control account maintenance.</strong><br><br><strong>History limits:</strong> Cap the number of audit history messages stored per account.<br><br><strong>Delete when empty:</strong> Remove the Fusion account if all its underlying source accounts are deleted.<br><br><strong>Skip missing targets:</strong> Ignore source accounts missing a mapped native identity attribute.<br><br><strong>Promote first found managed account:</strong> When enabled, set mainAccount to the first live managed account while the origin is not a current contributor, and clear mainAccount when the origin is a current contributor again.' +
-            seeAlso([
-                ['use-guides/configuration/configuring-sources-and-scope/', 'Configuring sources and scope'],
-            ]),
+            seeAlso([['use-guides/configuration/configuring-sources-and-scope/', 'Configuring sources and scope']]),
         docLinkLabel: 'Source settings reference',
         docLinkPath: 'configuration/source/',
     },
     'Attribute Mapping Definitions': {
         sectionHelpMessage:
             '<strong>Map and merge source attributes.</strong><br><br>Choose a <strong>Default attribute merge</strong> mode. Then configure per-attribute rules to target specific source fields, rename them on the Fusion account, and optionally override the merge strategy or pin specific sources.' +
-            seeAlso([
-                ['use-guides/configuration/mapping-attributes/', 'Mapping attributes guide'],
-            ]),
+            seeAlso([['use-guides/configuration/mapping-attributes/', 'Mapping attributes guide']]),
         docLinkLabel: 'Mapping settings reference',
         docLinkPath: 'configuration/mapping/',
     },
@@ -156,18 +146,14 @@ const SECTION_HELP = {
     'Review Settings': {
         sectionHelpMessage:
             '<strong>Configure manual review for potential matches.</strong><br><br>Define <strong>Form attributes</strong> to display to reviewers and set candidate limits. Assign global reviewers to act as fail-safes and optionally email them processing reports after each aggregation.' +
-            seeAlso([
-                ['use-guides/configuration/review-forms-and-reviewers/', 'Review forms and reviewers'],
-            ]),
+            seeAlso([['use-guides/configuration/review-forms-and-reviewers/', 'Review forms and reviewers']]),
         docLinkLabel: 'Matching settings reference',
         docLinkPath: 'configuration/matching/',
     },
     'Developer Settings': {
         sectionHelpMessage:
             `<strong>Advanced options for troubleshooting and performance tuning.</strong><br><br>Use these settings to safely recover from configuration changes (e.g. rebuilding accounts or forcing attribute recalculation) and manage memory consumption during match detection by adjusting batch sizes.<br><br>Installed connector version: <strong>${INSTALLED_CONNECTOR_VERSION}</strong>.` +
-            seeAlso([
-                ['use-guides/operation/', 'Operation guides'],
-            ]),
+            seeAlso([['use-guides/operation/', 'Operation guides']]),
         docLinkLabel: 'Advanced settings reference',
         docLinkPath: 'configuration/advanced/',
     },
@@ -184,18 +170,14 @@ const SECTION_HELP = {
     'Log Settings': {
         sectionHelpMessage:
             '<strong>Choose how much the connector writes to the platform log.</strong><br><br><strong>Log level</strong> is the minimum severity written to the ISC host log. Messages below it are skipped before they are built. Options are Error, Warn, Info, and Debug; the default is Info. This is separate from <strong>External logging level</strong>, which controls delivery to an external log target.' +
-            seeAlso([
-                ['use-guides/operation/monitor-aggregation-progress/', 'Monitor aggregation progress'],
-            ]),
+            seeAlso([['use-guides/operation/monitor-aggregation-progress/', 'Monitor aggregation progress']]),
         docLinkLabel: 'Advanced settings reference',
         docLinkPath: 'configuration/advanced/',
     },
     'Advanced Connection Settings': {
         sectionHelpMessage:
             '<strong>Fine-tune API limits and execution resilience.</strong><br><br>Adjust these parameters to prevent the connector from being rate-limited by Identity Security Cloud, ensure long-running operations complete without timing out, and optimize throughput by adjusting request concurrency and batching sizes.' +
-            seeAlso([
-                ['use-guides/operation/tune-api-performance/', 'Tune API performance guide'],
-            ]),
+            seeAlso([['use-guides/operation/tune-api-performance/', 'Tune API performance guide']]),
         docLinkLabel: 'Advanced settings reference',
         docLinkPath: 'configuration/advanced/',
     },
@@ -255,7 +237,10 @@ function countSentences(prose) {
     if (!normalized) {
         return 0
     }
-    return normalized.split(/[.!?]+/).map((part) => part.trim()).filter(Boolean).length
+    return normalized
+        .split(/[.!?]+/)
+        .map((part) => part.trim())
+        .filter(Boolean).length
 }
 
 /** @param {string} helpKey */
@@ -292,23 +277,23 @@ function collectViolations(spec) {
             }
 
             if (item.type === 'section') {
-function urlHasWrongDocsHost(rawUrl) {
-    try {
-        return new URL(String(rawUrl)).hostname === WRONG_DOCS_HOST
-    } catch {
-        return false
-    }
-}
+                function urlHasWrongDocsHost(rawUrl) {
+                    try {
+                        return new URL(String(rawUrl)).hostname === WRONG_DOCS_HOST
+                    } catch {
+                        return false
+                    }
+                }
 
-function htmlHasWrongDocsHost(html) {
-    const matches = String(html).matchAll(/href=["']([^"']+)["']/gi)
-    for (const match of matches) {
-        if (urlHasWrongDocsHost(match[1])) {
-            return true
-        }
-    }
-    return false
-}
+                function htmlHasWrongDocsHost(html) {
+                    const matches = String(html).matchAll(/href=["']([^"']+)["']/gi)
+                    for (const match of matches) {
+                        if (urlHasWrongDocsHost(match[1])) {
+                            return true
+                        }
+                    }
+                    return false
+                }
 
                 const title = item.sectionTitle || 'section'
                 if (item.sectionHelpMessage) {
@@ -391,10 +376,9 @@ function htmlHasWrongDocsHost(html) {
                         message: 'docLink should point to a configuration reference page',
                     })
                 } else if (item.sectionHelpMessage) {
-                    const sectionUrls = [
-                        item.docLink,
-                        ...extractHtmlHrefs(item.sectionHelpMessage),
-                    ].map(normalizeDocUrl)
+                    const sectionUrls = [item.docLink, ...extractHtmlHrefs(item.sectionHelpMessage)].map(
+                        normalizeDocUrl
+                    )
                     const seen = new Set()
                     const duplicates = new Set()
                     for (const url of sectionUrls) {
@@ -410,8 +394,7 @@ function htmlHasWrongDocsHost(html) {
                         violations.push({
                             kind: 'sectionHelpMessage',
                             id: title,
-                            message:
-                                'duplicate doc link in the same section (See also must not repeat docLink)',
+                            message: 'duplicate doc link in the same section (See also must not repeat docLink)',
                         })
                     }
                 }

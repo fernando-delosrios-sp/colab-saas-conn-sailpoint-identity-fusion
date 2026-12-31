@@ -94,12 +94,7 @@ const toReportDecision = (
         accountName,
         accountUrl: internalProvenance
             ? undefined
-            : resolveAccountUrl?.(
-                  managedAccountKey,
-                  decision.identityId,
-                  account.iscAccountId,
-                  account.isMachine
-              ),
+            : resolveAccountUrl?.(managedAccountKey, decision.identityId, account.iscAccountId, account.isMachine),
         accountSource: account.sourceName || '',
         sourceType,
         ...(internalProvenance ? { internalProvenance: true } : {}),

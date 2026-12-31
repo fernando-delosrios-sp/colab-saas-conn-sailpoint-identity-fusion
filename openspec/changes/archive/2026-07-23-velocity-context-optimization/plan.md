@@ -15,20 +15,21 @@
 ## Task 1: Optimize render context construction
 
 **Files:**
+
 - Modify: `src/services/definitionService/formatting.ts`
 
 - [ ] **Step 1:** Open `evaluateVelocityTemplate` (~line 54)
 - [ ] **Step 2:** Replace:
-  ```typescript
-  const extendedContext: RenderContext = { ...context, ...contextHelpers }
-  // Null prototype so `$constructor` / `$__proto__` do not resolve via Object.prototype.
-  const renderContext = Object.assign(Object.create(null), extendedContext) as RenderContext
-  ```
-  With:
-  ```typescript
-  // Null prototype so `$constructor` / `$__proto__` do not resolve via Object.prototype.
-  const renderContext = Object.assign(Object.create(null), context, contextHelpers) as RenderContext
-  ```
+    ```typescript
+    const extendedContext: RenderContext = { ...context, ...contextHelpers }
+    // Null prototype so `$constructor` / `$__proto__` do not resolve via Object.prototype.
+    const renderContext = Object.assign(Object.create(null), extendedContext) as RenderContext
+    ```
+    With:
+    ```typescript
+    // Null prototype so `$constructor` / `$__proto__` do not resolve via Object.prototype.
+    const renderContext = Object.assign(Object.create(null), context, contextHelpers) as RenderContext
+    ```
 - [ ] **Step 3:** Confirm `contextHelpers` is imported from `./contextHelpers` (unchanged)
 - [ ] **Step 4:** Run `npx tsc --noEmit`
 
@@ -37,17 +38,18 @@
 ## Task 2: Definition service regression tests
 
 **Files:**
+
 - Test: `src/services/definitionService/__tests__/formatting.test.ts`
 - Test: `src/services/definitionService/__tests__/templateEvaluator.test.ts`
 
 - [ ] **Step 1:** Run formatting tests:
-  ```bash
-  npm test -- src/services/definitionService/__tests__/formatting.test.ts
-  ```
+    ```bash
+    npm test -- src/services/definitionService/__tests__/formatting.test.ts
+    ```
 - [ ] **Step 2:** Run template evaluator tests:
-  ```bash
-  npm test -- src/services/definitionService/__tests__/templateEvaluator.test.ts
-  ```
+    ```bash
+    npm test -- src/services/definitionService/__tests__/templateEvaluator.test.ts
+    ```
 - [ ] **Step 3:** Spot-check helper scenarios pass (Normalize, Math, Datefns, JSON, AddressParse sections in formatting.test.ts)
 
 ---
@@ -62,13 +64,13 @@
 
 ## Reference: Current vs target
 
-| Aspect | Current | Target |
-|--------|---------|--------|
-| Allocations per eval | 2 objects | 1 object |
-| Prototype | `null` | `null` (unchanged) |
-| Merge precedence | helpers override context | helpers override context (unchanged) |
-| Helper access | via spread + assign | via single assign |
-| Files touched | — | `formatting.ts` only |
+| Aspect               | Current                  | Target                               |
+| -------------------- | ------------------------ | ------------------------------------ |
+| Allocations per eval | 2 objects                | 1 object                             |
+| Prototype            | `null`                   | `null` (unchanged)                   |
+| Merge precedence     | helpers override context | helpers override context (unchanged) |
+| Helper access        | via spread + assign      | via single assign                    |
+| Files touched        | —                        | `formatting.ts` only                 |
 
 ## Out of scope
 

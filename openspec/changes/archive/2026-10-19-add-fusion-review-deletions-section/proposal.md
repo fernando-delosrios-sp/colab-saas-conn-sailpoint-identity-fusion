@@ -5,6 +5,7 @@ An aggregation report tells owners what the run matched and decided, but it neve
 ## What Changes
 
 **Fusion Review Deletions section**
+
 - From: The aggregation report ends with Fusion Reviews account cards (or “No accounts included”) and does not list deleted Fusion review form definitions.
 - To: When that aggregation successfully deleted one or more Fusion review form definitions, the report’s last section is **Fusion Review Deletions** and lists those definitions by name (form definition id only when the name was not captured). The section is absent when nothing was deleted.
 - Reason: Owners need a record of reviews removed on that run without opening ISC Custom Forms.

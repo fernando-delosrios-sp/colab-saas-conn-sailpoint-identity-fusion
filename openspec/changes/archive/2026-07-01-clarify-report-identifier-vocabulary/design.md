@@ -7,11 +7,13 @@ That is misleading because the same codebase also uses "account id" to mean the 
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Make the report-decision identifier chain unambiguous.
 - Rename fields and parameters so `accountId` only refers to the ISC account UUID, and the composite key is consistently called `managedAccountKey`.
 - Keep all existing report output behavior identical.
 
 **Non-Goals:**
+
 - Changing the `FusionDecision` model or the composite-key construction.
 - Redesigning `FusionAccountRepository` or `getFusionAccountByNativeIdentity` semantics.
 - Adding new report fields or changing rendered output.

@@ -69,8 +69,7 @@ function buildScenario(chainName, steps, dir) {
         sweep: step.sweep,
         description: `Recorded ${step.operation} — ${step.duration}ms, ${step.output.length} outputs`,
         input: step.input ?? {},
-        expectedOutput:
-            step.output.length > 0 ? (step.output.length === 1 ? step.output[0] : step.output) : undefined,
+        expectedOutput: step.output.length > 0 ? (step.output.length === 1 ? step.output[0] : step.output) : undefined,
         expectedStateDelta: step.stateAfter,
     }))
 
@@ -157,6 +156,3 @@ function finalizeChainArtifacts(chainRef) {
 }
 
 module.exports = { finalizeChainArtifacts, countNdjsonLines, loadStepsFromDisk, buildScenario, loadExistingConfig }
-
-
-

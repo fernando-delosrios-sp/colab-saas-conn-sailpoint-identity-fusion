@@ -14,7 +14,7 @@ describe('prior mapped value glossary', () => {
         const row = glossary.split('\n').find((line) => line.startsWith('| **Prior mapped value**'))
         expect(row).toBeTruthy()
         expect(row).toContain(
-            'value an earlier explicit attribute map wrote during the same Map invocation, addressed by that map\'s new attribute name'
+            "value an earlier explicit attribute map wrote during the same Map invocation, addressed by that map's new attribute name"
         )
         expect(row).toContain('later explicit attribute map can read it')
         expect(row).toContain('cannot read an explicit attribute map listed after it')

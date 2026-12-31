@@ -10,9 +10,9 @@ We now have a clear rule: every Fusion account is identified by a composite `man
 
 - **BREAKING** Rename `FusionAccount.nativeIdentity` / `nativeIdentityOrUndefined` to `managedKey`. Remove the `nativeIdentity` terminology from the domain model.
 - **BREAKING** Change the platform account identity (`key.simple.id`) to equal the composite `managedKey`.
-  - Identity-origin accounts become `Identities::<identityId>`.
-  - Managed-origin accounts become `<managedSourceId>::<managedNativeIdentity>`.
-  - Reloaded persisted Fusion accounts become `<fusionSourceId>::<persistedNativeIdentity>`.
+    - Identity-origin accounts become `Identities::<identityId>`.
+    - Managed-origin accounts become `<managedSourceId>::<managedNativeIdentity>`.
+    - Reloaded persisted Fusion accounts become `<fusionSourceId>::<persistedNativeIdentity>`.
 - Remove `resolveCompositeManagedKeyFromFusionRecord`; derive `managedKey` deterministically in each factory method.
 - Make `managedKey` immutable after construction; `setKey()` only assigns the SDK output key.
 - Keep `skipAccountsWithMissingId` behavior by checking whether `fusionIdentityAttribute` is set before outputting an account.
@@ -21,7 +21,7 @@ We now have a clear rule: every Fusion account is identified by a composite `man
 ## Capabilities
 
 - **Modified Capabilities**:
-  - `fusion-account-attribute-resolution` — the generated account identity is no longer derived from `attributes[fusionIdentityAttribute]` with a fallback; it is always the composite `managedKey`. The skip-when-empty behavior remains.
+    - `fusion-account-attribute-resolution` — the generated account identity is no longer derived from `attributes[fusionIdentityAttribute]` with a fallback; it is always the composite `managedKey`. The skip-when-empty behavior remains.
 
 ## Impact
 

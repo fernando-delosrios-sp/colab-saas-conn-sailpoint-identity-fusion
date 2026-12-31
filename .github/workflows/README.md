@@ -4,19 +4,19 @@ This directory contains AI-powered pull request review workflows using Cursor an
 
 ## Quick Reference
 
-| Workflow                             | Description                                                      | Trigger                                |
-| ------------------------------------ | ---------------------------------------------------------------- | -------------------------------------- |
+| Workflow                             | Description                                                            | Trigger                                |
+| ------------------------------------ | ---------------------------------------------------------------------- | -------------------------------------- |
 | `new-version-full-review.yml`        | Main orchestrator: `ci:quality`, ESLint on changed `src/`, docs review | PR opened/synced on `main`             |
-| `ai-opencode-review.yml`             | Wrapper: runs all 4 OpenCode reviews in parallel                 | `workflow_call` or `workflow_dispatch` |
-| `ai-cursor-review.yml`               | Wrapper: runs all 4 Cursor reviews in parallel                   | `workflow_call` or `workflow_dispatch` |
-| `ai-docs-review-cursor.yml`          | Docs review using Cursor CLI                                     | `workflow_call` or `workflow_dispatch` |
-| `ai-docs-review-opencode.yml`        | Docs review using OpenCode CLI                                   | `workflow_call` or `workflow_dispatch` |
-| `ai-performance-review-cursor.yml`   | Performance review using Cursor CLI                              | `workflow_call` or `workflow_dispatch` |
-| `ai-performance-review-opencode.yml` | Performance review using OpenCode CLI                            | `workflow_call` or `workflow_dispatch` |
-| `ai-security-review-cursor.yml`      | Security review using Cursor CLI                                 | `workflow_call` or `workflow_dispatch` |
-| `ai-security-review-opencode.yml`    | Security review using OpenCode CLI                               | `workflow_call` or `workflow_dispatch` |
-| `ai-refactor-review-cursor.yml`      | Refactor review using Cursor CLI                                 | `workflow_call` or `workflow_dispatch` |
-| `ai-refactor-review-opencode.yml`    | Refactor review using OpenCode CLI                               | `workflow_call` or `workflow_dispatch` |
+| `ai-opencode-review.yml`             | Wrapper: runs all 4 OpenCode reviews in parallel                       | `workflow_call` or `workflow_dispatch` |
+| `ai-cursor-review.yml`               | Wrapper: runs all 4 Cursor reviews in parallel                         | `workflow_call` or `workflow_dispatch` |
+| `ai-docs-review-cursor.yml`          | Docs review using Cursor CLI                                           | `workflow_call` or `workflow_dispatch` |
+| `ai-docs-review-opencode.yml`        | Docs review using OpenCode CLI                                         | `workflow_call` or `workflow_dispatch` |
+| `ai-performance-review-cursor.yml`   | Performance review using Cursor CLI                                    | `workflow_call` or `workflow_dispatch` |
+| `ai-performance-review-opencode.yml` | Performance review using OpenCode CLI                                  | `workflow_call` or `workflow_dispatch` |
+| `ai-security-review-cursor.yml`      | Security review using Cursor CLI                                       | `workflow_call` or `workflow_dispatch` |
+| `ai-security-review-opencode.yml`    | Security review using OpenCode CLI                                     | `workflow_call` or `workflow_dispatch` |
+| `ai-refactor-review-cursor.yml`      | Refactor review using Cursor CLI                                       | `workflow_call` or `workflow_dispatch` |
+| `ai-refactor-review-opencode.yml`    | Refactor review using OpenCode CLI                                     | `workflow_call` or `workflow_dispatch` |
 
 ## How to Trigger
 

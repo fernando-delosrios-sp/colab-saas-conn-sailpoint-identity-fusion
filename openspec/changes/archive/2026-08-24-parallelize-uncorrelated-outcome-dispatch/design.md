@@ -117,11 +117,11 @@ Repo conventions: Vitest `*.test.ts` beside code; 4-space indent, single quotes,
 
 Commands:
 
-| Purpose | Command | Success |
-| --- | --- | --- |
-| Typecheck | `npm run typecheck` | exit 0 |
+| Purpose        | Command                                                                                | Success  |
+| -------------- | -------------------------------------------------------------------------------------- | -------- |
+| Typecheck      | `npm run typecheck`                                                                    | exit 0   |
 | Targeted tests | `npx vitest run src/services/matchingService/__tests__/matchOutcomeDispatcher.test.ts` | all pass |
-| Lint | `npm run lint` | exit 0 |
+| Lint           | `npm run lint`                                                                         | exit 0   |
 
 Do not pipe `npm test` / vitest to `tail` (AGENTS.md).
 

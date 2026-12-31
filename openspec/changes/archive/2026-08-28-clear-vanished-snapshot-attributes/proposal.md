@@ -5,18 +5,21 @@ Map only evaluates attribute names that appear on a live snapshot this invocatio
 ## What Changes
 
 **Vanished snapshot keys clear on a full Map**
+
 - From: Implicit Map candidates are names present on at least one live snapshot this invocation. A name that disappeared from every contributing account is not a candidate, so the create-time value persists indefinitely.
 - To: Implicit candidates are the union of live-snapshot keys and `attributeBag.current` keys, minus the control denylist and minus definition-owned names. A name no live snapshot carries resolves to empty and is deleted from `attributeBag.current`.
 - Reason: Refresh must be able to remove a value, not only overwrite it.
 - Impact: **Behavior change** on every full Map. Attributes that a source stopped publishing now disappear from Fusion output instead of persisting. Operators who relied on Fusion retaining a value after the source dropped it must add an explicit mapping row or a Normal definition.
 
 **Definition-owned names are excluded from implicit Map**
+
 - From: The denylist covers Fusion control attributes, `id`, `name`, and the snapshot overlay fields `source`, `schema`, `IIQDisabled`.
 - To: It also excludes every `normalAttributeDefinitions[].name` and `uniqueAttributeDefinitions[].name`.
 - Reason: `registerUniqueAttributes` runs before Map and `refreshUniqueAttributes` preserves an existing unique value by reading the bag; clearing a unique name would regenerate it. Define owns its outputs and recomputes them after Map.
 - Impact: Non-breaking. Removing a definition row still lets the leftover value clear, because exclusion follows the current definition lists.
 
 **Unchanged**
+
 - When Map runs (`needsRefresh` gate), and the no-managed-context preservation path
 - Explicit mapping rows, per-attribute merge overrides, and every merge algorithm
 - Selective `onlyTargets` invocations (record unique registration)

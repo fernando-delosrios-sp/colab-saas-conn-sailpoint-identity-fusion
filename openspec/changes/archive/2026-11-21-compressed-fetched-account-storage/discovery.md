@@ -20,10 +20,10 @@ _Avoid_: sharded database, raw key split
 - **Q1 — Why not spill to `/tmp` (Option 2)?** → Container filesystem in SailPoint SaaS Connectivity is `memfs` (RAM-backed), so writing to `/tmp` still consumes container RSS. Ruled out.
 - **Q2 — Why not two-pass streaming (Option 3)?** → Breaks the 5-phase pipeline contracts (`Refresh` prune-deleted and cross-source deferred matching) and requires a much larger redesign. Deferred.
 - **Q3 — Chosen direction (Option 1 + Option 4)**:
-  1. Replace uncompressed slabs with a **compressed in-memory block store** (`zlib.deflateRawSync` level 1, 128–256 records/block, bounded LRU read cache). Benchmarked 12:1 compression (`712 MB → 58.6 MB` in `2.6s`, total RSS `535 MB` vs `1,624 MB`).
-  2. **Source-partitioned key indexing (Option 4)**: Store composite managed-account keys (`<sourceId>::<nativeIdentity>`) in a two-level `Map<sourceId, Map<nativeIdentity, slot>>` internally so the 34-byte `<sourceId>::` prefix is not duplicated across 1.35M+ key strings (~50–90 MB saved).
-  3. **Compact `managedAccountInventory` and `managedAccountsByIdentityId`**: Back `managedAccountInventory` with the same compressed/partitioned store (or shared metadata backing) instead of 1.35M live JS objects (~350 MB saved), and avoid allocating a `new Set()` per single-account identity in `managedAccountsByIdentityId` (~200+ MB saved when correlated).
-  4. **Apply compressed block storage to `fusionAccountsByNativeIdentity` and `identityMap`**: Eliminates the remaining uncompressed V8 object graphs held concurrently during `Fetch` and `Refresh`.
+    1. Replace uncompressed slabs with a **compressed in-memory block store** (`zlib.deflateRawSync` level 1, 128–256 records/block, bounded LRU read cache). Benchmarked 12:1 compression (`712 MB → 58.6 MB` in `2.6s`, total RSS `535 MB` vs `1,624 MB`).
+    2. **Source-partitioned key indexing (Option 4)**: Store composite managed-account keys (`<sourceId>::<nativeIdentity>`) in a two-level `Map<sourceId, Map<nativeIdentity, slot>>` internally so the 34-byte `<sourceId>::` prefix is not duplicated across 1.35M+ key strings (~50–90 MB saved).
+    3. **Compact `managedAccountInventory` and `managedAccountsByIdentityId`**: Back `managedAccountInventory` with the same compressed/partitioned store (or shared metadata backing) instead of 1.35M live JS objects (~350 MB saved), and avoid allocating a `new Set()` per single-account identity in `managedAccountsByIdentityId` (~200+ MB saved when correlated).
+    4. **Apply compressed block storage to `fusionAccountsByNativeIdentity` and `identityMap`**: Eliminates the remaining uncompressed V8 object graphs held concurrently during `Fetch` and `Refresh`.
 
 ## Open questions
 

@@ -40,10 +40,10 @@ change; no in-force ADR needs supersession.
   controlled, machine-readable form (`openspec/specs/version-update-procedure/spec.md`).
 - Provide a developer-runnable artifact -- `.opencode/commands/release-prep.md`
   delegating to `.opencode/agents/release-prep.md` -- that always:
-  1. detects a version bump in `package.json`,
-  2. drafts a `### X.Y.Z` block at the top of `## Changelog` in `README.md`,
-  3. edits the most-affected `docs/guides/*.md` page so the MkDocs site
-     reflects the release.
+    1. detects a version bump in `package.json`,
+    2. drafts a `### X.Y.Z` block at the top of `## Changelog` in `README.md`,
+    3. edits the most-affected `docs/guides/*.md` page so the MkDocs site
+       reflects the release.
 - Keep the MkDocs site, the README changelog, and the auto-generated
   GitHub Release body aligned as much as the release-body auto-generation
   workflow allows (entries in `## Changelog` are derived from merged PR
@@ -79,6 +79,7 @@ machine-readable; a `package.json` script would be machine-runnable but
 opaque to humans.
 
 **Alternatives considered:**
+
 - Markdown policy in `docs/`: rejected -- not machine-readable.
 - A custom Node.js script invoked by a new GitHub Action: rejected -- the
   proposal explicitly chose agent-driven enforcement so the procedure is
@@ -101,6 +102,7 @@ agent expresses that naturally; a CI script would be a long shell pipeline.
 Per the proposal, the enforcement is by the agent, not the pipeline.
 
 **Alternatives considered:**
+
 - A new CI job that runs a Node script: rejected -- loses the natural-
   language drafting step.
 - A `release-drafter`-style GitHub Action: rejected -- does not edit
@@ -117,24 +119,24 @@ during the release-prep run.
 The agent counts changed files per page and picks the page with the most
 hits. Ties are broken by lexicographic order of the page path.
 
-| `src` glob (relative to repo root)                | Target guide page                          |
-| ------------------------------------------------- | ------------------------------------------ |
-| `src/services/attributeService/**`               | `docs/guides/define.md`                    |
-| `src/services/fusionService/**`                  | `docs/guides/map.md`                       |
-| `src/services/formService/**`                     | `docs/guides/match.md`                     |
-| `src/services/scoringService/**`                 | `docs/guides/matching-algorithms.md`       |
-| `src/services/sourceService/**`                  | `docs/guides/source-configuration.md`      |
-| `src/services/schemaService/**`                  | `docs/guides/source-configuration.md`      |
-| `src/services/entitlementService.ts`             | `docs/guides/source-configuration.md`      |
-| `src/services/identityService.ts`                 | `docs/guides/source-configuration.md`      |
-| `src/services/clientService/**`                  | `docs/guides/advanced-connection-settings.md` |
-| `src/services/lockService.ts`                    | `docs/guides/advanced-connection-settings.md` |
-| `src/services/logService/**`                     | `docs/guides/advanced-connection-settings.md` |
-| `src/services/messagingService/**`               | `docs/guides/advanced-connection-settings.md` |
-| `src/services/proxyService.ts`                   | `docs/guides/proxy-mode.md`                |
-| `src/services/recordingService.ts`               | `docs/guides/troubleshooting.md`            |
-| `src/services/reportService.ts`                  | `docs/guides/troubleshooting.md`           |
-| `connector-spec.json`                            | `docs/guides/source-configuration.md`      |
+| `src` glob (relative to repo root)   | Target guide page                             |
+| ------------------------------------ | --------------------------------------------- |
+| `src/services/attributeService/**`   | `docs/guides/define.md`                       |
+| `src/services/fusionService/**`      | `docs/guides/map.md`                          |
+| `src/services/formService/**`        | `docs/guides/match.md`                        |
+| `src/services/scoringService/**`     | `docs/guides/matching-algorithms.md`          |
+| `src/services/sourceService/**`      | `docs/guides/source-configuration.md`         |
+| `src/services/schemaService/**`      | `docs/guides/source-configuration.md`         |
+| `src/services/entitlementService.ts` | `docs/guides/source-configuration.md`         |
+| `src/services/identityService.ts`    | `docs/guides/source-configuration.md`         |
+| `src/services/clientService/**`      | `docs/guides/advanced-connection-settings.md` |
+| `src/services/lockService.ts`        | `docs/guides/advanced-connection-settings.md` |
+| `src/services/logService/**`         | `docs/guides/advanced-connection-settings.md` |
+| `src/services/messagingService/**`   | `docs/guides/advanced-connection-settings.md` |
+| `src/services/proxyService.ts`       | `docs/guides/proxy-mode.md`                   |
+| `src/services/recordingService.ts`   | `docs/guides/troubleshooting.md`              |
+| `src/services/reportService.ts`      | `docs/guides/troubleshooting.md`              |
+| `connector-spec.json`                | `docs/guides/source-configuration.md`         |
 
 **Paths with no guide page.** Changes that only touch `src/operations/**`,
 `src/utils/**`, `src/model/**`, `src/data/**`, `src/index.ts`, or
@@ -160,7 +162,7 @@ spec pin this down):
    version tag (or the most recent commit if no tag exists), exit with no
    changes.
 2. Identify the previous version tag (`git tag --sort=-version:refname |
-   head -1` or, if absent, the initial commit).
+head -1` or, if absent, the initial commit).
 3. List files changed between that tag and `HEAD`
    (`git diff --name-only <prev-tag>..HEAD`).
 4. Classify each changed file using the `src -> docs` map. Count hits per
@@ -172,7 +174,7 @@ spec pin this down):
 6. Insert a `### X.Y.Z` block at the top of the `## Changelog` section in
    `README.md`, dated with today (UTC, `YYYY-MM-DD`). Each entry is a
    bulleted line in the existing style (e.g. `"- (2026-06-22) Fixed
-   identity schema discovery bugs..."`).
+identity schema discovery bugs..."`).
 7. Edit the picked guide page so it reflects the new version (e.g. a
    `Last updated for X.Y.Z` note at the top, or a substantive edit to
    the section most affected by the diff).

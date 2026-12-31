@@ -5,18 +5,21 @@ After the Fusion review form restyle, reviewers still see every candidate’s sc
 ## What Changes
 
 **Identity details for the selected candidate**
+
 - From: No per-candidate identity attribute panel; all candidates appear only as stacked score-table HTML; `buildFormConditions` is empty
 - To: One identity details DESCRIPTION per identity candidate (identity link plus the same form-attributes table as the account context panel), placed under the identities SELECT; ISC conditions show only the selected candidate’s panel and hide all panels when the SELECT is empty or the new-identity / no-match toggle is on
 - Reason: Reviewers need account-vs-identity attribute comparison for the identity they are about to choose
 - Impact: Non-breaking for FusionDecision processing; new form definitions only; in-flight reviews unchanged until **Reset forms?**
 
 **Candidate score tables**
+
 - From: All form candidates remain visible in one HTML block (unchanged requirement)
 - To: Same — score tables stay stacked and are not hidden by SELECT
 - Reason: Side-by-side match evidence from the restyle must remain
 - Impact: The restyle’s “all candidates visible” rule is narrowed to score-table HTML, not identity details
 
 **Out of scope**
+
 - Reverting display to TEXT fields
 - Hiding score tables on SELECT change
 - Shared tenant-wide form definition or per-account review reset

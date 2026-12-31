@@ -7,18 +7,21 @@ When custom Velocity context helpers return JavaScript `undefined` or `null`, `v
 ## What Changes
 
 **Unified empty-output fallback for custom Velocity helpers**
+
 - From: Inconsistent failure handling — some helpers return `''`, others return `undefined`/`null` and leak literal expressions
 - To: All custom context helpers return `''` on failure; `evaluateVelocityTemplate` continues mapping empty output to `undefined`
 - Reason: Prevent raw Velocity syntax in generated attribute values
 - Impact: Non-breaking for templates that already handle empty output; fixes incorrect literal-string outputs
 
 **Shared fallback utility**
+
 - From: Duplicated `withNormalizeFallback` / `withDatefnsFallback` per module
 - To: Single `withVelocityHelperFallback` used by all custom helper exports
 - Reason: One contract, consistent logging, easier to maintain
 - Impact: Internal refactor only; no template syntax changes
 
 **Remaining helper coverage**
+
 - From: `$JSON.parse`, `$AddressParse.getCityState`, `$AddressParse.getCityStateCode`, and `$AddressParse.parse` can leak literals on failure
 - To: Wrapped with the same empty-string fallback
 - Reason: Complete coverage of exported custom helpers

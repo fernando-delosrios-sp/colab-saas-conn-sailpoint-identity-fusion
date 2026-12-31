@@ -37,6 +37,9 @@ export function stableApiCallKey(apiName: string, method: string, args: unknown[
 }
 
 export function syntheticDryRunId(apiName: string, method: string, args: unknown[]): string {
-    const digest = createHash('sha256').update(stableApiCallKey(apiName, method, args)).digest('hex').slice(0, 16)
+    const digest = createHash('sha256')
+        .update(stableApiCallKey(apiName, method, args))
+        .digest('hex')
+        .slice(0, 16)
     return `dryrun-${digest}`
 }

@@ -16,7 +16,6 @@ flowchart TD
     Enable --> Out([Return enabled ISC account])
 ```
 
-
 ## Architecture diagram
 
 ![Account Enable architecture diagram](../assets/images/operations/accountEnable.png)
@@ -50,4 +49,3 @@ flowchart TD
 - **Unique attribute reset**: Enabling a Fusion account uses `ATTR_OPS_RESET` (`resetDefinition: true`), which unregisters the account's existing unique attribute values and recalculates them. An explicit `refreshUniqueAttributes` pass follows the rebuild to resolve any collisions against the global registry collected in the pre-processing step. This guarantees the re-enabled account receives collision-free values even if its previous values were reassigned while it was disabled.
 - **Changeable unique attributes**: Use regular unique attribute schemas (e.g. usernames, email aliases) to define attributes you want refreshed on enable/disable cycles. Disabling and then re-enabling a Fusion account is the mechanism that triggers this regeneration.
 - **nativeIdentity and name are preserved**: Even though unique attributes are reset, the `nativeIdentity` and account `name` are never changed. The attribute definition engine skips them for identity-linked accounts to prevent disconnection and identity destruction.
-

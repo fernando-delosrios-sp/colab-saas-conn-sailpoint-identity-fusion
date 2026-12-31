@@ -20,6 +20,7 @@
 ## Task 1: Clear-or-safe-default helper
 
 **Files:**
+
 - Modify: `src/services/definitionService/definitionService.ts`
 - Reference: `openspec/changes/clear-attribute-on-falsy-definition-output/design.md` §D1, §D3
 
@@ -32,6 +33,7 @@
 ## Task 2: Wire falsy and error branches (TDD)
 
 **Files:**
+
 - Modify: `src/services/definitionService/definitionService.ts`
 - Test: `src/services/definitionService/__tests__/defineService.test.ts`
 - Spec: `openspec/changes/clear-attribute-on-falsy-definition-output/specs/definition-service/spec.md`
@@ -39,17 +41,17 @@
 ### 2A — Falsy clears stored value
 
 - [ ] **Step 1:** Write failing test `clears existing normal attribute when template evaluates to empty output`
-  - Setup: existing account with `department: 'Engineering'`, definition expression `$missingField` (or helper chain yielding undefined)
-  - Assert: after `refreshNormalAttributes`, `department` is undefined / not in attributes
+    - Setup: existing account with `department: 'Engineering'`, definition expression `$missingField` (or helper chain yielding undefined)
+    - Assert: after `refreshNormalAttributes`, `department` is undefined / not in attributes
 - [ ] **Step 2:** Run test — confirm FAIL
-  - `npm test -- src/services/definitionService/__tests__/defineService.test.ts -t "clears existing normal attribute"`
+    - `npm test -- src/services/definitionService/__tests__/defineService.test.ts -t "clears existing normal attribute"`
 - [ ] **Step 3:** Replace falsy `else` branch in `processNormalDefinition` to call `applyNormalDefinitionClearOrSafeDefault`
 - [ ] **Step 4:** Run test — confirm PASS
 
 ### 2B — Error clears stored value
 
 - [ ] **Step 1:** Write failing test `clears existing normal attribute when template evaluation errors`
-  - Use invalid/malformed expression or mock `evaluateAttributeTemplate` if needed
+    - Use invalid/malformed expression or mock `evaluateAttributeTemplate` if needed
 - [ ] **Step 2:** Run test — confirm FAIL
 - [ ] **Step 3:** Replace error branch in `processNormalDefinition` to call `applyNormalDefinitionClearOrSafeDefault` (keep error log)
 - [ ] **Step 4:** Run test — confirm PASS
@@ -64,13 +66,14 @@
 - [ ] **Step 1:** Write/confirm test static definition with existing value skips evaluation
 - [ ] **Step 2:** Write/confirm test non-nullish value overwrites existing value
 - [ ] **Step 3:** Run full defineService suite — confirm PASS
-  - `npm test -- src/services/definitionService/__tests__/defineService.test.ts`
+    - `npm test -- src/services/definitionService/__tests__/defineService.test.ts`
 
 ---
 
 ## Task 3: Documentation
 
 **Files:**
+
 - Modify: `docs/reference/velocity-context.md`
 - Modify: `docs/use-guides/configuration/defining-attributes.md`
 
@@ -92,10 +95,10 @@
 
 ## Spec scenario coverage map
 
-| Scenario | Task |
-|---|---|
-| Falsy template output clears previously stored value | 2A |
-| Template evaluation error clears previously stored value | 2B |
-| Core schema attribute receives safe default instead of clearing | 2C |
-| Static definition with existing value skips evaluation | 2D |
-| Non-nullish rendered value overwrites existing value | 2D |
+| Scenario                                                        | Task |
+| --------------------------------------------------------------- | ---- |
+| Falsy template output clears previously stored value            | 2A   |
+| Template evaluation error clears previously stored value        | 2B   |
+| Core schema attribute receives safe default instead of clearing | 2C   |
+| Static definition with existing value skips evaluation          | 2D   |
+| Non-nullish rendered value overwrites existing value            | 2D   |

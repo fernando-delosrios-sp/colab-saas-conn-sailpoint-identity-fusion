@@ -16,6 +16,7 @@ LogService and OpenSpec already define structured line kinds in `openspec/specs/
 ### Q1: Scope — which logs to standardize?
 
 **Options considered:**
+
 1. accountList only — smallest diff, leaves other operations inconsistent
 2. All connector operations — consistent grep targets across accountList, accountCreate, testConnection, etc.
 3. Full codebase including config bootstrap — adds `[config]` prefix for pre-operation messages
@@ -25,6 +26,7 @@ LogService and OpenSpec already define structured line kinds in `openspec/specs/
 ### Q2: Dual phase logging — keep START + colon-style timing lines, or merge?
 
 **Options considered:**
+
 1. Structured only — `PHASE END elapsed=…`; remove `PhaseTimer.phase('PHASE N: …')`
 2. Keep both — structured for monitoring, colon lines for humans
 3. Merge — one START + one END per boundary (`PHASE 1 Setup END elapsed=26.4S`)
@@ -34,6 +36,7 @@ LogService and OpenSpec already define structured line kinds in `openspec/specs/
 ### Q3: Free-form operational INFO — demote to debug or add a new kind?
 
 **Options considered:**
+
 1. Demote everything to debug — loses visibility at Info level
 2. New `DETAIL` kind with key=value payload — grep-friendly, preserves Info visibility for milestones
 3. Leave as unstructured INFO — no improvement
@@ -61,12 +64,12 @@ Target format: `[{context}] {KIND} {payload}`
 
 ## Design Trade-offs
 
-| Trade-off | Acceptance |
-|-----------|------------|
-| Breaking change for log monitors grepping `PHASE N:` or `Epilogue:` | Document migration in advanced-connection-settings |
-| Spec updates required (log-service, account-list-operation, ubiquitous-language) | Required for contract change; included in change scope |
-| ESLint rule blocking direct SDK logger imports | Catches regressions; allowlist logService + bootstrapLog + test mocks |
-| Phase timing for HTML reports without colon-style host lines | Use PhaseTimer internal tracking, not host-visible duplicate lines |
+| Trade-off                                                                        | Acceptance                                                            |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Breaking change for log monitors grepping `PHASE N:` or `Epilogue:`              | Document migration in advanced-connection-settings                    |
+| Spec updates required (log-service, account-list-operation, ubiquitous-language) | Required for contract change; included in change scope                |
+| ESLint rule blocking direct SDK logger imports                                   | Catches regressions; allowlist logService + bootstrapLog + test mocks |
+| Phase timing for HTML reports without colon-style host lines                     | Use PhaseTimer internal tracking, not host-visible duplicate lines    |
 
 ## Success Criteria
 

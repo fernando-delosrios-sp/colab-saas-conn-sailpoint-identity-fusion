@@ -1,8 +1,11 @@
 # documentation-site Specification
 
 ## Purpose
+
 TBD - created by archiving change documentation-restructure. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: MkDocs site SHALL expose six top-level navigation sections
 
 The published MkDocs site (`mkdocs.yml`) MUST define exactly these top-level nav entries: **Home**, **Use guides**, **Configuration**, **Glossary**, and **Technical reference**. Getting started content MUST appear as a subsection under **Use guides**, not as a separate top-level section.

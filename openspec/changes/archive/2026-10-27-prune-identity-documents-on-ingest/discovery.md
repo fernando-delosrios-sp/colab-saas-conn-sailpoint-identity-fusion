@@ -16,11 +16,11 @@ _Avoid_: account discarding, unmanaged account purging.
 
 - **Context**: In enterprise ISC environments, identities typically contain 50–120 attributes and dozens of linked accounts on unmanaged enterprise sources (e.g. ServiceNow, AWS, GitHub, Slack, SAP).
 - **Q1**: Where should identity pruning occur?
-  - *Chosen*: On page arrival inside `IdentityService.fetchIdentities` (and in `fetchIdentityById`) before identities are registered in `FusionRun.addIdentity`.
+    - _Chosen_: On page arrival inside `IdentityService.fetchIdentities` (and in `fetchIdentityById`) before identities are registered in `FusionRun.addIdentity`.
 - **Q2**: Which attributes should be preserved?
-  - *Chosen*: Preserve core identity fields (`id`, `name`, `displayName`, `email`, `disabled`, `protected`) unconditionally, plus all attribute keys present in `referencedAttributeSet`.
+    - _Chosen_: Preserve core identity fields (`id`, `name`, `displayName`, `email`, `disabled`, `protected`) unconditionally, plus all attribute keys present in `referencedAttributeSet`.
 - **Q3**: Which linked accounts should be preserved?
-  - *Chosen*: Only keep accounts belonging to the Fusion source (`source.id === fusionSourceId`) and configured managed sources (`source.name in managedSourceNames`), retaining only essential fields (`id`, `nativeIdentity`, `name`, `disabled`, `source`). All unmanaged source accounts are discarded immediately.
+    - _Chosen_: Only keep accounts belonging to the Fusion source (`source.id === fusionSourceId`) and configured managed sources (`source.name in managedSourceNames`), retaining only essential fields (`id`, `nativeIdentity`, `name`, `disabled`, `source`). All unmanaged source accounts are discarded immediately.
 
 ## Open questions
 

@@ -13,9 +13,11 @@ Populating reserved attribute values (such as legacy IDs, reserved usernames, an
 ## Capabilities
 
 ### New Capabilities
+
 - `unique-values-customizer`: Standalone SaaS customizer project compiling single-column attribute value CSVs into sorted 64-bit binary hash index files and passing the directory via connector command input.
 
 ### Modified Capabilities
+
 - `definition-service`: Consult `CustomizerValueStore` during unique attribute value candidate validation and log index loading metrics.
 - `ubiquitous-language`: Add canonical definitions for `Customizer Value Store` and `Unique Values Customizer`.
 

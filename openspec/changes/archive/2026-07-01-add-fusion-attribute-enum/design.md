@@ -110,7 +110,7 @@ The first assertion catches drift; the second catches accidental additions or re
 
 ### Decision 8: Public `FusionAccount` API stays string-typed
 
-Persisted fusion accounts round-trip attribute values as `string[]` in the SDK attribute bag. Tightening `addMissingAccountId`, `addReview`, `addSource`, `addStatus`, `addAction`, `addAccountId`, `setReverseCorrelationAttribute`, `setUncorrelatedAccount`, or any similar setter to accept only the enum would break loading accounts whose values were persisted with strings that don't match a current enum member (e.g. an older connector that wrote a now-renamed attribute). The enum is the *internal* vocabulary; the boundary stays string-typed.
+Persisted fusion accounts round-trip attribute values as `string[]` in the SDK attribute bag. Tightening `addMissingAccountId`, `addReview`, `addSource`, `addStatus`, `addAction`, `addAccountId`, `setReverseCorrelationAttribute`, `setUncorrelatedAccount`, or any similar setter to accept only the enum would break loading accounts whose values were persisted with strings that don't match a current enum member (e.g. an older connector that wrote a now-renamed attribute). The enum is the _internal_ vocabulary; the boundary stays string-typed.
 
 ## Risks / Trade-offs
 

@@ -86,5 +86,3 @@ describe('resolveIdentitiesFound', () => {
         ).toBe(7)
     })
 })
-
-

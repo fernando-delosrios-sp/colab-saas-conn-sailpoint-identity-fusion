@@ -20,13 +20,14 @@
 ## Task 1: MD5 context helper module
 
 **Files:**
+
 - Create: `src/services/definitionService/contextHelpers/md5.ts`
 - Modify: `src/services/definitionService/contextHelpers/index.ts`
 
 - [ ] **Step 1:** Write failing tests in `formatting.test.ts` under a new `describe('MD5()')` block:
-  - `$MD5($email)` with `{ email: 'user@example.com' }` → expect known digest `b58996c504c5638798eb6b511e6f49af`
-  - `$MD5($missing)` with empty context → expect `undefined` from `evaluateVelocityTemplate` (empty string renders as undefined)
-  - `$MD5($n)` with `{ n: 123 }` → expect undefined/empty
+    - `$MD5($email)` with `{ email: 'user@example.com' }` → expect known digest `b58996c504c5638798eb6b511e6f49af`
+    - `$MD5($missing)` with empty context → expect `undefined` from `evaluateVelocityTemplate` (empty string renders as undefined)
+    - `$MD5($n)` with `{ n: 123 }` → expect undefined/empty
 - [ ] **Step 2:** Run `npm test -- src/services/definitionService/__tests__/formatting.test.ts` — confirm new tests fail
 - [ ] **Step 3:** Create `md5.ts`:
 
@@ -49,6 +50,7 @@ export function MD5(text: unknown): string {
 ## Task 2: Documentation
 
 **Files:**
+
 - Modify: `docs/guides/define.md`
 
 - [ ] **Step 1:** Add a `#### $MD5 (hashing)` subsection after the `$Normalize` section in the Apache Velocity context area

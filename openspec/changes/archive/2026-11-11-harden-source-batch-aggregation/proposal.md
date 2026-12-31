@@ -5,24 +5,28 @@ Managed source batch aggregation (`accountLimit`) currently sorts accounts by ra
 ## What Changes
 
 **Managed Source Account Sorting**
+
 - From: `sorters = 'id'` for all fetches regardless of mode.
 - To: Conditional `sorters = sourceInfo.config?.accountLimit != null ? 'created,id' : 'id'`.
 - Reason: During batch onboarding, newly created accounts must append to the tail rather than inserting into previously fetched prefixes and displacing accounts across batch boundaries. During regular full aggregations without batching, `sorters = 'id'` is retained for optimal primary-key database index performance in ISC.
 - Impact: Non-breaking internal query optimization.
 
 **Cumulative High-Water Mark Monotonicity**
+
 - From: Direct assignment `batchCumulativeCount[source.name] = collectedCount`.
 - To: Monotonic update `batchCumulativeCount[source.name] = Math.max(previous, collectedCount)`.
 - Reason: Transient API drops or upstream deletions must not cause the recorded onboarding progress to roll backward.
 - Impact: Non-breaking reliability safeguard.
 
 **Watermark Timestamp Checkpoint**
+
 - From: Only integer account count persisted in `batchCumulativeCount`.
 - To: Persist latest seen `created` timestamp alongside the count.
 - Reason: Enables verification of prefix integrity and detection of upstream missing accounts.
 - Impact: Non-breaking state persistence addition.
 
 **Documentation and Warning Removal**
+
 - From: Warning stating the feature is only for static datasets and that additions/deletions will cause skipped accounts.
 - To: Reframe as a Progressive Onboarding Ramp that safely handles dynamic datasets.
 - Reason: With conditional `created,id` sorting and monotonic cumulative expansion, accounts are not skipped.
@@ -31,6 +35,7 @@ Managed source batch aggregation (`accountLimit`) currently sorts accounts by ra
 ## Capabilities
 
 ### Modified Capabilities
+
 - `source-service`: Conditional `created,id` sorting when `accountLimit` is configured, monotonic high-water mark tracking, and creation timestamp checkpointing.
 - `ubiquitous-language`: Update definition of **Aggregation batch size** to remove the static-dataset limitation and describe it as a Progressive Onboarding Ramp.
 

@@ -9,18 +9,21 @@ The DESCRIPTION HTML restyle moved the account panel and candidate score tables 
 ## What Changes
 
 **Review form locale resolution**
+
 - From: `resolveFormLocale(config)` — `defaultLanguage` only, identical for every reviewer of an account
 - To: reviewer locale via `resolveEffectiveLocale` — identity language attribute, then `defaultLanguage`, then English
 - Reason: reviewers already read every other Fusion communication in their own language
 - Impact: non-breaking; with localization disabled or no language attributes set, behavior is unchanged
 
 **Form definitions per managed account**
+
 - From: one definition per account, named with the single configured `[locale]` suffix
 - To: one definition per locale group — the reviewers of that account sharing a reviewer locale
 - Reason: toggle and SELECT labels live in `formElements`, so they cannot vary per instance
 - Impact: more definitions and API calls per account when reviewers span languages; unchanged for single-language tenants
 
 **Reset forms**
+
 - From: deletes definitions matching the account's form name for the configured locale
 - To: deletes every locale variant of that account's definitions
 - Reason: otherwise in-flight reviews in other languages survive a reset

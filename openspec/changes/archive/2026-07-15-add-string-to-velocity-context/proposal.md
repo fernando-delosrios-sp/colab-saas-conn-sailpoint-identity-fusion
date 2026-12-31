@@ -5,6 +5,7 @@ Currently, Velocity templates in this mock environment only have access to a lim
 ## What Changes
 
 **Velocity Context Exposure**
+
 - From: The Velocity context does not expose any `String` class.
 - To: The Velocity context will export the global JS `String` object in `contextHelpers`.
 - Reason: Parity with IDN capabilities where `$String` manipulations are frequently used in templates.

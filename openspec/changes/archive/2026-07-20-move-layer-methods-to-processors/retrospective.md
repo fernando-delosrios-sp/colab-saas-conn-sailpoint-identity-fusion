@@ -35,15 +35,15 @@
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
-| 7.2 (fusionService.test.ts) | Used sed with regex capture groups instead of individual edits | Test file had 18 occurrences across 4 different variable names (`fusionAccount`, `account`, `analyzed`, `_account`); targeted edits impractical |
-| 8.2 (lint) | ESLint caught 2 issues (unused `Account` import, unused `addManagedAccountLayer` import in test) | Import cleanup didn't account for test files that call `addManagedAccountLayer` only through service methods, not directly |
+| Plan task                   | What changed                                                                                     | Why                                                                                                                                             |
+| --------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 7.2 (fusionService.test.ts) | Used sed with regex capture groups instead of individual edits                                   | Test file had 18 occurrences across 4 different variable names (`fusionAccount`, `account`, `analyzed`, `_account`); targeted edits impractical |
+| 8.2 (lint)                  | ESLint caught 2 issues (unused `Account` import, unused `addManagedAccountLayer` import in test) | Import cleanup didn't account for test files that call `addManagedAccountLayer` only through service methods, not directly                      |
 
 ## 4. Skill / workflow compliance
 
 | Skill                                            | Used |
-|--------------------------------------------------|------|
+| ------------------------------------------------ | ---- |
 | superpowers:brainstorming                        | ✗    |
 | superpowers:writing-plans                        | ✓    |
 | superpowers:using-git-worktrees                  | ✗    |
@@ -55,24 +55,24 @@
 ### Deliberately Skipped Skills
 
 - **`superpowers:brainstorming`**
-  - **What was skipped**: The formal brainstorming skill invocation
-  - **Why this cycle**: Exploration was conducted inline during the `/opsx-explore` session. The change was a mechanical refactor with no design ambiguity — Path A was selected from a clean set of options. Brainstorming output was captured directly in `brainstorm.md` without the skill's structured Q&A format.
-  - **How to prevent recurrence**: `one-off — schema boundary case, no prevention possible`. This was a mechanical refactor where the design space was fully explored in conversation. The skill would add ceremony without value. Schema boundary: the skill's Q1-Qn format is designed for creative/ambiguous design, not for straightforward refactors where the problem and solution are both visible from code reading.
+    - **What was skipped**: The formal brainstorming skill invocation
+    - **Why this cycle**: Exploration was conducted inline during the `/opsx-explore` session. The change was a mechanical refactor with no design ambiguity — Path A was selected from a clean set of options. Brainstorming output was captured directly in `brainstorm.md` without the skill's structured Q&A format.
+    - **How to prevent recurrence**: `one-off — schema boundary case, no prevention possible`. This was a mechanical refactor where the design space was fully explored in conversation. The skill would add ceremony without value. Schema boundary: the skill's Q1-Qn format is designed for creative/ambiguous design, not for straightforward refactors where the problem and solution are both visible from code reading.
 
 - **`superpowers:using-git-worktrees`**
-  - **What was skipped**: Isolated git worktree creation
-  - **Why this cycle**: The change touched only 8 files with no risk of merge conflicts. All changes were within a single session. Worktree overhead (checkout, setup, merge-back) would have exceeded the implementation time.
-  - **How to prevent recurrence**: `scope-judgment rule` — add a CLAUDE.md trigger: "For changes touching ≤10 files with no schema/API contract changes, worktree isolation is optional."
+    - **What was skipped**: Isolated git worktree creation
+    - **Why this cycle**: The change touched only 8 files with no risk of merge conflicts. All changes were within a single session. Worktree overhead (checkout, setup, merge-back) would have exceeded the implementation time.
+    - **How to prevent recurrence**: `scope-judgment rule` — add a CLAUDE.md trigger: "For changes touching ≤10 files with no schema/API contract changes, worktree isolation is optional."
 
 - **`superpowers:subagent-driven-development`** (and transitively TDD + code-review)
-  - **What was skipped**: Subagent dispatch per task, TDD cycle, per-task code review
-  - **Why this cycle**: All 24 tasks were mechanical replacements (method call → free function call). No new logic, no new tests, no design decisions during implementation. Subagent dispatch overhead (context transfer per agent) would have dominated the ~1hr total implementation time. TDD was inapplicable — no new code to test. Code review of find-and-replace edits would produce noise.
-  - **How to prevent recurrence**: `scope-judgment rule` — "For purely mechanical refactors (rename, move, delete) with no new logic and existing test coverage, subagent dispatch is optional."
+    - **What was skipped**: Subagent dispatch per task, TDD cycle, per-task code review
+    - **Why this cycle**: All 24 tasks were mechanical replacements (method call → free function call). No new logic, no new tests, no design decisions during implementation. Subagent dispatch overhead (context transfer per agent) would have dominated the ~1hr total implementation time. TDD was inapplicable — no new code to test. Code review of find-and-replace edits would produce noise.
+    - **How to prevent recurrence**: `scope-judgment rule` — "For purely mechanical refactors (rename, move, delete) with no new logic and existing test coverage, subagent dispatch is optional."
 
 - **`superpowers:finishing-a-development-branch`**
-  - **What was skipped**: Branch cleanup / PR creation workflow
-  - **Why this cycle**: Changes remain uncommitted in working tree pending the archive step. The `encapsulate-fusionrun-state` change is also in progress and sharing the working tree.
-  - **How to prevent recurrence**: `CLAUDE.md trigger` — "If changes are uncommitted when archive is requested and another active change exists in the same working tree, defer finishing-a-development-branch until all active changes are complete."
+    - **What was skipped**: Branch cleanup / PR creation workflow
+    - **Why this cycle**: Changes remain uncommitted in working tree pending the archive step. The `encapsulate-fusionrun-state` change is also in progress and sharing the working tree.
+    - **How to prevent recurrence**: `CLAUDE.md trigger` — "If changes are uncommitted when archive is requested and another active change exists in the same working tree, defer finishing-a-development-branch until all active changes are complete."
 
 ## 5. Surprises
 
@@ -82,9 +82,10 @@
 ## 6. Promote candidates → long-term learning
 
 - [ ] 🟡 **When doing batch sed replacements on test files, verify the output before moving on** → **Promote to memory** (type: feedback)
-  > **Why**: The double-insert bug from running sed twice on `fusionService.test.ts` created 18 lines of corrupted calls (`addFusionMatch(account.state, account.state, {`) that required a Python fix-up script. A single `grep` after the first sed would have caught it immediately.
-  > **How to apply**: After any batch text replacement on test files, run `grep "pattern"` to spot-check a few lines before continuing to the next file.
+
+    > **Why**: The double-insert bug from running sed twice on `fusionService.test.ts` created 18 lines of corrupted calls (`addFusionMatch(account.state, account.state, {`) that required a Python fix-up script. A single `grep` after the first sed would have caught it immediately.
+    > **How to apply**: After any batch text replacement on test files, run `grep "pattern"` to spot-check a few lines before continuing to the next file.
 
 - [ ] 📌 **Pre-existing tsc errors obscure verification of new code** → **Prompt to memory** (one-off observation)
-  > **Why**: `tsc --noEmit` produces 80+ lines of errors from node_modules type mismatches and downlevelIteration. Filtering for file-specific errors (`grep "fusionAccountBase"`) was necessary to confirm our changes compiled.
-  > **How to apply**: When `tsc --noEmit` has pre-existing noise, always filter by source directory (`2>&1 | grep "src/" | grep -v "node_modules" | grep -v "TS2802"`) to isolate new errors.
+    > **Why**: `tsc --noEmit` produces 80+ lines of errors from node_modules type mismatches and downlevelIteration. Filtering for file-specific errors (`grep "fusionAccountBase"`) was necessary to confirm our changes compiled.
+    > **How to apply**: When `tsc --noEmit` has pre-existing noise, always filter by source directory (`2>&1 | grep "src/" | grep -v "node_modules" | grep -v "TS2802"`) to isolate new errors.

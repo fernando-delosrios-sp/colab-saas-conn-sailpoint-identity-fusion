@@ -86,10 +86,10 @@ Target shape (executor may name helpers):
 
 1. Preserve / identity / display short-circuits in `processUniqueDefinition` stay as they are (no generation).
 2. For generation: loop up to `maxAttempts`:
-   - Set `context.counter` / `context.UUID` as today (`$counter` empty string on first collision-strategy attempt).
-   - `evaluateAttributeTemplate` **outside** `unique:${name}`.
-   - `withLock('unique:${name}')` only: if `!registeredValues.has(strValue)` then `add` and return value; else indicate collision.
-   - On collision, bump counter or new UUID (same as today’s loop) and retry.
+    - Set `context.counter` / `context.UUID` as today (`$counter` empty string on first collision-strategy attempt).
+    - `evaluateAttributeTemplate` **outside** `unique:${name}`.
+    - `withLock('unique:${name}')` only: if `!registeredValues.has(strValue)` then `add` and return value; else indicate collision.
+    - On collision, bump counter or new UUID (same as today’s loop) and retry.
 3. Incremental `counterFn()` remains the existing counter lock (`stateWrapper.getCounter`). Do not hold `unique:${name}` while awaiting `counterFn()` if that nests two long critical sections. Snapshot the counter value, evaluate outside unique lock, then unique-lock insert.
 4. Exhausting `maxAttempts` still logs error and returns undefined (same as today).
 5. Gate `log.debug` interpolations that stringify values on Unique generate/collision the same way Map/Define gated debug (only when log level is debug). Do not wrap `log.error`.

@@ -39,34 +39,34 @@ Commit chain:
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
-| Scope | Added `correlationManager.ts` fix | Authorized merge decisions stopped PATCH-correlating after assemble cleared missing-accounts |
-| Spec sync | Manual merge before archive | Fixed verify warning early; archive sync is idempotent |
+| Plan task | What changed                      | Why                                                                                          |
+| --------- | --------------------------------- | -------------------------------------------------------------------------------------------- |
+| Scope     | Added `correlationManager.ts` fix | Authorized merge decisions stopped PATCH-correlating after assemble cleared missing-accounts |
+| Spec sync | Manual merge before archive       | Fixed verify warning early; archive sync is idempotent                                       |
 
 ## 4. Skill / workflow compliance
 
-| Skill | Used |
-|-------|------|
-| superpowers:brainstorming | ✓ (synthesized into brainstorm.md) |
-| superpowers:writing-plans | ✓ (plan.md) |
-| superpowers:using-git-worktrees | ✗ |
-| superpowers:subagent-driven-development | ✗ |
-| (transitive) test-driven-development | ✓ (tests before implementation) |
-| (transitive) requesting-code-review | ✗ |
-| superpowers:finishing-a-development-branch | ✗ (pending post-archive) |
+| Skill                                      | Used                               |
+| ------------------------------------------ | ---------------------------------- |
+| superpowers:brainstorming                  | ✓ (synthesized into brainstorm.md) |
+| superpowers:writing-plans                  | ✓ (plan.md)                        |
+| superpowers:using-git-worktrees            | ✗                                  |
+| superpowers:subagent-driven-development    | ✗                                  |
+| (transitive) test-driven-development       | ✓ (tests before implementation)    |
+| (transitive) requesting-code-review        | ✗                                  |
+| superpowers:finishing-a-development-branch | ✗ (pending post-archive)           |
 
 ### Deliberately Skipped Skills
 
 - **`superpowers:subagent-driven-development`**
-  - **What was skipped**: Per-task subagent dispatch with code-review subagents
-  - **Why this cycle**: User invoked `/opsx:apply` directly; single focused change completed in one session with TDD manually
-  - **How to prevent recurrence**: For superpowers-bridge changes, invoke apply via subagent-driven-development when scope exceeds one file or >30 min
+    - **What was skipped**: Per-task subagent dispatch with code-review subagents
+    - **Why this cycle**: User invoked `/opsx:apply` directly; single focused change completed in one session with TDD manually
+    - **How to prevent recurrence**: For superpowers-bridge changes, invoke apply via subagent-driven-development when scope exceeds one file or >30 min
 
 - **`superpowers:using-git-worktrees`**
-  - **What was skipped**: Isolated worktree
-  - **Why this cycle**: Small change on existing feature branch `map-define-match`
-  - **How to prevent recurrence**: one-off — schema boundary case for small deltas on active branch
+    - **What was skipped**: Isolated worktree
+    - **Why this cycle**: Small change on existing feature branch `map-define-match`
+    - **How to prevent recurrence**: one-off — schema boundary case for small deltas on active branch
 
 ## 5. Surprises
 
@@ -75,9 +75,10 @@ Commit chain:
 ## 6. Promote candidates → long-term learning
 
 - [ ] 🟡 **Check correlation after assembleAccount clears missing-accounts** → **Promote to memory**
-  > **Why**: Authorized link-to-existing decisions failed silently when missing set emptied before correlate ran
-  > **How to apply**: When changing decisionProcessor ↔ correlationManager ordering, run `processFusionIdentityDecision sourceType` tests
+
+    > **Why**: Authorized link-to-existing decisions failed silently when missing set emptied before correlate ran
+    > **How to apply**: When changing decisionProcessor ↔ correlationManager ordering, run `processFusionIdentityDecision sourceType` tests
 
 - [ ] 📌 **Null omission is output-only** → **One-off**
-  > **Why**: Internal bags retain nulls for mapping; only platform subset changes
-  > **How to apply**: Document in schema-service spec (done)
+    > **Why**: Internal bags retain nulls for mapping; only platform subset changes
+    > **How to apply**: Document in schema-service spec (done)

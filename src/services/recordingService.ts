@@ -102,7 +102,12 @@ function loadStepsFromDisk(store: RecordingStore): RecordedStep[] {
     })
 }
 
-function buildScenario(scenarioRef: string, config: FusionConfig, store: RecordingStore, steps: RecordedStep[]): Record<string, unknown> {
+function buildScenario(
+    scenarioRef: string,
+    config: FusionConfig,
+    store: RecordingStore,
+    steps: RecordedStep[]
+): Record<string, unknown> {
     const { scenarioName } = parseRecordingScenarioRef(scenarioRef, config.baseurl)
     const firstStep = steps[0]
     const firstState = firstStep?.stateAfter
@@ -232,7 +237,9 @@ async function finalizeRecordingChain(
     fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n')
     store.close()
 
-    log.info(`Recording "${chainRef}" finalized — ${steps.length} steps, ${manifest.apiLogEntryCount} api-log entries → ${scenarioPath}`)
+    log.info(
+        `Recording "${chainRef}" finalized — ${steps.length} steps, ${manifest.apiLogEntryCount} api-log entries → ${scenarioPath}`
+    )
     return scenarioPath
 }
 
@@ -312,10 +319,7 @@ export class RecordingService {
             : { version: '1.1.0' as const, runs: [] }
         const recording: MatchingResultsRecording = {
             version: '1.1.0',
-            runs: [
-                ...existing.runs.filter((run) => run.stepId !== snapshot.stepId),
-                snapshot,
-            ],
+            runs: [...existing.runs.filter((run) => run.stepId !== snapshot.stepId), snapshot],
         }
         fs.writeFileSync(reportPath, JSON.stringify(sanitizeForJson(recording), null, 2) + '\n')
         return reportPath
@@ -333,12 +337,7 @@ export class RecordingService {
         return [...this.steps]
     }
 
-    startOperation(
-        operation: string,
-        input: unknown,
-        res: { send: (value: unknown) => void },
-        run: FusionRun
-    ): void {
+    startOperation(operation: string, input: unknown, res: { send: (value: unknown) => void }, run: FusionRun): void {
         const stepIndex = allocateStepIndex(this.store.getRecordingDir())
         this.currentStep = {
             stepId: `step-${stepIndex}`,
@@ -402,9 +401,3 @@ export function resetRecordingLifecycleForTests(): void {
     exitHandlersRegistered = false
     clearRecordingStoreCache()
 }
-
-
-
-
-
-

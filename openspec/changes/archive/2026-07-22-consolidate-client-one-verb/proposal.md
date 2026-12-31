@@ -5,24 +5,28 @@
 ## What Changes
 
 **ClientService public surface**
+
 - From: 13 SDK getters (`accountsApi`, `searchApi`, `sourcesApi`, ...) + 4 pagination methods (`execute`, `paginate`, `paginateSearchApi`, `paginateParallel`)
 - To: One entry point — `call(fn, policy)` — with pagination expressed as a policy discriminator (`paginate: { mode: 'sequential' | 'parallel' | 'searchAfter' }`)
 - Reason: No silent policy bypass; every API invocation goes through queue + retry + timeout
 - Impact: Breaking — all direct getter access and execute-wrapper calls must migrate to `call()`
 
 **Pagination failure semantics**
+
 - From: `paginate()` throws on page failure; `paginateSearchApiGenerator()` and `paginateParallel()` swallow errors silently
 - To: All pagination modes throw on page failure with context (how many items collected before failure)
 - Reason: Silent partial data is a correctness bug
 - Impact: Callers that relied on silent failure will now receive errors (correct behavior)
 
 **3 raw bypasses fixed**
+
 - From: `executeFetchMembers`, `executeListAccounts`, `executeListSources` call SDK directly
 - To: All three route through the queue via the internal `_execute()`
 - Reason: Bug fix — they look like they use the queue but don't
 - Impact: These calls now respect rate limits, retry policy, and timeouts
 
 **~25 per-service execute wrappers removed**
+
 - From: Each service defines `executeXxx()` wrappers (10-line boilerplate per API call)
 - To: Callers invoke `client.call()` directly at the call site
 - Reason: Removes ~250 lines of boilerplate; policy is centralized
@@ -31,9 +35,11 @@
 ## Capabilities
 
 ### New Capabilities
+
 - (None — this is a consolidation of existing behavior under one contract)
 
 ### Modified Capabilities
+
 - `client-service`: Public API surface reduced from 13 getters + 4 pagination methods to a single `call()` entry point with policy-driven pagination. All calls route through queue, retry, and timeout. Pagination failure semantics unified across all modes.
 
 ## Impact

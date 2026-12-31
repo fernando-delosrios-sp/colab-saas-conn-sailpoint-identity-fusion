@@ -21,8 +21,8 @@
 If there are failed items, list their id + issues:
 
 | Item | Type | Issues |
-|---|---|---|
-| — | — | — |
+| ---- | ---- | ------ |
+| —    | —    | —      |
 
 ---
 
@@ -33,8 +33,8 @@ If there are failed items, list their id + issues:
 **Uncompleted tasks** (any row here = FAIL, return to apply):
 
 | Task | Reason |
-|---|---|
-| — | — |
+| ---- | ------ |
+| —    | —      |
 
 ---
 
@@ -43,8 +43,8 @@ If there are failed items, list their id + issues:
 For each `#### Scenario:` in this change's delta specs, map to an automated test that exercises the assertions:
 
 | Scenario (spec / requirement) | Test (file / name) | Covers GIVEN/WHEN/THEN? |
-|---|---|---|
-| — | — | ✓ / ✗ missing |
+| ----------------------------- | ------------------ | ----------------------- |
+| —                             | —                  | ✓ / ✗ missing           |
 
 **Coverage gaps** (any ✗ missing = FAIL, return to apply to add tests):
 
@@ -57,8 +57,8 @@ For each `#### Scenario:` in this change's delta specs, map to an automated test
 Spot-check that design.md decisions are reflected in specs/ requirements:
 
 | Design decision | Corresponding requirement / scenario | Gap? |
-|---|---|---|
-| — | — | — |
+| --------------- | ------------------------------------ | ---- |
+| —               | —                                    | —    |
 
 **Material drift** (decision with no spec counterpart = FAIL):
 
@@ -71,8 +71,8 @@ Spot-check that design.md decisions are reflected in specs/ requirements:
 For manual dogfood / smoke tasks marked as `[~]` deferred in plan.md, list the equivalent automated test coverage item by item. If there is no equivalent automated test, this item is a **true gap** — record in retrospective Misses.
 
 | Deferred dogfood (plan §) | Equivalent automated test | Coverage assessment | True gap? |
-|---|---|---|---|
-| — | — | — | — |
+| ------------------------- | ------------------------- | ------------------- | --------- |
+| —                         | —                         | —                   | —         |
 
 > **When this section can be left blank**: When plan.md has absolutely no rows marked with `[~]`, this section does not need to be filled (blank means PASS). As long as any `[~]` appears in plan.md, this section must be filled out item by item, otherwise Overall Decision = FAIL.
 
@@ -86,4 +86,3 @@ For manual dogfood / smoke tasks marked as `[~]` deferred in plan.md, list the e
 **Next Step**:
 
 <Explain the next action>
-

@@ -271,7 +271,3 @@ describe('safeReadConfig log level', () => {
         expect(config.logLevel).toBe('warn')
     })
 })
-
-
-
-

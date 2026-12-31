@@ -21,7 +21,11 @@ describe('correlateAction', () => {
             fusion: { correlateMissingAccountsPerSource: vi.fn().mockResolvedValue(undefined) },
         } as any
 
-        await correlateAction(fusionAccount, { op: AttributeChangeOp.Add, value: FusionAction.Correlated }, serviceRegistry)
+        await correlateAction(
+            fusionAccount,
+            { op: AttributeChangeOp.Add, value: FusionAction.Correlated },
+            serviceRegistry
+        )
 
         expect(serviceRegistry.fusion.correlateMissingAccountsPerSource).toHaveBeenCalledWith(fusionAccount)
         expect(fusionAccount.collections.actions.remove).not.toHaveBeenCalled()
@@ -35,7 +39,11 @@ describe('correlateAction', () => {
         } as any
 
         await expect(
-            correlateAction(fusionAccount, { op: AttributeChangeOp.Remove, value: FusionAction.Correlated }, serviceRegistry)
+            correlateAction(
+                fusionAccount,
+                { op: AttributeChangeOp.Remove, value: FusionAction.Correlated },
+                serviceRegistry
+            )
         ).rejects.toMatchObject({ message: 'Correlated entitlement cannot be removed: correlated' })
 
         expect(fusionAccount.collections.actions.remove).not.toHaveBeenCalled()

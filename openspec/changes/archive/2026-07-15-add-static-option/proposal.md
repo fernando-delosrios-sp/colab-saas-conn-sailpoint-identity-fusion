@@ -5,6 +5,7 @@ Currently, normal attributes are recalculated whenever new source data is found,
 ## What Changes
 
 **Normal Attribute Recalculation Behavior**
+
 - From: A disabled `refresh` toggle still permits recalculation when `fusionAccount.needsRefresh` is true (due to source data changes).
 - To: A new `static` toggle ensures that if a value exists, recalculation is skipped entirely, ignoring `fusionAccount.needsRefresh`. It is mutually exclusive with the `refresh` toggle.
 - Reason: To allow attributes to be completely immutable once initially set, while still permitting manual resets.
@@ -15,6 +16,7 @@ Currently, normal attributes are recalculated whenever new source data is found,
 ### New Capabilities
 
 ### Modified Capabilities
+
 - `attributeService`: The core attribute evaluation logic is updated to honor the static flag, and the configuration schema exposes a static option.
 
 ## Impact

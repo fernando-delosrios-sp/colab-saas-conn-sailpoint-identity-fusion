@@ -5,18 +5,21 @@ The spec drift audit flagged **Correlated action Remove** because `correlateActi
 ## What Changes
 
 **Correlate action Remove on provisioning paths**
+
 - From: Remove clears the entitlement and account-update skips correlation-status recompute
 - To: Remove fails with message `Correlated entitlement cannot be removed: <value>`
 - Reason: Correlated is derived state, not a revocable grant like `fusion` or `reviewer:src-a`
 - Impact: Breaking for callers that relied on successful Remove (likely incorrect platform usage)
 
 **Account-update pipeline**
+
 - From: `shouldSkipCorrelationStatusRecompute()` suppresses `updateCorrelationStatus()` after correlate Remove
 - To: Machinery removed; output always recomputes correlation status from missing-accounts
 - Reason: Remove path no longer succeeds
 - Impact: Internal cleanup; no behavioral change once Remove rejects
 
 **Living specs**
+
 - From: account-update documents "skip recompute on correlate Remove"
 - To: account-update documents reject-with-error; fusion-service and UL clarify non-revocable derived entitlement
 - Reason: Align specs with domain model and code

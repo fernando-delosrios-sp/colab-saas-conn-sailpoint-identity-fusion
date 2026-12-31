@@ -18,10 +18,10 @@
 
 - [ ] **Step 1:** Add `"heartbeatInterval": 10` to `sourceConfigInitialValues`
 - [ ] **Step 2:** Add UI item after `processingWait` in Advanced Connection Settings:
-  - key: `heartbeatInterval`
-  - label: `Heartbeat interval (seconds)`
-  - type: `number`, required: false, min: `5`
-  - helpKey describing STATUS/EVENT_SUMMARY tick rate and default 10s
+    - key: `heartbeatInterval`
+    - label: `Heartbeat interval (seconds)`
+    - type: `number`, required: false, min: `5`
+    - helpKey describing STATUS/EVENT_SUMMARY tick rate and default 10s
 - [ ] **Step 3:** Add `heartbeatInterval` to `connectorSpecInitialValues` export in `defaults.ts`
 - [ ] **Step 4:** Run `npm run build` to sync spec if required by project scripts
 
@@ -34,12 +34,11 @@
 - [ ] **Step 1:** Add `heartbeatInterval: 10` to `connectorSpecInitialValues`
 - [ ] **Step 2:** Add `statsLoggingIntervalMs: 10_000` to `runtimeDefaults`
 - [ ] **Step 3:** In `readSettings`, compute:
-  ```typescript
-  statsLoggingIntervalMs:
-      raw.heartbeatInterval !== undefined
-          ? (raw.heartbeatInterval as number) * 1000
-          : runtimeDefaults.statsLoggingIntervalMs
-  ```
+    ```typescript
+    statsLoggingIntervalMs: raw.heartbeatInterval !== undefined
+        ? (raw.heartbeatInterval as number) * 1000
+        : runtimeDefaults.statsLoggingIntervalMs
+    ```
 - [ ] **Step 4:** Extend return type / merge so `statsLoggingIntervalMs` lands on `FusionConfig` (via settings fragment)
 - [ ] **Step 5:** Add JSDoc on `AdvancedConnectionSettingsSection` for `heartbeatInterval` (seconds, UI) documenting runtime ms field
 - [ ] **Step 6:** Write tests in `advancedConnectionSettings.test.ts` for default, custom, and conversion

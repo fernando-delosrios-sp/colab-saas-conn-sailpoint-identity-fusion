@@ -5,12 +5,14 @@ The operation heartbeat interval is hard-coded at 30 seconds in internal client-
 ## What Changes
 
 **Heartbeat interval configuration**
+
 - From: Internal constant `statsLoggingIntervalMs = 30000` with no UI setting
 - To: Advanced Connection Settings field `heartbeatInterval` (seconds), default 10, converted to `statsLoggingIntervalMs` at runtime
 - Reason: User-configurable tuning aligned with existing advanced connection knobs like `processingWait`
 - Impact: Non-breaking for existing deployments (new default applies on upgrade; operators who want 30s can set it explicitly)
 
 **Default interval**
+
 - From: 30 seconds
 - To: 10 seconds
 - Reason: Faster visibility during long aggregations

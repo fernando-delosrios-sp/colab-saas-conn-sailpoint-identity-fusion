@@ -7,6 +7,7 @@ The 2026-07-21 architecture review deepened the rest of the codebase: the Match 
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Merge dry-run into `std:account:list` via an optional `dryRun` input parameter
 - Unify output: dry-run rows are plain `StdAccountListOutput`, identical to aggregation rows
 - Delete the `custom:dryrun` command, its helpers, and the enrichment/categorization machinery (~1,400 lines)
@@ -14,6 +15,7 @@ The 2026-07-21 architecture review deepened the rest of the codebase: the Match 
 - Align dry-run report with aggregation report (includeNonMatches=false, shared renderer)
 
 **Non-Goals:**
+
 - Changing aggregation behavior, timing, or output for platform invocations
 - Changing the FusionRun state container or any stateless service
 - Modifying the report rendering engine (Handlebars templates)
@@ -28,38 +30,38 @@ The 2026-07-21 architecture review deepened the rest of the codebase: the Match 
 - **Choice:** `std:account:list` gains a `dryRun` input parameter. The `custom:dryrun` command is deleted.
 - **Rationale:** Out-of-platform execution (spcx, proxy mode) allows extending `StdAccountListInput` with optional attributes the platform never sends. One command = one product surface.
 - **Alternatives considered:**
-  - *Two commands, one module behind both* (architecture review candidate 2): preserves command separation after module deepening removes its rationale.
-  - *Config setting*: dangerous — would silently toggle persistence on platform-scheduled aggregations.
+    - _Two commands, one module behind both_ (architecture review candidate 2): preserves command separation after module deepening removes its rationale.
+    - _Config setting_: dangerous — would silently toggle persistence on platform-scheduled aggregations.
 
 ### D2: Input shape — `dryRun` object
 
 - **Choice:** `{ dryRun: { enabled: boolean, saveFile?: boolean, sendEmail?: string | string[] } }` on the account-list input.
 - **Rationale:** Object groups related options; `enabled` is the explicit mode switch. Sub-options ignored when `enabled` is falsy.
 - **Alternatives considered:**
-  - *Flat boolean `dryRun: true`*: no room for sub-options without polluting top-level input.
-  - *Infer from `saveFile`/`sendEmail` presence*: hides mode switch; can't express "dry run, no output flags."
+    - _Flat boolean `dryRun: true`_: no room for sub-options without polluting top-level input.
+    - _Infer from `saveFile`/`sendEmail` presence_: hides mode switch; can't express "dry run, no output flags."
 
 ### D3: 1-to-1 row output, enrichment deleted
 
 - **Choice:** Dry-run rows are plain `StdAccountListOutput` via `res.send`. `matchingStatus`, `reportCategories`, `review`, `sourceStatus`, `correlationStatus`, and `orphan-deferred:*` stubs are deleted.
 - **Rationale:** One output shape = one contract. Analysis value lives in the HTML report (already carries per-account match data) and terminal summary. ~700 lines deleted.
 - **Alternatives considered:**
-  - *Keep enrichment on rows*: preserves return-value compatibility but doubles output contract maintenance. Rejected — 1-to-1 is the user's explicit goal.
-  - *`saveRows` flag*: escape hatch for response-size limits. Rejected — out-of-platform execution means spcx stdout = response; piping to file is trivial.
+    - _Keep enrichment on rows_: preserves return-value compatibility but doubles output contract maintenance. Rejected — 1-to-1 is the user's explicit goal.
+    - _`saveRows` flag_: escape hatch for response-size limits. Rejected — out-of-platform execution means spcx stdout = response; piping to file is trivial.
 
 ### D4: Report includeNonMatches = false
 
 - **Choice:** Dry-run report uses `includeNonMatches: false` — same as aggregation report. Non-match data appears as consolidated counters, not per-account rows.
 - **Rationale:** Full email structural alignment between dry-run and aggregation reports. The HTML report title keeps `'Identity Fusion Dry Run Report'` to distinguish analysis from persisted results.
 - **Alternatives considered:**
-  - *Keep `includeNonMatches: true`*: preserves per-account non-match visibility in the report for tuning workflows. Rejected — user chose alignment.
+    - _Keep `includeNonMatches: true`_: preserves per-account non-match visibility in the report for tuning workflows. Rejected — user chose alignment.
 
 ### D5: Module deepening — one operation-run module
 
 - **Choice:** `corePipeline.ts` becomes the implementation of a deepened operation-run module. Phases go private; `targetPhase` ladder dies; `PipelineMode`/`OperationContext` duplication collapses into a run descriptor `{ persistence, outputPolicy, dryRunOptions? }`. Interface: 13 symbols → 1 verb parameterized by descriptor. `fetchAndProcessForReport` (reportAction's mini-pipeline) is served by the same module.
 - **Rationale:** FusionRun made services stateless — the mode only gates persistence/output policy, which is what a descriptor carries. Deletion test: `targetPhase` ladder + phase exports delete cleanly.
 - **Alternatives considered:**
-  - *Keep `targetPhase` and exports*: preserves tests but preserves the shallow interface. Rejected — test at the verb, not the internals.
+    - _Keep `targetPhase` and exports_: preserves tests but preserves the shallow interface. Rejected — test at the verb, not the internals.
 
 ### D6: Validation — ignore, don't reject
 
@@ -89,6 +91,7 @@ In proxy mode, the HTTP response carries the full dry-run row stream. Without `w
 ## Migration Plan
 
 **Deployment sequence:**
+
 1. Implement the deepened operation-run module and accountList input extension
 2. Update accountList scenario harness with dry-run mode scenarios
 3. Delete `custom:dryrun` command, helpers, and tests
@@ -101,6 +104,7 @@ In proxy mode, the HTTP response carries the full dry-run row stream. Without `w
 Revert to prior commit. The `custom:dryrun` command in prior version works independently. No database/schema changes.
 
 **Acceptance criteria:**
+
 - `npm test` passes (all existing + new scenario harness tests)
 - `npm run lint` passes
 - `npm run build` succeeds

@@ -7,6 +7,7 @@
 `MatchOutcomeDispatcher` SHALL enqueue managed accounts for Match scoring when the source is not present in `run.sourcesWithoutReviewers`. Sources enter that set when neither **`fusionEnableAutoMerge`** nor (**`fusionEnableManualReview`** with reviewers configured) applies.
 
 #### Scenario: No-reviewer source with automatic merge enabled is scored
+
 - **GIVEN** `fusionEnableAutoMerge` is true
 - **AND** the managed source `"Source A"` has no reviewers in `run.reviewersBySourceId`
 - **AND** `"Source A"` is not present in `run.sourcesWithoutReviewers`
@@ -15,6 +16,7 @@
 - **AND** the account SHALL NOT be finalized as a non-match before scoring completes
 
 #### Scenario: Manual review enabled without reviewers and automatic merge disabled skips scoring
+
 - **GIVEN** `fusionEnableAutoMerge` is false
 - **AND** `fusionEnableManualReview` is true
 - **AND** the managed source `"Source A"` is present in `run.sourcesWithoutReviewers`
@@ -29,6 +31,7 @@
 After scoring completes for an identity-match or deferred-match account, `MatchOutcomeDispatcher` SHALL evaluate outcomes in order: (1) apply automatic merge when **`fusionEnableAutoMerge`** is true and the combined score meets **`fusionAutoMergeScore`**; (2) when **`fusionEnableManualReview`** is true and the source has reviewers, route borderline outcomes to manual review (review form or deferred pending); (3) otherwise finalize an authoritative non-match. It SHALL NOT call `FormService.createFusionForm` when the manual review path is unavailable.
 
 #### Scenario: Partial match without manual review path registers non-match
+
 - **GIVEN** `fusionEnableAutoMerge` is true with `fusionAutoMergeScore` above the account's combined score
 - **AND** the account's combined score meets the manual review threshold
 - **AND** manual review is unavailable (`fusionEnableManualReview` is false **or** the source has zero reviewers)
@@ -38,6 +41,7 @@ After scoring completes for an identity-match or deferred-match account, `MatchO
 - **AND** the sweep result SHALL count the outcome as `nonMatch`, not `partial`
 
 #### Scenario: Partial match with manual review path creates review workflow
+
 - **GIVEN** `fusionEnableManualReview` is true
 - **AND** the managed source has at least one reviewer
 - **AND** scoring produces a candidate above the manual review threshold but below automatic merge
@@ -46,6 +50,7 @@ After scoring completes for an identity-match or deferred-match account, `MatchO
 - **AND** `FormService.createFusionForm` SHALL be called
 
 #### Scenario: Automatic merge without reviewers still merges
+
 - **GIVEN** `fusionEnableAutoMerge` is true
 - **AND** the managed source has zero reviewers
 - **AND** scoring produces a candidate at or above `fusionAutoMergeScore` with all mandatory rules passing
@@ -55,6 +60,7 @@ After scoring completes for an identity-match or deferred-match account, `MatchO
 - **AND** `FormService.createFusionForm` SHALL NOT be called
 
 #### Scenario: Deferred manual outcome without manual review path becomes non-match
+
 - **GIVEN** `fusionEnableAutoMerge` is true
 - **AND** manual review is unavailable for the managed source
 - **AND** deferred drain scoring would defer the account for manual review or create a partial form

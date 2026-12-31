@@ -37,19 +37,19 @@ Add explicit note that scope narrowing is not list-input criteria and point to s
 
 ### D3 — Source-service scenario split
 
-| Filter type | Config key | Applied where | Mechanism |
-|-------------|------------|---------------|-----------|
-| Accounts API filter | `accountFilter` | ISC `listAccounts` request | `buildIscAccountsQueryFilter` |
-| Accounts JMESPath filter | `accountJmespathFilter` | After each page | `compileAccountPageJmespathFilter` |
+| Filter type              | Config key              | Applied where              | Mechanism                          |
+| ------------------------ | ----------------------- | -------------------------- | ---------------------------------- |
+| Accounts API filter      | `accountFilter`         | ISC `listAccounts` request | `buildIscAccountsQueryFilter`      |
+| Accounts JMESPath filter | `accountJmespathFilter` | After each page            | `compileAccountPageJmespathFilter` |
 
 Rename/fix the existing scenario that mislabels API filter syntax as JMESPath.
 
 ## Risks / Trade-offs
 
-| Risk | Mitigation |
-|------|------------|
-| Future readers still look at account-list handler for filter parsing | Cross-reference source-service in account-list requirement prose |
-| Over-specifying fusion output (identity-origin rows still appear) | Scenario limits claim to managed fetch scope, not absolute row count |
+| Risk                                                                 | Mitigation                                                           |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Future readers still look at account-list handler for filter parsing | Cross-reference source-service in account-list requirement prose     |
+| Over-specifying fusion output (identity-origin rows still appear)    | Scenario limits claim to managed fetch scope, not absolute row count |
 
 ## Migration Plan
 

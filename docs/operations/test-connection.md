@@ -29,7 +29,6 @@ flowchart TD
     Schema -- Setup validation failed --> Err
 ```
 
-
 ## Architecture diagram
 
 ![Test Connection architecture diagram](../assets/images/operations/testConnection.png)
@@ -46,4 +45,3 @@ flowchart TD
 2.  **Output**:
     - Returns an empty success response `{}`.
     - If any initialization step or connectivity check failed (e.g., missing API permissions, missing managed source), an error is thrown, signaling failure.
-

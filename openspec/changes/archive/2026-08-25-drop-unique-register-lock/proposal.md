@@ -5,17 +5,20 @@ Account-list Refresh registers existing Unique values on every Fusion account be
 ## What Changes
 
 **Existing-value unique register**
+
 - From: `registerUniqueAttributes` awaits `withLock('unique:${name}')` then `Set.add`
 - To: `assert` + `getUniqueValues(name).add(valueStr)` with no unique-registry lock and no `await` in the definition loop
 - Reason: Single-threaded `Set.add` is atomic; preserve-existing Unique refresh already adds without this lock
 - Impact: Refresh uniqueRegister and record unique registration stop serializing on `unique:<name>`
 
 **Spec**
+
 - From: All unique-set mutations for record unique registration SHALL be lock-serialized; scenario requires entering the per-name lock
-- To: Insert of an already-known value SHALL NOT take `unique:${name}`; check-then-add for *new* generated values still SHALL; parallel registration still produces the same set members as a serial walk
+- To: Insert of an already-known value SHALL NOT take `unique:${name}`; check-then-add for _new_ generated values still SHALL; parallel registration still produces the same set members as a serial walk
 - Reason: Reopen archived `speed-up-account-list-process-phase` lock rule for register-only writes
 
 **Unchanged**
+
 - `tryRegisterUniqueValue` lock around has-then-add
 - Velocity evaluation outside that lock
 - Counter lock

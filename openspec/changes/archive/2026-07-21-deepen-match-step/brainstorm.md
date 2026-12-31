@@ -29,7 +29,7 @@ The user ran `/improve-codebase-architecture`, selected candidate 1, and we gril
 - B: module returns typed outcomes, FusionService dispatches
 - C: hybrid, form creation stays out
 
-Rationale: the dispatch decisions (exact→auto-assign, partial→review form, deferred→claim, non-match→register) *are* the Match step's business logic per the spec. Returning outcomes would leave the duplicated switch in FusionService and keep the module shallow.
+Rationale: the dispatch decisions (exact→auto-assign, partial→review form, deferred→claim, non-match→register) _are_ the Match step's business logic per the spec. Returning outcomes would leave the duplicated switch in FusionService and keep the module shallow.
 
 ### Q2 — Account-assembly recipe: what does the Match module depend on to turn a managed source account into a provisional Fusion account?
 
@@ -43,14 +43,14 @@ Rationale: `preProcessManagedAccount` is the same recipe duplicated across fusio
 
 Approved mapping:
 
-| Piece | Moves to | Why |
-|---|---|---|
-| `hasIdentityCandidateMatches`, `hasDeferredCandidateMatches`, `countIdentityCandidateFusionMatches` | `matchingService` | Match predicates on `FusionMatch`; kills the match→form function import |
-| `formatFusionMatchDiscoveryLog` | `matchingService` | Formats `FusionMatch` discovery logs |
-| `createAutomaticAssignmentDecision` | stays in `formService` | Builds a `FusionDecision` value; review-domain symmetry |
-| `yieldToEventLoop` | `utils/` | Generic runtime yield |
-| `OperationContext`, `FusionReportBlend`, `UrlContext` | `model/` | Run/report vocabulary consumed by multiple packages |
-| `AggregationTracker` | `model/` next to `FusionRun` | Run-scoped report state |
+| Piece                                                                                               | Moves to                     | Why                                                                     |
+| --------------------------------------------------------------------------------------------------- | ---------------------------- | ----------------------------------------------------------------------- |
+| `hasIdentityCandidateMatches`, `hasDeferredCandidateMatches`, `countIdentityCandidateFusionMatches` | `matchingService`            | Match predicates on `FusionMatch`; kills the match→form function import |
+| `formatFusionMatchDiscoveryLog`                                                                     | `matchingService`            | Formats `FusionMatch` discovery logs                                    |
+| `createAutomaticAssignmentDecision`                                                                 | stays in `formService`       | Builds a `FusionDecision` value; review-domain symmetry                 |
+| `yieldToEventLoop`                                                                                  | `utils/`                     | Generic runtime yield                                                   |
+| `OperationContext`, `FusionReportBlend`, `UrlContext`                                               | `model/`                     | Run/report vocabulary consumed by multiple packages                     |
+| `AggregationTracker`                                                                                | `model/` next to `FusionRun` | Run-scoped report state                                                 |
 
 Result: one-way dependency: `fusionService → matchingService → model` (form still consumes matching types only).
 
@@ -101,14 +101,14 @@ Do a coherent cleanup first: delete dead fields, dedupe `sourcesByName`, move tr
 
 ## Design trade-offs
 
-| Approach | Pros | Cons |
-|---|---|---|
-| Dispatch inside `MatchOutcomeDispatcher` (chosen) | One seam, one test surface, deletes duplicated switch in FusionService | Module depends on FormService and CorrelationManager |
-| Return outcomes to FusionService | "Decide vs act" separation | Keeps the switch and 18-dep plumbing in the hottest file |
-| Extract assembly recipe first (chosen) | Deletes ~15 duplicated blocks; gives Match a real input seam | Slightly larger first commit |
-| Inject assembly as closure now | Smaller first diff | Re-wire again in a second pass |
-| FusionRun cleanup first (chosen) | Match module built on a truthful state seam | Touches FusionRun before the main goal is visible |
-| Minimal FusionRun additions only | Smaller initial diff | Leaves tracker/recorder split as follow-up |
+| Approach                                          | Pros                                                                   | Cons                                                     |
+| ------------------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------- |
+| Dispatch inside `MatchOutcomeDispatcher` (chosen) | One seam, one test surface, deletes duplicated switch in FusionService | Module depends on FormService and CorrelationManager     |
+| Return outcomes to FusionService                  | "Decide vs act" separation                                             | Keeps the switch and 18-dep plumbing in the hottest file |
+| Extract assembly recipe first (chosen)            | Deletes ~15 duplicated blocks; gives Match a real input seam           | Slightly larger first commit                             |
+| Inject assembly as closure now                    | Smaller first diff                                                     | Re-wire again in a second pass                           |
+| FusionRun cleanup first (chosen)                  | Match module built on a truthful state seam                            | Touches FusionRun before the main goal is visible        |
+| Minimal FusionRun additions only                  | Smaller initial diff                                                   | Leaves tracker/recorder split as follow-up               |
 
 ## Open detail
 

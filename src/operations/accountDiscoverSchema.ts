@@ -26,4 +26,3 @@ export const accountDiscoverSchema = async (serviceRegistry: ServiceRegistry) =>
         log.crash('Failed to discover account schema', error)
     }
 }
-

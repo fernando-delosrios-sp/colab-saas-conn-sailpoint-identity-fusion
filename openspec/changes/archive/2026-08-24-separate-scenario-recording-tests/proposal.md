@@ -5,12 +5,14 @@
 ## What Changes
 
 **Vitest discovery for scenario tests**
+
 - From: `npm test`, `test:watch`, and `test:coverage` include `src/operations/__tests__/scenario/**/*.test.ts` (framework/harness/data dirs already excluded as non-tests).
 - To: Those files are excluded from the global suite; `npm run test:scenario` runs them.
 - Reason: Scenario recording Vitest must be invoked separately from the global suite.
 - Impact: Non-breaking for production; developers and docs that passed `npm test -- src/operations/__tests__/scenario/...` must use `test:scenario` instead.
 
 **Named recording CLI**
+
 - Unchanged: `npm run test-recording -- tenant/scenario` still verifies one on-disk scenario.
 
 ## Capabilities

@@ -51,7 +51,7 @@ Q5: Whole queue vs pagination stream?
 Chosen: **Pagination stream only.** Unrelated `call()` (forms, patches) continues. Non-paginated 504 still uses configured `maxRetries`.
 
 Q6: What stays in the pool while below threshold?
-Chosen: **The sick page keeps occupying a window slot and is re-attempted** (existing per-item gateway retry/backoff may apply; no pagination cooldown). Do not enqueue a *new* offset into that slot until the page succeeds or the call aborts. Pool size cannot exceed the window.
+Chosen: **The sick page keeps occupying a window slot and is re-attempted** (existing per-item gateway retry/backoff may apply; no pagination cooldown). Do not enqueue a _new_ offset into that slot until the page succeeds or the call aborts. Pool size cannot exceed the window.
 
 Q7: Partial data on abort?
 Chosen: **No.** Throw `PaginationError` with items collected; do not return a successful partial list.

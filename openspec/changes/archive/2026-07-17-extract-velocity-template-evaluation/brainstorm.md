@@ -40,24 +40,24 @@ A recent commit (`c1e705d`) removed an unresolved-variable detection heuristic. 
 
 ## Design trade-offs
 
-| Approach | Pros | Cons |
-|----------|------|------|
-| A. Inline refactor in `attributeService.ts` | Smaller diff | Does not improve testability or reduce file size |
-| B. Extract to a new `templateEvaluator.ts` module (chosen) | Testable, shrinks god object, preserves existing semantics | Requires updating call sites and tests |
-| C. Extract + redesign transform DSL | Cleaner abstraction | Larger change, out of scope for Plan E |
+| Approach                                                   | Pros                                                       | Cons                                             |
+| ---------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------ |
+| A. Inline refactor in `attributeService.ts`                | Smaller diff                                               | Does not improve testability or reduce file size |
+| B. Extract to a new `templateEvaluator.ts` module (chosen) | Testable, shrinks god object, preserves existing semantics | Requires updating call sites and tests           |
+| C. Extract + redesign transform DSL                        | Cleaner abstraction                                        | Larger change, out of scope for Plan E           |
 
 ## Approved design
 
 1. Create `src/services/attributeService/templateEvaluator.ts` exporting:
-   - `evaluateAttributeTemplate(...)` → `{ value, error? }`
-   - `applyOutputTransforms(raw, definition, expression, context)` → transformed value
+    - `evaluateAttributeTemplate(...)` → `{ value, error? }`
+    - `applyOutputTransforms(raw, definition, expression, context)` → transformed value
 2. Update `attributeService.ts`:
-   - Import the two functions.
-   - Delete `evaluateTemplate()` and `applyUniqueValueOutputTransforms()`.
-   - Wire the four call sites to `evaluateAttributeTemplate()` and log via the returned `error`.
-   - Wire `$isUnique` to `applyOutputTransforms()`.
+    - Import the two functions.
+    - Delete `evaluateTemplate()` and `applyUniqueValueOutputTransforms()`.
+    - Wire the four call sites to `evaluateAttributeTemplate()` and log via the returned `error`.
+    - Wire `$isUnique` to `applyOutputTransforms()`.
 3. Update `attributeService.test.ts` to align with standard Velocity semantics:
-   - Expect literal strings for `$var` when undefined, or use `$!var` where suppression is intended.
+    - Expect literal strings for `$var` when undefined, or use `$!var` where suppression is intended.
 4. Add `templateEvaluator.test.ts` covering evaluation, transform order, counter-aware maxLength, non-string Velocity returns, and missing-expression errors.
 5. Verify with `npm test`, `npm run typecheck`, `npm run lint`.
 

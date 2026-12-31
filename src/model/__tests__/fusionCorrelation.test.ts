@@ -75,7 +75,9 @@ describe('FusionCorrelation', () => {
 
         it('sets uncorrelated when missing accounts exist', () => {
             collections.accounts.addMissing('src-a::missing-1')
-            correlation.updateStatus((v) => { uncorrelatedFlag = v })
+            correlation.updateStatus((v) => {
+                uncorrelatedFlag = v
+            })
             expect(collections.statusesSet.has('uncorrelated')).toBe(true)
             expect(collections.actionsSet.has('correlated')).toBe(false)
             expect(uncorrelatedFlag).toBe(true)
@@ -143,4 +145,3 @@ describe('FusionCorrelation', () => {
         })
     })
 })
-

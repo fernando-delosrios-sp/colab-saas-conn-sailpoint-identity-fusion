@@ -10,22 +10,27 @@ This capability spans two layers:
 - **Scenario persistence** — `RecordingService` snapshots `FusionRun` and writes disk artifacts (`api-log.ndjson`, `reports/matching-results.json`, etc.) at operation epilogue.
 
 Callers invoke runtime recording through `FusionRun` verbs (`recordAnalysis`, `trackFailed`), not by referencing the concrete recorder class.
+
 ## Requirements
+
 ### Requirement: ManagedAccountAnalysisRecorder capability ownership and module placement
 
 The recording-service capability SHALL own the behavioral contract for `ManagedAccountAnalysisRecorder`. The implementation SHALL reside at `src/services/fusionService/managedAccountAnalysisRecorder.ts` and SHALL implement the `ManagedAccountAnalysisRecording` port (`src/model/managedAccountAnalysisRecording.ts`). `FusionService` SHALL construct the recorder and attach it to `FusionRun.analysisRecorder`. Match-step and other pipeline callers SHALL invoke recording only through `FusionRun.recordAnalysis()` and `FusionRun.trackFailed()`, not by referencing `run.analysisRecorder` directly.
 
 #### Scenario: Recorder implementation path
+
 - **WHEN** a developer locates `ManagedAccountAnalysisRecorder` in the repository
 - **THEN** the source file MUST be `src/services/fusionService/managedAccountAnalysisRecorder.ts`
 - **AND** the class MUST implement `ManagedAccountAnalysisRecording`
 
 #### Scenario: FusionService wires recorder onto FusionRun
+
 - **WHEN** `FusionService` is constructed for an operation run
 - **THEN** it SHALL assign a `ManagedAccountAnalysisRecorder` instance to `run.analysisRecorder`
 - **AND** `FusionRun.analysisRecorder` SHALL be typed as `ManagedAccountAnalysisRecording`, not the concrete class
 
 #### Scenario: Match step uses FusionRun verbs
+
 - **WHEN** `MatchOutcomeDispatcher` records analysis or failure outcomes
 - **THEN** it SHALL call `run.recordAnalysis()` or `run.trackFailed()`
 - **AND** it SHALL NOT reference `run.analysisRecorder` or `run.analysisRecorder!.tracker`
@@ -33,9 +38,11 @@ The recording-service capability SHALL own the behavioral contract for `ManagedA
 ---
 
 ### Requirement: Record managed account analysis for identity-origin matches
+
 The `ManagedAccountAnalysisRecorder.recordAnalysis` method SHALL be called exactly once per managed account after the two-sweep analysis (identity scoring + deferred candidate scoring) completes. It SHALL record an identity-origin match by pushing the `FusionAccount` into `tracker.matchAccounts` and logging match discovery information. The method SHALL NOT be called during intermediate phases of the analysis pipeline.
 
 #### Scenario: Account has identity-origin matches
+
 - **WHEN** `recordAnalysis` is called with a `FusionAccount` whose `isMatch` is true and `hasIdentityCandidateMatches` is true
 - **THEN** the `FusionAccount` MUST be added to `tracker.matchAccounts`
 - **AND** `tracker.fusionIdentityComparisonsByAccount` MUST be updated with the comparison count
@@ -43,22 +50,27 @@ The `ManagedAccountAnalysisRecorder.recordAnalysis` method SHALL be called exact
 ---
 
 ### Requirement: Record managed account analysis for deferred matches
+
 The `ManagedAccountAnalysisRecorder.recordAnalysis` method SHALL be called exactly once per managed account after the two-sweep analysis completes. It SHALL record deferred match candidates into `tracker.deferredMatchReportData` when report data capture is enabled and the account has deferred candidate matches but no identity-origin matches.
 
 #### Scenario: Account has deferred candidate matches
+
 - **WHEN** `recordAnalysis` is called with a `FusionAccount` whose `isMatch` is true, `hasIdentityCandidateMatches` is false, and matches have candidate type `Deferred`
 - **THEN** `tracker.deferredMatchReportData` MUST receive a report account with `deferred: true`, comparison count, and mapped match candidates
 
 ---
 
 ### Requirement: Record managed account analysis for non-matches
+
 The `ManagedAccountAnalysisRecorder.recordAnalysis` method SHALL be called exactly once per managed account after the two-sweep analysis completes. It SHALL record non-matching accounts into `tracker.analyzedNonMatchReportData` when report data capture is enabled. The method SHALL NOT receive a `deferredPhaseExecuted` parameter; the caller guarantees both analysis sweeps are complete before recording.
 
 #### Scenario: Account does not match and report capture is enabled
+
 - **WHEN** `recordAnalysis` is called with a non-matching account and report data capture is enabled
 - **THEN** `tracker.analyzedNonMatchReportData` MUST receive a minimal fusion report account with comparison count and resolved report account id
 
 #### Scenario: Account recorded once regardless of deferred status
+
 - **WHEN** `recordAnalysis` is called with an account from a deferred-candidate-matching-enabled source that did not match in either sweep
 - **THEN** the recorder MUST record the non-match exactly once
 - **AND** the recorder MUST NOT check whether the account was deferred (the caller guarantees this)
@@ -66,9 +78,11 @@ The `ManagedAccountAnalysisRecorder.recordAnalysis` method SHALL be called exact
 ---
 
 ### Requirement: Record failed matching
+
 The `ManagedAccountAnalysisRecorder.trackFailed` method SHALL record a failed matching entry in `tracker.failedMatchingAccounts` when report data capture is enabled.
 
 #### Scenario: Matching fails for an account
+
 - **WHEN** `trackFailed` is called with a `FusionAccount` and an error message
 - **THEN** a warning/error message MUST be logged
 - **AND** `tracker.failedMatchingAccounts` MUST contain a minimal fusion report account with the error message and resolved report account id
@@ -78,12 +92,14 @@ The `ManagedAccountAnalysisRecorder.trackFailed` method SHALL record a failed ma
 RecordingService SHALL capture operation state by calling `run.snapshot()` on the FusionRun instance and SHALL capture ISC API data through `RecordingApiAdapter`. State snapshots remain for assertion; API data is the replay data source.
 
 #### Scenario: startOperation receives FusionRun
+
 - **WHEN** RecordingService.startOperation is called
 - **THEN** it SHALL receive FusionRun as a parameter
 - **AND** it SHALL call run.snapshot() to capture the initial state
 - **AND** api-log recording SHALL be active via the RecordingApiAdapter callback
 
 #### Scenario: endOperation snapshots FusionRun
+
 - **WHEN** RecordingService.endOperation is called
 - **THEN** it SHALL call run.snapshot() to capture the final state
 - **AND** it SHALL NOT access individual service internals
@@ -93,11 +109,13 @@ RecordingService SHALL capture operation state by calling `run.snapshot()` on th
 RecordingService SHALL persist all ISC API request/response pairs through the active `RecordingStore`. The default NDJSON store SHALL write to `api-log.ndjson`. Each entry SHALL include the API getter name, method name, serialized arguments, serialized response, and timestamp.
 
 #### Scenario: RecordingService persists api-log entries
+
 - **WHEN** `RecordingService` is initialized in record mode
 - **THEN** it SHALL provide an `onApiCall(entry: ApiLogEntry)` callback to `RecordingApiAdapter`
 - **AND** each API call SHALL be persisted via the active `RecordingStore`
 
 #### Scenario: Scenario.json includes api-log path
+
 - **WHEN** `RecordingService.finalizeOnce()` compiles the scenario file
 - **THEN** the scenario.json SHALL include an `apiLogPath` field referencing the api-log file
 - **AND** manifest.json SHALL declare the store type and api-log entry count
@@ -107,16 +125,19 @@ RecordingService SHALL persist all ISC API request/response pairs through the ac
 RecordingService SHALL call `finalizeOnce()` when the connector process exits cleanly or receives SIGINT/SIGTERM, producing a complete `scenario.json` and `manifest.json`. Operation handlers SHALL call `endOperation()` per operation but SHALL NOT call `finalizeOnce()` in a per-operation finally block.
 
 #### Scenario: Operation handler finalizes recording
+
 - **WHEN** `createOperationHandler` completes an operation (success or error)
 - **THEN** it SHALL call `recording.endOperation()` but SHALL NOT call `recording.finalizeOnce()` in a finally block
 - **AND** `scenario.json` SHALL be written when the process exits via `finalizeOnce()`
 
 #### Scenario: Process exit finalizes recording
+
 - **WHEN** the connector process exits after one or more recorded operations
 - **THEN** `recording.finalizeOnce()` SHALL have been called exactly once
 - **AND** `scenario.json` SHALL be written to disk
 
 #### Scenario: Signal handler finalizes recording
+
 - **WHEN** the connector process receives SIGINT during a recorded operation
 - **THEN** `recording.finalizeOnce()` SHALL write `scenario.json` before exit
 
@@ -174,10 +195,12 @@ Recording configuration SHALL be resolved by `resolveRecordingConfig()` during `
 RecordingService SHALL delegate all artifact persistence to a `RecordingStore` implementation selected by `config.recording.store` (default `'ndjson'`). The default `NdjsonRecordingStore` SHALL append api-log entries to `api-log.ndjson`, steps to `steps.ndjson`, and phase events to `phases.ndjson` under the chain recording directory.
 
 #### Scenario: NdjsonRecordingStore persists api-log entries
+
 - **WHEN** `RecordingService` receives an API call via `onApiCall` in record mode with default store
 - **THEN** the store SHALL append one NDJSON line to `api-log.ndjson`
 
 #### Scenario: Manifest written on finalize
+
 - **WHEN** `RecordingService.finalizeOnce()` completes
 - **THEN** `manifest.json` SHALL be written with store type, artifact paths, api-log entry count, and operation metadata
 
@@ -188,6 +211,7 @@ RecordingService SHALL delegate all artifact persistence to a `RecordingStore` i
 RecordingService SHALL NOT use a process-wide singleton. Each `ServiceRegistry` construction in record mode SHALL create a dedicated `RecordingService` instance. Finalization SHALL occur once per process exit (SIGINT, SIGTERM, or `beforeExit`), not after every operation. `steps.ndjson` SHALL be retained after finalize (not deleted).
 
 #### Scenario: Multi-operation chain accumulates steps
+
 - **GIVEN** two operations run in the same process with recording enabled
 - **WHEN** the first operation completes
 - **THEN** `finalizeOnce()` SHALL NOT yet write the final `scenario.json`
@@ -195,6 +219,7 @@ RecordingService SHALL NOT use a process-wide singleton. Each `ServiceRegistry` 
 - **THEN** `scenario.json` SHALL contain steps from both operations
 
 #### Scenario: Steps file retained after finalize
+
 - **WHEN** `RecordingService.finalizeOnce()` completes
 - **THEN** `steps.ndjson` SHALL remain on disk
 
@@ -205,6 +230,7 @@ RecordingService SHALL NOT use a process-wide singleton. Each `ServiceRegistry` 
 When `config.recording.mode` is `'record'`, log service phase and step boundaries SHALL append summary records to `phases.ndjson` via the active `RecordingStore`, including phase name, elapsed duration, and run counts (managed accounts, fusion accounts, api calls).
 
 #### Scenario: Process phase end recorded
+
 - **WHEN** a PHASE END line is emitted during an account-list operation in record mode
 - **THEN** a corresponding entry SHALL be appended to `phases.ndjson`
 
@@ -215,11 +241,13 @@ When `config.recording.mode` is `'record'`, log service phase and step boundarie
 When record mode is active and the aggregation report epilogue generates a report, the report payload SHALL be written to `reports/aggregation.json` in the chain recording directory. When matching results are persisted, they SHALL be written to `reports/matching-results.json` as a separate artifact. Email and ISC send behavior SHALL remain unchanged.
 
 #### Scenario: Local aggregation report artifact written
+
 - **GIVEN** a persistent account-list operation in record mode with aggregation report enabled
 - **WHEN** the report epilogue generates the aggregation report successfully
 - **THEN** the report payload SHALL be written to `reports/aggregation.json`
 
 #### Scenario: Matching results and aggregation report coexist
+
 - **GIVEN** a record-mode account-list operation that writes both artifacts
 - **WHEN** finalize completes
 - **THEN** both `reports/aggregation.json` and `reports/matching-results.json` MAY exist
@@ -230,12 +258,14 @@ When record mode is active and the aggregation report epilogue generates a repor
 When `finalize-chain-artifacts.cjs` rebuilds `scenario.json` from on-disk `steps.ndjson`, it MUST preserve the existing `config` object from a prior `scenario.json` if that config is non-empty. The CJS finalize path MUST NOT overwrite connector-written `FusionConfig` with an empty object.
 
 #### Scenario: Re-finalize preserves config
+
 - **GIVEN** `recordings/my-chain/scenario.json` exists with a non-empty `config.sources` array written by the connector
 - **WHEN** `finalizeChainArtifacts('my-chain')` runs (e.g. from `record-chain.js` exit handler)
 - **THEN** the rebuilt `scenario.json` retains the prior `config` object
 - **AND** steps and reference values are refreshed from `steps.ndjson`
 
 #### Scenario: First finalize without prior scenario uses empty config fallback
+
 - **GIVEN** `recordings/my-chain/steps.ndjson` exists but no `scenario.json`
 - **WHEN** `finalizeChainArtifacts('my-chain')` runs
 - **THEN** `scenario.json` is written with `config: {}` as fallback
@@ -246,12 +276,14 @@ When `finalize-chain-artifacts.cjs` rebuilds `scenario.json` from on-disk `steps
 When record mode is active and an account-list operation completes, RecordingService SHALL write a `reports/matching-results.json` file under the chain recording directory. The file SHALL contain identity matches, deferred matches (with per-attribute scores), analyzed non-matches, failed matching entries, and sweep summary counts when available. All payloads SHALL be JSON-serializable via `sanitizeForJson`.
 
 #### Scenario: Matching results written after account-list in record mode
+
 - **GIVEN** `config.recording.mode` is `'record'` and an account-list operation completes with populated tracker slices
 - **WHEN** the account-list epilogue invokes matching-results persistence
 - **THEN** `reports/matching-results.json` SHALL exist under the chain recording directory
 - **AND** the file SHALL include `deferredMatches`, `nonMatches`, and `sweepSummary` fields
 
 #### Scenario: Matching results omitted when not in record mode
+
 - **GIVEN** `config.recording.mode` is `'off'` or `'replay'`
 - **WHEN** an account-list operation completes
 - **THEN** RecordingService SHALL NOT write `reports/matching-results.json`
@@ -263,6 +295,7 @@ When record mode is active and an account-list operation completes, RecordingSer
 When `config.recording.mode` is `'record'`, FusionService SHALL enable managed-account report data capture during account-list operations so `ManagedAccountAnalysisRecorder` populates tracker slices with score breakdowns.
 
 #### Scenario: Tracker populated during record-mode account-list
+
 - **GIVEN** a persistent account-list operation with `config.recording.mode = 'record'` and deferred matching enabled
 - **WHEN** matching completes for managed accounts
 - **THEN** `AggregationTracker.deferredMatchReportData` SHALL contain entries with per-attribute scores
@@ -275,12 +308,14 @@ When `config.recording.mode` is `'record'`, FusionService SHALL enable managed-a
 When `reports/matching-results.json` exists at finalize time, `manifest.json` and `scenario.json` SHALL include a `matchingResultsPath` field referencing the file relative to the project root. The path SHALL appear in `manifest.artifactPaths`.
 
 #### Scenario: Manifest declares matching results
+
 - **GIVEN** a finalized recording with `reports/matching-results.json`
 - **WHEN** `RecordingService.finalizeOnce()` completes
 - **THEN** `manifest.json` SHALL include `matchingResultsPath`
 - **AND** `artifactPaths` SHALL include the matching results path
 
 #### Scenario: Scenario references matching results
+
 - **GIVEN** a finalized recording with `reports/matching-results.json`
 - **WHEN** `scenario.json` is compiled
 - **THEN** `scenario.json` SHALL include `matchingResultsPath` referencing the artifact
@@ -411,4 +446,3 @@ When `config.recording.mode` is `'replay'`, the connector MUST set FusionRun sim
 - **WHEN** replay executes that step
 - **THEN** simulated time MUST fall back to `scenario.recordedAt` if present
 - **AND** MUST log a warning when falling back to wall clock
-

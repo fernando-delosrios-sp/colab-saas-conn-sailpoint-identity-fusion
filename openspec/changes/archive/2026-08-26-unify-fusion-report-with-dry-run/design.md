@@ -34,7 +34,7 @@ Account-list dry-run already runs the full Match tree with `DryRunApiAdapter` an
 
 ### D3: Distinct titles, one template
 
-- **Choice**: Keep one Handlebars template. Titles: dry-run report = existing dry-run title; Fusion report = *Identity Fusion Report*; aggregation report = a distinct aggregation title (new i18n key). Drop unused render branching on `reportType` or map it 1:1 to those three artifacts.
+- **Choice**: Keep one Handlebars template. Titles: dry-run report = existing dry-run title; Fusion report = _Identity Fusion Report_; aggregation report = a distinct aggregation title (new i18n key). Drop unused render branching on `reportType` or map it 1:1 to those three artifacts.
 - **Reason**: Glossary must be visible in the inbox.
 - **Considered alternatives**: One title for all HTML (rejected — that is today’s confusion).
 

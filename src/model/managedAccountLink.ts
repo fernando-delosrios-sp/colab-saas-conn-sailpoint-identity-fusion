@@ -6,11 +6,7 @@ import { hasValue } from '../utils/safeRead'
 
 /** True when a loaded Fusion account already references this managed-account key. */
 function fusionAccountLinksManagedKey(fa: FusionAccount, key: string): boolean {
-    return (
-        fa.accountIdsSet.has(key) ||
-        fa.missingAccountIdsSet.has(key) ||
-        fa.previousAccountIdsSet.has(key)
-    )
+    return fa.accountIdsSet.has(key) || fa.missingAccountIdsSet.has(key) || fa.previousAccountIdsSet.has(key)
 }
 
 /** Register every managed-account key referenced on a Fusion account into the linked-key index. */

@@ -8,11 +8,11 @@
 
 ## Summary Scorecard
 
-| Dimension    | Status |
-|--------------|--------|
+| Dimension    | Status                                 |
+| ------------ | -------------------------------------- |
 | Completeness | 27/29 tasks (6.2 deferred, 8.3 manual) |
-| Correctness  | 11/11 requirements covered |
-| Coherence    | Design followed; archived |
+| Correctness  | 11/11 requirements covered             |
+| Coherence    | Design followed; archived              |
 
 ---
 
@@ -24,31 +24,31 @@
 
 ## 2. Task Completion
 
-| Task | Status | Blocks archive? |
-|---|---|---|
-| 6.2 ESLint guardrail | Deferred (D8) | No |
-| 8.3 Live dry-run grep | Manual | No |
+| Task                  | Status        | Blocks archive? |
+| --------------------- | ------------- | --------------- |
+| 6.2 ESLint guardrail  | Deferred (D8) | No              |
+| 8.3 Live dry-run grep | Manual        | No              |
 
 ---
 
 ## 3. Delta Spec Sync State
 
-| Capability | Sync State | Notes |
-|---|---|---|
-| `log-service` | ✓ Synced | Archived 2026-07-27 |
-| `account-list-operation` | ✓ Synced | Archived 2026-07-27 |
-| `ubiquitous-language` | ✓ Synced | Archived 2026-07-27 |
+| Capability               | Sync State | Notes               |
+| ------------------------ | ---------- | ------------------- |
+| `log-service`            | ✓ Synced   | Archived 2026-07-27 |
+| `account-list-operation` | ✓ Synced   | Archived 2026-07-27 |
+| `ubiquitous-language`    | ✓ Synced   | Archived 2026-07-27 |
 
 ---
 
 ## 4. Warning Fixes Applied
 
-| Warning | Fix |
-|---|---|
+| Warning                                  | Fix                                                                   |
+| ---------------------------------------- | --------------------------------------------------------------------- |
 | Legacy `Epilogue:` in `reportService.ts` | Removed host line; aggregation path uses `recordElapsed('Report', …)` |
-| Partial `fusionService` INFO migration | All `this.log.info()` converted to `log.detail()` |
-| Missing `emailSent` heartbeat test | Added test; email EVENT_SUMMARY scoped to Process phase |
-| Delta specs not synced | `openspec archive consistent-log-format -y` completed |
+| Partial `fusionService` INFO migration   | All `this.log.info()` converted to `log.detail()`                     |
+| Missing `emailSent` heartbeat test       | Added test; email EVENT_SUMMARY scoped to Process phase               |
+| Delta specs not synced                   | `openspec archive consistent-log-format -y` completed                 |
 
 ---
 
@@ -66,8 +66,8 @@
 
 ## 7. Deferred Manual Dogfood
 
-| Check | Automated equivalent | True gap? |
-|---|---|---|
+| Check             | Automated equivalent   | True gap?     |
+| ----------------- | ---------------------- | ------------- |
 | 8.3 live log grep | Unit tests + repo grep | Live E2E only |
 
 ---

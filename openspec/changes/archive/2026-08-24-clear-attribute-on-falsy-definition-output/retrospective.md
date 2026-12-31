@@ -27,26 +27,26 @@
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
-| — | None | Plan followed as written |
+| Plan task | What changed | Why                      |
+| --------- | ------------ | ------------------------ |
+| —         | None         | Plan followed as written |
 
 ## 4. Skill / workflow compliance
 
-| Skill | Used |
-|-------|------|
-| superpowers:brainstorming | ✓ (opsx-propose) |
-| superpowers:writing-plans | ✓ (plan.md) |
-| superpowers:subagent-driven-development | ✗ |
-| superpowers:test-driven-development | ✓ (tests + impl) |
-| superpowers:finishing-a-development-branch | ✗ |
+| Skill                                      | Used             |
+| ------------------------------------------ | ---------------- |
+| superpowers:brainstorming                  | ✓ (opsx-propose) |
+| superpowers:writing-plans                  | ✓ (plan.md)      |
+| superpowers:subagent-driven-development    | ✗                |
+| superpowers:test-driven-development        | ✓ (tests + impl) |
+| superpowers:finishing-a-development-branch | ✗                |
 
 ### Deliberately Skipped Skills
 
 - **superpowers:subagent-driven-development**
-  - **What was skipped**: Subagent dispatch for plan micro-tasks
-  - **Why this cycle**: Focused change (~30 lines logic + tests); single agent completed within one session
-  - **How to prevent recurrence**: scope-judgment rule — use subagents when plan exceeds 3 files or 5+ independent test groups
+    - **What was skipped**: Subagent dispatch for plan micro-tasks
+    - **Why this cycle**: Focused change (~30 lines logic + tests); single agent completed within one session
+    - **How to prevent recurrence**: scope-judgment rule — use subagents when plan exceeds 3 files or 5+ independent test groups
 
 ## 5. Surprises
 
@@ -55,5 +55,5 @@
 ## 6. Promote candidates
 
 - [ ] 🟡 **Document full-lint pre-existing failures separately from change lint** -> **One-off**
-  > **Why**: Apply completion gate uses `npm run lint` which fails unrelated files
-  > **How to apply**: Verify step should note scoped eslint for changed paths when repo has known baseline failures
+    > **Why**: Apply completion gate uses `npm run lint` which fails unrelated files
+    > **How to apply**: Verify step should note scoped eslint for changed paths when repo has known baseline failures

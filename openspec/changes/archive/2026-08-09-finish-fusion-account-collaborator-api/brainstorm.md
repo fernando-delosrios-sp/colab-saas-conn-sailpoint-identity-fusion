@@ -9,6 +9,7 @@ After `2026-07-17-split-fusion-account-data-rules-seam`, `FusionAccount` became 
 **Canonical specs were never updated** after the collapse. `openspec/specs/fusion-service/spec.md` still requires `FusionAccountState` and rule modules. Ubiquitous language / glossary still reference `state.name`. Spec-drift audit ranked this high severity (architectural contract gap).
 
 **Code today (hybrid):**
+
 - Collaborators exist and hold real logic
 - `FusionAccount` remains ~875 lines with a flat public API used by nearly all callers
 - Factories reach into collaborators via `_internal_*` leaks
@@ -28,11 +29,11 @@ Code cleanliness and readability: one public narrative for the account model, pr
 
 ### Q2: Path A vs B vs C?
 
-| Path | Meaning |
-|------|---------|
-| A. Finish collapse | Thin `FusionAccount`; migrate callers to collaborator API; kill `_internal_*` |
-| B. Deep module | Keep flat public API; hide collaborators as implementation |
-| C. Restore State+rules | Rejected for cleanliness goal |
+| Path                   | Meaning                                                                       |
+| ---------------------- | ----------------------------------------------------------------------------- |
+| A. Finish collapse     | Thin `FusionAccount`; migrate callers to collaborator API; kill `_internal_*` |
+| B. Deep module         | Keep flat public API; hide collaborators as implementation                    |
+| C. Restore State+rules | Rejected for cleanliness goal                                                 |
 
 **Decision: Path A**, with documentation catch-up so living specs describe collaborators (not State/rules).
 
@@ -41,6 +42,7 @@ Code cleanliness and readability: one public narrative for the account model, pr
 **Decision: No — correct the framing.** Business vocabulary (statuses, actions, accounts, correlation-as-ISC-linking) is already documented in ubiquitous language. `collections` / `correlation` / `layers` are an **implementation taxonomy**, currently undocumented, with mild overload (`correlation` helper vs business correlation; `layers` not in glossary).
 
 Path A buys structural clarity (one API surface, thinner facade), not automatic domain clarity. Documentation work must:
+
 - Define the three collaborators as **Fusion account structure** terms (implementation architecture), distinct from business correlation
 - Remove stale `FusionAccountState` / `state.name` / rule-module requirements
 - Keep business terms as the primary UL; structural terms as secondary “how the model is organized”
@@ -60,6 +62,7 @@ Stale State-era requirement said `syncCollectionAttributesToBag` writes both `at
 ### Q7: Documentation surfaces
 
 **In scope:**
+
 - `openspec/specs/fusion-service/spec.md` — replace State/rules requirements with collaborator architecture
 - `openspec/specs/ubiquitous-language/spec.md` + `docs/glossary.md` — add structural terms; fix `state.name`
 - Spec-drift report item considered resolved after archive (implementation note)

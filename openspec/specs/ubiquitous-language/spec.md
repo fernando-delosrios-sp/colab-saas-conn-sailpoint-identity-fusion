@@ -189,14 +189,14 @@ The connector SHALL distinguish between the identity alias, the identity display
 
 - **WHEN** code needs the value used for the Fusion display attribute override or for identity lookup
 - **THEN** it SHALL use the **identity alias**, defined as the `name` field of the Search `IdentityDocument` (accessed via `FusionAccount.identityAlias`)
-  - **AND** when the identity is read from the Identities API, it SHALL take that alias from `alias` (the account name on the authoritative source) and SHALL NOT take it from that API's `name` field, which is the display name
-  - **AND** it SHALL NOT use `displayName` or `attributes.displayName` for that purpose
+    - **AND** when the identity is read from the Identities API, it SHALL take that alias from `alias` (the account name on the authoritative source) and SHALL NOT take it from that API's `name` field, which is the display name
+    - **AND** it SHALL NOT use `displayName` or `attributes.displayName` for that purpose
 
 #### Scenario: Identifying the identity display name
 
 - **WHEN** code needs a human-friendly reference label for a correlated identity in reports, review forms, emails, or logs
 - **THEN** it SHALL use the **identity display name**, computed as `IdentityDocument.attributes.displayName`, falling back to top-level `IdentityDocument.displayName`, then to `IdentityDocument.name` (accessed via `FusionAccount.identityDisplayName`)
-  - **AND** it SHALL NOT use the identity alias alone when a display name is available
+    - **AND** it SHALL NOT use the identity alias alone when a display name is available
 
 #### Scenario: Fusion account name definition omits deleted State
 
@@ -209,44 +209,54 @@ The connector SHALL distinguish between the identity alias, the identity display
 The term **dry-run mode** SHALL refer to the accountList operation running with `dryRun.enabled: true` on its input. The retired term `custom:dryrun` SHALL NOT be used to refer to this behavior.
 
 #### Scenario: Describing non-persistent analysis
+
 - **WHEN** describing a non-persistent aggregation analysis that shares the accountList pipeline
 - **THEN** the term "dry-run mode" or "the accountList operation in dry-run mode" SHALL be used
 - **AND** the term "dryRun operation" or "custom:dryrun" SHALL NOT be used
 
 #### Scenario: Naming the operation in configuration or documentation
+
 - **WHEN** the connector handles an accountList invocation with `{ dryRun: { enabled: true } }`
 - **THEN** the system SHALL identify this as an execution in "dry-run mode" in logs, metrics, and report data
 
 ### Requirement: The report step is the Epilogue, not a phase
+
 The term **Epilogue** SHALL denote the terminal block of the account-list operation that emits reports and summaries after the pipeline phases complete, regardless of whether the pipeline succeeded or failed. The report step SHALL NOT be called a phase. Code, log labels, and documentation SHALL use "Epilogue" (for example `Epilogue: report generation`) instead of "PHASE 6" or "PHASE 7". The `Report` short label in phase-timing rows SHALL be preserved unchanged.
 
 #### Scenario: Log labels use Epilogue terminology
+
 - **WHEN** the account-list operation logs the report step
 - **THEN** the label SHALL read "Epilogue: …" and SHALL NOT use a phase number
 
 #### Scenario: Code naming follows the Epilogue term
+
 - **WHEN** code refers to the terminal report block of the account-list pipeline
 - **THEN** identifiers SHALL use canonical terms (for example `reportEpilogue`, `ReportEpilogueOptions`), consistent with the **Epilogue** glossary entry
 
 #### Scenario: Glossary defines Epilogue alongside Phase
+
 - **WHEN** the "Operations, phases, and sweeps" glossary table is consulted
 - **THEN** it SHALL contain an **Epilogue** entry defined as the always-runs terminal report block
 - **AND** the **Phase** entry SHALL NOT list the report step as an example phase
 
 ### Requirement: Glossary distinguishes report products from Fusion review
+
 The ubiquitous-language glossary SHALL define **dry-run report**, **Fusion report**, **aggregation report**, **Fusion Review decision section**, and **Fusion review** as distinct terms. Documentation, specs, email titles, and entitlement copy SHALL use these terms. **Fusion review** SHALL NOT be called a report.
 
 #### Scenario: Glossary lists the five communication terms
+
 - **WHEN** the glossary is consulted for report or review communications
 - **THEN** it SHALL contain **dry-run report**, **Fusion report**, **aggregation report**, **Fusion Review decision section**, and **Fusion review**
 - **AND** **Fusion review** SHALL be defined as the reviewer-facing review-required communication (email and review form), not a report
 
 #### Scenario: FusionReport entitlement names the Fusion report
+
 - **WHEN** the action entitlement table is consulted
 - **THEN** **FusionReport** (`report`) SHALL be defined as the action that triggers generation of a **Fusion report**
 - **AND** it SHALL NOT be defined as triggering an aggregation report
 
 #### Scenario: Agents and docs use the canonical report names
+
 - **WHEN** documentation or new code refers to the HTML/email produced after persistent account-list
 - **THEN** the term SHALL be **aggregation report**, not **Fusion report**
 
@@ -374,17 +384,20 @@ New documentation and Refresh-phase STATUS progress SHALL use unit **refreshed**
 The ubiquitous-language glossary SHALL define **Main account merge**, **Origin account merge**, and **origin snapshot** as Map-step terms. Documentation and configuration labels SHALL use these names, not “Origin source” as a merge radio.
 
 #### Scenario: Main account merge entry
+
 - **GIVEN** a reader consults the ubiquitous-language glossary
 - **WHEN** they look up the Map strategy that follows `mainAccount`
 - **THEN** a **Main account merge** entry SHALL define it as the strategy that reads mapped values from the `mainAccount` snapshot when that key is found this run, otherwise from the origin snapshot, with stored config value `mainAccount`
 - **AND** it SHALL NOT describe the strategy as First found with a preferred source
 
 #### Scenario: Origin account merge entry
+
 - **GIVEN** a reader consults the glossary
 - **WHEN** they look up the Map strategy that follows creation provenance
 - **THEN** an **Origin account merge** entry SHALL define it as the strategy that reads mapped values from the origin snapshot only, ignoring `mainAccount`, with stored config value `originAccount`
 
 #### Scenario: Origin snapshot entry
+
 - **GIVEN** a reader consults the glossary
 - **WHEN** they look up the object those strategies read
 - **THEN** an **origin snapshot** entry SHALL define it as the snapshot whose key equals `originAccount` in the snapshot-key index, including the Identities snapshot when that key is the identity id
@@ -447,6 +460,7 @@ The ubiquitous-language glossary SHALL define **unmapped snapshot key** and **Id
 The ubiquitous-language spec SHALL state that **Origin account merge** pins one origin snapshot, while the **$originSource** token in the Source name field resolves to the prioritized/`mainAccount` **source name** and then takes the first account on that source. Velocity `$originSource` remains the origin source **name** string in Define templates.
 
 #### Scenario: Source-name token is not Origin account merge
+
 - **GIVEN** documentation describes a per-attribute Source name of `$originSource`
 - **WHEN** the prose refers to that setting
 - **THEN** it SHALL call it the `$originSource` Source-name token
@@ -534,6 +548,7 @@ The ubiquitous-language glossary MUST define **Fusion account collaborators** as
 The ubiquitous-language glossary SHALL define **New** as a status entitlement whose wire value is `new`. Documentation and specs SHALL use that wire value, not synonyms such as `created` or `fresh`.
 
 #### Scenario: New status entitlement entry
+
 - **GIVEN** a reader consults the ubiquitous-language status entitlements table
 - **WHEN** they look up the marker for a Fusion account created in the current operation run
 - **THEN** a **New** entry SHALL define wire value `new` as the status on a Fusion account created in this aggregation rather than reconstructed from a previous Fusion account
@@ -776,6 +791,7 @@ The ubiquitous-language glossary SHALL define **prior mapped value** as a Map-st
 The ubiquitous-language glossary SHALL define **Duplicate Fusion account** as a Fusion account that resolves to a Fusion identity that already has a registered Fusion account with a different account key (the managed account key, or the name-based fallback used for conflict tracking).
 
 #### Scenario: Glossary entry for Duplicate Fusion account
+
 - **GIVEN** a reader consults the ubiquitous-language glossary
 - **WHEN** they look up how a second Fusion account for the same Fusion identity is named
 - **THEN** it SHALL contain a **Duplicate Fusion account** entry
@@ -787,6 +803,7 @@ The ubiquitous-language glossary SHALL define **Duplicate Fusion account** as a 
 The ubiquitous-language glossary SHALL define **Skip Fusion accounts with duplicate names** as the Developer Setting (`skipDuplicateFusionAccounts`) that, when enabled, keeps the first registered Fusion account for a Fusion identity and skips later duplicates.
 
 #### Scenario: Glossary entry for the Skip setting
+
 - **GIVEN** a reader consults the ubiquitous-language glossary
 - **WHEN** they look up the Developer Setting that skips duplicate Fusion accounts
 - **THEN** it SHALL contain a **Skip Fusion accounts with duplicate names** entry
@@ -919,14 +936,17 @@ The ubiquitous-language glossary SHALL define **Iterable Batching** (processing 
 The ubiquitous-language glossary SHALL define **Records Customizer** as the standalone SailPoint SaaS Connectivity customizer project that packages Internal-record dumps and the Internal Record configuration for Identity Fusion. The glossary SHALL state that the **Customizer Value Store** is retired and SHALL NOT define it as a current binary index of reserved unique values. Documentation and code SHALL NOT refer to a reserved-value index as a static cache or disk table.
 
 #### Scenario: Customizer Value Store entry
+
 - **REMOVED** — superseded by **Customizer Value Store is retired**. The glossary no longer defines a current hash index of reserved values.
 
 #### Scenario: Records Customizer entry
+
 - **GIVEN** a reader consults the ubiquitous-language spec glossary
 - **WHEN** they look up the customizer package
 - **THEN** a **Records Customizer** entry SHALL define it as the project that packages Internal-record dumps and the Internal Record configuration
 
 #### Scenario: Customizer Value Store is retired
+
 - **GIVEN** a reader consults the ubiquitous-language spec glossary
 - **WHEN** they look up the Customizer Value Store
 - **THEN** the entry SHALL state that it is retired
@@ -948,6 +968,7 @@ Project code, configuration, documentation, and reports SHALL use **Internal Rec
 The ubiquitous-language glossary SHALL define **Internal Record schema** as the saved field list for one Internal Record source, including the Account ID field, the Account Name field, and which fields are multi-valued. Documentation and code SHALL NOT call this a discovered schema or an inferred type.
 
 #### Scenario: Internal Record schema entry
+
 - **GIVEN** a reader consults the ubiquitous-language spec glossary
 - **WHEN** they look up the saved fields of an Internal Record source
 - **THEN** an **Internal Record schema** entry SHALL define it as that field list, including Account ID, Account Name, and multi-valued fields
@@ -967,6 +988,7 @@ The ubiquitous-language glossary SHALL define **Internal Record configuration** 
 The ubiquitous-language glossary SHALL define **Base value** as the unique-attribute expression rendered with `$counter` empty, after trim, case, spaces, and normalize, then cut so a configured maximum length still has room for the counter.
 
 #### Scenario: Base value entry
+
 - **GIVEN** a reader consults the ubiquitous-language spec glossary
 - **WHEN** they look up the text a per-base counter is stored against
 - **THEN** a **Base value** entry SHALL define it as the expression rendered with `$counter` empty, after trim, case, spaces, and normalize, then cut to leave room for the counter
@@ -976,6 +998,7 @@ The ubiquitous-language glossary SHALL define **Base value** as the unique-attri
 The ubiquitous-language glossary SHALL define **Per base value counter** as an incremental counter stored per base value rather than once for the attribute. The label SHALL be **Per base value counter?** and the key SHALL be `counterPerBase`. The entry SHALL state that the option defaults to off and applies only when **Use incremental counter?** is on. Documentation and configuration SHALL NOT call this a bound counter, a restart counter, or a sequence scope.
 
 #### Scenario: Per base value counter entry
+
 - **GIVEN** a reader consults the ubiquitous-language spec glossary
 - **WHEN** they look up the option that counts each base value separately
 - **THEN** a **Per base value counter** entry SHALL define it as an incremental counter stored per base value
@@ -996,6 +1019,7 @@ The ubiquitous-language glossary SHALL define **Incremental counter registry syn
 The **Incremental counter** glossary entry SHALL state that **Use incremental counter?** keeps one persistent counter for the attribute unless **Per base value counter?** is on. The entry SHALL state that account-list aggregations run **incremental counter registry sync** after unique values are registered and before Output generates new incremental values. The entry SHALL state that global incremental generation does not retry on registry collision and does not use `maxAttempts`.
 
 #### Scenario: Incremental counter entry names the per-base option
+
 - **GIVEN** a reader consults the ubiquitous-language spec glossary
 - **WHEN** they look up **Incremental counter**
 - **THEN** the entry SHALL state that the attribute has one persistent counter unless **Per base value counter?** is on
@@ -1008,9 +1032,10 @@ The **Incremental counter** glossary entry SHALL state that **Use incremental co
 
 ### Requirement: Glossary $counter entry distinguishes incremental mode
 
-The **$counter** glossary entry SHALL state that collision-based disambiguation renders `$counter` empty on the first attempt, and that incremental mode renders the next padded number. The entry SHALL state that a conditional expression may omit the counter when it equals zero. The entry SHALL NOT describe `$counter` as empty on the first attempt for incremental mode.
+The **$counter** glossary entry SHALL state that collision-based disambiguation renders `$counter`empty on the first attempt, and that incremental mode renders the next padded number. The entry SHALL state that a conditional expression may omit the counter when it equals zero. The entry SHALL NOT describe`$counter` as empty on the first attempt for incremental mode.
 
 #### Scenario: $counter entry distinguishes incremental mode
+
 - **GIVEN** a reader consults the ubiquitous-language spec glossary
 - **WHEN** they look up **$counter**
 - **THEN** the entry SHALL state that incremental mode renders the next padded number
@@ -1021,11 +1046,13 @@ The **$counter** glossary entry SHALL state that collision-based disambiguation 
 The ubiquitous language SHALL define **Progressive Onboarding Ramp** and **Monotonic Cumulative Count** as canonical domain terms.
 
 #### Scenario: Progressive Onboarding Ramp definition
+
 - **WHEN** documentation or code refers to the throttling of managed source ingestion across multiple runs
 - **THEN** it SHALL use the term **Progressive Onboarding Ramp** (or **Aggregation batch size**)
 - **AND** it SHALL describe it as an incremental expansion of the cumulative ingestion window rather than chunked delta batching
 
 #### Scenario: Monotonic Cumulative Count definition
+
 - **WHEN** documentation or code refers to `batchCumulativeCount` persistence
 - **THEN** it SHALL guarantee that the recorded count is monotonically non-decreasing across runs
 
@@ -1053,149 +1080,149 @@ The ubiquitous-language glossary SHALL define **Connector build stamp** as the i
 
 ### Account taxonomy
 
-| Term | Definition |
-|------|------------|
-| **ISC account** | Any account object from Identity Security Cloud. |
-| **Managed source account** | An ISC account from one of the sources configured under **Source Settings → Sources**. The connector fetches these accounts and merges their attributes into Fusion accounts. |
-| **Managed account key** | The composite identifier `sourceId::nativeIdentity` that uniquely identifies a managed source account within ISC. |
-| **Fusion account** | The consolidated ISC account produced by the **Map** and **Define** steps. |
-| **Fusion identity** | A Fusion account that has been correlated to an ISC identity and is treated as that identity's authoritative account. |
+| Term                               | Definition                                                                                                                                                                              |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **ISC account**                    | Any account object from Identity Security Cloud.                                                                                                                                        |
+| **Managed source account**         | An ISC account from one of the sources configured under **Source Settings → Sources**. The connector fetches these accounts and merges their attributes into Fusion accounts.           |
+| **Managed account key**            | The composite identifier `sourceId::nativeIdentity` that uniquely identifies a managed source account within ISC.                                                                       |
+| **Fusion account**                 | The consolidated ISC account produced by the **Map** and **Define** steps.                                                                                                              |
+| **Fusion identity**                | A Fusion account that has been correlated to an ISC identity and is treated as that identity's authoritative account.                                                                   |
 | **Identity-origin Fusion account** | A Fusion account seeded from an existing ISC identity during aggregation (for example when **Include identities in the scope?** is enabled), rather than from a managed source account. |
-| **Provisional Fusion account** | A Fusion account created from a managed source account before its match fate has been decided. |
-| **StdAccountListOutput object** | One Fusion account payload streamed via `res.send` during account-list (including dry-run). The summary field `rowsSent` counts these objects. |
+| **Provisional Fusion account**     | A Fusion account created from a managed source account before its match fate has been decided.                                                                                          |
+| **StdAccountListOutput object**    | One Fusion account payload streamed via `res.send` during account-list (including dry-run). The summary field `rowsSent` counts these objects.                                          |
 
 ### Identity reference and Fusion account naming
 
 The connector refers to an ISC identity and to the Fusion account itself through three distinct names. They are separated so the authoritative value used for the Fusion display attribute is not confused with the user-friendly report label.
 
-| Term | Definition |
-|------|------------|
-| **Identity alias** | The authoritative login/account name of the correlated ISC identity. On a Search `IdentityDocument` this is the `name` field. On the Identities API it is the `alias` field (the account name on the authoritative source); that API's `name` field is the display name and is not the alias. Accessed via `FusionAccount.identityAlias`. This is the only value used for the Fusion account display attribute override (`fusionDisplayAttribute`). |
-| **Identity display name** | A human-friendly reference label for the correlated identity. Computed as `IdentityDocument.attributes.displayName`, falling back to top-level `IdentityDocument.displayName`, then to `IdentityDocument.name`, then to `FusionAccount.name`. Used in reports, review form candidates, emails, logs, and other user-facing references where a readable label is required (via `FusionAccount.identityDisplayName`). |
-| **Fusion account name** | The `name` property of a `FusionAccount` (`FusionAccount.name`). It mirrors the ISC `Account.name` / `Identity.name` field of the persisted account and is used for internal logging, history entries, and conflict tracking. It is not the output display attribute unless the display attribute override is configured to consume it. |
+| Term                      | Definition                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Identity alias**        | The authoritative login/account name of the correlated ISC identity. On a Search `IdentityDocument` this is the `name` field. On the Identities API it is the `alias` field (the account name on the authoritative source); that API's `name` field is the display name and is not the alias. Accessed via `FusionAccount.identityAlias`. This is the only value used for the Fusion account display attribute override (`fusionDisplayAttribute`). |
+| **Identity display name** | A human-friendly reference label for the correlated identity. Computed as `IdentityDocument.attributes.displayName`, falling back to top-level `IdentityDocument.displayName`, then to `IdentityDocument.name`, then to `FusionAccount.name`. Used in reports, review form candidates, emails, logs, and other user-facing references where a readable label is required (via `FusionAccount.identityDisplayName`).                                 |
+| **Fusion account name**   | The `name` property of a `FusionAccount` (`FusionAccount.name`). It mirrors the ISC `Account.name` / `Identity.name` field of the persisted account and is used for internal logging, history entries, and conflict tracking. It is not the output display attribute unless the display attribute override is configured to consume it.                                                                                                             |
 
 ### Fusion account collaborators
 
 Architecture vocabulary for how a `FusionAccount` is organized. These terms MUST NOT replace business terms such as statuses, actions, or **correlation** (ISC linking).
 
-| Term | Definition |
-|------|------------|
-| **Fusion account collaborators** | The three behavior-rich parts of a `FusionAccount`: **FusionCollections**, **FusionCorrelation**, and **FusionLayers**. Exposed as readonly `collections`, `correlation`, and `layers` on `FusionAccount`. |
-| **FusionCollections** | The collaborator that owns account-id sets, missing-accounts, statuses, actions, reviews, sources, fusion matches, history, and related collection sync-to-bag behavior. |
-| **FusionLayers** | The collaborator that owns identity / managed-account / fusion-decision enrichment methods and layer-related flags (for example needsRefresh, disabled, origin metadata). |
-| **Source snapshot materialization** | Copying a managed source account’s attributes onto `attributeBag.sources` during FusionLayers absorb so Map and Velocity `$accounts` / `$sources` can read this run’s live snapshots. Rematerialization MAY copy from **claimed account retention** for keys claimed earlier in the same run. |
-| **Claim-only absorb** | Absorbing a work-queue managed account by claiming it and updating Fusion account bookkeeping (keys, uncorrelated, `managedAccountInfo`) without source snapshot materialization. Attribute bodies remain available via **claimed account retention**. Not skip Refresh, skip blend, or skip Map merge. |
-| **Claimed account retention** | Keeping managed account attribute bodies after `claimAccount` removes them from the Match work queue, long enough that a later rematerialization can copy them onto `attributeBag.sources`. Not a second Match work queue and not metadata-only inventory. |
-| **FusionCorrelation** | The collaborator that owns correlation promises and mark-correlated helpers on a single Fusion account. Distinct from business **correlation** (linking managed source accounts to an ISC identity). |
+| Term                                | Definition                                                                                                                                                                                                                                                                                              |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Fusion account collaborators**    | The three behavior-rich parts of a `FusionAccount`: **FusionCollections**, **FusionCorrelation**, and **FusionLayers**. Exposed as readonly `collections`, `correlation`, and `layers` on `FusionAccount`.                                                                                              |
+| **FusionCollections**               | The collaborator that owns account-id sets, missing-accounts, statuses, actions, reviews, sources, fusion matches, history, and related collection sync-to-bag behavior.                                                                                                                                |
+| **FusionLayers**                    | The collaborator that owns identity / managed-account / fusion-decision enrichment methods and layer-related flags (for example needsRefresh, disabled, origin metadata).                                                                                                                               |
+| **Source snapshot materialization** | Copying a managed source account’s attributes onto `attributeBag.sources` during FusionLayers absorb so Map and Velocity `$accounts` / `$sources` can read this run’s live snapshots. Rematerialization MAY copy from **claimed account retention** for keys claimed earlier in the same run.           |
+| **Claim-only absorb**               | Absorbing a work-queue managed account by claiming it and updating Fusion account bookkeeping (keys, uncorrelated, `managedAccountInfo`) without source snapshot materialization. Attribute bodies remain available via **claimed account retention**. Not skip Refresh, skip blend, or skip Map merge. |
+| **Claimed account retention**       | Keeping managed account attribute bodies after `claimAccount` removes them from the Match work queue, long enough that a later rematerialization can copy them onto `attributeBag.sources`. Not a second Match work queue and not metadata-only inventory.                                              |
+| **FusionCorrelation**               | The collaborator that owns correlation promises and mark-correlated helpers on a single Fusion account. Distinct from business **correlation** (linking managed source accounts to an ISC identity).                                                                                                    |
 
 ### Operations, phases, and sweeps
 
-| Term | Definition |
-|------|------------|
-| **Operation** | A connector entry point such as `std:account:list` (the **accountList operation**). The operation is the command definition. The accountList operation supports an optional **dry-run mode** (`dryRun.enabled: true` on the input) for non-persistent analysis. |
-| **Operation run** | A single execution or instance of an operation. A run is the execution of an operation. |
-| **Phase** | A major stage of an operation pipeline (for example the identity documents phase, the Fusion accounts phase, or the managed accounts phase). The report step is not a phase; see **Epilogue**. |
-| **Epilogue** | The always-runs terminal block of the account-list operation that emits reports and summaries after the pipeline phases complete, regardless of pipeline success. Ordered most-durable-first (report file, report email, summary send). |
-| **Operation heartbeat** | A periodic logging interval (default 30s) during long-running operations that emits **STATUS line** and **EVENT_SUMMARY line** text to explain phase, step, progress, queue state, and aggregated account activity. |
-| **STATUS line** | The primary situational text line emitted by the operation heartbeat: phase, step, Fetch population counters or pipeline `progress=`, compact `api=Na/Nq/Nc` (with delta), memory, **STATUS CPU segment**, and elapsed time (grep prefix `STATUS`). |
-| **STATUS CPU segment** | The `cpu={percent}%` token on a **STATUS line**. Integer percent of one core for the connector process over the sample window (`process.cpuUsage` user+system versus wall time). Not host load average, container CPU quota, or CPU-seconds. |
-| **EVENT_SUMMARY line** | A heartbeat text line aggregating account-level activity (review/merge matches, correlations, decisions) recorded since the previous tick. Not emitted when the only match activity is non-matched accounts already shown on STATUS (grep prefix `EVENT_SUMMARY`). |
-| **Bulk ingest** | CPU-bound registration of already-fetched pages into operation-run caches during Fetch. Distinct from HTTP retrieval and from identity hydration, which performs follow-up API lookups for missing identities. |
-| **Fetch population counter** | A Fetch STATUS segment for one inventory: `fusion-accounts`, `managed-accounts`, or `identities`. Counters are independent; Fetch STATUS MUST NOT use a single `fetched` or `ingested` `progress=` fraction for parallel inventories. |
-| **Ingested (progress unit)** | Historical name of bulk-ingest work. Fetch STATUS MUST NOT use `ingested` as the sole pipeline `progress=` unit; DETAIL milestones MAY still use `ingesting`. |
-| **Refreshed (progress unit)** | The STATUS `progress=` unit `refreshed`, used while account-list Refresh walks Fusion accounts. Refresh pipeline throughput MUST NOT reuse unit `processed` or emit a standalone `refreshed(N)` cumulative. |
-| **Sweep** | A traversal of a set of accounts with a single purpose within a phase. |
-| **Correlated account sweep** | A sweep that processes already-correlated managed source accounts before the main matching sweeps begin, so their outcomes are visible as candidates for uncorrelated accounts. |
-| **Aggregation** | The ISC source-refresh operation. Use **managed source aggregation** or **Fusion source aggregation** when the source matters. |
+| Term                          | Definition                                                                                                                                                                                                                                                         |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Operation**                 | A connector entry point such as `std:account:list` (the **accountList operation**). The operation is the command definition. The accountList operation supports an optional **dry-run mode** (`dryRun.enabled: true` on the input) for non-persistent analysis.    |
+| **Operation run**             | A single execution or instance of an operation. A run is the execution of an operation.                                                                                                                                                                            |
+| **Phase**                     | A major stage of an operation pipeline (for example the identity documents phase, the Fusion accounts phase, or the managed accounts phase). The report step is not a phase; see **Epilogue**.                                                                     |
+| **Epilogue**                  | The always-runs terminal block of the account-list operation that emits reports and summaries after the pipeline phases complete, regardless of pipeline success. Ordered most-durable-first (report file, report email, summary send).                            |
+| **Operation heartbeat**       | A periodic logging interval (default 30s) during long-running operations that emits **STATUS line** and **EVENT_SUMMARY line** text to explain phase, step, progress, queue state, and aggregated account activity.                                                |
+| **STATUS line**               | The primary situational text line emitted by the operation heartbeat: phase, step, Fetch population counters or pipeline `progress=`, compact `api=Na/Nq/Nc` (with delta), memory, **STATUS CPU segment**, and elapsed time (grep prefix `STATUS`).                |
+| **STATUS CPU segment**        | The `cpu={percent}%` token on a **STATUS line**. Integer percent of one core for the connector process over the sample window (`process.cpuUsage` user+system versus wall time). Not host load average, container CPU quota, or CPU-seconds.                       |
+| **EVENT_SUMMARY line**        | A heartbeat text line aggregating account-level activity (review/merge matches, correlations, decisions) recorded since the previous tick. Not emitted when the only match activity is non-matched accounts already shown on STATUS (grep prefix `EVENT_SUMMARY`). |
+| **Bulk ingest**               | CPU-bound registration of already-fetched pages into operation-run caches during Fetch. Distinct from HTTP retrieval and from identity hydration, which performs follow-up API lookups for missing identities.                                                     |
+| **Fetch population counter**  | A Fetch STATUS segment for one inventory: `fusion-accounts`, `managed-accounts`, or `identities`. Counters are independent; Fetch STATUS MUST NOT use a single `fetched` or `ingested` `progress=` fraction for parallel inventories.                              |
+| **Ingested (progress unit)**  | Historical name of bulk-ingest work. Fetch STATUS MUST NOT use `ingested` as the sole pipeline `progress=` unit; DETAIL milestones MAY still use `ingesting`.                                                                                                      |
+| **Refreshed (progress unit)** | The STATUS `progress=` unit `refreshed`, used while account-list Refresh walks Fusion accounts. Refresh pipeline throughput MUST NOT reuse unit `processed` or emit a standalone `refreshed(N)` cumulative.                                                        |
+| **Sweep**                     | A traversal of a set of accounts with a single purpose within a phase.                                                                                                                                                                                             |
+| **Correlated account sweep**  | A sweep that processes already-correlated managed source accounts before the main matching sweeps begin, so their outcomes are visible as candidates for uncorrelated accounts.                                                                                    |
+| **Aggregation**               | The ISC source-refresh operation. Use **managed source aggregation** or **Fusion source aggregation** when the source matters.                                                                                                                                     |
 
 ### Pagination and API client
 
-| Term | Definition |
-|------|------------|
-| **Gateway failure** | An HTTP 504 or a request timeout (`ECONNABORTED` / `ETIMEDOUT`) on a page fetch. Distinct from HTTP 429 (rate limit) and from other 5xx, which keep the existing per-request retry path. |
-| **Gateway-failure pool** | The set of page fetches on one pagination stream that have observed a gateway failure and have not yet returned success. A page leaves the pool only when that same page succeeds. |
-| **Pagination circuit** | Per-pagination-stream state that sheds load when the gateway-failure pool reaches `min(10, window)` and fails the call. Not cooldown-then-probe, not a tenant-wide or whole-queue breaker, and not a global API kill switch. |
+| Term                     | Definition                                                                                                                                                                                                                   |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Gateway failure**      | An HTTP 504 or a request timeout (`ECONNABORTED` / `ETIMEDOUT`) on a page fetch. Distinct from HTTP 429 (rate limit) and from other 5xx, which keep the existing per-request retry path.                                     |
+| **Gateway-failure pool** | The set of page fetches on one pagination stream that have observed a gateway failure and have not yet returned success. A page leaves the pool only when that same page succeeds.                                           |
+| **Pagination circuit**   | Per-pagination-stream state that sheds load when the gateway-failure pool reaches `min(10, window)` and fails the call. Not cooldown-then-probe, not a tenant-wide or whole-queue breaker, and not a global API kill switch. |
 
 ### Report and review communications
 
-| Term | Definition |
-|------|------------|
-| **dry-run report** | The HTML/email Match preview produced after account-list in dry-run mode. Writes are inhibited. Title: Identity Fusion Dry Run Report. |
-| **Fusion report** | The HTML/email Match preview produced by the `report` action. Same Match slices as a dry-run report; writes inhibited; no account-list stream. Title: Identity Fusion Report. Not an aggregation report. |
-| **aggregation report** | The HTML/email produced after a persistent account-list (aggregation) when owner reporting is enabled. Title: Identity Fusion Aggregation Report. |
+| Term                   | Definition                                                                                                                                                                                               |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **dry-run report**     | The HTML/email Match preview produced after account-list in dry-run mode. Writes are inhibited. Title: Identity Fusion Dry Run Report.                                                                   |
+| **Fusion report**      | The HTML/email Match preview produced by the `report` action. Same Match slices as a dry-run report; writes inhibited; no account-list stream. Title: Identity Fusion Report. Not an aggregation report. |
+| **aggregation report** | The HTML/email produced after a persistent account-list (aggregation) when owner reporting is enabled. Title: Identity Fusion Aggregation Report.                                                        |
 
 ### Framework steps
 
-| Term | Definition |
-|------|------------|
-| **Map** | Merging attributes from one or more managed source accounts into a single Fusion account schema. |
+| Term       | Definition                                                                                                                                                        |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Map**    | Merging attributes from one or more managed source accounts into a single Fusion account schema.                                                                  |
 | **Define** | Computing new attributes (normal attributes) and generating persistent unique attributes (UUIDs, counters, disambiguated values) using Apache Velocity templates. |
-| **Match** | The product step that determines whether a Fusion account corresponds to an existing identity, using scoring and optional automatic assignment or manual review. |
+| **Match**  | The product step that determines whether a Fusion account corresponds to an existing identity, using scoring and optional automatic assignment or manual review.  |
 
 ### Services
 
-| Term | Definition |
-|------|------------|
-| **MappingService** | The stateless service responsible for the **Map** step — merging attributes from managed source accounts into the Fusion account schema using configurable merge strategies. Located at `src/services/mappingService/`. |
-| **DefinitionService** | The stateless service responsible for the **Define** step — computing normal attributes via Velocity templates and generating persistent unique attributes (UUIDs, counters, disambiguated values). Located at `src/services/definitionService/`. |
-| **MatchingService** | The stateless service responsible for **scoring** in the Match step — weighted rule evaluation, trigram blocking, and normalization caches on FusionRun. Located at `src/services/matchingService/`. Outcome routing (merge, review form, defer, non-match) is **Match outcome dispatch** via `MatchOutcomeDispatcher`, not MatchingService. |
-| **FusionRun** | The centralized state container for a single operation run. Holds all mutable data loaded during the run (managed accounts, identities, Fusion accounts, form decisions, matching state) and serves as the single source of truth that stateless services read from and write to. Exposes `snapshot()` and `restore()` for recording and replay. Located at `src/model/fusionRun.ts`. |
+| Term                  | Definition                                                                                                                                                                                                                                                                                                                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **MappingService**    | The stateless service responsible for the **Map** step — merging attributes from managed source accounts into the Fusion account schema using configurable merge strategies. Located at `src/services/mappingService/`.                                                                                                                                                               |
+| **DefinitionService** | The stateless service responsible for the **Define** step — computing normal attributes via Velocity templates and generating persistent unique attributes (UUIDs, counters, disambiguated values). Located at `src/services/definitionService/`.                                                                                                                                     |
+| **MatchingService**   | The stateless service responsible for **scoring** in the Match step — weighted rule evaluation, trigram blocking, and normalization caches on FusionRun. Located at `src/services/matchingService/`. Outcome routing (merge, review form, defer, non-match) is **Match outcome dispatch** via `MatchOutcomeDispatcher`, not MatchingService.                                          |
+| **FusionRun**         | The centralized state container for a single operation run. Holds all mutable data loaded during the run (managed accounts, identities, Fusion accounts, form decisions, matching state) and serves as the single source of truth that stateless services read from and write to. Exposes `snapshot()` and `restore()` for recording and replay. Located at `src/model/fusionRun.ts`. |
 
 ### Matching and scoring
 
-| Term | Definition |
-|------|------------|
-| **Matching** | The business process of determining whether a new Fusion account is potentially part of an existing identity. |
-| **Scoring** | The similarity-calculation method used by matching to compare attribute values. |
-| **Combined match score** | The weighted mean of evaluated rule similarities used to decide whether a candidate is a potential match. |
-| **Potential match** | A candidate whose combined match score meets or exceeds the configured threshold and whose mandatory rules pass. |
-| **Automatic assignment** | The decision to link a matched Fusion account to a specific identity without manual review when the combined score meets the automatic assignment threshold. |
-| **Match outcome dispatch** | The routing of a scored managed source account to one of four outcomes — exact match, partial match, deferred match, or non-match — and the application of the resulting action (automatic assignment, review-form creation, deferred claim, or non-match registration). Implemented by `MatchOutcomeDispatcher` inside `src/services/matchingService/`. |
-| **Candidate blocking** | A recall-safe pre-filter that selects which Fusion identities MAY be scored for one uncorrelated managed account. Identities outside the candidate set MUST NOT be able to pass the configured matching rules. |
-| **Algorithm-aware blocking** | Candidate blocking whose predicates are proven for the matching algorithms in force. Generic shared-trigram intersection is not algorithm-aware for Jaro-Winkler, name-matcher, or custom Velocity unless a bound proves it cannot drop a passing identity. |
-| **Top-K identity matches** | The K highest combined-score identity candidates that pass the review threshold, independent of scoring iteration order. K is `fusionMaxCandidatesForForm`. Distinct from stopping after the first K passing identities encountered. |
-| **Exhaustive-scoring oracle** | A test-only path that scores a managed account against every identity in a small fixture with no blocking and no first-K stop, used to assert top-K equivalence of the production path. It is not production full-scan scoring and MUST NOT run against a 100k-identity baseline. |
+| Term                          | Definition                                                                                                                                                                                                                                                                                                                                               |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Matching**                  | The business process of determining whether a new Fusion account is potentially part of an existing identity.                                                                                                                                                                                                                                            |
+| **Scoring**                   | The similarity-calculation method used by matching to compare attribute values.                                                                                                                                                                                                                                                                          |
+| **Combined match score**      | The weighted mean of evaluated rule similarities used to decide whether a candidate is a potential match.                                                                                                                                                                                                                                                |
+| **Potential match**           | A candidate whose combined match score meets or exceeds the configured threshold and whose mandatory rules pass.                                                                                                                                                                                                                                         |
+| **Automatic assignment**      | The decision to link a matched Fusion account to a specific identity without manual review when the combined score meets the automatic assignment threshold.                                                                                                                                                                                             |
+| **Match outcome dispatch**    | The routing of a scored managed source account to one of four outcomes — exact match, partial match, deferred match, or non-match — and the application of the resulting action (automatic assignment, review-form creation, deferred claim, or non-match registration). Implemented by `MatchOutcomeDispatcher` inside `src/services/matchingService/`. |
+| **Candidate blocking**        | A recall-safe pre-filter that selects which Fusion identities MAY be scored for one uncorrelated managed account. Identities outside the candidate set MUST NOT be able to pass the configured matching rules.                                                                                                                                           |
+| **Algorithm-aware blocking**  | Candidate blocking whose predicates are proven for the matching algorithms in force. Generic shared-trigram intersection is not algorithm-aware for Jaro-Winkler, name-matcher, or custom Velocity unless a bound proves it cannot drop a passing identity.                                                                                              |
+| **Top-K identity matches**    | The K highest combined-score identity candidates that pass the review threshold, independent of scoring iteration order. K is `fusionMaxCandidatesForForm`. Distinct from stopping after the first K passing identities encountered.                                                                                                                     |
+| **Exhaustive-scoring oracle** | A test-only path that scores a managed account against every identity in a small fixture with no blocking and no first-K stop, used to assert top-K equivalence of the production path. It is not production full-scan scoring and MUST NOT run against a 100k-identity baseline.                                                                        |
 
 ### Candidate types
 
-| Term | Definition |
-|------|------------|
-| **Identity candidate** | A candidate for matching that is an existing ISC identity (or a Fusion identity already in the baseline). |
+| Term                   | Definition                                                                                                                                                                               |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Identity candidate** | A candidate for matching that is an existing ISC identity (or a Fusion identity already in the baseline).                                                                                |
 | **Deferred candidate** | A candidate for matching that is another provisional Fusion account from the same source in the same operation run, causing identity creation to be deferred until the next aggregation. |
 
 ### Source types
 
-| Term | Definition |
-|------|------------|
-| **Authoritative accounts** | Managed source accounts that create new ISC identities when they do not match an existing identity. Fusion typically owns correlation decisions for these sources. |
-| **Records** | Managed source accounts that run **Map** and **Define** and may register unique attributes, but do not create Fusion accounts when they do not match. |
+| Term                           | Definition                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Authoritative accounts**     | Managed source accounts that create new ISC identities when they do not match an existing identity. Fusion typically owns correlation decisions for these sources.                                                                                                                                                                                                                                                                                      |
+| **Records**                    | Managed source accounts that run **Map** and **Define** and may register unique attributes, but do not create Fusion accounts when they do not match.                                                                                                                                                                                                                                                                                                   |
 | **Record unique registration** | A bulk Process-phase step (`record-unique-registration`) that registers unique attribute values for Record-type managed accounts with **Include record accounts in Match** disabled. Applies selective attribute mapping (targets coincident with unique definition names) and `registerUniqueAttributes` only — skipping normal Define, Match scoring, and Fusion account creation. Runs after the correlated sweep and before the uncorrelated sweep. |
-| **Orphan accounts** | Managed source accounts whose non-matched accounts are dropped; optionally, stale orphan accounts can be disabled. |
-| **Orphan processing mode** | Per-source setting on an Orphan accounts source that chooses **Assignment mode** or **Ownership mode**. |
-| **Assignment mode** | The Orphan processing mode that keeps orphan Match behavior: uncorrelated non-machine accounts are scored, and a selected identity is correlated. This is not **Automatic assignment**. |
-| **Ownership mode** | The Orphan processing mode whose eligible population is machine accounts with no owner identity. The selected identity becomes that account's owner identity. |
-| **Machine account** | A managed source account with `isMachine` true. |
-| **Owner identity** | The ISC identity referenced by a machine account's `ownerIdentity`. Distinct from the correlated identity (`identityId`) and from the Fusion source owner. |
-| **Established owner identity** | An owner identity whose `id` is a non-empty string. A missing `ownerIdentity`, or one without an id, is not established. |
+| **Orphan accounts**            | Managed source accounts whose non-matched accounts are dropped; optionally, stale orphan accounts can be disabled.                                                                                                                                                                                                                                                                                                                                      |
+| **Orphan processing mode**     | Per-source setting on an Orphan accounts source that chooses **Assignment mode** or **Ownership mode**.                                                                                                                                                                                                                                                                                                                                                 |
+| **Assignment mode**            | The Orphan processing mode that keeps orphan Match behavior: uncorrelated non-machine accounts are scored, and a selected identity is correlated. This is not **Automatic assignment**.                                                                                                                                                                                                                                                                 |
+| **Ownership mode**             | The Orphan processing mode whose eligible population is machine accounts with no owner identity. The selected identity becomes that account's owner identity.                                                                                                                                                                                                                                                                                           |
+| **Machine account**            | A managed source account with `isMachine` true.                                                                                                                                                                                                                                                                                                                                                                                                         |
+| **Owner identity**             | The ISC identity referenced by a machine account's `ownerIdentity`. Distinct from the correlated identity (`identityId`) and from the Fusion source owner.                                                                                                                                                                                                                                                                                              |
+| **Established owner identity** | An owner identity whose `id` is a non-empty string. A missing `ownerIdentity`, or one without an id, is not established.                                                                                                                                                                                                                                                                                                                                |
 
 ### Processing states and outcomes
 
-| Term | Definition |
-|------|------------|
-| **Baseline** | An existing identity that is included in the identity scope and used as a comparison point during the **Match** step. |
-| **Uncorrelated** | A Fusion account or managed source account that is not yet linked to a known identity. |
-| **Non-matched / `nonMatched`** | A managed source account that completed the **Match** step without finding any acceptable identity candidate. The status entitlement value is `nonMatched`; the matching status string is `non-matched`. |
-| **Orphan** | A Fusion account that no longer has any contributing managed source accounts. Record-source accounts are enrichment only and are not contributing accounts. Depending on configuration, orphan accounts may be removed or disabled. |
-| **Deferred** | A match result where the best candidate is a deferred candidate from the same source in the same operation run. The connector defers creating a new identity until a later aggregation can compare against the established baseline. |
+| Term                           | Definition                                                                                                                                                                                                                           |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Baseline**                   | An existing identity that is included in the identity scope and used as a comparison point during the **Match** step.                                                                                                                |
+| **Uncorrelated**               | A Fusion account or managed source account that is not yet linked to a known identity.                                                                                                                                               |
+| **Non-matched / `nonMatched`** | A managed source account that completed the **Match** step without finding any acceptable identity candidate. The status entitlement value is `nonMatched`; the matching status string is `non-matched`.                             |
+| **Orphan**                     | A Fusion account that no longer has any contributing managed source accounts. Record-source accounts are enrichment only and are not contributing accounts. Depending on configuration, orphan accounts may be removed or disabled.  |
+| **Deferred**                   | A match result where the best candidate is a deferred candidate from the same source in the same operation run. The connector defers creating a new identity until a later aggregation can compare against the established baseline. |
 
 ### Entitlement system
 
 Fusion accounts carry two kinds of entitlements in their schema, distinguished by how they are assigned and what they represent:
 
-| Entitlement type | Schema flag | Assignment | Purpose |
-|---|---|---|---|
-| **Action** | `managed: true` | Assigned by ISC (via roles, access profiles, or direct assignment) | Trigger connector processing when assigned or removed |
-| **Status** | `managed: false` | Calculated by the connector — never assigned externally | Describe the account's current processing state |
+| Entitlement type | Schema flag      | Assignment                                                         | Purpose                                               |
+| ---------------- | ---------------- | ------------------------------------------------------------------ | ----------------------------------------------------- |
+| **Action**       | `managed: true`  | Assigned by ISC (via roles, access profiles, or direct assignment) | Trigger connector processing when assigned or removed |
+| **Status**       | `managed: false` | Calculated by the connector — never assigned externally            | Describe the account's current processing state       |
 
 **Action entitlements** drive behavior. Assigning a `report` action to a Fusion account triggers report generation. Removing a `reviewer:<sourceId>` action revokes a reviewer's scope.
 
@@ -1203,212 +1230,212 @@ Fusion accounts carry two kinds of entitlements in their schema, distinguished b
 
 #### Action entitlements
 
-| Term | Wire value | Definition |
-|---|---|---|
-| **FusionReport** | `report` | Assign to trigger generation of a **Fusion report** (Match preview). Not an aggregation report. |
-| **Fusion** | `fusion` | Assign to mark this as a Fusion account. |
-| **Correlated entitlement** | `correlated` | The action entitlement present on a Fusion account when all managed source accounts for that Fusion identity are correlated with the Fusion identity. Evaluated on every Fusion account build; absent when any managed source account remains in `missing-accounts`. |
-| **Correlate action** | `correlate` / `correlated` (Add) | When the platform assigns the correlated entitlement to a Fusion account that lacks it, the connector runs the correlate action: direct identity correlation (ISC PATCH) for missing managed source accounts on provisioning paths until the correlated entitlement outcome is achieved or missing accounts remain. |
-| **Reviewer** | `reviewer:<sourceId>` | Assign to designate an identity as a reviewer for a specific managed source. The suffix identifies the source. The `reviewer` status entitlement is also set on the reviewer's Fusion account to mark their role. |
+| Term                       | Wire value                       | Definition                                                                                                                                                                                                                                                                                                          |
+| -------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **FusionReport**           | `report`                         | Assign to trigger generation of a **Fusion report** (Match preview). Not an aggregation report.                                                                                                                                                                                                                     |
+| **Fusion**                 | `fusion`                         | Assign to mark this as a Fusion account.                                                                                                                                                                                                                                                                            |
+| **Correlated entitlement** | `correlated`                     | The action entitlement present on a Fusion account when all managed source accounts for that Fusion identity are correlated with the Fusion identity. Evaluated on every Fusion account build; absent when any managed source account remains in `missing-accounts`.                                                |
+| **Correlate action**       | `correlate` / `correlated` (Add) | When the platform assigns the correlated entitlement to a Fusion account that lacks it, the connector runs the correlate action: direct identity correlation (ISC PATCH) for missing managed source accounts on provisioning paths until the correlated entitlement outcome is achieved or missing accounts remain. |
+| **Reviewer**               | `reviewer:<sourceId>`            | Assign to designate an identity as a reviewer for a specific managed source. The suffix identifies the source. The `reviewer` status entitlement is also set on the reviewer's Fusion account to mark their role.                                                                                                   |
 
 #### Status entitlements
 
-| Term | Wire value | Definition |
-|---|---|---|
-| **Uncorrelated** | `uncorrelated` | The Fusion account has managed source accounts that are not yet linked to a known identity. |
-| **Baseline** | `baseline` | The identity existed before this Fusion source aggregation and is included as a comparison point during Match. |
-| **Non-matched** | `nonMatched` | A managed source account completed the Match step without finding any acceptable identity candidate. |
-| **Orphan** | `orphan` | A Fusion account that no longer has any contributing managed source accounts. Record-source accounts are not contributing accounts. |
-| **Authorized** | `authorized` | A managed source account was manually correlated to an identity by a reviewer. |
-| **Auto** | `auto` | A managed source account was automatically assigned to an identity after an exact attribute match (all rules scored 100). |
-| **Manual** | `manual` | A new Fusion account was manually approved by a reviewer. |
-| **Reviewer** | `reviewer` | The identity is a Match reviewer for one or more managed sources. Set alongside the `reviewer:<sourceId>` action entitlement. |
-| **Requested** | `requested` | The account was requested (created via provisioning). |
-| **ActiveReviews** | `activeReviews` | The account has one or more pending Fusion review forms awaiting reviewer decision. |
-| **Candidate** | `candidate` | The identity is part of a pending Fusion review as a potential match candidate. |
-| **New** | `new` | The Fusion account was created in this aggregation rather than reconstructed from a previous Fusion account. Reconstruction from a previous Fusion account removes `new`. |
+| Term              | Wire value      | Definition                                                                                                                                                                |
+| ----------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Uncorrelated**  | `uncorrelated`  | The Fusion account has managed source accounts that are not yet linked to a known identity.                                                                               |
+| **Baseline**      | `baseline`      | The identity existed before this Fusion source aggregation and is included as a comparison point during Match.                                                            |
+| **Non-matched**   | `nonMatched`    | A managed source account completed the Match step without finding any acceptable identity candidate.                                                                      |
+| **Orphan**        | `orphan`        | A Fusion account that no longer has any contributing managed source accounts. Record-source accounts are not contributing accounts.                                       |
+| **Authorized**    | `authorized`    | A managed source account was manually correlated to an identity by a reviewer.                                                                                            |
+| **Auto**          | `auto`          | A managed source account was automatically assigned to an identity after an exact attribute match (all rules scored 100).                                                 |
+| **Manual**        | `manual`        | A new Fusion account was manually approved by a reviewer.                                                                                                                 |
+| **Reviewer**      | `reviewer`      | The identity is a Match reviewer for one or more managed sources. Set alongside the `reviewer:<sourceId>` action entitlement.                                             |
+| **Requested**     | `requested`     | The account was requested (created via provisioning).                                                                                                                     |
+| **ActiveReviews** | `activeReviews` | The account has one or more pending Fusion review forms awaiting reviewer decision.                                                                                       |
+| **Candidate**     | `candidate`     | The identity is part of a pending Fusion review as a potential match candidate.                                                                                           |
+| **New**           | `new`           | The Fusion account was created in this aggregation rather than reconstructed from a previous Fusion account. Reconstruction from a previous Fusion account removes `new`. |
 
 ### Review and decision domain
 
-| Term | Definition |
-|---|---|
-| **Fusion review** | The reviewer-facing review-required communication: email plus review form. Not a report. |
-| **Fusion Review decision section** | The decision-oriented portion of Fusion review communications (form fields and related email copy), distinct from Match preview report HTML. |
-| **Reviewer** | A person who reviews identity candidates presented in a Fusion review form and decides whether a Fusion account should link to an existing identity or create a new one. A reviewer's Fusion identity carries the `reviewer` status entitlement and one or more `reviewer:<sourceId>` action entitlements. |
-| **Review form** | An ISC form instance presented to reviewers showing identity candidates and their attribute values, with options to link to an existing identity or create a new one. |
-| **Fusion review form definition** | The ISC Custom Forms definition named from `fusionFormNamePattern` plus the managed account’s identity and, when localization is enabled, the locale group’s **reviewer locale**. An account may have one definition per locale group. Not a single shared definition for all reviews or for all reviewers of that account regardless of language. |
-| **reviewer locale** | The supported locale resolved for one reviewer identity: identity language attribute, then `defaultLanguage`, then English. It is the locale of the Fusion review email and the Fusion review form. Not **form locale**, recipient language, or preferred language. |
-| **locale group** | The reviewers of one managed account who share one **reviewer locale**, and therefore one Fusion review form definition. Not reviewer batch or language cohort. |
-| **DESCRIPTION HTML** | ISC Custom Forms DESCRIPTION element content rendered as HTML, including `{{$.form.input.<key>}}` interpolation of launch-time formInput strings. Fusion review display uses DESCRIPTION HTML, not TEXT fields. |
-| **in-flight review** | A Fusion review form instance that is still pending (not a response and not cancelled). It holds the managed account off the Match work queue. Distinct from stale-by-expiration form cleanup and from stuck processing. |
-| **Reset forms** | Developer Setting (`resetForms`) that closes in-flight Fusion reviews by deleting matching Fusion review form definitions and leftover instances. Not **Reset accounts**. |
-| **FusionDecision** | A reviewer's decision on a review form. Contains the chosen outcome (link to existing identity or create new identity), the submitter, comments, and whether the decision is finished. |
-| **Manual review workflow** | The process flow: potential matches are identified → review forms are created with top candidates → reviewers evaluate and decide → decisions are applied by the connector on the next account aggregation. |
-| **Global reviewer** | A reviewer automatically added to all review forms regardless of source. Controlled by **Owners are global reviewers?** in Review Settings. When enabled, Fusion source owners and members of the source governance group are added as reviewers on every form. |
-| **Form attributes** | The Fusion account attributes displayed on the review form to help reviewers compare candidates. Configured in **Review Settings → List of Fusion account attributes to include in form**. |
-| **Form expiration** | The number of days a reviewer has to respond before a review form expires. Configured in **Review Settings → Manual review expiration days**. |
+| Term                               | Definition                                                                                                                                                                                                                                                                                                                                         |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Fusion review**                  | The reviewer-facing review-required communication: email plus review form. Not a report.                                                                                                                                                                                                                                                           |
+| **Fusion Review decision section** | The decision-oriented portion of Fusion review communications (form fields and related email copy), distinct from Match preview report HTML.                                                                                                                                                                                                       |
+| **Reviewer**                       | A person who reviews identity candidates presented in a Fusion review form and decides whether a Fusion account should link to an existing identity or create a new one. A reviewer's Fusion identity carries the `reviewer` status entitlement and one or more `reviewer:<sourceId>` action entitlements.                                         |
+| **Review form**                    | An ISC form instance presented to reviewers showing identity candidates and their attribute values, with options to link to an existing identity or create a new one.                                                                                                                                                                              |
+| **Fusion review form definition**  | The ISC Custom Forms definition named from `fusionFormNamePattern` plus the managed account’s identity and, when localization is enabled, the locale group’s **reviewer locale**. An account may have one definition per locale group. Not a single shared definition for all reviews or for all reviewers of that account regardless of language. |
+| **reviewer locale**                | The supported locale resolved for one reviewer identity: identity language attribute, then `defaultLanguage`, then English. It is the locale of the Fusion review email and the Fusion review form. Not **form locale**, recipient language, or preferred language.                                                                                |
+| **locale group**                   | The reviewers of one managed account who share one **reviewer locale**, and therefore one Fusion review form definition. Not reviewer batch or language cohort.                                                                                                                                                                                    |
+| **DESCRIPTION HTML**               | ISC Custom Forms DESCRIPTION element content rendered as HTML, including `{{$.form.input.<key>}}` interpolation of launch-time formInput strings. Fusion review display uses DESCRIPTION HTML, not TEXT fields.                                                                                                                                    |
+| **in-flight review**               | A Fusion review form instance that is still pending (not a response and not cancelled). It holds the managed account off the Match work queue. Distinct from stale-by-expiration form cleanup and from stuck processing.                                                                                                                           |
+| **Reset forms**                    | Developer Setting (`resetForms`) that closes in-flight Fusion reviews by deleting matching Fusion review form definitions and leftover instances. Not **Reset accounts**.                                                                                                                                                                          |
+| **FusionDecision**                 | A reviewer's decision on a review form. Contains the chosen outcome (link to existing identity or create new identity), the submitter, comments, and whether the decision is finished.                                                                                                                                                             |
+| **Manual review workflow**         | The process flow: potential matches are identified → review forms are created with top candidates → reviewers evaluate and decide → decisions are applied by the connector on the next account aggregation.                                                                                                                                        |
+| **Global reviewer**                | A reviewer automatically added to all review forms regardless of source. Controlled by **Owners are global reviewers?** in Review Settings. When enabled, Fusion source owners and members of the source governance group are added as reviewers on every form.                                                                                    |
+| **Form attributes**                | The Fusion account attributes displayed on the review form to help reviewers compare candidates. Configured in **Review Settings → List of Fusion account attributes to include in form**.                                                                                                                                                         |
+| **Form expiration**                | The number of days a reviewer has to respond before a review form expires. Configured in **Review Settings → Manual review expiration days**.                                                                                                                                                                                                      |
 
 ### Matching nuances
 
-| Term | Definition |
-|---|---|
-| **Matching rule** | A per-attribute comparison configuration within the Match step. Each rule specifies the attribute to compare, the similarity algorithm, a minimum similarity threshold, and a relative weight toward the combined match score. |
-| **Mandatory match** | A matching rule that must pass (meet its threshold) for a candidate to be considered a potential match. If a mandatory rule fails, the candidate is rejected regardless of the combined match score. |
-| **Skip match if missing** | When enabled on a matching rule, the rule is excluded from the combined score if the attribute is absent from either side of the comparison. |
-| **Skip match if threshold not met** | When enabled on a matching rule, the rule contributes a zero-weighted score but does not disqualify the candidate if its individual threshold is not met. |
-| **Manual review match score** | The minimum combined match score (0–100) required for a candidate to enter manual review. Candidates scoring below this threshold but above any lower cutoff are non-matched. |
-| **Automatic assignment match score** | The minimum combined match score (0–100) above which a candidate is automatically linked to an identity without manual review. Requires **Enable automatic assignment** to be on. |
-| **Maximum candidates per review form** | The maximum number of identity candidates displayed on a single review form. Configured in Review Settings. |
+| Term                                   | Definition                                                                                                                                                                                                                     |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Matching rule**                      | A per-attribute comparison configuration within the Match step. Each rule specifies the attribute to compare, the similarity algorithm, a minimum similarity threshold, and a relative weight toward the combined match score. |
+| **Mandatory match**                    | A matching rule that must pass (meet its threshold) for a candidate to be considered a potential match. If a mandatory rule fails, the candidate is rejected regardless of the combined match score.                           |
+| **Skip match if missing**              | When enabled on a matching rule, the rule is excluded from the combined score if the attribute is absent from either side of the comparison.                                                                                   |
+| **Skip match if threshold not met**    | When enabled on a matching rule, the rule contributes a zero-weighted score but does not disqualify the candidate if its individual threshold is not met.                                                                      |
+| **Manual review match score**          | The minimum combined match score (0–100) required for a candidate to enter manual review. Candidates scoring below this threshold but above any lower cutoff are non-matched.                                                  |
+| **Automatic assignment match score**   | The minimum combined match score (0–100) above which a candidate is automatically linked to an identity without manual review. Requires **Enable automatic assignment** to be on.                                              |
+| **Maximum candidates per review form** | The maximum number of identity candidates displayed on a single review form. Configured in Review Settings.                                                                                                                    |
 
 ### Matching algorithms
 
-| Term | Definition |
-|---|---|
+| Term                      | Definition                                                                                                                                                                                                                      |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Enhanced Name Matcher** | A name-specialized algorithm that tokenizes name components (first, middle, last, titles, suffixes), handles cultural naming patterns and nicknames, and compares using bigrams. The recommended algorithm for name attributes. |
-| **Jaro-Winkler** | A string-similarity algorithm based on Jaro distance with a prefix-weighting bonus. Favors strings that share a common prefix. |
-| **LIG3** | A phonetic and string-similarity hybrid algorithm. |
-| **Dice** | The Sorensen-Dice coefficient — measures similarity as twice the intersection of bigrams divided by the sum of bigram counts. |
-| **Double Metaphone** | A phonetic algorithm that produces two pronunciation codes per string (primary and alternate), useful for comparing names that sound similar but are spelled differently. |
-| **Binary** | Exact-match comparison. Returns 100 when attribute values are identical, 0 otherwise. |
-| **Custom Algorithm** | A user-defined Apache Velocity expression that computes a similarity score from the two attribute values. |
+| **Jaro-Winkler**          | A string-similarity algorithm based on Jaro distance with a prefix-weighting bonus. Favors strings that share a common prefix.                                                                                                  |
+| **LIG3**                  | A phonetic and string-similarity hybrid algorithm.                                                                                                                                                                              |
+| **Dice**                  | The Sorensen-Dice coefficient — measures similarity as twice the intersection of bigrams divided by the sum of bigram counts.                                                                                                   |
+| **Double Metaphone**      | A phonetic algorithm that produces two pronunciation codes per string (primary and alternate), useful for comparing names that sound similar but are spelled differently.                                                       |
+| **Binary**                | Exact-match comparison. Returns 100 when attribute values are identical, 0 otherwise.                                                                                                                                           |
+| **Custom Algorithm**      | A user-defined Apache Velocity expression that computes a similarity score from the two attribute values.                                                                                                                       |
 
 ### Velocity and Define context
 
-| Term | Definition |
-|---|---|
-| **Normal attribute definition** | A Define-step rule that computes a Fusion account attribute value using an Apache Velocity template. Recalculation follows **Static** and **Always recalculate**: definitions with **Always recalculate** on evaluate every aggregation even if source data is unchanged; definitions with **Always recalculate** off evaluate when underlying source data changes (`needsRefresh`), on reset, or when force attribute refresh is enabled. |
-| **Unique attribute definition** | A Define-step rule that generates a value guaranteed to be unique across all Fusion accounts. Uses collision-based disambiguation or an incremental counter. Runs after normal definitions. |
-| **Pass-through definition** | A Normal attribute definition whose expression reads its own name (for example `$CRSID` for the `CRSID` definition). Map seeds `attributeBag.current` from the same-named snapshot key and Define transforms that bag value. Define reads only the bag, never flattened snapshots. Not an identity mapping and not a copy definition. |
-| **Static attribute** | A normal attribute evaluated only once — when the attribute has no value. Existing values are never recalculated. Overrides **Always recalculate**. |
-| **Always recalculate** | Per-definition toggle (`definition.refresh`) for Normal attribute definitions, shown as **Always recalculate?**. When on, the definition evaluates every aggregation even if source data is unchanged. When off, evaluation is skipped for existing values unless the Fusion account `needsRefresh`, `needsReset`, or force attribute refresh is enabled. |
-| **$account** | The origin account snapshot available in Velocity templates — the managed source account that triggered creation, or the identity-origin Fusion account's origin snapshot when the origin is the Identities source. |
-| **$accounts** | An ordered list of all managed source account snapshots contributing to the Fusion account. Ordered by configured sources, then insertion order. |
-| **$sources** | A Map keyed by source name containing per-source account snapshots. Accessible via dot notation (`$sources.Workday`). |
-| **$identity** | The correlated ISC identity object, available when the Fusion account is linked to an identity. |
-| **$previous** | The Fusion account's attributes from the previous aggregation. Used for change detection. |
-| **$counter** | In unique attribute definitions: collision-based disambiguation renders `$counter` empty on the first attempt and a zero-padded digit suffix on later attempts. Incremental mode renders the next padded number. A conditional expression may omit the counter when it equals zero (`#if($counter == 0)`). Controlled by **Minimum counter digits** and **Maximum attempts for unique definition disambiguation** (collision mode only). |
-| **$UUID** | Generates a fresh random v4 UUID. Referencing it in the expression triggers a new UUID per attempt. |
-| **$isUnique(value)** | Returns `true` when the given value (after applying the definition's case, trim, spaces, normalize, and maxLength transformations) is not already registered as in use. Allows branching between candidate formats before falling back to `$counter`. |
-| **$originSource** | In Define templates, resolves to the name of the source that originally created this Fusion account. Distinct from the **$originSource Source-name token** in Map Source name fields. |
-| **Base value** | The unique-attribute expression rendered with `$counter` empty, after trim, case, spaces, and normalize, then cut so a configured maximum length still has room for the counter. |
-| **Per base value counter** | An incremental counter stored per base value rather than once for the attribute. The label is **Per base value counter?** and the key is `counterPerBase`. Defaults to off and applies only when **Use incremental counter?** is on. |
-| **Incremental counter** | A persistent counter that survives across aggregations. **Use incremental counter?** keeps one counter for the attribute unless **Per base value counter?** is on. Account-list aggregations run **incremental counter registry sync** after unique values are registered and before Output generates new incremental values. Global incremental generation does not retry on registry collision and does not use `maxAttempts`. Controlled by **Use incremental counter?**, **Per base value counter?**, and **Counter start value**. When **Use incremental counter?** is off, collision-based disambiguation is used instead. |
-| **Incremental counter registry sync** | A once-per-run step that raises single-attribute incremental Unique counters from the in-memory registered-value set and persisted `fusionState` before Output mints new values. RFC UUID-shaped registered values do not raise the counter floor. Runs after Process-phase registration on account-list aggregations. |
-| **Collision-based disambiguation** | The default unique-value strategy: the expression is re-evaluated with an incrementing `$counter` suffix until a value is found that is not already in use, up to **Maximum attempts for unique definition disambiguation**. |
+| Term                                  | Definition                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Normal attribute definition**       | A Define-step rule that computes a Fusion account attribute value using an Apache Velocity template. Recalculation follows **Static** and **Always recalculate**: definitions with **Always recalculate** on evaluate every aggregation even if source data is unchanged; definitions with **Always recalculate** off evaluate when underlying source data changes (`needsRefresh`), on reset, or when force attribute refresh is enabled.                                                                                                                                                                                       |
+| **Unique attribute definition**       | A Define-step rule that generates a value guaranteed to be unique across all Fusion accounts. Uses collision-based disambiguation or an incremental counter. Runs after normal definitions.                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| **Pass-through definition**           | A Normal attribute definition whose expression reads its own name (for example `$CRSID` for the `CRSID` definition). Map seeds `attributeBag.current` from the same-named snapshot key and Define transforms that bag value. Define reads only the bag, never flattened snapshots. Not an identity mapping and not a copy definition.                                                                                                                                                                                                                                                                                            |
+| **Static attribute**                  | A normal attribute evaluated only once — when the attribute has no value. Existing values are never recalculated. Overrides **Always recalculate**.                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| **Always recalculate**                | Per-definition toggle (`definition.refresh`) for Normal attribute definitions, shown as **Always recalculate?**. When on, the definition evaluates every aggregation even if source data is unchanged. When off, evaluation is skipped for existing values unless the Fusion account `needsRefresh`, `needsReset`, or force attribute refresh is enabled.                                                                                                                                                                                                                                                                        |
+| **$account**                          | The origin account snapshot available in Velocity templates — the managed source account that triggered creation, or the identity-origin Fusion account's origin snapshot when the origin is the Identities source.                                                                                                                                                                                                                                                                                                                                                                                                              |
+| **$accounts**                         | An ordered list of all managed source account snapshots contributing to the Fusion account. Ordered by configured sources, then insertion order.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| **$sources**                          | A Map keyed by source name containing per-source account snapshots. Accessible via dot notation (`$sources.Workday`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **$identity**                         | The correlated ISC identity object, available when the Fusion account is linked to an identity.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| **$previous**                         | The Fusion account's attributes from the previous aggregation. Used for change detection.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| **$counter**                          | In unique attribute definitions: collision-based disambiguation renders `$counter` empty on the first attempt and a zero-padded digit suffix on later attempts. Incremental mode renders the next padded number. A conditional expression may omit the counter when it equals zero (`#if($counter == 0)`). Controlled by **Minimum counter digits** and **Maximum attempts for unique definition disambiguation** (collision mode only).                                                                                                                                                                                         |
+| **$UUID**                             | Generates a fresh random v4 UUID. Referencing it in the expression triggers a new UUID per attempt.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| **$isUnique(value)**                  | Returns `true` when the given value (after applying the definition's case, trim, spaces, normalize, and maxLength transformations) is not already registered as in use. Allows branching between candidate formats before falling back to `$counter`.                                                                                                                                                                                                                                                                                                                                                                            |
+| **$originSource**                     | In Define templates, resolves to the name of the source that originally created this Fusion account. Distinct from the **$originSource Source-name token** in Map Source name fields.                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Base value**                        | The unique-attribute expression rendered with `$counter` empty, after trim, case, spaces, and normalize, then cut so a configured maximum length still has room for the counter.                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| **Per base value counter**            | An incremental counter stored per base value rather than once for the attribute. The label is **Per base value counter?** and the key is `counterPerBase`. Defaults to off and applies only when **Use incremental counter?** is on.                                                                                                                                                                                                                                                                                                                                                                                             |
+| **Incremental counter**               | A persistent counter that survives across aggregations. **Use incremental counter?** keeps one counter for the attribute unless **Per base value counter?** is on. Account-list aggregations run **incremental counter registry sync** after unique values are registered and before Output generates new incremental values. Global incremental generation does not retry on registry collision and does not use `maxAttempts`. Controlled by **Use incremental counter?**, **Per base value counter?**, and **Counter start value**. When **Use incremental counter?** is off, collision-based disambiguation is used instead. |
+| **Incremental counter registry sync** | A once-per-run step that raises single-attribute incremental Unique counters from the in-memory registered-value set and persisted `fusionState` before Output mints new values. RFC UUID-shaped registered values do not raise the counter floor. Runs after Process-phase registration on account-list aggregations.                                                                                                                                                                                                                                                                                                           |
+| **Collision-based disambiguation**    | The default unique-value strategy: the expression is re-evaluated with an incrementing `$counter` suffix until a value is found that is not already in use, up to **Maximum attempts for unique definition disambiguation**.                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 ### Configuration vocabulary
 
 Configuration is organized into menus and sections in the connector source in ISC.
 
-| Term | Definition |
-|---|---|
-| **Connection Settings** | The top-level configuration menu for authentication and connectivity to ISC APIs. Contains the ISC API URL and PAT credentials. |
-| **Source Settings** | The top-level configuration menu controlling which identities and sources are in scope and how processing is managed. Contains Scope, Sources, and Processing Control sections. |
-| **Scope** | The section defining which ISC identities participate in Fusion processing. Controls **Include identities in the scope?** and **Identity Scope Query**. |
-| **Identity Scope Query** | An ISC search-syntax filter that narrows which identities are included in processing. Use `*` for all identities or filters like `attributes.cloudLifecycleState:active`. |
-| **Sources** | The section listing configured managed sources that feed account data into Fusion. Each source has its own type, aggregation mode, correlation mode, and filters. |
-| **Processing Control** | The section managing account maintenance: history retention, empty-account deletion, missing-identifier behavior, and the origin-absent main account handoff (`promoteMainAccountWhenOriginMissing`). |
-| **First live managed account** | The first managed-source account still linked on the Fusion account, in configured source order, then blend order within a source. The identity bag is not a first live managed account. This name is not the First found merge strategy, the origin account, or `mainAccount`. |
+| Term                                 | Definition                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Connection Settings**              | The top-level configuration menu for authentication and connectivity to ISC APIs. Contains the ISC API URL and PAT credentials.                                                                                                                                                                                                                                                                                         |
+| **Source Settings**                  | The top-level configuration menu controlling which identities and sources are in scope and how processing is managed. Contains Scope, Sources, and Processing Control sections.                                                                                                                                                                                                                                         |
+| **Scope**                            | The section defining which ISC identities participate in Fusion processing. Controls **Include identities in the scope?** and **Identity Scope Query**.                                                                                                                                                                                                                                                                 |
+| **Identity Scope Query**             | An ISC search-syntax filter that narrows which identities are included in processing. Use `*` for all identities or filters like `attributes.cloudLifecycleState:active`.                                                                                                                                                                                                                                               |
+| **Sources**                          | The section listing configured managed sources that feed account data into Fusion. Each source has its own type, aggregation mode, correlation mode, and filters.                                                                                                                                                                                                                                                       |
+| **Processing Control**               | The section managing account maintenance: history retention, empty-account deletion, missing-identifier behavior, and the origin-absent main account handoff (`promoteMainAccountWhenOriginMissing`).                                                                                                                                                                                                                   |
+| **First live managed account**       | The first managed-source account still linked on the Fusion account, in configured source order, then blend order within a source. The identity bag is not a first live managed account. This name is not the First found merge strategy, the origin account, or `mainAccount`.                                                                                                                                         |
 | **Origin not a current contributor** | For a managed-origin Fusion account, the origin key is not in `accounts` after this run's blend and prune. For an identity-origin Fusion account, the origin identity is resolved out of scope. An unresolved scope check is not this state. A missing origin snapshot when refresh was skipped is not this state. This name is not an uncorrelated key in `missing-accounts`, and not designated snapshot unavailable. |
-| **Attribute Mapping Settings** | The top-level configuration menu for the Map step. Contains Attribute Mapping Definitions. |
-| **Attribute Mapping Definitions** | The section configuring how source attributes are mapped and merged into the Fusion account schema. Controls the default merge strategy and per-attribute mapping rules. |
-| **Main account merge** | A Map strategy that reads mapped values from the `mainAccount` snapshot when that key is found in the current run, otherwise from the origin snapshot. Stored as `mainAccount`. It does not fall through to another account when the selected snapshot lacks a value. |
-| **Origin account merge** | A Map strategy that reads mapped values only from the origin snapshot and ignores `mainAccount`. Stored as `originAccount`. It does not fall through to another account. |
-| **Origin snapshot** | The managed account whose key equals `originAccount`, or the Identities identity bag for an identity-origin Fusion account. The same object Velocity exposes as `$account`. |
-| **Designated snapshot unavailable** | A Main account or Origin account merge whose chosen snapshot key is not present in this invocation’s `attributeBag.sources` (or per-invocation snapshot index) at all. Distinct from a snapshot that is present but lacks the mapped attribute. Not a vanished snapshot key. |
-| **$originSource Source-name token** | A per-attribute Source name value that resolves to the prioritized (`mainAccount`) source name, then selects the first account on that source. It is source-level and is not **Origin account merge**. In Velocity, `$originSource` remains the origin source name string. |
-| **Prior mapped value** | The value an earlier explicit attribute map wrote during the same Map invocation, addressed by that map's new attribute name. A later explicit attribute map can read it. A map cannot read an explicit attribute map listed after it. Not a live snapshot attribute, a **definition-owned name**, or a **pass-through definition**. |
-| **Definition-owned name** | An attribute name configured as a `normalAttributeDefinitions` or `uniqueAttributeDefinitions` entry name. Map behavior splits by definition kind: a Normal definition name is merged as an implicit candidate when a live snapshot carries it and is never cleared; a Unique definition name is neither merged nor cleared as an implicit candidate. An explicit attribute mapping row still applies to either kind. |
-| **Attribute Definition Settings** | The top-level configuration menu for the Define step. Contains Normal Attribute Definitions and Unique Attribute Definitions. |
-| **Normal Attribute Definitions** | The section defining Velocity expressions that compute Fusion account attributes. Each definition honors **Static** and **Always recalculate**; definitions with **Always recalculate** off do not re-evaluate unchanged accounts that already have a value. |
-| **Unique Attribute Definitions** | The section defining Velocity expressions that generate values guaranteed unique across all Fusion accounts. Uses collision-based disambiguation or incremental counters. |
-| **Attribute Matching Settings** | The top-level configuration menu for the Match step. Contains Matching Settings and Review Settings. |
-| **Matching Settings** | The section configuring per-attribute matching rules (algorithm, threshold, weight, mandatory, skip flags), the manual review score threshold, and automatic assignment. |
-| **Review Settings** | The section configuring the manual review workflow: form attributes, form expiration, maximum candidates per form, and global reviewer behavior. |
-| **Advanced Settings** | The top-level configuration menu for developer and integration settings. Contains Developer Settings, Advanced Connection Settings, and Proxy Settings. |
-| **Developer Settings** | The section for operation tuning: provisioning timeout, batch size, processing wait, priority processing, concurrency checks, forced refresh, and account reset. |
-| **Installed connector version** | The semver string in `package.json` `version` for the connector package installed in ISC. It is a release label, not build identity: to tell whether a tenant runs a current build, use the **Connector build stamp**. It is not a git SHA, CI build number, or ISC platform version. |
-| **Connector build stamp** | The identifier of the exact tree a connector package was built from: short commit SHA, commit date, and branch, shown as `Build: <sha> <date> <branch>` in the Developer Settings section help. A `-dirty` suffix on the SHA marks a package built from uncommitted changes. It is not the **Installed connector version**. |
-| **Advanced Connection Settings** | The section for API communication tuning: request rate limiting, retry behavior, and external logging configuration. |
-| **Proxy Settings** | The section configuring proxy mode for running connector logic on an external server. |
+| **Attribute Mapping Settings**       | The top-level configuration menu for the Map step. Contains Attribute Mapping Definitions.                                                                                                                                                                                                                                                                                                                              |
+| **Attribute Mapping Definitions**    | The section configuring how source attributes are mapped and merged into the Fusion account schema. Controls the default merge strategy and per-attribute mapping rules.                                                                                                                                                                                                                                                |
+| **Main account merge**               | A Map strategy that reads mapped values from the `mainAccount` snapshot when that key is found in the current run, otherwise from the origin snapshot. Stored as `mainAccount`. It does not fall through to another account when the selected snapshot lacks a value.                                                                                                                                                   |
+| **Origin account merge**             | A Map strategy that reads mapped values only from the origin snapshot and ignores `mainAccount`. Stored as `originAccount`. It does not fall through to another account.                                                                                                                                                                                                                                                |
+| **Origin snapshot**                  | The managed account whose key equals `originAccount`, or the Identities identity bag for an identity-origin Fusion account. The same object Velocity exposes as `$account`.                                                                                                                                                                                                                                             |
+| **Designated snapshot unavailable**  | A Main account or Origin account merge whose chosen snapshot key is not present in this invocation’s `attributeBag.sources` (or per-invocation snapshot index) at all. Distinct from a snapshot that is present but lacks the mapped attribute. Not a vanished snapshot key.                                                                                                                                            |
+| **$originSource Source-name token**  | A per-attribute Source name value that resolves to the prioritized (`mainAccount`) source name, then selects the first account on that source. It is source-level and is not **Origin account merge**. In Velocity, `$originSource` remains the origin source name string.                                                                                                                                              |
+| **Prior mapped value**               | The value an earlier explicit attribute map wrote during the same Map invocation, addressed by that map's new attribute name. A later explicit attribute map can read it. A map cannot read an explicit attribute map listed after it. Not a live snapshot attribute, a **definition-owned name**, or a **pass-through definition**.                                                                                    |
+| **Definition-owned name**            | An attribute name configured as a `normalAttributeDefinitions` or `uniqueAttributeDefinitions` entry name. Map behavior splits by definition kind: a Normal definition name is merged as an implicit candidate when a live snapshot carries it and is never cleared; a Unique definition name is neither merged nor cleared as an implicit candidate. An explicit attribute mapping row still applies to either kind.   |
+| **Attribute Definition Settings**    | The top-level configuration menu for the Define step. Contains Normal Attribute Definitions and Unique Attribute Definitions.                                                                                                                                                                                                                                                                                           |
+| **Normal Attribute Definitions**     | The section defining Velocity expressions that compute Fusion account attributes. Each definition honors **Static** and **Always recalculate**; definitions with **Always recalculate** off do not re-evaluate unchanged accounts that already have a value.                                                                                                                                                            |
+| **Unique Attribute Definitions**     | The section defining Velocity expressions that generate values guaranteed unique across all Fusion accounts. Uses collision-based disambiguation or incremental counters.                                                                                                                                                                                                                                               |
+| **Attribute Matching Settings**      | The top-level configuration menu for the Match step. Contains Matching Settings and Review Settings.                                                                                                                                                                                                                                                                                                                    |
+| **Matching Settings**                | The section configuring per-attribute matching rules (algorithm, threshold, weight, mandatory, skip flags), the manual review score threshold, and automatic assignment.                                                                                                                                                                                                                                                |
+| **Review Settings**                  | The section configuring the manual review workflow: form attributes, form expiration, maximum candidates per form, and global reviewer behavior.                                                                                                                                                                                                                                                                        |
+| **Advanced Settings**                | The top-level configuration menu for developer and integration settings. Contains Developer Settings, Advanced Connection Settings, and Proxy Settings.                                                                                                                                                                                                                                                                 |
+| **Developer Settings**               | The section for operation tuning: provisioning timeout, batch size, processing wait, priority processing, concurrency checks, forced refresh, and account reset.                                                                                                                                                                                                                                                        |
+| **Installed connector version**      | The semver string in `package.json` `version` for the connector package installed in ISC. It is a release label, not build identity: to tell whether a tenant runs a current build, use the **Connector build stamp**. It is not a git SHA, CI build number, or ISC platform version.                                                                                                                                   |
+| **Connector build stamp**            | The identifier of the exact tree a connector package was built from: short commit SHA, commit date, and branch, shown as `Build: <sha> <date> <branch>` in the Developer Settings section help. A `-dirty` suffix on the SHA marks a package built from uncommitted changes. It is not the **Installed connector version**.                                                                                             |
+| **Advanced Connection Settings**     | The section for API communication tuning: request rate limiting, retry behavior, and external logging configuration.                                                                                                                                                                                                                                                                                                    |
+| **Proxy Settings**                   | The section configuring proxy mode for running connector logic on an external server.                                                                                                                                                                                                                                                                                                                                   |
 
 ### Source and aggregation modes
 
-| Term | Definition |
-|---|---|
-| **Aggregation mode** | Per-source setting controlling when managed source accounts are refreshed. Options: **Do not aggregate** (use existing account data), **Aggregate before processing** (refresh accounts first), or **Delayed aggregation** (refresh after processing completes). |
-| **Aggregate before processing** | Aggregation mode where the managed source is refreshed before the connector processes its accounts. The connector polls the aggregation task status every 30 seconds until completion or the configured timeout. |
-| **Delayed aggregation** | Aggregation mode where the managed source is refreshed after the connector finishes processing. A workflow waits the configured delay, then triggers the source aggregation. |
-| **Aggregation batch size** | Progressive Onboarding Ramp setting that throttles initial managed account ingestion across runs. The connector expands a monotonically non-decreasing cumulative window and tracks creation timestamp checkpoints to safely handle active datasets. |
-| **Progressive Onboarding Ramp** | Ingestion pattern using **Aggregation batch size** to throttle initial managed account ingestion across multiple runs. Operates as an incremental expansion of the cumulative ingestion window with creation date sorting (`created,id`) rather than chunked delta batching. |
-| **Monotonic Cumulative Count** | Guarantee that the persisted `batchCumulativeCount` high-water mark for managed source progressive onboarding is monotonically non-decreasing across runs, preventing regressions from transient fetch drops. |
-| **Aggregation wait timeout** | The maximum time (in minutes) to wait for a managed source aggregation to complete when using **Aggregate before processing**. |
-| **Aggregation delay** | The number of minutes to wait after processing before triggering a delayed aggregation. |
-| **Correlation mode** | Per-source setting controlling how uncorrelated managed source accounts are linked to identities. Options: **Do not correlate** (leave unlinked), **Correlate missing accounts on aggregation** (link via API during processing), or **Reverse correlation from managed source** (push Fusion identity data back to the source for ISC correlation). |
-| **Correlate missing accounts on aggregation** | Correlation mode where the connector directly links uncorrelated managed source accounts to their Fusion identity via the ISC API during processing. |
-| **Reverse correlation** | Correlation mode where the connector creates a dedicated attribute on the managed source containing the Fusion identity ID, then ISC's correlation rule matches accounts to identities. Requires a correlation attribute name and display name. |
-| **Correlation attribute** | The attribute name used for reverse correlation on the managed source schema. Must be unique and not overlap with mapped or defined attributes. |
-| **Reverse-correlation attribute** | A Fusion account attribute value written for a reverse-correlation source, keyed by the source's `correlationAttribute`, linking the Fusion identity to managed source accounts. Managed on every Fusion account build so rebuild/remap steps do not permanently clobber established values. |
-| **Deferred candidate matching** | Per-source toggle that controls whether a managed source account is compared to other provisional Fusion accounts from the same source in the same run. When enabled, if the only strong match is a deferred candidate, identity creation is deferred. Disable when one person may appear as multiple accounts in a single aggregation. |
-| **Include record accounts in Match** | Per-source toggle for Record-type sources. When enabled, record accounts participate in Match scoring against identities and deferred candidates. When disabled, they only run Map and Define and register unique attributes. |
-| **Disable non-matching accounts** | Per-source toggle for Orphan-type sources. When enabled, orphan accounts that no longer match any identity are automatically disabled after aggregation. |
-| **Account filter** | A server-side ISC filter expression applied to the Accounts API to reduce records returned. Uses ISC search syntax. |
-| **JMESPath filter** | A client-side filter expression applied page-wise to account results. Uses JMESPath syntax to return a filtered array of account objects. |
+| Term                                          | Definition                                                                                                                                                                                                                                                                                                                                           |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Aggregation mode**                          | Per-source setting controlling when managed source accounts are refreshed. Options: **Do not aggregate** (use existing account data), **Aggregate before processing** (refresh accounts first), or **Delayed aggregation** (refresh after processing completes).                                                                                     |
+| **Aggregate before processing**               | Aggregation mode where the managed source is refreshed before the connector processes its accounts. The connector polls the aggregation task status every 30 seconds until completion or the configured timeout.                                                                                                                                     |
+| **Delayed aggregation**                       | Aggregation mode where the managed source is refreshed after the connector finishes processing. A workflow waits the configured delay, then triggers the source aggregation.                                                                                                                                                                         |
+| **Aggregation batch size**                    | Progressive Onboarding Ramp setting that throttles initial managed account ingestion across runs. The connector expands a monotonically non-decreasing cumulative window and tracks creation timestamp checkpoints to safely handle active datasets.                                                                                                 |
+| **Progressive Onboarding Ramp**               | Ingestion pattern using **Aggregation batch size** to throttle initial managed account ingestion across multiple runs. Operates as an incremental expansion of the cumulative ingestion window with creation date sorting (`created,id`) rather than chunked delta batching.                                                                         |
+| **Monotonic Cumulative Count**                | Guarantee that the persisted `batchCumulativeCount` high-water mark for managed source progressive onboarding is monotonically non-decreasing across runs, preventing regressions from transient fetch drops.                                                                                                                                        |
+| **Aggregation wait timeout**                  | The maximum time (in minutes) to wait for a managed source aggregation to complete when using **Aggregate before processing**.                                                                                                                                                                                                                       |
+| **Aggregation delay**                         | The number of minutes to wait after processing before triggering a delayed aggregation.                                                                                                                                                                                                                                                              |
+| **Correlation mode**                          | Per-source setting controlling how uncorrelated managed source accounts are linked to identities. Options: **Do not correlate** (leave unlinked), **Correlate missing accounts on aggregation** (link via API during processing), or **Reverse correlation from managed source** (push Fusion identity data back to the source for ISC correlation). |
+| **Correlate missing accounts on aggregation** | Correlation mode where the connector directly links uncorrelated managed source accounts to their Fusion identity via the ISC API during processing.                                                                                                                                                                                                 |
+| **Reverse correlation**                       | Correlation mode where the connector creates a dedicated attribute on the managed source containing the Fusion identity ID, then ISC's correlation rule matches accounts to identities. Requires a correlation attribute name and display name.                                                                                                      |
+| **Correlation attribute**                     | The attribute name used for reverse correlation on the managed source schema. Must be unique and not overlap with mapped or defined attributes.                                                                                                                                                                                                      |
+| **Reverse-correlation attribute**             | A Fusion account attribute value written for a reverse-correlation source, keyed by the source's `correlationAttribute`, linking the Fusion identity to managed source accounts. Managed on every Fusion account build so rebuild/remap steps do not permanently clobber established values.                                                         |
+| **Deferred candidate matching**               | Per-source toggle that controls whether a managed source account is compared to other provisional Fusion accounts from the same source in the same run. When enabled, if the only strong match is a deferred candidate, identity creation is deferred. Disable when one person may appear as multiple accounts in a single aggregation.              |
+| **Include record accounts in Match**          | Per-source toggle for Record-type sources. When enabled, record accounts participate in Match scoring against identities and deferred candidates. When disabled, they only run Map and Define and register unique attributes.                                                                                                                        |
+| **Disable non-matching accounts**             | Per-source toggle for Orphan-type sources. When enabled, orphan accounts that no longer match any identity are automatically disabled after aggregation.                                                                                                                                                                                             |
+| **Account filter**                            | A server-side ISC filter expression applied to the Accounts API to reduce records returned. Uses ISC search syntax.                                                                                                                                                                                                                                  |
+| **JMESPath filter**                           | A client-side filter expression applied page-wise to account results. Uses JMESPath syntax to return a filtered array of account objects.                                                                                                                                                                                                            |
 
 ### Deployment and integration
 
-| Term | Definition |
-|---|---|
-| **Proxy mode** | A deployment option where connector logic runs on an external server and communicates with ISC via a lightweight proxy connector. Offloads processing from ISC infrastructure. |
-| **Log Settings** | The Advanced Settings section that exposes the connector's host-log verbosity. Contains the **Log level** setting. |
-| **Log level** | The minimum severity the connector writes to the ISC host log, ordered `debug < info < warn < error`. Options: Error, Warn, Info, Debug. Default: Info. Messages below it are skipped before they are built. Distinct from **External logging level**. |
-| **External logging** | Sending connector log output to an external endpoint (e.g., Splunk, Datadog) for centralized monitoring. Controlled by the external logging URL and level settings. |
-| **External logging level** | The minimum severity for logs sent to the external endpoint. Options: Error, Warn, Info, Debug. Distinct from **Log level**, which governs the host stream. |
-| **Concurrency check** | A safeguard that prevents overlapping connector aggregations from running simultaneously. Controlled by **Enable concurrency check?** in Developer Settings. |
-| **Priority processing** | When enabled, the connector expedites its processing queue. Controlled by **Enable priority processing?** in Developer Settings. |
-| **Cascade aggregation** | When `cascadeAggregationEnabled` is true, single-account operations (e.g., accountRead) trigger managed-source aggregation for sources referenced by the Fusion account before fetching managed account data. Per-source cascade failures are logged and the operation continues with available data. |
-| **Provisioning timeout** | The maximum time (in seconds) to wait for a provisioning operation (create, update, enable, disable) to complete. |
-| **Localized user communications** | When enabled, review forms and emails use the reviewer's preferred language. Requires an identity attribute specifying the language code. |
-| **Governance group** | An ISC group assigned to source governance. Members of this group are eligible as global reviewers when **Owners are global reviewers?** is enabled. |
-| **Identity profile** | The ISC identity profile used for identities created by the Fusion source. Replaces the identity profiles of managed sources when Fusion is authoritative. |
+| Term                              | Definition                                                                                                                                                                                                                                                                                            |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Proxy mode**                    | A deployment option where connector logic runs on an external server and communicates with ISC via a lightweight proxy connector. Offloads processing from ISC infrastructure.                                                                                                                        |
+| **Log Settings**                  | The Advanced Settings section that exposes the connector's host-log verbosity. Contains the **Log level** setting.                                                                                                                                                                                    |
+| **Log level**                     | The minimum severity the connector writes to the ISC host log, ordered `debug < info < warn < error`. Options: Error, Warn, Info, Debug. Default: Info. Messages below it are skipped before they are built. Distinct from **External logging level**.                                                |
+| **External logging**              | Sending connector log output to an external endpoint (e.g., Splunk, Datadog) for centralized monitoring. Controlled by the external logging URL and level settings.                                                                                                                                   |
+| **External logging level**        | The minimum severity for logs sent to the external endpoint. Options: Error, Warn, Info, Debug. Distinct from **Log level**, which governs the host stream.                                                                                                                                           |
+| **Concurrency check**             | A safeguard that prevents overlapping connector aggregations from running simultaneously. Controlled by **Enable concurrency check?** in Developer Settings.                                                                                                                                          |
+| **Priority processing**           | When enabled, the connector expedites its processing queue. Controlled by **Enable priority processing?** in Developer Settings.                                                                                                                                                                      |
+| **Cascade aggregation**           | When `cascadeAggregationEnabled` is true, single-account operations (e.g., accountRead) trigger managed-source aggregation for sources referenced by the Fusion account before fetching managed account data. Per-source cascade failures are logged and the operation continues with available data. |
+| **Provisioning timeout**          | The maximum time (in seconds) to wait for a provisioning operation (create, update, enable, disable) to complete.                                                                                                                                                                                     |
+| **Localized user communications** | When enabled, review forms and emails use the reviewer's preferred language. Requires an identity attribute specifying the language code.                                                                                                                                                             |
+| **Governance group**              | An ISC group assigned to source governance. Members of this group are eligible as global reviewers when **Owners are global reviewers?** is enabled.                                                                                                                                                  |
+| **Identity profile**              | The ISC identity profile used for identities created by the Fusion source. Replaces the identity profiles of managed sources when Fusion is authoritative.                                                                                                                                            |
 
 ### Testing
 
-| Term | Definition |
-|---|---|
-| **Scenario** | A self-contained test case with input data, configuration, and expected outputs. Each scenario has a unique ID and manifest file. |
+| Term                | Definition                                                                                                                                                                                                       |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Scenario**        | A self-contained test case with input data, configuration, and expected outputs. Each scenario has a unique ID and manifest file.                                                                                |
 | **Golden artifact** | A pre-validated expected output file (e.g., `output.sweep1.expected.json`) used as the reference for automated test comparison. Generated artifacts are compared against golden artifacts to detect regressions. |
-| **Sweep** (testing) | A single aggregation run within a test scenario. Multi-sweep scenarios (sweep 1, sweep 2) validate stateful behavior across sequential aggregations. |
-| **Side effects** | Non-account changes produced during an aggregation run (e.g., form creation, correlation API calls). Captured in side-effect files for test validation. |
+| **Sweep** (testing) | A single aggregation run within a test scenario. Multi-sweep scenarios (sweep 1, sweep 2) validate stateful behavior across sequential aggregations.                                                             |
+| **Side effects**    | Non-account changes produced during an aggregation run (e.g., form creation, correlation API calls). Captured in side-effect files for test validation.                                                          |
 
 ## Retired Terms
 
 The following terms are retired and SHALL NOT be used in new code, configuration, or documentation:
 
-| Retired Term | Canonical Replacement |
-|--------------|----------------------|
-| `consolidated account` | Fusion account |
-| `raw account` | managed source account |
-| `identity-based Fusion account` | identity-origin Fusion account |
-| `pass` (as a traversal name) | sweep |
-| `round` | sweep |
-| `new-unmatched` / `NewUnmatched` | deferred / `Deferred` |
-| `analyzeIdentityPhase` | `scoreIdentityCandidates` |
-| `analyzeDeferredPhase` | `scoreDeferredCandidates` |
-| `hasNewUnmatchedPeerMatches` | `hasDeferredCandidateMatches` |
-| `ManagedAccountPassRunner` | `MatchOutcomeDispatcher` |
-| `ManagedAccountMatchingRunner` | `MatchOutcomeDispatcher` |
-| `processing run` | operation run, or the specific operation name when referring to the command definition |
-| `AttributeService` | `MappingService` (for attribute mapping/merging) + `DefinitionService` (for attribute computation and unique value generation) |
-| `ScoringService` | `MatchingService` (scoring remains as the computation technique within matching) |
-| `identity name` (ambiguous friendly-label usage) | identity display name (via `FusionAccount.identityDisplayName`) |
-| `attribute-service` (spec) | `mapping-service` + `definition-service` |
-| `scoring-service` (spec) | `matching-service` |
-| `custom:dryrun` | dry-run mode of the accountList operation |
-| `Fusion row` / `Fusion account row` / `persisted fusion row` | Fusion account |
-| `identity-origin row` / `Identities row` (entity) | identity-origin Fusion account or Identities snapshot |
-| `managed row` / `directory row` / `AD row` (entity) | managed source account |
-| `non-matched row` (entity) | non-matched managed source account |
-| `account row` (entity) | Fusion account or `StdAccountListOutput` object |
-| `origin row` | origin snapshot / `$account` |
-| `this row` (FusionLayers / Fusion account) | this Fusion account |
+| Retired Term                                                 | Canonical Replacement                                                                                                          |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `consolidated account`                                       | Fusion account                                                                                                                 |
+| `raw account`                                                | managed source account                                                                                                         |
+| `identity-based Fusion account`                              | identity-origin Fusion account                                                                                                 |
+| `pass` (as a traversal name)                                 | sweep                                                                                                                          |
+| `round`                                                      | sweep                                                                                                                          |
+| `new-unmatched` / `NewUnmatched`                             | deferred / `Deferred`                                                                                                          |
+| `analyzeIdentityPhase`                                       | `scoreIdentityCandidates`                                                                                                      |
+| `analyzeDeferredPhase`                                       | `scoreDeferredCandidates`                                                                                                      |
+| `hasNewUnmatchedPeerMatches`                                 | `hasDeferredCandidateMatches`                                                                                                  |
+| `ManagedAccountPassRunner`                                   | `MatchOutcomeDispatcher`                                                                                                       |
+| `ManagedAccountMatchingRunner`                               | `MatchOutcomeDispatcher`                                                                                                       |
+| `processing run`                                             | operation run, or the specific operation name when referring to the command definition                                         |
+| `AttributeService`                                           | `MappingService` (for attribute mapping/merging) + `DefinitionService` (for attribute computation and unique value generation) |
+| `ScoringService`                                             | `MatchingService` (scoring remains as the computation technique within matching)                                               |
+| `identity name` (ambiguous friendly-label usage)             | identity display name (via `FusionAccount.identityDisplayName`)                                                                |
+| `attribute-service` (spec)                                   | `mapping-service` + `definition-service`                                                                                       |
+| `scoring-service` (spec)                                     | `matching-service`                                                                                                             |
+| `custom:dryrun`                                              | dry-run mode of the accountList operation                                                                                      |
+| `Fusion row` / `Fusion account row` / `persisted fusion row` | Fusion account                                                                                                                 |
+| `identity-origin row` / `Identities row` (entity)            | identity-origin Fusion account or Identities snapshot                                                                          |
+| `managed row` / `directory row` / `AD row` (entity)          | managed source account                                                                                                         |
+| `non-matched row` (entity)                                   | non-matched managed source account                                                                                             |
+| `account row` (entity)                                       | Fusion account or `StdAccountListOutput` object                                                                                |
+| `origin row`                                                 | origin snapshot / `$account`                                                                                                   |
+| `this row` (FusionLayers / Fusion account)                   | this Fusion account                                                                                                            |

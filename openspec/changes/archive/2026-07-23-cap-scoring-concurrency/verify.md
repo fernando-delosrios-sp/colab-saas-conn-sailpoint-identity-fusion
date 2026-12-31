@@ -23,9 +23,9 @@
 
 ## 3. Delta Spec Sync State
 
-| Capability | Sync State | Notes |
-|---|---|---|
-| match-outcome-dispatch | ✓ Synced | 3 ADDED requirements merged into `openspec/specs/matching-service/match-outcome-dispatch/spec.md` |
+| Capability             | Sync State | Notes                                                                                             |
+| ---------------------- | ---------- | ------------------------------------------------------------------------------------------------- |
+| match-outcome-dispatch | ✓ Synced   | 3 ADDED requirements merged into `openspec/specs/matching-service/match-outcome-dispatch/spec.md` |
 
 ---
 
@@ -58,14 +58,14 @@ N/A — no `[~]` rows in plan.md.
 
 ## Scenario Coverage (post-fix)
 
-| Scenario | Test |
-|---|---|
-| Default cap at 12 (100 accounts) | `defaults identity scoring concurrency to 12 for large batches` |
-| Explicit concurrency 5 (50 accounts) | `processes a large batch when scoring concurrency is capped` |
-| Batch slice cap (3 accounts) | `does not exceed batch slice size when scoring concurrency is higher` |
-| Deferred phase cap | `caps deferred-phase scoring concurrency` |
-| Config default/clamp | `developerSettings.test.ts`, `collections.test.ts` |
-| connector-spec surfaced | `connectorDefaults.test.ts` alignment |
+| Scenario                             | Test                                                                  |
+| ------------------------------------ | --------------------------------------------------------------------- |
+| Default cap at 12 (100 accounts)     | `defaults identity scoring concurrency to 12 for large batches`       |
+| Explicit concurrency 5 (50 accounts) | `processes a large batch when scoring concurrency is capped`          |
+| Batch slice cap (3 accounts)         | `does not exceed batch slice size when scoring concurrency is higher` |
+| Deferred phase cap                   | `caps deferred-phase scoring concurrency`                             |
+| Config default/clamp                 | `developerSettings.test.ts`, `collections.test.ts`                    |
+| connector-spec surfaced              | `connectorDefaults.test.ts` alignment                                 |
 
 ---
 

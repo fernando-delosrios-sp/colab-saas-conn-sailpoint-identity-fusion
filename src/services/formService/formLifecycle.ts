@@ -54,9 +54,7 @@ export class FormLifecycle {
 
         const forms = await this.deps.client.call<FormDefinitionResponseV2025>(
             (api: IscApiSurface, params: CustomFormsV2025ApiSearchFormDefinitionsByTenantRequest) =>
-                api.customForms
-                    .searchFormDefinitionsByTenant(params)
-                    .then((r) => ({ data: r.data?.results ?? [] })),
+                api.customForms.searchFormDefinitionsByTenant(params).then((r) => ({ data: r.data?.results ?? [] })),
             {
                 paginate: { mode: 'sequential', baseParams: requestParameters as Record<string, unknown> },
                 context: 'FormService>findFormDefinitionsByName searchFormDefinitionsByTenant',
@@ -81,9 +79,7 @@ export class FormLifecycle {
 
         const forms = await this.deps.client.call<FormDefinitionResponseV2025>(
             (api: IscApiSurface, params: CustomFormsV2025ApiSearchFormDefinitionsByTenantRequest) =>
-                api.customForms
-                    .searchFormDefinitionsByTenant(params)
-                    .then((r) => ({ data: r.data?.results ?? [] })),
+                api.customForms.searchFormDefinitionsByTenant(params).then((r) => ({ data: r.data?.results ?? [] })),
             {
                 paginate: { mode: 'sequential', baseParams: requestParameters as Record<string, unknown> },
                 context: 'FormService>getFormDefinitionByName searchFormDefinitionsByTenant',
@@ -277,9 +273,7 @@ export class FormLifecycle {
         const allInstances =
             (await this.deps.client.call<FormInstanceResponseV2025>(
                 (api: IscApiSurface, params: CustomFormsV2025ApiSearchFormInstancesByTenantRequest) =>
-                    api.customForms
-                        .searchFormInstancesByTenant(params)
-                        .then((r) => ({ data: r.data ?? [] })),
+                    api.customForms.searchFormInstancesByTenant(params).then((r) => ({ data: r.data ?? [] })),
                 {
                     paginate: { mode: 'sequential', baseParams: requestParameters as Record<string, unknown> },
                     context: `FormService>searchFormInstancesByTenant formDef=${formDefinitionId}`,

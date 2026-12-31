@@ -9,6 +9,7 @@ Stakeholders: connector developers debugging captured scenarios, AI agents runni
 ## Goals / Non-Goals
 
 **Goals:**
+
 - `npm run replay` auto-feeds all scenario steps through a spawned local connector with live terminal output
 - Debug flags: `--step`, `--pause-on-fail`, `--no-verify`
 - Golden comparison and `replay-report.json` for regression signal
@@ -17,6 +18,7 @@ Stakeholders: connector developers debugging captured scenarios, AI agents runni
 - Replay mode tenant-safety guard in ServiceRegistry
 
 **Non-Goals:**
+
 - Remove `npm run record` entirely in v1
 - Dry-run + replay combination
 - Committed production recordings in git

@@ -27,11 +27,11 @@
 ## 5. Tests
 
 - [x] 5.1 Add unit tests in `src/services/scoringService/__tests__/scoringService.test.ts` for:
-  - A non-mandatory below-threshold rule being skipped when the toggle is enabled.
-  - A non-mandatory below-threshold rule still contributing when the toggle is disabled.
-  - A mandatory below-threshold rule failing even when the toggle is enabled.
-  - Combined score recalculation excluding threshold-skipped rules.
-  - Exact-match detection ignoring threshold-skipped rules.
+    - A non-mandatory below-threshold rule being skipped when the toggle is enabled.
+    - A non-mandatory below-threshold rule still contributing when the toggle is disabled.
+    - A mandatory below-threshold rule failing even when the toggle is enabled.
+    - Combined score recalculation excluding threshold-skipped rules.
+    - Exact-match detection ignoring threshold-skipped rules.
 - [x] 5.2 Add a unit test for `effectiveSkipMatchIfThresholdNotMet` behavior in `src/model/config.ts` (or alongside existing `effectiveSkipMatchIfMissing` tests).
 - [x] 5.3 Run `npm test` and ensure all new and existing tests pass. (All 8 new tests in this change pass; the scoring service test file is 27/27 green. Pre-existing repo failures in `dryRun.test.ts`, `formService.test.ts`, `accountList.test.ts` are unrelated — confirmed by stashing changes and re-running.)
 

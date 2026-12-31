@@ -14,8 +14,10 @@ design.md 從本檔萃取並重新整理為結構化設計文件。
 # Brainstorm: create-agents-md
 
 ## Background
+
 Project: Identity Fusion NG — SailPoint ISC connector (TypeScript, Node.js, npm).
 An existing `.agents/AGENTS.md` already exists with:
+
 - Test running rules (no piping to tail)
 - Superpowers-bridge workflow routing
 - Entry routing table, skip rules, promotion criteria, anti-patterns
@@ -23,22 +25,29 @@ An existing `.agents/AGENTS.md` already exists with:
 Goal: Expand `.agents/AGENTS.md` to include build/dev commands, project structure, and code conventions.
 
 ## Q1: What should the AGENTS.md cover?
+
 **Answer:** Expand existing `.agents/AGENTS.md`
 
 ## Q2: What sections to add?
+
 **Answer:** All of the above — build & dev commands, project structure guide, code conventions
 
 ## Q3: Approach confirmation
+
 **Answer:** Looks good, proceed — with clarification that `_` prefix is for private members (not ESLint)
 
 ## Q4: `_` prefix convention
+
 **Answer:** Just private (not for ESLint)
 
 ## Design — Section 1: Build & Dev Commands
+
 Approved ✓
 
 ## Design — Section 2: Project Structure
+
 Approved ✓
 
 ## Design — Section 3: Code Conventions
+
 Approved ✓

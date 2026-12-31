@@ -68,6 +68,7 @@ prepares a version bump, without requiring a CI check).
 ## Capabilities
 
 ### New Capabilities
+
 - `version-update-procedure`: Defines the rules that every version
   bump of the Identity Fusion connector must follow so that the
   README changelog and the MkDocs documentation site stay in
@@ -76,6 +77,7 @@ prepares a version bump, without requiring a CI check).
   rules are not enforced by CI.
 
 ### Modified Capabilities
+
 - None. This change introduces a new capability and does not alter
   the requirements of `attribute-definition-documentation`,
   `fusion-account-attribute-resolution`, or
@@ -84,10 +86,10 @@ prepares a version bump, without requiring a CI check).
 ## Impact
 
 - `openspec/changes/version-update-procedure/` (new change)
-  - `proposal.md` (this file)
-  - `design.md` (new) -- procedure, `src -> docs` scope map, agent behavior
-  - `tasks.md` (new) -- build the spec, build the agent, build the command, dry-run
-  - `specs/version-update-procedure/spec.md` (new) -- the policy
+    - `proposal.md` (this file)
+    - `design.md` (new) -- procedure, `src -> docs` scope map, agent behavior
+    - `tasks.md` (new) -- build the spec, build the agent, build the command, dry-run
+    - `specs/version-update-procedure/spec.md` (new) -- the policy
 - After archive: `openspec/specs/version-update-procedure/spec.md`
 - `.opencode/agents/release-prep.md` (new) -- the executor subagent
 - `.opencode/commands/release-prep.md` (new) -- the entry-point command

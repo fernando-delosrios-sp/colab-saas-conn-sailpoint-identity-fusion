@@ -13,9 +13,11 @@
 ## Capabilities
 
 ### New Capabilities
+
 - (None)
 
 ### Modified Capabilities
+
 - `fusion-account-attribute-resolution`: clarify that persisted `missing-accounts` must restore the internal missing-account reference set, not the correlated account set.
 
 ## Impact

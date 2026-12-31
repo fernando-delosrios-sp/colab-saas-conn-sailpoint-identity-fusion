@@ -40,5 +40,3 @@ export interface ChainContext {
     /** Shared api-log replay adapter for the chain (one instance, sequential consumption). */
     replayAdapter?: ReplayApiAdapter
 }
-
-

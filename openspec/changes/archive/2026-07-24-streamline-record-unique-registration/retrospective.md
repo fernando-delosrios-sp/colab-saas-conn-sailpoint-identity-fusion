@@ -42,34 +42,34 @@ Commit chain (chronological):
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
-| Subagent-driven per-task dispatch | Single-agent batch apply | All tasks completed in one session without blocking |
-| Git worktree isolation | Applied on existing branch | Change started mid-worktree with related heartbeat work |
+| Plan task                         | What changed               | Why                                                     |
+| --------------------------------- | -------------------------- | ------------------------------------------------------- |
+| Subagent-driven per-task dispatch | Single-agent batch apply   | All tasks completed in one session without blocking     |
+| Git worktree isolation            | Applied on existing branch | Change started mid-worktree with related heartbeat work |
 
 ## 4. Skill / workflow compliance
 
-| Skill | Used |
-|-------|------|
-| superpowers:brainstorming | ✓ |
-| superpowers:writing-plans | ✓ |
-| superpowers:using-git-worktrees | ✗ |
-| superpowers:subagent-driven-development | ✗ |
+| Skill                                            | Used    |
+| ------------------------------------------------ | ------- |
+| superpowers:brainstorming                        | ✓       |
+| superpowers:writing-plans                        | ✓       |
+| superpowers:using-git-worktrees                  | ✗       |
+| superpowers:subagent-driven-development          | ✗       |
 | (transitive) superpowers:test-driven-development | partial |
-| (transitive) superpowers:requesting-code-review | ✗ |
-| superpowers:finishing-a-development-branch | pending |
+| (transitive) superpowers:requesting-code-review  | ✗       |
+| superpowers:finishing-a-development-branch       | pending |
 
 ### Deliberately Skipped Skills
 
 - **`using-git-worktrees`**
-  - **What was skipped**: Isolated worktree for the change
-  - **Why this cycle**: Implementation applied on existing branch alongside related log/heartbeat commits
-  - **How to prevent recurrence**: scope-judgment rule — use worktrees when starting from clean `main`, not mid-session apply
+    - **What was skipped**: Isolated worktree for the change
+    - **Why this cycle**: Implementation applied on existing branch alongside related log/heartbeat commits
+    - **How to prevent recurrence**: scope-judgment rule — use worktrees when starting from clean `main`, not mid-session apply
 
 - **`subagent-driven-development`**
-  - **What was skipped**: Per-task subagent dispatch from `plan.md`
-  - **Why this cycle**: 18 tightly coupled tasks across 4 services completed sequentially in one session
-  - **How to prevent recurrence**: one-off — schema boundary case for cohesive cross-service refactors with shared test fixtures
+    - **What was skipped**: Per-task subagent dispatch from `plan.md`
+    - **Why this cycle**: 18 tightly coupled tasks across 4 services completed sequentially in one session
+    - **How to prevent recurrence**: one-off — schema boundary case for cohesive cross-service refactors with shared test fixtures
 
 ## 5. Surprises
 
@@ -79,9 +79,10 @@ Commit chain (chronological):
 ## 6. Promote candidates → long-term learning
 
 - [ ] 🟡 **Document correlated-vs-uncorrelated record pre-pass boundary** → **Promote to** `docs/guides/source-configuration.md`
-  > **Why**: Operators may expect all match-disabled record accounts to skip scoring; correlated ones still enter correlated sweep.
-  > **How to apply**: When editing source-configuration or troubleshooting record-only sources, call out the correlated-sweep exception explicitly.
+
+    > **Why**: Operators may expect all match-disabled record accounts to skip scoring; correlated ones still enter correlated sweep.
+    > **How to apply**: When editing source-configuration or troubleshooting record-only sources, call out the correlated-sweep exception explicitly.
 
 - [ ] 📌 **Write retrospective immediately after verify PASS** → **Promote to memory** (type: feedback)
-  > **Why**: Late retrospectives lose session context and block clean archive.
-  > **How to apply**: After `/opsx:verify` returns PASS, write `retrospective.md` before any other change work.
+    > **Why**: Late retrospectives lose session context and block clean archive.
+    > **How to apply**: After `/opsx:verify` returns PASS, write `retrospective.md` before any other change work.

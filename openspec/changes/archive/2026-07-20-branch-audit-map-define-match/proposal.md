@@ -5,24 +5,28 @@ The current `map-define-match` codebase contains several maintainability and per
 ## What Changes
 
 **Centralize Environment Flags**
+
 - From: Scattered `process.env.RECORD_MODE` checks across multiple files.
 - To: A centralized `isRecordMode` boolean initialized once on the `run` model and referenced throughout.
 - Reason: Improves testability and avoids repeated env-lookups.
 - Impact: Non-breaking internal refactor.
 
 **Remove Dead Code and Bottlenecks**
+
 - From: `hasEquivalentManagedAccountId` bottleneck and set spreading in hot paths.
 - To: `hasEquivalentManagedAccountId` deleted entirely, set spreading replaced with O(1) loop lookups.
 - Reason: Eliminates unnecessary overhead.
 - Impact: Performance improvement, no external behavior change.
 
 **Simplify Service Interactions**
+
 - From: `FusionService` has many single-line wrapper methods delegating to the outcome handler.
 - To: Internal callers use the outcome handler directly.
 - Reason: Reduces indirection and mental overhead for maintainers.
 - Impact: Improved readability.
 
 **Deduplicate Logic and Clean Up Exports**
+
 - From: Duplicated `getManagedAccountSnapshotKey` implementations and unused exports.
 - To: Consolidated shared logic and stripped dead exports.
 - Reason: Single source of truth.
@@ -42,10 +46,12 @@ None.
 - `mapping-service`: Share deduplicated identity snapshot utilities.
 - `definition-service`: Share deduplicated identity snapshot utilities.
 - `service-registry`: Transition environment checks to centralized context properties.
+
 ## Impact
 
 The refactor touches internal implementation details exclusively, primarily targeting:
+
 - `corePipeline.ts`, `fusionRun.ts`
 - `fusionService.ts`, `matchingService.ts`
 - Utility functions and constants.
-It yields a cleaner service registry and better performing tight loops in the match operations.
+  It yields a cleaner service registry and better performing tight loops in the match operations.

@@ -7,6 +7,7 @@ This design evolved as restoration logic accumulated in `fromFusionAccount`. The
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Split `initializeBasicProperties` into small, single-responsibility internal builder methods.
 - Tighten the initialization config so it only includes fields relevant to each builder.
 - Move class-specific construction logic into private instance methods with descriptive names.
@@ -14,6 +15,7 @@ This design evolved as restoration logic accumulated in `fromFusionAccount`. The
 - Preserve all existing behavior and public API.
 
 **Non-Goals:**
+
 - No new public API.
 - No behavior changes (e.g., no changes to status/action derivation, origin semantics, or attribute resolution).
 - No fluent builder pattern or separate builder class — builders are void instance methods.
@@ -86,6 +88,6 @@ Existing utility functions (`buildIdentityInfo`, `buildManagedAccountKey`, `getM
 
 ## Risks / Trade-offs
 
-- **Indirection vs. readability:** More private methods means readers may need to jump more. Mitigation: name each builder after the *concept* it represents, not the fields it sets, and keep each method small enough to fit on screen.
+- **Indirection vs. readability:** More private methods means readers may need to jump more. Mitigation: name each builder after the _concept_ it represents, not the fields it sets, and keep each method small enough to fit on screen.
 - **Private method testing:** The new builders are private and will be exercised through existing public factory tests. No dedicated unit tests for private methods are planned.
 - **Regression risk:** The refactor touches the construction path for all `FusionAccount` instances. Mitigation: preserve the existing test suite and verify it passes without modification.

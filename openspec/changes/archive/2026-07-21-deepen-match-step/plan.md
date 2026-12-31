@@ -21,6 +21,7 @@
 ## Task 1: FusionRun cleanup
 
 **Files:**
+
 - Modify: `src/model/fusionRun.ts`
 - Modify: `src/services/sourceService/sourceService.ts`
 - Modify: `src/services/fusionService/fusionService.ts`
@@ -28,6 +29,7 @@
 - Test: `src/model/__tests__/fusionRun.test.ts`
 
 **Interfaces:**
+
 - Produces: `run.queueDisableOperation(account: Account): void`
 - Produces: `run.removeMatchAccount(id: string | undefined): void`
 - Produces: `run.trackFailed(fusionAccount: FusionAccount, message: string): void`
@@ -44,6 +46,7 @@
 ## Task 2: Break the matching → fusion / form cycles
 
 **Files:**
+
 - Create: `src/utils/yieldToEventLoop.ts`
 - Create: `src/model/operationContext.ts` (or extend `src/model/` types)
 - Modify: `src/services/fusionService/helpers.ts`
@@ -57,6 +60,7 @@
 - Test: affected matchingService and formService tests
 
 **Interfaces:**
+
 - Produces: `hasIdentityCandidateMatches(fusionAccount: FusionAccount): boolean` in `matchingService/`
 - Produces: `hasDeferredCandidateMatches(fusionAccount: FusionAccount): boolean` in `matchingService/`
 - Produces: `countIdentityCandidateFusionMatches(...)` in `matchingService/`
@@ -74,6 +78,7 @@
 ## Task 3: Extract the account-assembly recipe
 
 **Files:**
+
 - Create: `src/services/accountAssembly/accountAssembly.ts` (or `src/services/fusionService/accountAssembly.ts`)
 - Modify: `src/services/fusionService/fusionService.ts`
 - Modify: `src/services/fusionService/identityProcessor.ts`
@@ -81,6 +86,7 @@
 - Test: `src/services/fusionService/__tests__/fusionService.test.ts`
 
 **Interfaces:**
+
 - Produces: `AccountAssembly.assembleManagedAccount(account: Account): Promise<FusionAccount>`
 - Consumes: `run`, `config`, `sources`, `mappingService`, `definitionService`, `log`
 
@@ -93,6 +99,7 @@
 ## Task 4: Create MatchOutcomeDispatcher
 
 **Files:**
+
 - Create: `src/services/matchingService/matchOutcomeDispatcher.ts` (or `src/services/matchingService/matchOutcomeDispatcher/index.ts`)
 - Delete: `src/services/matchingService/managedAccountAnalyzer.ts`
 - Delete: `src/services/matchingService/managedAccountMatchingRunner.ts`
@@ -102,6 +109,7 @@
 - Test: `src/services/matchingService/__tests__/matchOutcomeDispatcher.test.ts`
 
 **Interfaces:**
+
 - Produces: `MatchOutcomeDispatcher.runMatchSweep(accounts: Account[], batchSize: number): MatchSweepResult`
 - Produces: `MatchSweepResult { processed, matchScoringMs, counts: { identity, deferred, nonMatch, autoAssigned }, resolved: ResolvedMatch[] }`
 - Consumes: `FusionRun`, `FormService`, `CorrelationManager`, `DefinitionService`, `MatchingService`, `AccountAssembly`, `FusionConfig`, `LogService`
@@ -120,10 +128,12 @@
 ## Task 5: Update the ubiquitous-language spec
 
 **Files:**
+
 - Modify: `openspec/specs/ubiquitous-language/spec.md`
 - Modify: `docs/concepts/glossary.md`
 
 **Interfaces:**
+
 - Produces: canonical term **Match outcome dispatch** with definition
 
 - [ ] **Step 1:** Add the term **Match outcome dispatch** to `openspec/specs/ubiquitous-language/spec.md` under the matching section.
@@ -134,6 +144,7 @@
 ## Task 6: Test migration and final verification
 
 **Files:**
+
 - Modify: `src/services/fusionService/__tests__/fusionService.test.ts`
 - Modify: `src/operations/__tests__/harness/mockRegistry.ts` if needed
 - Modify: `src/operations/__tests__/harness/registryMocking.ts` if needed

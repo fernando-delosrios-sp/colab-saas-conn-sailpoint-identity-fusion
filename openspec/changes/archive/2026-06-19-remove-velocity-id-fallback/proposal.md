@@ -12,6 +12,7 @@ The Velocity context still carries a legacy `_id` fallback in account-snapshot m
 ## Capabilities
 
 ### Modified Capabilities
+
 - `fusion-account-attribute-resolution`: Account matching in the Velocity context now uses only the canonical `source` / `schema` composite key.
 
 ## Impact

@@ -22,28 +22,28 @@
 
 ## 3. Delta Spec Sync State
 
-| Capability | Sync State | Notes |
-|---|---|---|
-| `ubiquitous-language` | ✓ Synced | Canonical table + retired terms updated |
-| `matching-service` | ✓ Synced | Requirement/scenario headers use merge vocabulary |
-| `matching-service/match-outcome-dispatch` | ✓ Synced | Outcome actions and scenarios updated |
-| `fusion-run` | ✓ Synced | `markAutoMerged`, `autoMergedIds`, scenario names |
-| `fusion-service` | ✓ Synced | `autoMergedIdentityIds` in pass-through getter requirement |
-| `log-service` | ✓ Synced | `autoMerged` EVENT_SUMMARY requirement |
-| `account-list-operation` | ✓ Synced | Dry-run prose uses automatic merge |
+| Capability                                | Sync State | Notes                                                      |
+| ----------------------------------------- | ---------- | ---------------------------------------------------------- |
+| `ubiquitous-language`                     | ✓ Synced   | Canonical table + retired terms updated                    |
+| `matching-service`                        | ✓ Synced   | Requirement/scenario headers use merge vocabulary          |
+| `matching-service/match-outcome-dispatch` | ✓ Synced   | Outcome actions and scenarios updated                      |
+| `fusion-run`                              | ✓ Synced   | `markAutoMerged`, `autoMergedIds`, scenario names          |
+| `fusion-service`                          | ✓ Synced   | `autoMergedIdentityIds` in pass-through getter requirement |
+| `log-service`                             | ✓ Synced   | `autoMerged` EVENT_SUMMARY requirement                     |
+| `account-list-operation`                  | ✓ Synced   | Dry-run prose uses automatic merge                         |
 
 ---
 
 ## 4. Design / Specs Coherence Spot Check
 
-| Spot Check Item | Status |
-|---|---|
-| D2: Breaking wire/config renames | ✓ No gaps |
-| D3: Config read migration | ✓ `migrateConfigKey` + test |
-| D4: Status wire values frozen | ✓ `authorized`, `auto` unchanged |
-| D5: Run state rename | ✓ `autoMergedIdentityIds`, `markAutoMerged` |
-| D6: Blend vs merge separation | ✓ Distinct terms preserved |
-| connector-spec matching section help | ✓ Uses automatic merge wording |
+| Spot Check Item                      | Status                                      |
+| ------------------------------------ | ------------------------------------------- |
+| D2: Breaking wire/config renames     | ✓ No gaps                                   |
+| D3: Config read migration            | ✓ `migrateConfigKey` + test                 |
+| D4: Status wire values frozen        | ✓ `authorized`, `auto` unchanged            |
+| D5: Run state rename                 | ✓ `autoMergedIdentityIds`, `markAutoMerged` |
+| D6: Blend vs merge separation        | ✓ Distinct terms preserved                  |
+| connector-spec matching section help | ✓ Uses automatic merge wording              |
 
 ---
 

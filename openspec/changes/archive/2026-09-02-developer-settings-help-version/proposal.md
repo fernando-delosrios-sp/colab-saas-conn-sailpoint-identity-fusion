@@ -1,29 +1,33 @@
 ## Why
 
-Operators opening Developer Settings in ISC cannot see which connector package is installed. The `sectionHelpMessage` only *mentions* that the section header shows the version, while `sectionTitle` is still plain `Developer Settings` and the help string has no semver. Earlier docs work avoided a hardcoded number so it would not go stale — and the number disappeared. Putting `package.json` `version` in that help string, with lint against drift, lets operators confirm the deployed build after every upgrade.
+Operators opening Developer Settings in ISC cannot see which connector package is installed. The `sectionHelpMessage` only _mentions_ that the section header shows the version, while `sectionTitle` is still plain `Developer Settings` and the help string has no semver. Earlier docs work avoided a hardcoded number so it would not go stale — and the number disappeared. Putting `package.json` `version` in that help string, with lint against drift, lets operators confirm the deployed build after every upgrade.
 
 ## What Changes
 
 **Developer Settings section help includes the installed connector version**
+
 - From: Help describes a version in the section header; no digits; `sectionTitle` is `Developer Settings`
 - To: `sectionHelpMessage` contains the exact `package.json` `version` string; `sectionTitle` stays `Developer Settings`
 - Reason: Operators need the number in the help they actually read; the title is a stable lookup key
 - Impact: Non-breaking ISC config; help text updates on each package version bump
 
 **Help lint rejects version drift**
+
 - From: `check-connector-spec-help` checks length, links, sentences, and docs host only
 - To: Developer Settings `sectionHelpMessage` MUST contain the current `package.json` version or lint fails
 - Reason: A hardcoded number without a check would go stale on the next bump
 - Impact: `npm run lint` fails if version is bumped without rewriting that help string
 
 **Canonical template interpolates version**
+
 - From: `SECTION_HELP['Developer Settings']` is a static string that talks about version without a number
 - To: Slim/sync writes help from a template that interpolates `package.json` version
 - Reason: One source of copy; committed `connector-spec.json` stays what ISC ships
 - Impact: Maintainers run existing slim/help rewrite after a bump (or lint tells them to)
 
 **Docs surfaces**
-- From: Use guide claims the *section header* displays the version; generated Configuration intro repeats the header story
+
+- From: Use guide claims the _section header_ displays the version; generated Configuration intro repeats the header story
 - To: Use guide points at section help; MkDocs `SECTION_INTRO_OVERRIDES` stay version-free
 - Reason: Docs must not churn on every release; ISC help is the version surface
 - Impact: Copy-only on `reset-fusion-state.md` and Developer Settings override text

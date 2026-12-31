@@ -46,8 +46,8 @@ describe('attributeService dateUtils', () => {
         it('should format timezone tokens correctly as UTC', () => {
             const d = new Date(Date.UTC(2024, 0, 15, 12, 0, 0))
             expect(format(d, "yyyy-MM-dd'T'HH:mm:ssXXX")).toBe('2024-01-15T12:00:00Z')
-            expect(format(d, "yyyy-MM-dd HH:mmxxx")).toBe('2024-01-15 12:00+00:00')
-            expect(format(d, "yyyy-MM-dd HH:mmxx")).toBe('2024-01-15 12:00+0000')
+            expect(format(d, 'yyyy-MM-dd HH:mmxxx')).toBe('2024-01-15 12:00+00:00')
+            expect(format(d, 'yyyy-MM-dd HH:mmxx')).toBe('2024-01-15 12:00+0000')
             expect(format(d, 'yyyy-MM-dd HH:mmx')).toBe('2024-01-15 12:00+00')
         })
     })

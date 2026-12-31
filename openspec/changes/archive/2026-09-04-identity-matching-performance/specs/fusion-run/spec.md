@@ -46,12 +46,14 @@ FusionRun SHALL expose a run-scoped numeric field `identityCandidateSetSizeSum` 
 FusionRun SHALL contain maps, sets, and state fields for all data loaded and processed during an operation run: managed accounts, identities, Fusion accounts, Fusion identities, source information, form decisions, form counters, form delete queue, matching state, aggregation tracker, candidate blocking indexes, normalization caches, managed account processing state machine, analysis recording, and timing metrics.
 
 #### Scenario: FusionRun contains managed account state
+
 - **WHEN** aggregation loads managed accounts
 - **THEN** run.managedAccountsById SHALL contain all loaded managed accounts initially
 - **AND** run.managedAccountsByIdentityId SHALL contain identity-grouped accounts
 - **AND** run.managedAccountInventory SHALL contain lightweight metadata for every loaded key (populated by `setManagedAccount`)
 
 #### Scenario: FusionRun contains fusion processing state
+
 - **WHEN** fusion accounts are processed
 - **THEN** run.fusionAccountMap SHALL contain all fusion accounts
 - **AND** run.fusionIdentityMap SHALL contain identity-linked fusion accounts
@@ -60,6 +62,7 @@ FusionRun SHALL contain maps, sets, and state fields for all data loaded and pro
 - **AND** run.currentRunNonMatchedKeysBySource SHALL track non-matched account keys per source
 
 #### Scenario: FusionRun contains matching state
+
 - **WHEN** matching sweeps run
 - **THEN** run.linkedAccountKeyIndex SHALL contain correlated account keys
 - **AND** run.analysisRecorder SHALL capture per-account analysis results
@@ -70,16 +73,19 @@ FusionRun SHALL contain maps, sets, and state fields for all data loaded and pro
 - **AND** run.normalizedCache and run.nameNormalizedCache SHALL contain normalization caches
 
 #### Scenario: FusionRun contains form lifecycle state
+
 - **WHEN** form processing runs
 - **THEN** run.formsCreated, run.formInstancesCreated, run.formsFound, run.formInstancesFound, and run.answeredFormInstancesProcessed SHALL track form processing counters
 - **AND** run.formsToDelete, run.formDeleteQueue, run.queuedFormDeleteIds, run.pendingFormDeleteTasks, and run.activeFormDeleteWorkers SHALL track the form deletion lifecycle
 
 #### Scenario: FusionRun contains aggregation tracker state
+
 - **WHEN** aggregation runs
 - **THEN** run.getTracker() SHALL return the active AggregationTracker
 - **AND** run.setTracker(tracker) SHALL set the tracker for the current run
 
 #### Scenario: FusionRun contains managed account processing phase state
+
 - **WHEN** managed account processing is initialized
 - **THEN** run.managedAccountProcessingState SHALL reflect the current state (`idle` or `initialized`)
 - **AND** run.managedAccountProcessingStartedAt SHALL record the start timestamp
@@ -90,15 +96,18 @@ FusionRun SHALL contain maps, sets, and state fields for all data loaded and pro
 FusionRun SHALL expose a run-scoped numeric field `fullScanFallbackCount` initialized to zero at run start. MatchingService SHALL increment this field when getCandidates returns undefined because no recall-safe candidate blocker applies (index not built, or no mandatory rule with a proven blocker can filter), not when returning an empty set for mandatory-missing accounts.
 
 #### Scenario: Counter starts at zero
+
 - **WHEN** a new FusionRun is constructed for an operation
 - **THEN** `fullScanFallbackCount` SHALL be `0`
 
 #### Scenario: Counter accumulates across multiple accounts
+
 - **GIVEN** two managed accounts each triggering full-scan fallback because candidate blocking was unavailable in the same run
 - **WHEN** both are processed through `getCandidates`
 - **THEN** `fullScanFallbackCount` SHALL equal `2`
 
 #### Scenario: Undefined getCandidates increments the counter
+
 - **GIVEN** matching configuration whose mandatory rules have no recall-safe blocker (for example only Jaro-Winkler)
 - **WHEN** getCandidates is called for an account that has values for those attributes
 - **THEN** getCandidates SHALL return undefined

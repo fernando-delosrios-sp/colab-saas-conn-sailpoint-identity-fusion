@@ -54,8 +54,7 @@ export function readSettings(raw: Record<string, unknown>): ExternalSettingsSect
     const externalProcessingEnabled =
         extractBoolean(raw, 'externalProcessingEnabled') ?? runtimeDefaults.externalProcessingEnabled
     assertRawToggleMatchesParsed(raw, 'externalProcessingEnabled', externalProcessingEnabled)
-    const externalProxyEnabled =
-        extractBoolean(raw, 'externalProxyEnabled') ?? runtimeDefaults.externalProxyEnabled
+    const externalProxyEnabled = extractBoolean(raw, 'externalProxyEnabled') ?? runtimeDefaults.externalProxyEnabled
     assertRawToggleMatchesParsed(raw, 'externalProxyEnabled', externalProxyEnabled)
     const externalRecordingEnabled =
         extractBoolean(raw, 'externalRecordingEnabled') ?? runtimeDefaults.externalRecordingEnabled
@@ -71,11 +70,13 @@ export function readSettings(raw: Record<string, unknown>): ExternalSettingsSect
         runtimeDefaults.externalLoggingLevel
 
     if (externalProcessingEnabled) {
-        const needsUrl =
-            externalProxyEnabled || (externalLoggingEnabled && !externalProxyEnabled)
+        const needsUrl = externalProxyEnabled || (externalLoggingEnabled && !externalProxyEnabled)
 
         if (needsUrl) {
-            assert(externalTargetUrl, 'External target URL is required when external processing sub-options need a target')
+            assert(
+                externalTargetUrl,
+                'External target URL is required when external processing sub-options need a target'
+            )
             assertHttpOrHttpsUrl(externalTargetUrl, 'External target URL')
         }
 

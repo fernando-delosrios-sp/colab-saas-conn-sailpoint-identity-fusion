@@ -9,10 +9,10 @@
 - Domain term **Match outcome dispatch** is documented in ubiquitous language and glossary.
 - ServiceRegistry now wires `MatchOutcomeDispatcher` with real collaborators, removing closures over `FusionService`.
 - All automated checks pass:
-  - `npx tsc --noEmit`
-  - `npm run lint`
-  - `npx madge --circular --ts-config tsconfig.json src/`
-  - `npx vitest run` — 941 passed, 2 skipped
+    - `npx tsc --noEmit`
+    - `npm run lint`
+    - `npx madge --circular --ts-config tsconfig.json src/`
+    - `npx vitest run` — 941 passed, 2 skipped
 - Two pre-existing test failures in `generateReport.test.ts` and `identityService.test.ts` were also fixed during this session.
 
 ## What could be improved

@@ -31,18 +31,18 @@ All items valid: true (verified after fixing match-outcome-dispatch Purpose sect
 
 ## 3. Spec Scenario Test Coverage
 
-| Scenario (spec / requirement) | Test (file / name) | Covers GIVEN/WHEN/THEN? |
-|---|---|---|
-| account-read / Invalid managed account key is skipped with diagnostic warning | `rebuildFusionAccount.test.ts` — warns and skips invalid non-composite account references | ✓ |
-| account-read / Composite keys are fetched normally | `rebuildFusionAccount.test.ts` — fetches composite keys and skips invalid keys without failing read | ✓ |
-| fusion-service / Non-composite account reference is dropped during reconstruction | `fusionAccount.test.ts` — drops non-composite accounts values during fromFusionAccount | ✓ |
-| fusion-service / Non-composite missing-account reference is dropped | `fusionAccount.test.ts` — drops non-composite missing-accounts values during fromFusionAccount | ✓ |
-| fusion-service / Identity-origin account retains plain identity ID | `fusionAccount.test.ts` — retains identity ID originAccount for Identities origin | ✓ |
-| fusion-service / Managed-origin account requires composite originAccount | `fusionAccount.test.ts` §15 — asserts `originAccountId` is `src-a::native-1` | ✓ |
-| fusion-service / Managed-origin account rejects raw originAccount | `fusionAccount.test.ts` — rejects raw originAccount for managed-source origin | ✓ |
-| schema-service / Accounts attribute description is composite-only | `schema.test.ts` — accounts description requires composite managed account keys only | ✓ |
-| schema-service / Missing-accounts attribute description is composite-only | `schema.test.ts` — missing-accounts description requires composite managed account keys only | ✓ |
-| schema-service / OriginAccount description distinguishes identity ID from composite key | `schema.test.ts` — originAccount description distinguishes identity ID from composite key | ✓ |
+| Scenario (spec / requirement)                                                           | Test (file / name)                                                                                  | Covers GIVEN/WHEN/THEN? |
+| --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------- |
+| account-read / Invalid managed account key is skipped with diagnostic warning           | `rebuildFusionAccount.test.ts` — warns and skips invalid non-composite account references           | ✓                       |
+| account-read / Composite keys are fetched normally                                      | `rebuildFusionAccount.test.ts` — fetches composite keys and skips invalid keys without failing read | ✓                       |
+| fusion-service / Non-composite account reference is dropped during reconstruction       | `fusionAccount.test.ts` — drops non-composite accounts values during fromFusionAccount              | ✓                       |
+| fusion-service / Non-composite missing-account reference is dropped                     | `fusionAccount.test.ts` — drops non-composite missing-accounts values during fromFusionAccount      | ✓                       |
+| fusion-service / Identity-origin account retains plain identity ID                      | `fusionAccount.test.ts` — retains identity ID originAccount for Identities origin                   | ✓                       |
+| fusion-service / Managed-origin account requires composite originAccount                | `fusionAccount.test.ts` §15 — asserts `originAccountId` is `src-a::native-1`                        | ✓                       |
+| fusion-service / Managed-origin account rejects raw originAccount                       | `fusionAccount.test.ts` — rejects raw originAccount for managed-source origin                       | ✓                       |
+| schema-service / Accounts attribute description is composite-only                       | `schema.test.ts` — accounts description requires composite managed account keys only                | ✓                       |
+| schema-service / Missing-accounts attribute description is composite-only               | `schema.test.ts` — missing-accounts description requires composite managed account keys only        | ✓                       |
+| schema-service / OriginAccount description distinguishes identity ID from composite key | `schema.test.ts` — originAccount description distinguishes identity ID from composite key           | ✓                       |
 
 **Coverage gaps**: None
 
@@ -52,13 +52,13 @@ All items valid: true (verified after fixing match-outcome-dispatch Purpose sect
 
 ## 4. Design / Specs Coherence
 
-| Design decision | Corresponding requirement / scenario | Gap? |
-|---|---|---|
-| D1: Drop with warning, not fail-fast | account-read invalid-key scenario; `rebuildFusionAccount.ts:55-65` | None |
-| D2: Remove `?? rawKey` fallbacks | candidateRegistry, correlationManager, formInstanceAnalyzer, formService, fusionAccount | None |
-| D3: Context-sensitive originAccount | fusion-service origin-type scenarios; `fusionAccount.applyOriginMetadata` | None |
-| D4: Log message reframing | rebuildFusionAccount warning text | None |
-| D5: Three capability deltas | account-read-operation, fusion-service, schema-service delta specs | None |
+| Design decision                      | Corresponding requirement / scenario                                                    | Gap? |
+| ------------------------------------ | --------------------------------------------------------------------------------------- | ---- |
+| D1: Drop with warning, not fail-fast | account-read invalid-key scenario; `rebuildFusionAccount.ts:55-65`                      | None |
+| D2: Remove `?? rawKey` fallbacks     | candidateRegistry, correlationManager, formInstanceAnalyzer, formService, fusionAccount | None |
+| D3: Context-sensitive originAccount  | fusion-service origin-type scenarios; `fusionAccount.applyOriginMetadata`               | None |
+| D4: Log message reframing            | rebuildFusionAccount warning text                                                       | None |
+| D5: Three capability deltas          | account-read-operation, fusion-service, schema-service delta specs                      | None |
 
 **Material drift**: None
 

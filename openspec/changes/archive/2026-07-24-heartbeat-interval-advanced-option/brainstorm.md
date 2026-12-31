@@ -9,32 +9,37 @@ Advanced Connection Settings already exposes similar tuning knobs (`processingWa
 ## Decision Chain
 
 **Q1: Should the heartbeat interval be user-configurable?**
+
 - **Decision:** Yes — expose it in Advanced Connection Settings alongside `processingWait`.
 - **Reason:** Operators debugging long aggregations or tuning log volume need control without code changes.
 
 **Q2: What should the default interval be?**
+
 - **Decision:** **10 seconds** (down from internal 30s).
 - **Reason:** User request; faster visibility during long runs. More frequent than platform keep-alive (`processingWait`, default 60s) — STATUS remains informational, keep-alive stays separate.
 
 **Q3: Setting key and units?**
+
 - **Decision:** `heartbeatInterval` in connector-spec (seconds); runtime field `statsLoggingIntervalMs` on `FusionConfig` (milliseconds), populated from advanced settings.
 - **Reason:** Matches `processingWait` pattern; avoids renaming every consumer of `statsLoggingIntervalMs`.
 
 **Q4: Where does the default live?**
+
 - **Decision:** `connectorSpecInitialValues.heartbeatInterval: 10` and `advancedConnectionSettings.runtimeDefaults.statsLoggingIntervalMs: 10_000`; remove the value from `internalConfigClientService.statsLoggingIntervalMs` flat merge (keep constant only as fallback in advanced settings module).
 - **Reason:** Single source of truth in advanced settings; internal config no longer overrides user-facing defaults silently.
 
 **Q5: Minimum allowed value?**
+
 - **Decision:** Min **5 seconds** in connector-spec (same order of magnitude as queue processing interval).
 - **Reason:** Prevents accidental log flooding; 5s is still responsive for debugging.
 
 ## Approaches Considered
 
-| Approach | Pros | Cons |
-|----------|------|------|
-| **A. Advanced Connection Settings field (chosen)** | Consistent with `processingWait`; discoverable in Advanced Settings menu | Slightly more spec/config surface |
-| B. Developer Settings field | Groups with debug-oriented options | Heartbeat is operational visibility, not developer-only |
-| C. Keep internal only, document env var | Zero UI work | No operator self-service; inconsistent with connector model |
+| Approach                                           | Pros                                                                     | Cons                                                        |
+| -------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| **A. Advanced Connection Settings field (chosen)** | Consistent with `processingWait`; discoverable in Advanced Settings menu | Slightly more spec/config surface                           |
+| B. Developer Settings field                        | Groups with debug-oriented options                                       | Heartbeat is operational visibility, not developer-only     |
+| C. Keep internal only, document env var            | Zero UI work                                                             | No operator self-service; inconsistent with connector model |
 
 ## Agreed Design (Summary)
 

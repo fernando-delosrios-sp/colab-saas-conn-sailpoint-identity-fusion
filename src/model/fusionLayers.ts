@@ -318,11 +318,7 @@ export class FusionLayers {
             this.collections.statuses.remove(StatusEntitlement.Orphan)
         }
 
-        this.syncIdentitiesSourceForScopeContributingIdentity(
-            workQueue,
-            attributeBag,
-            identityInfo?.id
-        )
+        this.syncIdentitiesSourceForScopeContributingIdentity(workQueue, attributeBag, identityInfo?.id)
     }
 
     // ============================================================================

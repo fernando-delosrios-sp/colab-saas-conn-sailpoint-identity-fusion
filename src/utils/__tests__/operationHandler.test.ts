@@ -138,24 +138,26 @@ describe('createOperationHandler', () => {
         })
 
         it('should run in Proxy mode when proxy client', async () => {
-            ;(ServiceRegistry as any).mockImplementationOnce((_config: any, _context: any, res: any, _operationName: any) => ({
-                res,
-                log: {
-                    detail: vi.fn(),
-                    info: vi.fn(),
-                    error: vi.fn(),
-                    startEventLoopWatchdog: vi.fn(),
-                    stopEventLoopWatchdog: vi.fn(),
-                },
-                proxy: {
-                    isProxyService: vi.fn().mockReturnValue(false),
-                    isProxyMode: vi.fn().mockReturnValue(true),
-                    execute: vi.fn().mockImplementation(() => {
-                        res.send()
-                        return Promise.resolve(undefined)
-                    }),
-                },
-            }))
+            ;(ServiceRegistry as any).mockImplementationOnce(
+                (_config: any, _context: any, res: any, _operationName: any) => ({
+                    res,
+                    log: {
+                        detail: vi.fn(),
+                        info: vi.fn(),
+                        error: vi.fn(),
+                        startEventLoopWatchdog: vi.fn(),
+                        stopEventLoopWatchdog: vi.fn(),
+                    },
+                    proxy: {
+                        isProxyService: vi.fn().mockReturnValue(false),
+                        isProxyMode: vi.fn().mockReturnValue(true),
+                        execute: vi.fn().mockImplementation(() => {
+                            res.send()
+                            return Promise.resolve(undefined)
+                        }),
+                    },
+                })
+            )
 
             const handler = createOperationHandler(operationName, defaultFn, defaultOptions)
             await handler(context, input, res)
@@ -193,7 +195,8 @@ describe('createOperationHandler', () => {
 
             const promise = handler(context, input, res)
             await Promise.resolve()
-            resolveRegistry = (ServiceRegistry as any).mock.results[(ServiceRegistry as any).mock.results.length - 1].value
+            resolveRegistry = (ServiceRegistry as any).mock.results[(ServiceRegistry as any).mock.results.length - 1]
+                .value
 
             // Wait for interval to be set up
             await Promise.resolve()
@@ -230,7 +233,8 @@ describe('createOperationHandler', () => {
 
             const promise = handler(context, input, res)
             await Promise.resolve()
-            resolveRegistry = (ServiceRegistry as any).mock.results[(ServiceRegistry as any).mock.results.length - 1].value
+            resolveRegistry = (ServiceRegistry as any).mock.results[(ServiceRegistry as any).mock.results.length - 1]
+                .value
 
             await Promise.resolve()
 
@@ -259,7 +263,8 @@ describe('createOperationHandler', () => {
 
             const promise = handler(context, input, res)
             await Promise.resolve()
-            resolveRegistry = (ServiceRegistry as any).mock.results[(ServiceRegistry as any).mock.results.length - 1].value
+            resolveRegistry = (ServiceRegistry as any).mock.results[(ServiceRegistry as any).mock.results.length - 1]
+                .value
             await Promise.resolve()
 
             expect(resolveRegistry.log.startEventLoopWatchdog).toHaveBeenCalledTimes(1)
@@ -275,29 +280,32 @@ describe('createOperationHandler', () => {
             const handler = createOperationHandler(operationName, defaultFn, defaultOptions)
             await handler(context, input, res)
 
-            const registry = (ServiceRegistry as any).mock.results[(ServiceRegistry as any).mock.results.length - 1].value
+            const registry = (ServiceRegistry as any).mock.results[(ServiceRegistry as any).mock.results.length - 1]
+                .value
             expect(registry.log.startEventLoopWatchdog).not.toHaveBeenCalled()
         })
 
         it('should not start simple keepAlive if run mode is Proxy', async () => {
-            ;(ServiceRegistry as any).mockImplementationOnce((_config: any, _context: any, res: any, _operationName: any) => ({
-                res,
-                log: {
-                    detail: vi.fn(),
-                    info: vi.fn(),
-                    error: vi.fn(),
-                    startEventLoopWatchdog: vi.fn(),
-                    stopEventLoopWatchdog: vi.fn(),
-                },
-                proxy: {
-                    isProxyService: vi.fn().mockReturnValue(false),
-                    isProxyMode: vi.fn().mockReturnValue(true),
-                    execute: vi.fn().mockImplementation(async () => {
-                        vi.advanceTimersByTime(1500)
-                        res.send()
-                    }),
-                },
-            }))
+            ;(ServiceRegistry as any).mockImplementationOnce(
+                (_config: any, _context: any, res: any, _operationName: any) => ({
+                    res,
+                    log: {
+                        detail: vi.fn(),
+                        info: vi.fn(),
+                        error: vi.fn(),
+                        startEventLoopWatchdog: vi.fn(),
+                        stopEventLoopWatchdog: vi.fn(),
+                    },
+                    proxy: {
+                        isProxyService: vi.fn().mockReturnValue(false),
+                        isProxyMode: vi.fn().mockReturnValue(true),
+                        execute: vi.fn().mockImplementation(async () => {
+                            vi.advanceTimersByTime(1500)
+                            res.send()
+                        }),
+                    },
+                })
+            )
 
             const options: OperationHandlerOptions = { ...defaultOptions, keepAlive: 'simple' }
             const handler = createOperationHandler(operationName, defaultFn, options)
@@ -311,24 +319,26 @@ describe('createOperationHandler', () => {
         })
 
         it('should not start memory keepAlive if proxy server', async () => {
-            ;(ServiceRegistry as any).mockImplementationOnce((_config: any, _context: any, res: any, _operationName: any) => ({
-                res,
-                log: {
-                    detail: vi.fn(),
-                    info: vi.fn(),
-                    error: vi.fn(),
-                    startEventLoopWatchdog: vi.fn(),
-                    stopEventLoopWatchdog: vi.fn(),
-                },
-                proxy: {
-                    isProxyService: vi.fn().mockReturnValue(true),
-                    isProxyMode: vi.fn().mockReturnValue(false),
-                    execute: vi.fn().mockImplementation(() => {
-                        res.send()
-                        return Promise.resolve(undefined)
-                    }),
-                },
-            }))
+            ;(ServiceRegistry as any).mockImplementationOnce(
+                (_config: any, _context: any, res: any, _operationName: any) => ({
+                    res,
+                    log: {
+                        detail: vi.fn(),
+                        info: vi.fn(),
+                        error: vi.fn(),
+                        startEventLoopWatchdog: vi.fn(),
+                        stopEventLoopWatchdog: vi.fn(),
+                    },
+                    proxy: {
+                        isProxyService: vi.fn().mockReturnValue(true),
+                        isProxyMode: vi.fn().mockReturnValue(false),
+                        execute: vi.fn().mockImplementation(() => {
+                            res.send()
+                            return Promise.resolve(undefined)
+                        }),
+                    },
+                })
+            )
 
             defaultFn.mockImplementation(async (serviceRegistry: any) => {
                 vi.advanceTimersByTime(1500)
@@ -493,9 +503,7 @@ describe('createOperationHandler', () => {
 
             const reg1 = makeRegistryWithLifecycle(instanceConfig, context, res)
             const reg2 = makeRegistryWithLifecycle(instanceConfig, context, res)
-            ;(ServiceRegistry as any)
-                .mockImplementationOnce(() => reg1)
-                .mockImplementationOnce(() => reg2)
+            ;(ServiceRegistry as any).mockImplementationOnce(() => reg1).mockImplementationOnce(() => reg2)
 
             let resolveFirst!: () => void
             let resolveSecond!: () => void
@@ -542,6 +550,3 @@ describe('createOperationHandler', () => {
         })
     })
 })
-
-
-

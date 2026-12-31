@@ -1,4 +1,3 @@
-
 # Brainstorming: Split FusionAccount Along the Data/Rules Seam
 
 ## Background
@@ -14,6 +13,7 @@
 - **Private helpers** (`initializeCoreState`, `initializeSources`, `addToSet`, `removeFromSet`, etc.)
 
 Reading and maintaining this file requires holding ~1700 lines of state and behavior in your head. The coupling between state and behavior makes it hard to:
+
 - Understand what state a method touches
 - Add new behavior without accidentally mutating state
 - Write focused tests for individual behaviors
@@ -29,11 +29,11 @@ Reading and maintaining this file requires holding ~1700 lines of state and beha
 
 Options considered:
 
-| Approach | Pros | Cons |
-|----------|------|------|
-| **A. Split by feature/use-case** (e.g., construction vs. layer vs. correlation) | Maps to user-facing operations | Methods in different modules still mutate the same state; need to pass state around or keep it on FusionAccount |
-| **B. Split data/state from behavior/rules** (the "data/rules seam") | Clean separation of concerns; state is inert, rules are pure functions on state; easy to test rules independently | Requires discipline to avoid adding logic back to facade |
-| **C. Full decomposition into smaller independent classes** | Each class has its own state | Major API change; callers need to know about multiple classes; breaks existing tests |
+| Approach                                                                        | Pros                                                                                                              | Cons                                                                                                            |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| **A. Split by feature/use-case** (e.g., construction vs. layer vs. correlation) | Maps to user-facing operations                                                                                    | Methods in different modules still mutate the same state; need to pass state around or keep it on FusionAccount |
+| **B. Split data/state from behavior/rules** (the "data/rules seam")             | Clean separation of concerns; state is inert, rules are pure functions on state; easy to test rules independently | Requires discipline to avoid adding logic back to facade                                                        |
+| **C. Full decomposition into smaller independent classes**                      | Each class has its own state                                                                                      | Major API change; callers need to know about multiple classes; breaks existing tests                            |
 
 **Decision:** **Approach B** — Split along the data/rules seam.
 
@@ -44,6 +44,7 @@ The data half (`FusionAccountState`) holds all mutable state as a plain object w
 Options: 1 module vs. 3 modules vs. 7-8 focused modules.
 
 **Decision:** **7 focused modules**, one per concern:
+
 - `constructionRules` — factory builders
 - `layerRules` — identity/managed/fusion-decision layer application
 - `statusRules` — status/uncorrelated/orphan management

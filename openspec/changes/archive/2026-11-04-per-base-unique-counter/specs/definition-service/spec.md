@@ -122,7 +122,7 @@ When per-base counting applies and a maximum length is set, DefinitionService SH
 
 ### Requirement: DefinitionService generates unique attribute values with collision handling
 
-DefinitionService SHALL generate unique attribute values for Unique attribute definitions, using the configured uniqueness strategy (UUID, incremental counter, per-base incremental counter, or collision-based disambiguation with $counter). An incremental definition with `counterPerBase` off SHALL keep one persistent counter for the attribute and SHALL raise that counter from the trailing digits of a kept value when that number is higher. An incremental definition SHALL NOT append `$counter` itself. Collision-based disambiguation SHALL still append `$counter` when the expression does not already reference `$counter` or `$UUID`.
+DefinitionService SHALL generate unique attribute values for Unique attribute definitions, using the configured uniqueness strategy (UUID, incremental counter, per-base incremental counter, or collision-based disambiguation with $counter). An incremental definition with `counterPerBase` off SHALL keep one persistent counter for the attribute and SHALL raise that counter from the trailing digits of a kept value when that number is higher. An incremental definition SHALL NOT append `$counter`itself. Collision-based disambiguation SHALL still append`$counter` when the expression does not already reference `$counter`or`$UUID`.
 
 #### Scenario: UUID-based unique attribute generated
 

@@ -109,9 +109,7 @@ describe('schemaService helpers', () => {
                 { debug }
             )
 
-            expect(debug).toHaveBeenCalledWith(
-                'Skipping duplicate schema attribute "lastname" (keeping "LastName")'
-            )
+            expect(debug).toHaveBeenCalledWith('Skipping duplicate schema attribute "lastname" (keeping "LastName")')
         })
     })
 
@@ -146,4 +144,3 @@ describe('schemaService helpers', () => {
         })
     })
 })
-

@@ -2,12 +2,12 @@
 
 ## Automated verification
 
-| Check | Command | Result |
-|-------|---------|--------|
-| ClientService tests | `npm test -- src/services/clientService/__tests__/clientService.test.ts` | **PASS** (19 tests) |
-| SourceService tests | `npm test -- src/services/sourceService/__tests__/sourceService.test.ts` | **PASS** (26 tests) |
-| Operation heartbeat tests | `npm test -- src/services/logService/__tests__/operationHeartbeat.test.ts` | **PASS** |
-| Lint | `npm run lint` | **PASS** |
+| Check                     | Command                                                                    | Result              |
+| ------------------------- | -------------------------------------------------------------------------- | ------------------- |
+| ClientService tests       | `npm test -- src/services/clientService/__tests__/clientService.test.ts`   | **PASS** (19 tests) |
+| SourceService tests       | `npm test -- src/services/sourceService/__tests__/sourceService.test.ts`   | **PASS** (26 tests) |
+| Operation heartbeat tests | `npm test -- src/services/logService/__tests__/operationHeartbeat.test.ts` | **PASS**            |
+| Lint                      | `npm run lint`                                                             | **PASS**            |
 
 ## New test coverage
 

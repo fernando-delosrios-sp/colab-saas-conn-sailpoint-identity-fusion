@@ -13,11 +13,13 @@ Each call materializes all values into a new array and scans linearly. `extractA
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Replace `Object.values().find()` with direct property lookup followed by `for...in` fallback in all dictionary-path extractors
 - Preserve identical results for flat and dictionary form inputs
 - Pass all existing `formProcessor.test.ts` cases without modification
 
 **Non-Goals:**
+
 - Changes to `formBuilder.ts` or form schema construction
 - FormService orchestration, FusionRun state, or new public APIs
 - Shared lookup helper abstraction (unless duplication becomes painful during implementation)

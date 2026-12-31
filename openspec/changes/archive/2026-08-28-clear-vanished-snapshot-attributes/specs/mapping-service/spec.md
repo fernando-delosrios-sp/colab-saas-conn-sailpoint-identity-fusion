@@ -115,6 +115,7 @@ MappingService SHALL derive explicit mapping configuration from the user-configu
 - **THEN** every attribute named in `attributeMaps.newAttribute` SHALL be an explicit mapping target
 
 #### Scenario: Schema attributes are included as mapping targets
+
 - **WHEN** MappingService builds its mapping configuration
 - **THEN** every attribute named in `attributeMaps.newAttribute` SHALL be a mapping target
 - **AND** Fusion schema attributes SHALL NOT be mapping targets solely because they appear on the schema

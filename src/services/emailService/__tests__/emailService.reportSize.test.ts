@@ -144,6 +144,3 @@ describe('EmailService report size limits', () => {
         expect(sentInput.body).toContain('Report content was truncated to fit ISC workflow input size limits')
     })
 })
-
-
-

@@ -30,7 +30,7 @@ Commit chain (時序):
 ## 1. Wins
 
 - [evidence: src/services/attributeService/contextHelpers/index.ts] Simple drop-in fix effectively exposing native Javascript String object without any large refactors.
-- [evidence: src/services/attributeService/__tests__/formatting.test.ts] Direct test validation for both the constructor and static methods ensuring comprehensive coverage.
+- [evidence: src/services/attributeService/**tests**/formatting.test.ts] Direct test validation for both the constructor and static methods ensuring comprehensive coverage.
 
 ## 2. Misses
 
@@ -38,14 +38,14 @@ Commit chain (時序):
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
+| Plan task | What changed | Why                                       |
+| --------- | ------------ | ----------------------------------------- |
 | All       | None         | Task execution perfectly followed plan.md |
 
 ## 4. Skill / workflow compliance
 
 | Skill                                            | Used |
-|--------------------------------------------------|------|
+| ------------------------------------------------ | ---- |
 | superpowers:brainstorming                        | ✓    |
 | superpowers:writing-plans                        | ✓    |
 | superpowers:using-git-worktrees                  | ✓    |
@@ -57,9 +57,9 @@ Commit chain (時序):
 ### Deliberately Skipped Skills
 
 - **`superpowers:finishing-a-development-branch`**
-  - **What was skipped**: Branch integration / merge instructions.
-  - **Why this cycle**: Still working in the local branch context; OpenSpec dictates executing `/opsx-archive` next which wraps up the change. The branch will be merged based on user preference downstream.
-  - **How to prevent recurrence**: `one-off — schema boundary case, no prevention possible`
+    - **What was skipped**: Branch integration / merge instructions.
+    - **Why this cycle**: Still working in the local branch context; OpenSpec dictates executing `/opsx-archive` next which wraps up the change. The branch will be merged based on user preference downstream.
+    - **How to prevent recurrence**: `one-off — schema boundary case, no prevention possible`
 
 ## 5. Surprises
 
@@ -68,5 +68,5 @@ Commit chain (時序):
 ## 6. Promote candidates → long-term learning
 
 - [ ] 📌 **N/A** → **One-off**
-  > **Why**: Simple export change.
-  > **How to apply**: N/A
+    > **Why**: Simple export change.
+    > **How to apply**: N/A

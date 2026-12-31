@@ -28,9 +28,7 @@ export function writePassingScenario(dir: string, options: MinimalScenarioOption
                 id: 'step-1',
                 operation: 'entitlementList',
                 input: { type: 'status' },
-                ...(options.includeDriftGolden
-                    ? { expectedOutput: { attributes: { id: '__will-not-match__' } } }
-                    : {}),
+                ...(options.includeDriftGolden ? { expectedOutput: { attributes: { id: '__will-not-match__' } } } : {}),
             },
         ],
         referenceValues: {
@@ -63,4 +61,3 @@ export function removeRecordingChain(chainName: string, baseurl = FIXTURE_BASEUR
         fs.rmSync(dir, { recursive: true, force: true })
     }
 }
-

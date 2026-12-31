@@ -5,7 +5,7 @@ This guide explains how Identity Fusion NG correlates managed source accounts to
 **Configuration reference:** [Source Settings — Processing Control](../../configuration/source.md)
 
 !!! note "Didactic guide"
-    This page explains **how and when** to choose correlation strategies. For field keys, types, defaults, and constraints, see the linked **Configuration reference** and [Configuring sources and scope](configuring-sources-and-scope.md).
+This page explains **how and when** to choose correlation strategies. For field keys, types, defaults, and constraints, see the linked **Configuration reference** and [Configuring sources and scope](configuring-sources-and-scope.md).
 
 ## Correlation in the Map → Define → Match pipeline
 
@@ -33,11 +33,11 @@ flowchart TD
 
 Each managed source exposes **Correlation mode** under **Source Settings → Processing Control**. Choose one strategy per source.
 
-| Mode | What the connector does | When to use |
-| --- | --- | --- |
-| **Correlate missing accounts on aggregation** | PATCH-correlates new or previously missing managed accounts to their Fusion identity during aggregation (Refresh/Process phases) | Default for production Match deployments; Fusion drives correlation directly |
-| **Reverse correlation from managed source** | Writes a dedicated Fusion account attribute (configured by **Correlation attribute name** / **Correlation display name**) that ISC native correlation rules consume | When ISC identity profiles or source correlation must own the link; disable **Optimized aggregation** so all accounts are reprocessed |
-| **Do not correlate** | Skips automatic PATCH correlation during aggregation | Testing, phased rollouts, or when correlation is delegated to an **enforced correlation role** or manual process |
+| Mode                                          | What the connector does                                                                                                                                             | When to use                                                                                                                           |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **Correlate missing accounts on aggregation** | PATCH-correlates new or previously missing managed accounts to their Fusion identity during aggregation (Refresh/Process phases)                                    | Default for production Match deployments; Fusion drives correlation directly                                                          |
+| **Reverse correlation from managed source**   | Writes a dedicated Fusion account attribute (configured by **Correlation attribute name** / **Correlation display name**) that ISC native correlation rules consume | When ISC identity profiles or source correlation must own the link; disable **Optimized aggregation** so all accounts are reprocessed |
+| **Do not correlate**                          | Skips automatic PATCH correlation during aggregation                                                                                                                | Testing, phased rollouts, or when correlation is delegated to an **enforced correlation role** or manual process                      |
 
 **Configuration reference:** [Source Settings — Correlation mode](../../configuration/source.md)
 
@@ -67,10 +67,10 @@ Each managed source exposes **Correlation mode** under **Source Settings → Pro
 
 During `accountList`, the connector distinguishes two PATCH-driven correlation paths:
 
-| Path | Phase | Trigger | Log segment |
-| --- | --- | --- | --- |
-| **Link** | Refresh / correlated sweep | Correlation-on-aggregation for missing managed accounts on a source | `correlations link=` |
-| **Merge** | Process | Reviewer or auto-merge decision to attach a managed account to an existing identity | `correlations merge=` |
+| Path      | Phase                      | Trigger                                                                             | Log segment           |
+| --------- | -------------------------- | ----------------------------------------------------------------------------------- | --------------------- |
+| **Link**  | Refresh / correlated sweep | Correlation-on-aggregation for missing managed accounts on a source                 | `correlations link=`  |
+| **Merge** | Process                    | Reviewer or auto-merge decision to attach a managed account to an existing identity | `correlations merge=` |
 
 Both respect the selected **Correlation mode** and dry-run persistence flags. Monitor `completed=` and `pending=` on STATUS lines during Output/Epilogue for queue drain progress.
 
@@ -88,32 +88,29 @@ See [Managing reviewers](managing-reviewers.md) for entitlement and access-profi
 
 ## Correlation and Match outcomes
 
-| Match outcome | Correlation behavior |
-| --- | --- |
-| **Automatic merge** (score ≥ automatic merge threshold) | Merge correlation PATCH when mode allows |
-| **Review: link to existing** | Correlates on next aggregation after form submission (requires correlate-on-aggregation or enforced role) |
-| **Review: create new identity** | New identity via authoritative profile; managed account correlates when mode allows |
-| **No match (authoritative)** | New identity created when Fusion is authoritative |
-| **No match (orphan)** | Account dropped; optional disable |
-| **No match (records)** | Unique registration only; no Fusion account output |
+| Match outcome                                           | Correlation behavior                                                                                      |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| **Automatic merge** (score ≥ automatic merge threshold) | Merge correlation PATCH when mode allows                                                                  |
+| **Review: link to existing**                            | Correlates on next aggregation after form submission (requires correlate-on-aggregation or enforced role) |
+| **Review: create new identity**                         | New identity via authoritative profile; managed account correlates when mode allows                       |
+| **No match (authoritative)**                            | New identity created when Fusion is authoritative                                                         |
+| **No match (orphan)**                                   | Account dropped; optional disable                                                                         |
+| **No match (records)**                                  | Unique registration only; no Fusion account output                                                        |
 
 ## Planning correlation load
 
 !!! tip "Initial load correlation"
-    Already-processed uncorrelated managed accounts remain in the Fusion work queue internally — disabling correlation during initial load does not block Match. Correlation PATCHes are expensive; plan mode changes and enforced roles before full production cutover.
+Already-processed uncorrelated managed accounts remain in the Fusion work queue internally — disabling correlation during initial load does not block Match. Correlation PATCHes are expensive; plan mode changes and enforced roles before full production cutover.
 
 !!! tip "Uncorrelated accounts enter Match"
-    Managed accounts must be **uncorrelated** to enter Match scoring. Correlated managed accounts are treated as part of the baseline. See [Configuring sources and scope](configuring-sources-and-scope.md).
+Managed accounts must be **uncorrelated** to enter Match scoring. Correlated managed accounts are treated as part of the baseline. See [Configuring sources and scope](configuring-sources-and-scope.md).
 
 ## Related guides
 
-| Topic | Guide |
-| --- | --- |
-| Source types, filters, aggregation timing | [Configuring sources and scope](configuring-sources-and-scope.md) · [Source types](source-types.md) |
-| Match rules and thresholds | [Matching identities](matching-identities.md) |
+| Topic                                         | Guide                                                                                                               |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Source types, filters, aggregation timing     | [Configuring sources and scope](configuring-sources-and-scope.md) · [Source types](source-types.md)                 |
+| Match rules and thresholds                    | [Matching identities](matching-identities.md)                                                                       |
 | Review decisions that drive merge correlation | [Match flow reference](../../reference/match-flow.md) · [Review forms and reviewers](review-forms-and-reviewers.md) |
-| First aggregation setup | [Getting started — Setup checklist](../../getting-started/index.md#setup-checklist) |
-| Reverse correlation PAT scopes | [ISC PAT scopes](../../reference/pat-scopes.md) |
-
-
-
+| First aggregation setup                       | [Getting started — Setup checklist](../../getting-started/index.md#setup-checklist)                                 |
+| Reverse correlation PAT scopes                | [ISC PAT scopes](../../reference/pat-scopes.md)                                                                     |

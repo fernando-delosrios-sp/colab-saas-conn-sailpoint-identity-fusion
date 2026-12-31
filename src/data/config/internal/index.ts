@@ -14,7 +14,6 @@ export const internalConfig = {
     formService: internalConfigFormService,
 }
 
-
 /** Flattened for `readConfig` merge — matches `InternalConfig` on `FusionConfig`. */
 export function getInternalConfigFlat(): {
     requestsPerSecondConstant: number
@@ -52,4 +51,3 @@ export function getInternalConfigFlat(): {
         ...formService,
     }
 }
-

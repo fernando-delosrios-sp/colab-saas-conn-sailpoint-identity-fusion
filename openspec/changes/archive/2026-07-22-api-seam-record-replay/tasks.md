@@ -25,10 +25,10 @@
 
 ## 4. Wire adapters in ServiceRegistry
 
- - [x] 4.1 In `ServiceRegistry` constructor, check `config.recording.mode`:
-  - `'record'` → construct `SdkApiAdapter`, wrap in `RecordingApiAdapter`, pass to `ClientService`
-  - `'replay'` → construct `ReplayApiAdapter` from api-log path, pass to `ClientService`
-  - `'off'` or undefined → construct `SdkApiAdapter` as today (no change)
+- [x] 4.1 In `ServiceRegistry` constructor, check `config.recording.mode`:
+- `'record'` → construct `SdkApiAdapter`, wrap in `RecordingApiAdapter`, pass to `ClientService`
+- `'replay'` → construct `ReplayApiAdapter` from api-log path, pass to `ClientService`
+- `'off'` or undefined → construct `SdkApiAdapter` as today (no change)
 - [x] 4.2 Ensure `RecordingService` receives the `onApiCall` callback from `RecordingApiAdapter` for persisting api-log entries
 - [x] 4.3 RecordingService initialized per-run via registry (singleton pattern kept for backward compat)
 

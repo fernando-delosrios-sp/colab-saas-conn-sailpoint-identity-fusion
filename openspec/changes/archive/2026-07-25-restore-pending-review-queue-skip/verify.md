@@ -10,11 +10,11 @@
 
 ## Summary Scorecard
 
-| Dimension    | Status                               |
-|--------------|--------------------------------------|
-| Completeness | 12/12 tasks, 5/5 delta requirements  |
+| Dimension    | Status                                       |
+| ------------ | -------------------------------------------- |
+| Completeness | 12/12 tasks, 5/5 delta requirements          |
 | Correctness  | 5/5 reqs implemented, 10/10 scenarios tested |
-| Coherence    | Design decisions D1–D5 followed      |
+| Coherence    | Design decisions D1–D5 followed              |
 
 ---
 
@@ -26,11 +26,11 @@
 
 ## 2. Delta Spec Sync State
 
-| Capability | Sync State | Main spec path |
-|------------|------------|----------------|
-| form-service | ✓ Synced | `openspec/specs/form-service/spec.md` |
-| fusion-run | ✓ Synced | `openspec/specs/fusion-run/spec.md` |
-| matching-service/match-outcome-dispatch | ✓ Synced | `openspec/specs/matching-service/match-outcome-dispatch/spec.md` |
+| Capability                              | Sync State | Main spec path                                                   |
+| --------------------------------------- | ---------- | ---------------------------------------------------------------- |
+| form-service                            | ✓ Synced   | `openspec/specs/form-service/spec.md`                            |
+| fusion-run                              | ✓ Synced   | `openspec/specs/fusion-run/spec.md`                              |
+| matching-service/match-outcome-dispatch | ✓ Synced   | `openspec/specs/matching-service/match-outcome-dispatch/spec.md` |
 
 ---
 

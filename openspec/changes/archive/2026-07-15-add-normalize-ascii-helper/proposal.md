@@ -13,6 +13,7 @@ Admins building email addresses, usernames, or identifiers from names need diacr
 ## Capabilities
 
 ### Modified Capabilities
+
 - `attributeService`: The `Normalize` Velocity context object gains a new `ascii` method that transliterates non-ASCII characters to their ASCII equivalents, with language-specific digraph rules for German (`de`) and Nordic (`no`, `da`, `sv`) languages, and a `transliteration` library fallback for all other cases. No existing behavior changes.
 
 ## Impact

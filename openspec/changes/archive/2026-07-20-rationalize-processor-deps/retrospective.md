@@ -18,7 +18,7 @@
 1. **Always run `/opsx:propose` before editing files**, even when the change is well-scoped and the user has agreed in conversation. The artifacts are the source of truth; conversation is volatile.
 2. **Never mark a task complete in `tasks.md` without re-reading the file after the edit.** Mark `[x]` only after the file shows the change.
 3. **Never claim in `verify.md` that a method was "deleted" without `grep` for the method name in the codebase.** A `0` match is the only proof.
-4. **Backfilling artifacts is acceptable when the work is done, but the backfill must include a re-read step.** The artifacts written post-hoc should describe what the file *actually* contains, not what was intended.
+4. **Backfilling artifacts is acceptable when the work is done, but the backfill must include a re-read step.** The artifacts written post-hoc should describe what the file _actually_ contains, not what was intended.
 
 ## Spec / design impact
 

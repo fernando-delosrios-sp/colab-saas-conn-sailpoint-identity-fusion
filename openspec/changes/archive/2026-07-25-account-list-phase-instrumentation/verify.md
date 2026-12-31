@@ -22,25 +22,25 @@
 
 **Uncompleted tasks**: None
 
-| Task | Notes |
-|---|---|
-| 3.3 | Step emission covered by unit tests; live timing validation left to operator on next aggregation |
+| Task | Notes                                                                                            |
+| ---- | ------------------------------------------------------------------------------------------------ |
+| 3.3  | Step emission covered by unit tests; live timing validation left to operator on next aggregation |
 
 ---
 
 ## 3. Delta Spec Sync State
 
-| Capability | Sync State | Notes |
-|---|---|---|
+| Capability               | Sync State   | Notes                                  |
+| ------------------------ | ------------ | -------------------------------------- |
 | `account-list-operation` | ✗ Needs sync | Run `openspec archive -y` before merge |
 
 ---
 
 ## 4. Design / Specs Coherence Spot Check
 
-| Spot Check Item | Status |
-|---|---|
-| D1–D5 | All followed |
+| Spot Check Item          | Status                                        |
+| ------------------------ | --------------------------------------------- |
+| D1–D5                    | All followed                                  |
 | Clear step metadata (D5) | `{ accounts }` on START, `{ cleared }` on END |
 
 **Drift warnings**: None
@@ -53,6 +53,7 @@
 - [ ] All relevant commits have been pushed
 
 **Files changed**:
+
 - `src/operations/helpers/accountListPhases.ts`
 - `src/operations/helpers/__tests__/accountListPhaseInstrumentation.test.ts` (new)
 - `src/operations/__tests__/harness/operationTestRegistry.ts`
@@ -70,10 +71,10 @@
 
 ## 7. Deferred Manual Dogfood vs Automated Test Equivalence
 
-| Manual check | Equivalent automated test | Coverage | True gap? |
-|---|---|---|---|
-| 3.3 STEP line emission | `accountListPhaseInstrumentation.test.ts` (4 cases) | Step order, METRIC track, record-mode guard, metadata | ❌ Covered |
-| 3.3 Phase timer gap closure | None | Requires live tenant run | ✅ Timing-only gap (non-blocking) |
+| Manual check                | Equivalent automated test                           | Coverage                                              | True gap?                         |
+| --------------------------- | --------------------------------------------------- | ----------------------------------------------------- | --------------------------------- |
+| 3.3 STEP line emission      | `accountListPhaseInstrumentation.test.ts` (4 cases) | Step order, METRIC track, record-mode guard, metadata | ❌ Covered                        |
+| 3.3 Phase timer gap closure | None                                                | Requires live tenant run                              | ✅ Timing-only gap (non-blocking) |
 
 ---
 

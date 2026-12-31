@@ -41,6 +41,7 @@ The user proposed absorbing `dryRun` into `accountList` with an input parameter,
 **Rationale:** An object groups related options; `enabled` makes the mode switch explicit. `enabled` (not just `dryRun: true`) allows future extensibility within the object.
 
 **Alternatives considered:**
+
 - `dryRun: boolean` — too flat, no room for sub-options.
 - Infer from presence of `saveFile`/`sendEmail` — hides the mode switch; can't distinguish "dry run with no output flags" from "not a dry run."
 - Config setting — dangerous: would silently turn platform-scheduled aggregations non-persistent.
@@ -86,16 +87,17 @@ The user proposed absorbing `dryRun` into `accountList` with an input parameter,
 
 ## Design Trade-offs
 
-| Trade-off | For | Against | Decision |
-|---|---|---|---|
-| Delete ~1000 lines of enrichment/streaming | Simpler contract, fewer test mocks, 1-to-1 output | Consumers parsing matchingStatus off rows break | Delete — CHANGELOG migration note |
-| includeNonMatches: false for dry-run report | Full alignment with aggregation report email | Tuning users lose per-account non-match identity detail | Align — counters are sufficient |
-| Delete custom:dryrun command entirely | One command surface, cleaner product | Existing scripts invoking custom:dryrun break on upgrade | Delete with migration note |
-| Operation-run module deepening | Locality: phases + policy in one module | Refactors three PipelineRunner callers at once | Accept — FusionRun migration enables it |
+| Trade-off                                   | For                                               | Against                                                  | Decision                                |
+| ------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------- | --------------------------------------- |
+| Delete ~1000 lines of enrichment/streaming  | Simpler contract, fewer test mocks, 1-to-1 output | Consumers parsing matchingStatus off rows break          | Delete — CHANGELOG migration note       |
+| includeNonMatches: false for dry-run report | Full alignment with aggregation report email      | Tuning users lose per-account non-match identity detail  | Align — counters are sufficient         |
+| Delete custom:dryrun command entirely       | One command surface, cleaner product              | Existing scripts invoking custom:dryrun break on upgrade | Delete with migration note              |
+| Operation-run module deepening              | Locality: phases + policy in one module           | Refactors three PipelineRunner callers at once           | Accept — FusionRun migration enables it |
 
 ## Deepened Module Shape (preview)
 
 After the change, the operation layer:
+
 - **Thin adapters**: `accountList.ts` parses input, constructs run options, delegates to the deepened module.
 - **Operation-run module**: one verb (`execute`) parameterized by a run descriptor (persistence policy, output policy, dry-run options). Phases are private. `PipelineMode`/`OperationContext` duplication collapses into the descriptor.
 - **Deleted**: `dryRun.ts`, `dryRunHelpers.ts`, `buildDryRunPayload.ts`, `custom:dryrun` command registration, phase exports from `corePipeline.ts`, `targetPhase` ladder, 13-symbol interface.

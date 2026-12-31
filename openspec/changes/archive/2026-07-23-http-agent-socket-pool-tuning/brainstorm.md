@@ -44,28 +44,31 @@ const agent = new https.Agent({
 **B. Separate agents per SDK API instance**
 
 Give each lazy-loaded API getter its own agent.
+
 - Rejected: Multiplies pool overhead; all APIs share the same ISC host — one agent is correct
 
 **C. Expose pool limits as connector configuration**
 
 Add fusion config settings for `maxSockets`, etc.
+
 - Rejected: YAGNI — internal transport tuning, not operator-facing; defaults are sufficient
 
 **D. Disable keep-alive entirely**
 
 Use default agent without connection reuse.
+
 - Rejected: Regresses throughput and increases TLS handshake overhead on every request
 
 ### Q3: Are the chosen values safe for this connector?
 
 Yes, as conservative defaults:
 
-| Option | Value | Rationale |
-|--------|-------|-----------|
-| `maxSockets` | 50 | Caps per-host concurrent connections; well above typical queue concurrency but below FD exhaustion risk |
-| `maxFreeSockets` | 10 | Retains a warm pool without hoarding idle sockets |
-| `keepAliveMsecs` | 30000 | Standard 30s TCP keep-alive probe interval |
-| `timeout` | 60000 | Socket inactivity timeout before destroy |
+| Option           | Value | Rationale                                                                                               |
+| ---------------- | ----- | ------------------------------------------------------------------------------------------------------- |
+| `maxSockets`     | 50    | Caps per-host concurrent connections; well above typical queue concurrency but below FD exhaustion risk |
+| `maxFreeSockets` | 10    | Retains a warm pool without hoarding idle sockets                                                       |
+| `keepAliveMsecs` | 30000 | Standard 30s TCP keep-alive probe interval                                                              |
+| `timeout`        | 60000 | Socket inactivity timeout before destroy                                                                |
 
 The `ApiQueue` remains the sole retry authority (axios retries disabled via `createRetriesConfig(0)`). Pool limits complement queue throttling, not replace it.
 
@@ -83,12 +86,12 @@ Replace bare `{ keepAlive: true }` with explicit pool bounds in `SdkApiAdapter` 
 
 ## Design Trade-offs
 
-| Trade-off | Acceptance |
-|-----------|------------|
-| Fixed constants vs configurable | Fixed constants — internal tuning, not operator concern |
-| `maxSockets: 50` may queue at transport layer under extreme burst | `ApiQueue` already bounds application concurrency; 50 is generous headroom |
-| No unit test asserting agent options | Existing client service tests verify adapter wiring; agent options are constructor config |
-| Spec documents pool bounds as requirement | Testable contract for future regressions |
+| Trade-off                                                         | Acceptance                                                                                |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Fixed constants vs configurable                                   | Fixed constants — internal tuning, not operator concern                                   |
+| `maxSockets: 50` may queue at transport layer under extreme burst | `ApiQueue` already bounds application concurrency; 50 is generous headroom                |
+| No unit test asserting agent options                              | Existing client service tests verify adapter wiring; agent options are constructor config |
+| Spec documents pool bounds as requirement                         | Testable contract for future regressions                                                  |
 
 ## Done Criteria (from advisor plan)
 

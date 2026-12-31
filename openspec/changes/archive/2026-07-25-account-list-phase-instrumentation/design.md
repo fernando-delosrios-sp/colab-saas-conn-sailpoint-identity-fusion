@@ -12,11 +12,13 @@ Existing neighbors (`orphan-identity-hydration`, `correlated-sweep`, `form-clean
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Attribute wall time to managed-account initialization and cache clearing in operator logs
 - Enable heartbeat STATUS to show active step during long init/clear operations
 - Preserve zero behavioral change to pipeline logic
 
 **Non-Goals:**
+
 - Internal METRIC breakdown inside `initializeManagedAccountProcessing` (trigram vs linked-key)
 - Optimizing index build or cache clear performance
 - UID collision fixes, fetch concurrency tuning, or record-source refresh shortcuts (separate changes)

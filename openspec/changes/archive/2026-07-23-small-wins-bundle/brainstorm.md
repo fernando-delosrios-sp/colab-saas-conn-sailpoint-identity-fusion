@@ -45,10 +45,12 @@ Add `FusionRun.fullScanFallbackCount`. Increment in `getCandidates` when returni
 - Operators can detect misconfiguration (empty mandatory attrs, bad mapping)
 - Throttling avoids log floods on large tenants
 
-**B. Log every fallback unconditionally**  
+**B. Log every fallback unconditionally**
+
 - Rejected: Could emit thousands of warnings per run
 
-**C. Metric only, no logs**  
+**C. Metric only, no logs**
+
 - Rejected: Harder to diagnose without log context; summary still needed
 
 **Signature change:** Add optional `log?: LogService` to `getCandidates` (escape hatch from advisor plan). Update `matchOutcomeDispatcher` caller to pass log.
@@ -61,7 +63,8 @@ Keep `allFusionAccounts` getter for callers that need a mutable array (spreads i
 - Matches existing pattern: `allFusionIdentities` already returns `Map.values()` without copy
 - No behavior change for spread call sites
 
-**B. Change getter to return iterable directly**  
+**B. Change getter to return iterable directly**
+
 - Rejected: Breaking change for spread/array consumers
 
 **For `fusionMatches`:** Audit shows `matchingService.ts` already uses `fusionMatchesRaw`. Other callers that spread (`formService`, `matchOutcomeDispatcher`) need copies or sort — no getter change. Document preference for `fusionMatchesRaw` in read-only paths only if a caller is found; advisor lists no mandatory change beyond audit.
@@ -83,12 +86,12 @@ Bundle three parts in one change:
 
 ## Design Trade-offs
 
-| Trade-off | Acceptance |
-|-----------|------------|
-| Micro-optimizations bundled together | Independent parts, single review cycle, shared verification |
-| Optional `log` on `getCandidates` | Preserves test stub simplicity |
-| Throttled warning thresholds (5, then every 100) | Arbitrary but prevents noise; adjustable later |
-| Keep copying getters for safety | Call sites that need arrays opt in explicitly |
+| Trade-off                                        | Acceptance                                                  |
+| ------------------------------------------------ | ----------------------------------------------------------- |
+| Micro-optimizations bundled together             | Independent parts, single review cycle, shared verification |
+| Optional `log` on `getCandidates`                | Preserves test stub simplicity                              |
+| Throttled warning thresholds (5, then every 100) | Arbitrary but prevents noise; adjustable later              |
+| Keep copying getters for safety                  | Call sites that need arrays opt in explicitly               |
 
 ## Done Criteria (from advisor plan)
 

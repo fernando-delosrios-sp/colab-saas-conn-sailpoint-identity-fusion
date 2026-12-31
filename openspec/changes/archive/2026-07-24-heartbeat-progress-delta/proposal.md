@@ -7,24 +7,28 @@ The operation heartbeat STATUS line shows climbing `progress=done/total` during 
 ## What Changes
 
 **Pipeline progress delta on STATUS**
+
 - From: `progress=7596/18495` with no delta; only queue segment shows `(Δ+0/10s)`.
 - To: `progress=7596/18495(Δ+2700/10s)` (optional unit suffix such as `fetched`, `processed`, `analyzed`, `sent`, `registered` when set by caller).
 - Reason: operators need per-tick pipeline throughput during CPU-bound phases when the API queue is idle.
 - Impact: additive field on STATUS; non-breaking on behavior.
 
 **API queue segment relabeled for clarity**
+
 - From: `queue active=… queued=… processed=635(Δ+0/10s)`.
 - To: `api-queue active=… queued=… completed=635(Δ+0/10s)`.
 - Reason: disambiguate HTTP queue completions from pipeline “processed” unit.
 - Impact: log string change; scrapers matching `queue processed=` need updating.
 
 **Fetch phase progress instrumentation**
+
 - From: Fetch phase emits no `setProgress`; STATUS during Fetch lacks `progress=`.
 - To: Fetch tasks update `setProgress` at page/batch boundaries with unit `fetched` and known totals when `X-Total-Count` (or search page accumulation) allows.
 - Reason: Fetch runs minutes on large tenants; heartbeat should show fetch advancement without relying on queue delta alone.
 - Impact: additive `setProgress` calls in fetch services; STATUS shows progress during Fetch.
 
 **Stall detection unchanged**
+
 - From/To: WARN STALL still keyed on flat **api-queue completed** delta with active/queued items.
 - Reason: pipeline progress can advance while queue is idle (Refresh); stall semantics stay API-specific.
 

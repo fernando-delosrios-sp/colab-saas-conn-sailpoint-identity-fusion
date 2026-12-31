@@ -26,9 +26,9 @@
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
-| — | None | Plan followed as written |
+| Plan task | What changed | Why                      |
+| --------- | ------------ | ------------------------ |
+| —         | None         | Plan followed as written |
 
 ## 4. Skill / workflow compliance
 
@@ -41,5 +41,5 @@ All apply-phase steps completed: TDD tests, implementation, spec merge, verify.
 ## 6. Promote candidates
 
 - [ ] 📌 **Derived entitlements reject Remove, not no-op** -> **Promote to memory**
-  > **Why**: Housekeeping pattern was codified in spec and code but wrong for correlated
-  > **How to apply**: When auditing action Remove handlers, classify derived vs revocable before choosing no-op vs reject
+    > **Why**: Housekeeping pattern was codified in spec and code but wrong for correlated
+    > **How to apply**: When auditing action Remove handlers, classify derived vs revocable before choosing no-op vs reject

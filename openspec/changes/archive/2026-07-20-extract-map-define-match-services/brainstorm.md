@@ -13,6 +13,7 @@ The existing `ScoringService` name understates what the service supports — it 
 **Decision: Option B — Full pipeline (scoring + match outcome dispatch)**
 
 Three options were considered:
+
 - Option A: Pure scoring only (rename ScoringService, no other changes)
 - Option B: Full pipeline (scoring + response handlers: exact match, identity match, partial, deferred, non-match)
 - Option C: Middle ground (scoring + runners + analyzers, response dispatch stays in FusionService)
@@ -32,6 +33,7 @@ FusionRun is NOT a service — it's a data-holder with snapshot/restore for reco
 **Decision: Yes — FusionRun is the single source of truth**
 
 All mutable state currently scattered across SourceService, IdentityService, FusionService, and FormService moves into FusionRun. This enables:
+
 - Single-object debugging (inspect `run` in debugger)
 - Simplified RecordingService (one snapshot call vs 3+)
 - Deterministic replay (restore FusionRun from snapshot, run phase)
@@ -41,6 +43,7 @@ All mutable state currently scattered across SourceService, IdentityService, Fus
 **Decision: Disappear entirely**
 
 MapService and DefineService are the only way to access these capabilities. The split line is clean:
+
 - Map: stateless, no locks, read-only (attribute merging)
 - Define: stateful (counters, unique registries), uses LockService (Velocity evaluation + uniqueness)
 

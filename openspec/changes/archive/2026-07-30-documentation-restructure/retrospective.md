@@ -18,7 +18,7 @@
 - **OpenSpec validate state at archive**: 37/37 pass
 - **Test coverage signal**: docs validated via `npm run ci:docs-review`, `mkdocs build`, `lint:markdown` (no new Vitest for doc-only scenarios)
 
-Commit chain: *(pending archive commit)*
+Commit chain: _(pending archive commit)_
 
 ---
 
@@ -36,35 +36,35 @@ Commit chain: *(pending archive commit)*
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
-| 1.1 Restore from git | Restored matching-algorithms from commit `5220766` (HEAD corrupted) | HEAD contained placeholder corruption |
-| 4.2 Strip field tables | Partial — added config reference links; large tables remain in some guides | Time/scope; redirect + nav was blocking path |
-| subagent-driven-development | Partial — 2 subagents for doc batches, not per plan micro-task | Doc migration volume; TDD/code-review subagents N/A for docs-only |
+| Plan task                   | What changed                                                               | Why                                                               |
+| --------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| 1.1 Restore from git        | Restored matching-algorithms from commit `5220766` (HEAD corrupted)        | HEAD contained placeholder corruption                             |
+| 4.2 Strip field tables      | Partial — added config reference links; large tables remain in some guides | Time/scope; redirect + nav was blocking path                      |
+| subagent-driven-development | Partial — 2 subagents for doc batches, not per plan micro-task             | Doc migration volume; TDD/code-review subagents N/A for docs-only |
 
 ## 4. Skill / workflow compliance
 
-| Skill | Used |
-|-------|------|
-| superpowers:brainstorming | ✓ (brainstorm.md artifact) |
-| superpowers:writing-plans | ✓ (plan.md artifact) |
-| superpowers:using-git-worktrees | ✗ |
-| superpowers:subagent-driven-development | ✓ (partial) |
-| (transitive) test-driven-development | ✗ (docs-only) |
-| (transitive) requesting-code-review | ✗ |
+| Skill                                      | Used                         |
+| ------------------------------------------ | ---------------------------- |
+| superpowers:brainstorming                  | ✓ (brainstorm.md artifact)   |
+| superpowers:writing-plans                  | ✓ (plan.md artifact)         |
+| superpowers:using-git-worktrees            | ✗                            |
+| superpowers:subagent-driven-development    | ✓ (partial)                  |
+| (transitive) test-driven-development       | ✗ (docs-only)                |
+| (transitive) requesting-code-review        | ✗                            |
 | superpowers:finishing-a-development-branch | ✗ (deferred to post-archive) |
 
 ### Deliberately Skipped Skills
 
 - **`using-git-worktrees`**
-  - **What was skipped**: Isolated worktree for apply
-  - **Why this cycle**: Doc-only restructure on existing branch; no runtime code risk
-  - **How to prevent recurrence**: one-off — schema boundary case for doc-only IA changes
+    - **What was skipped**: Isolated worktree for apply
+    - **Why this cycle**: Doc-only restructure on existing branch; no runtime code risk
+    - **How to prevent recurrence**: one-off — schema boundary case for doc-only IA changes
 
 - **`test-driven-development` / `requesting-code-review`**
-  - **What was skipped**: RED-GREEN tests and per-task reviewer subagents
-  - **Why this cycle**: No connector runtime changes; verification via docs CI and mkdocs build
-  - **How to prevent recurrence**: schema boundary case — doc IA changes use `ci:docs-review` gate instead
+    - **What was skipped**: RED-GREEN tests and per-task reviewer subagents
+    - **Why this cycle**: No connector runtime changes; verification via docs CI and mkdocs build
+    - **How to prevent recurrence**: schema boundary case — doc IA changes use `ci:docs-review` gate instead
 
 ## 5. Surprises
 
@@ -74,10 +74,10 @@ Commit chain: *(pending archive commit)*
 ## 6. Promote candidates → long-term learning
 
 - [ ] 🟡 **Never trust `git show HEAD` for doc restore** → **Promote to project CLAUDE.md**
-  > **Why**: HEAD had committed placeholder corruption; restore task failed silently
-  > **How to apply**: When task says "restore from git", scan history for last clean commit first
+
+    > **Why**: HEAD had committed placeholder corruption; restore task failed silently
+    > **How to apply**: When task says "restore from git", scan history for last clean commit first
 
 - [ ] 📌 **Add `docs/configuration/` to markdownlint disable or generator heading dedup** → **One-off**
-  > **Why**: Generated pages hit MD024 until disable comment added
-  > **How to apply**: Already fixed in generator; monitor on next spec field additions
-
+    > **Why**: Generated pages hit MD024 until disable comment added
+    > **How to apply**: Already fixed in generator; monitor on next spec field additions

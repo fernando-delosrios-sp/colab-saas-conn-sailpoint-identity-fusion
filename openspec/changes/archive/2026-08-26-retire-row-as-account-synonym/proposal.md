@@ -5,23 +5,27 @@ Operators and agents still see **row** used for Fusion accounts, managed source 
 ## What Changes
 
 **Account taxonomy vs row**
+
 - From: Fusion row, persisted fusion row, identity-origin row, managed-origin row, managed row, non-matched row, this row (for a Fusion account)
 - To: Fusion account, identity-origin Fusion account, managed-origin Fusion account, managed source account, non-matched managed source account, this Fusion account
 - Reason: Same family as the retired **source record**; accounts are not table lines
 - Impact: Non-breaking — docs, living specs, comments; no runtime or config-key change
 
 **Account-list streaming prose**
+
 - From: “account rows” / “streamed rows” as the name of `StdAccountListOutput` payloads
 - To: streamed Fusion accounts / `StdAccountListOutput` objects; summary key `rowsSent` unchanged
 - Reason: Protocol listing is not a domain type
 - Impact: Non-breaking — spec and docs wording; dry-run JSON field stays `rowsSent`
 
 **Allowed table sense of row**
+
 - Keep: attribute mapping/definition config rows, match score rows (`ExactMatchScoreRow`), HTML report / review-form table rows, phase-timing table rows, “per-account rows” in report HTML
 - Reason: Those are tables
 - Impact: None
 
 **Retirement table**
+
 - Add: Fusion row, identity-origin row, managed row, account row (as entity names) → canonical account terms
 - Do not add **Row** as a domain entity
 

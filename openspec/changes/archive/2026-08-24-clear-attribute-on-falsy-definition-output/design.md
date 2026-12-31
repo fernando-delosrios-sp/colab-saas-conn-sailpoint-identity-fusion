@@ -7,6 +7,7 @@ The user requires the opposite: when a definition **runs** and fails or produces
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Clear normal attribute values from the attribute bag when template evaluation returns falsy (`undefined`/`null`) after a definition executes
 - Clear normal attribute values when template evaluation returns an error, subject to the same core-schema safe-default rules
 - Remove cleared keys from the Velocity evaluation context for downstream definitions in the same pass
@@ -14,6 +15,7 @@ The user requires the opposite: when a definition **runs** and fails or produces
 - Add regression tests and update operator-facing documentation
 
 **Non-Goals:**
+
 - Changing unique attribute generation semantics (already clears on falsy)
 - Adding a configuration toggle to restore preserve-on-empty behavior
 - Changing static-definition skip logic or immutable identity/display guards
@@ -23,26 +25,31 @@ The user requires the opposite: when a definition **runs** and fails or produces
 ## Decisions
 
 ### D1: Clear by deleting the attribute key
+
 - **Choice**: `delete fusionAccount.attributes[definition.name]` and `delete context[definition.name]` when falsy/error and no safe default applies
 - **Reason**: Matches unique-attribute clearing; platform output omits absent keys (existing schema-service nullish omission)
 - **Considered alternatives**: Write explicit `null` (rejected — internal bags use deletion; output stage already omits nullish keys)
 
 ### D2: Falsy sentinel aligned with existing template pipeline
+
 - **Choice**: Trigger clearing when `result.value === undefined || result.value === null` OR `result.error` is set — same conditions as today's branch, inverted action
 - **Reason**: Reuses `evaluateAttributeTemplate` and `evaluateVelocityTemplate` contracts without changing template evaluation
 - **Considered alternatives**: Separate "empty string only" trigger (rejected — user said falsy; pipeline already normalizes empty to undefined)
 
 ### D3: Core schema safe defaults override clearing
+
 - **Choice**: When falsy/error and attribute is `fusionIdentityAttribute` or `fusionDisplayAttribute`, apply `fusionAttributeSafeDefault` if non-undefined (same as today)
 - **Reason**: Existing requirement "core schema attributes are never empty" must hold
 - **Considered alternatives**: Allow core attrs to clear (rejected — breaks identity linkage and platform contract)
 
 ### D4: Guards that skip evaluation are unchanged
+
 - **Choice**: No change to static skip, immutable identity/display skip, or unique-name early return in normal path
 - **Reason**: User request targets the outcome when evaluation **runs**, not when it is skipped
 - **Considered alternatives**: Force static attrs to re-evaluate on refresh (out of scope)
 
 ### D5: Error and falsy paths share clearing logic
+
 - **Choice**: Extract or duplicate minimal clear-or-safe-default logic for both `result.error` and falsy value branches in `processNormalDefinition`
 - **Reason**: User explicitly included "calculation fails" alongside falsy output
 - **Considered alternatives**: Clear only on falsy, log-and-preserve on error (rejected — inconsistent with user request)

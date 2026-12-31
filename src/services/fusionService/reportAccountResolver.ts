@@ -9,10 +9,7 @@ export function isReportableIscAccountId(value: string | undefined | null): valu
     return id !== undefined && !isCompositeManagedAccountKey(id)
 }
 
-export function resolveReportAccountId(
-    fusionAccount: FusionAccount,
-    sources: SourceService
-): string | undefined {
+export function resolveReportAccountId(fusionAccount: FusionAccount, sources: SourceService): string | undefined {
     const iscId = trimStr(fusionAccount.iscAccountId)
     if (isReportableIscAccountId(iscId)) return iscId
     const managedKey = fusionAccount.managedAccountId
@@ -21,10 +18,7 @@ export function resolveReportAccountId(
     return isReportableIscAccountId(resolved) ? resolved : undefined
 }
 
-export function resolveReportAccountIdValue(
-    accountId: string | undefined,
-    sources: SourceService
-): string | undefined {
+export function resolveReportAccountIdValue(accountId: string | undefined, sources: SourceService): string | undefined {
     if (!accountId) return undefined
     const resolved = trimStr(sources.resolveIscAccountIdForManagedKey(accountId))
     return isReportableIscAccountId(resolved) ? resolved : undefined

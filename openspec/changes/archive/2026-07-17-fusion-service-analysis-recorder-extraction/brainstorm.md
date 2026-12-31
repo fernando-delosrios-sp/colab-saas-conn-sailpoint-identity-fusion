@@ -27,8 +27,8 @@ Both chunks are self-contained, depend on narrow service interfaces, and are exc
 ### Q1: What are we extracting?
 
 - **Agreed:** Extract two modules from `FusionService`:
-  - `reportAccountResolver.ts` — pure functions for report-account ID resolution.
-  - `managedAccountAnalysisRecorder.ts` — stateful recorder class for analysis results.
+    - `reportAccountResolver.ts` — pure functions for report-account ID resolution.
+    - `managedAccountAnalysisRecorder.ts` — stateful recorder class for analysis results.
 - **Why not extract more?** Other responsibilities (account blending, scoring orchestration) are outside scope and touch broader interfaces. Limiting scope keeps the change reviewable and safe.
 
 ### Q2: Should the new modules live inside the `fusionService/` folder?
@@ -51,13 +51,13 @@ Both chunks are self-contained, depend on narrow service interfaces, and are exc
 
 ## Design Trade-offs
 
-| Option | Pros | Cons | Decision |
-|--------|------|------|----------|
-| Extract pure resolver functions | Zero state, trivial to test, no mocking | Still need to pass `SourceService` | ✅ Use |
-| Extract resolver as class | Consistent with recorder style | More boilerplate for stateless logic | ❌ Avoid |
-| Recorder receives `FusionService` | Fewer constructor args | Keeps `FusionService` in the loop, defeats extraction | ❌ Avoid |
-| Recorder receives narrow deps (`LogService`, `AggregationTracker`, etc.) | Clear contract, testable, no god-object dependency | Longer constructor arg list | ✅ Use |
-| Inline recorder logic into existing helpers | Less code movement | Spreads responsibility across helper files | ❌ Avoid |
+| Option                                                                   | Pros                                               | Cons                                                  | Decision |
+| ------------------------------------------------------------------------ | -------------------------------------------------- | ----------------------------------------------------- | -------- |
+| Extract pure resolver functions                                          | Zero state, trivial to test, no mocking            | Still need to pass `SourceService`                    | ✅ Use   |
+| Extract resolver as class                                                | Consistent with recorder style                     | More boilerplate for stateless logic                  | ❌ Avoid |
+| Recorder receives `FusionService`                                        | Fewer constructor args                             | Keeps `FusionService` in the loop, defeats extraction | ❌ Avoid |
+| Recorder receives narrow deps (`LogService`, `AggregationTracker`, etc.) | Clear contract, testable, no god-object dependency | Longer constructor arg list                           | ✅ Use   |
+| Inline recorder logic into existing helpers                              | Less code movement                                 | Spreads responsibility across helper files            | ❌ Avoid |
 
 ## Agreed Approach
 

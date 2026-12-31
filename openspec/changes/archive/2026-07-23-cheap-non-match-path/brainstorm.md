@@ -22,6 +22,7 @@ Related context: cap-scoring-concurrency (plan 001) reduces concurrent scoring c
 When fast path finds `combinedPasses`, re-run scoring with `captureBreakdown = true` to produce the breakdown for the stored `FusionMatch`. Matches are typically <5% of comparisons, so double-scoring on matches is acceptable.
 
 **Alternatives considered:**
+
 - **Lazy ScoreReport pool / object reuse** — Rejected: adds complexity; does not eliminate allocation volume on non-matches.
 - **Always skip breakdown, store only combined score** — Rejected: breaks review forms, exact-match detection, and report rendering.
 - **Move breakdown to FusionMatch factory** — Rejected: duplicates scoring logic; harder to keep in sync.
@@ -29,6 +30,7 @@ When fast path finds `combinedPasses`, re-run scoring with `captureBreakdown = t
 ### Q3: When must breakdown be captured?
 
 **Decision:** Enable full breakdown when any of:
+
 - `MatchingService._captureBreakdown` is true (set from `FusionService.shouldCaptureReportData` at run init)
 - `candidateType !== MatchCandidateType.Identity` (deferred candidates always need full scores)
 
@@ -46,12 +48,12 @@ When fast path finds `combinedPasses`, re-run scoring with `captureBreakdown = t
 
 ## Design trade-offs
 
-| Trade-off | Choice | Rationale |
-|-----------|--------|-----------|
-| Double-scoring on matches | Accept | Matches are rare; non-match savings dominate |
-| Session flag on MatchingService | Accept | Set once per run; aligns with existing init pattern |
-| Report capture sessions | No-op optimization | When breakdown always needed, behavior unchanged — safe |
-| weightedScore pass (lines 497-503) | Full path only | Only needed when scores array exists |
+| Trade-off                          | Choice             | Rationale                                               |
+| ---------------------------------- | ------------------ | ------------------------------------------------------- |
+| Double-scoring on matches          | Accept             | Matches are rare; non-match savings dominate            |
+| Session flag on MatchingService    | Accept             | Set once per run; aligns with existing init pattern     |
+| Report capture sessions            | No-op optimization | When breakdown always needed, behavior unchanged — safe |
+| weightedScore pass (lines 497-503) | Full path only     | Only needed when scores array exists                    |
 
 ## Agreed approach
 
