@@ -164,13 +164,14 @@ describe('MatchingService', () => {
             expect(fastPathSpy).toHaveBeenCalledTimes(1)
         })
 
-        it('skips fast path for deferred candidates', async () => {
+        it('uses numeric pass for deferred candidates while materializing ScoreReport entries on non-match', async () => {
             const service = new MatchingService(
                 { matchingConfigs: [binaryRule], fusionManualReviewScore: 80 } as any,
                 mockLog
             )
             const fastPathSpy = vi.spyOn(service as any, 'evaluateCombinedScorePass')
-            const scoreReportSpy = vi.spyOn(scoringHelpers, 'scoreBinary')
+            const numericSpy = vi.spyOn(scoringHelpers, 'scoreBinaryNumeric')
+            const reportSpy = vi.spyOn(scoringHelpers, 'makeScoreReport')
 
             const managed = FusionAccount.fromManagedAccount({
                 sourceId: 'src-1',
@@ -184,10 +185,136 @@ describe('MatchingService', () => {
 
             await service.scoreFusionAccount(managed, [identity], MatchCandidateType.Deferred)
 
-            expect(fastPathSpy).not.toHaveBeenCalled()
+            expect(fastPathSpy).toHaveBeenCalledTimes(1)
+            expect(numericSpy).toHaveBeenCalledTimes(1)
+            expect(reportSpy).toHaveBeenCalledTimes(1)
             expect(managed.fusionMatchesRaw).toHaveLength(0)
-            expect(scoreReportSpy).toHaveBeenCalled()
-            scoreReportSpy.mockRestore()
+            numericSpy.mockRestore()
+            reportSpy.mockRestore()
+        })
+
+        it('materializes trailing skipped rules safely on deferred non-match early breaks', async () => {
+            const reportSpy = vi.spyOn(scoringHelpers, 'makeScoreReport')
+            const lig3Spy = vi.spyOn(scoringHelpers, 'scoreLIG3NormalizedNumeric')
+            const binarySpy = vi.spyOn(scoringHelpers, 'scoreBinaryNumeric')
+
+            // 1. Mandatory rule failure early break
+            const mandatoryFailRules = [
+                { attribute: 'employeeId', algorithm: 'binary' as const, fusionScore: 100, mandatory: true },
+                { attribute: 'displayName', algorithm: 'lig3' as const, fusionScore: 80, mandatory: false },
+            ]
+            const mandatoryFailService = new MatchingService(
+                { matchingConfigs: mandatoryFailRules, fusionManualReviewScore: 80 } as any,
+                mockLog
+            )
+            const managed1 = FusionAccount.fromManagedAccount({
+                sourceId: 'src-1',
+                nativeIdentity: 'acc-1',
+                attributes: { employeeId: 'A', displayName: 'Jane Doe' },
+            } as any)
+            const deferred1 = FusionAccount.fromManagedAccount({
+                sourceId: 'src-1',
+                nativeIdentity: 'acc-2',
+                attributes: { employeeId: 'B', displayName: 'Jane Doe' },
+            } as any)
+
+            await mandatoryFailService.scoreFusionAccount(managed1, [deferred1], MatchCandidateType.Deferred)
+
+            expect(managed1.fusionMatchesRaw).toHaveLength(0)
+            expect(lig3Spy).not.toHaveBeenCalled()
+            expect(reportSpy).toHaveBeenCalledTimes(2)
+            expect(reportSpy).toHaveBeenNthCalledWith(
+                2,
+                mandatoryFailRules[1],
+                0,
+                false,
+                'Rule skipped (mandatory attribute failed)',
+                true
+            )
+
+            // 2. Mandatory LIG3 upper-bound skip early break
+            reportSpy.mockClear()
+            binarySpy.mockClear()
+            const mandatoryLig3Rules = [
+                { attribute: 'displayName', algorithm: 'lig3' as const, fusionScore: 80, mandatory: true },
+                { attribute: 'employeeId', algorithm: 'binary' as const, fusionScore: 100, mandatory: false },
+            ]
+            const mandatoryLig3Service = new MatchingService(
+                { matchingConfigs: mandatoryLig3Rules, fusionManualReviewScore: 80 } as any,
+                mockLog
+            )
+            const managed2 = FusionAccount.fromManagedAccount({
+                sourceId: 'src-1',
+                nativeIdentity: 'acc-3',
+                attributes: { displayName: 'ab', employeeId: 'E123' },
+            } as any)
+            const deferred2 = FusionAccount.fromManagedAccount({
+                sourceId: 'src-1',
+                nativeIdentity: 'acc-4',
+                attributes: { displayName: 'abcdefgh', employeeId: 'E123' },
+            } as any)
+
+            await mandatoryLig3Service.scoreFusionAccount(managed2, [deferred2], MatchCandidateType.Deferred)
+
+            expect(managed2.fusionMatchesRaw).toHaveLength(0)
+            expect(binarySpy).not.toHaveBeenCalled()
+            expect(reportSpy).toHaveBeenCalledTimes(2)
+            expect(reportSpy).toHaveBeenNthCalledWith(
+                1,
+                mandatoryLig3Rules[0],
+                0,
+                false,
+                'Length ratio upper bound below threshold',
+                true
+            )
+            expect(reportSpy).toHaveBeenNthCalledWith(
+                2,
+                mandatoryLig3Rules[1],
+                0,
+                false,
+                'Rule skipped (mandatory attribute failed)',
+                true
+            )
+
+            // 3. Unreachable combined threshold early break
+            reportSpy.mockClear()
+            lig3Spy.mockClear()
+            const thresholdRules = [
+                { attribute: 'employeeId', algorithm: 'binary' as const, fusionScore: 80, mandatory: false },
+                { attribute: 'displayName', algorithm: 'lig3' as const, fusionScore: 10, mandatory: false },
+            ]
+            const thresholdService = new MatchingService(
+                { matchingConfigs: thresholdRules, fusionManualReviewScore: 80 } as any,
+                mockLog
+            )
+            const managed3 = FusionAccount.fromManagedAccount({
+                sourceId: 'src-1',
+                nativeIdentity: 'acc-5',
+                attributes: { employeeId: 'A', displayName: 'Jane Doe' },
+            } as any)
+            const deferred3 = FusionAccount.fromManagedAccount({
+                sourceId: 'src-1',
+                nativeIdentity: 'acc-6',
+                attributes: { employeeId: 'B', displayName: 'Jane Doe' },
+            } as any)
+
+            await thresholdService.scoreFusionAccount(managed3, [deferred3], MatchCandidateType.Deferred)
+
+            expect(managed3.fusionMatchesRaw).toHaveLength(0)
+            expect(lig3Spy).not.toHaveBeenCalled()
+            expect(reportSpy).toHaveBeenCalledTimes(2)
+            expect(reportSpy).toHaveBeenNthCalledWith(
+                2,
+                thresholdRules[1],
+                0,
+                false,
+                'Rule skipped (combined score cannot reach threshold)',
+                true
+            )
+
+            reportSpy.mockRestore()
+            lig3Spy.mockRestore()
+            binarySpy.mockRestore()
         })
 
         it('invokes each configured scorer once on a passing identity comparison', async () => {

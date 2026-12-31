@@ -15,23 +15,13 @@ import {
     makeScoreReport,
     normalizeLIG3,
     lig3UpperBound,
-    lig3UpperBoundSkipIfUnreachable,
-    scoreBinary,
     scoreBinaryNumeric,
-    scoreCustomVelocity,
     scoreCustomVelocityNumeric,
-    scoreDice,
     scoreDiceNumeric,
-    scoreDoubleMetaphone,
     scoreDoubleMetaphoneNumeric,
-    scoreJaroWinkler,
     scoreJaroWinklerNumeric,
-    scoreLIG3,
-    scoreLIG3Normalized,
     scoreLIG3NormalizedNumeric,
-    scoreNameMatcher,
     scoreNameMatcherNumeric,
-    scoreNameMatcherNormalized,
     scoreNameMatcherNormalizedNumeric,
 } from './scoringHelpers'
 import { normalizeName as normalizeNameForMatcher } from './nameMatching'
@@ -53,25 +43,11 @@ import { FusionRun } from '../../model/fusionRun'
 
 import { missing, trimStr } from '../../utils/safeRead'
 
-/** Build a skipped ScoreReport without spreading the full MatchingConfig. */
-function makeSkippedReport(matching: MatchingConfig, comment: string): ScoreReport {
-    return {
-        attribute: matching.attribute,
-        algorithm: matching.algorithm,
-        fusionScore: matching.fusionScore,
-        mandatory: matching.mandatory,
-        skipMatchIfMissing: matching.skipMatchIfMissing,
-        skipMatchIfThresholdNotMet: matching.skipMatchIfThresholdNotMet,
-        score: 0,
-        isMatch: false,
-        skipped: true,
-        comment,
-    }
-}
-
 const MISSING_SKIP_COMMENT = 'Rule skipped (missing value on one or both sides)'
 const LIG3_BOUND_SKIP_COMMENT = 'Length ratio upper bound below threshold'
 const BELOW_THRESHOLD_SKIP_COMMENT = 'Rule skipped (score below threshold)'
+const MANDATORY_FAIL_SKIP_COMMENT = 'Rule skipped (mandatory attribute failed)'
+const THRESHOLD_SKIP_COMMENT = 'Rule skipped (combined score cannot reach threshold)'
 
 function skipCommentForNumeric(numeric: RuleScoreNumeric): string | undefined {
     if (numeric.skipReason === 'missing') return MISSING_SKIP_COMMENT
@@ -82,7 +58,7 @@ function skipCommentForNumeric(numeric: RuleScoreNumeric): string | undefined {
 
 /**
  * Rebuild the full ScoreReport[] (per-rule rows + combined row) from numeric totals
- * without re-invoking scorers. Used after an identity fast-path pass.
+ * without re-invoking scorers. Used for threshold-passing matches and full-breakdown comparisons.
  */
 function materializeScoreReportsFromNumeric(
     ruleResults: readonly RuleScoreNumeric[],
@@ -94,7 +70,7 @@ function materializeScoreReportsFromNumeric(
     let weightTotal = 0
     let hasFailedMandatory = false
 
-    for (let i = 0; i < matchingConfigs.length; i++) {
+    for (let i = 0; i < ruleResults.length; i++) {
         const matching = matchingConfigs[i]
         const numeric = ruleResults[i]
         const comment = skipCommentForNumeric(numeric)
@@ -106,9 +82,18 @@ function materializeScoreReportsFromNumeric(
             weightedSum += w * numeric.score
             weightTotal += w
         }
-        if (matching.mandatory && !numeric.skipped && !numeric.isMatch) {
+        if (matching.mandatory && !numeric.isMatch) {
             hasFailedMandatory = true
         }
+    }
+
+    if (ruleResults.length < matchingConfigs.length) {
+        appendSkippedRemainingRules(
+            scores,
+            ruleResults.length,
+            matchingConfigs,
+            hasFailedMandatory ? MANDATORY_FAIL_SKIP_COMMENT : THRESHOLD_SKIP_COMMENT
+        )
     }
 
     if (weightTotal > 0) {
@@ -137,9 +122,6 @@ function materializeScoreReportsFromNumeric(
     return scores
 }
 
-const MANDATORY_FAIL_SKIP_COMMENT = 'Rule skipped (mandatory attribute failed)'
-const THRESHOLD_SKIP_COMMENT = 'Rule skipped (combined score cannot reach threshold)'
-
 function appendSkippedRemainingRules(
     scores: ScoreReport[],
     startIndex: number,
@@ -147,7 +129,7 @@ function appendSkippedRemainingRules(
     comment: string
 ): void {
     for (let r = startIndex; r < matchingConfigs.length; r++) {
-        scores.push(makeSkippedReport(matchingConfigs[r], comment))
+        scores.push(makeScoreReport(matchingConfigs[r], 0, false, comment, true))
     }
 }
 
@@ -610,9 +592,9 @@ export class MatchingService {
      * Compares two fusion accounts across all configured matching rules and records
      * a match if the weighted combined score and mandatory rules pass.
      *
-     * Identity candidates use a numeric fast path (no per-rule ScoreReport on non-matches).
-     * Threshold passes reconstruct the stored `scores` breakdown without re-scoring.
-     * Deferred candidates always build a full ScoreReport[] breakdown.
+     * All candidates are evaluated via the numeric pass; identity non-matches skip
+     * per-rule ScoreReport allocation, while threshold passes and full-breakdown
+     * comparisons materialize `scores` from the numeric results without re-scoring.
      *
      * @param fusionAccount - The candidate account being evaluated
      * @param fusionIdentity - The candidate identity to compare against (attributes read from `fusionIdentity.attributes`)
@@ -623,109 +605,15 @@ export class MatchingService {
         candidateType: MatchCandidateType,
         useFullBreakdown: boolean
     ): void {
-        if (!useFullBreakdown) {
-            if (!this.evaluateCombinedScorePass(fusionAccount, fusionIdentity)) {
-                return
-            }
-            const scores = materializeScoreReportsFromNumeric(
-                this.ruleNumericScratch,
-                this.matchingConfigs,
-                this.fusionManualReviewScore
-            )
-            this.storeThresholdPassingMatch(fusionAccount, fusionIdentity, candidateType, scores)
+        const combinedPasses = this.evaluateCombinedScorePass(fusionAccount, fusionIdentity)
+        if (!combinedPasses && !useFullBreakdown) {
             return
         }
-
-        const scores: ScoreReport[] = []
-        let hasFailedMandatory = false
-        let weightedSum = 0
-        let weightTotal = 0
-
-        for (let i = 0; i < this.matchingConfigs.length; i++) {
-            const matching = this.matchingConfigs[i]
-            const accountAttribute = fusionAccount.attributes[matching.attribute]
-            const identityAttribute = fusionIdentity.attributes[matching.attribute]
-            const skipForMissing = effectiveSkipMatchIfMissing(matching)
-            const hasMissingValue =
-                this.isMissingMatchValue(accountAttribute) || this.isMissingMatchValue(identityAttribute)
-
-            if (skipForMissing && hasMissingValue) {
-                scores.push(makeSkippedReport(matching, 'Rule skipped (missing value on one or both sides)'))
-                continue
-            }
-
-            const lig3UpperBoundSkip = this.lig3UpperBoundSkipForPair(
-                fusionAccount,
-                fusionIdentity,
-                matching,
-                accountAttribute,
-                identityAttribute
-            )
-            if (lig3UpperBoundSkip) {
-                scores.push(lig3UpperBoundSkip)
-                if (matching.mandatory) {
-                    hasFailedMandatory = true
-                    appendSkippedRemainingRules(scores, i + 1, this.matchingConfigs, MANDATORY_FAIL_SKIP_COMMENT)
-                    break
-                }
-                continue
-            }
-
-            const scoreReport = this.scoreRulePair(
-                fusionAccount,
-                fusionIdentity,
-                matching,
-                accountAttribute,
-                identityAttribute
-            )
-            scores.push(scoreReport)
-            if (!scoreReport.skipped) {
-                const w = MatchingService.blendWeight(scoreReport.fusionScore)
-                weightedSum += w * scoreReport.score
-                weightTotal += w
-            }
-            if (matching.mandatory && !scoreReport.isMatch) {
-                hasFailedMandatory = true
-                appendSkippedRemainingRules(scores, i + 1, this.matchingConfigs, MANDATORY_FAIL_SKIP_COMMENT)
-                break
-            }
-            if (
-                !hasFailedMandatory &&
-                i + 1 < this.matchingConfigs.length &&
-                MatchingService.maxAchievableCombinedScore(weightedSum, weightTotal, i + 1, this.matchingConfigs) <
-                    this.fusionManualReviewScore
-            ) {
-                appendSkippedRemainingRules(scores, i + 1, this.matchingConfigs, THRESHOLD_SKIP_COMMENT)
-                break
-            }
-        }
-
-        const { combinedScore, hasContributing, combinedPasses } = evaluateCombinedScoreOutcome(
-            weightedSum,
-            weightTotal,
-            this.fusionManualReviewScore,
-            hasFailedMandatory
+        const scores = materializeScoreReportsFromNumeric(
+            this.ruleNumericScratch,
+            this.matchingConfigs,
+            this.fusionManualReviewScore
         )
-
-        if (weightTotal > 0) {
-            for (const s of scores) {
-                if (s.skipped) continue
-                const w = MatchingService.blendWeight(s.fusionScore)
-                s.weightedScore = Math.round((w / weightTotal) * s.score * 100) / 100
-            }
-        }
-
-        const combinedReport: ScoreReport = {
-            attribute: COMBINED_SCORE_ROW_ATTRIBUTE,
-            algorithm: WEIGHTED_MEAN_ALGORITHM,
-            fusionScore: this.fusionManualReviewScore,
-            mandatory: true,
-            score: Math.round(combinedScore * 100) / 100,
-            isMatch: combinedPasses,
-            comment: combinedScoreComment(combinedPasses, hasFailedMandatory, hasContributing),
-        }
-        scores.push(combinedReport)
-
         if (combinedPasses) {
             this.storeThresholdPassingMatch(fusionAccount, fusionIdentity, candidateType, scores)
         }
@@ -849,8 +737,8 @@ export class MatchingService {
     }
 
     /**
-     * Fast-path combined score evaluation without allocating score breakdown arrays.
-     * On pass, `ruleNumericScratch` holds one numeric result per configured rule.
+     * Numeric combined score evaluation without allocating score breakdown arrays.
+     * Populates `ruleNumericScratch` with one numeric result per evaluated rule (up to any early break).
      */
     private evaluateCombinedScorePass(
         fusionAccount: FusionAccount,
@@ -889,32 +777,7 @@ export class MatchingService {
     }
 
     /**
-     * Score one matching rule for a fusion account pair (full breakdown path).
-     * LIG3 upper-bound short-circuit is handled separately via {@link lig3UpperBoundSkipForPair}.
-     */
-    private scoreRulePair(
-        fusionAccount: FusionAccount,
-        fusionIdentity: MatchCandidateRecord | FusionAccount,
-        matching: MatchingConfig,
-        accountAttribute: unknown,
-        identityAttribute: unknown
-    ): ScoreReport {
-        const scoreReport = this.dispatchRuleScore(
-            fusionAccount,
-            fusionIdentity,
-            matching,
-            accountAttribute,
-            identityAttribute
-        )
-        if (!scoreReport.skipped && effectiveSkipMatchIfThresholdNotMet(matching) && !scoreReport.isMatch) {
-            return makeSkippedReport(matching, 'Rule skipped (score below threshold)')
-        }
-        return scoreReport
-    }
-
-    /**
-     * Rule totals for fast-path combined score evaluation. Uses numeric scorers only
-     * (no ScoreReport allocation).
+     * Rule totals for numeric combined score evaluation (no ScoreReport allocation).
      */
     private evaluateRuleTotals(
         fusionAccount: FusionAccount,
@@ -936,50 +799,7 @@ export class MatchingService {
         return numeric
     }
 
-    /** Shared algorithm dispatch for the deferred (full breakdown) comparison path. */
-    private dispatchRuleScore(
-        fusionAccount: FusionAccount,
-        fusionIdentity: MatchCandidateRecord | FusionAccount,
-        matching: MatchingConfig,
-        accountAttribute: unknown,
-        identityAttribute: unknown
-    ): ScoreReport {
-        if (matching.algorithm === 'lig3') {
-            const normAccount = this.getNormalized(
-                fusionAccount,
-                matching.attribute,
-                (accountAttribute ?? '').toString()
-            )
-            const normIdentity = this.getNormalized(
-                fusionIdentity,
-                matching.attribute,
-                (identityAttribute ?? '').toString()
-            )
-            return scoreLIG3Normalized(normAccount, normIdentity, matching)
-        }
-        if (matching.algorithm === 'name-matcher') {
-            const normAccount = this.getNameNormalized(
-                fusionAccount,
-                matching.attribute,
-                (accountAttribute ?? '').toString()
-            )
-            const normIdentity = this.getNameNormalized(
-                fusionIdentity,
-                matching.attribute,
-                (identityAttribute ?? '').toString()
-            )
-            return scoreNameMatcherNormalized(
-                normAccount,
-                normIdentity,
-                matching,
-                this.run?.nameMatcherTokenCache,
-                this.run?.nameMatcherPhoneticCache
-            )
-        }
-        return this.scoreAttribute((accountAttribute ?? '').toString(), (identityAttribute ?? '').toString(), matching)
-    }
-
-    /** Numeric algorithm dispatch for the identity fast path. */
+    /** Numeric algorithm dispatch for rule scoring. */
     private dispatchRuleScoreNumeric(
         fusionAccount: FusionAccount,
         fusionIdentity: MatchCandidateRecord | FusionAccount,
@@ -1044,24 +864,6 @@ export class MatchingService {
         return lig3UpperBound(normAccount, normIdentity) < (matching.fusionScore ?? 0)
     }
 
-    /** Normalization cache + delegate to {@link lig3UpperBoundSkipIfUnreachable}. */
-    private lig3UpperBoundSkipForPair(
-        fusionAccount: FusionAccount,
-        fusionIdentity: MatchCandidateRecord | FusionAccount,
-        matching: MatchingConfig,
-        accountAttribute: unknown,
-        identityAttribute: unknown
-    ): ScoreReport | undefined {
-        if (matching.algorithm !== 'lig3') return undefined
-        const normAccount = this.getNormalized(fusionAccount, matching.attribute, (accountAttribute ?? '').toString())
-        const normIdentity = this.getNormalized(
-            fusionIdentity,
-            matching.attribute,
-            (identityAttribute ?? '').toString()
-        )
-        return lig3UpperBoundSkipIfUnreachable(matching, normAccount, normIdentity)
-    }
-
     /**
      * Build a user-friendly label for report candidates.
      * Prefer displayName/name, then fall back to uid-like identifiers.
@@ -1083,37 +885,13 @@ export class MatchingService {
     /**
      * Scores a single attribute pair using the algorithm specified in the matching config.
      *
-     * Supported algorithms: name-matcher, jaro-winkler, dice, double-metaphone, lig3, binary.
+     * Supported algorithms: name-matcher, jaro-winkler, dice, double-metaphone, lig3, binary, custom.
      *
      * @param accountAttribute - The attribute value from the candidate account
      * @param identityAttribute - The attribute value from the existing identity
      * @param matchingConfig - Configuration specifying the algorithm, threshold, and flags
-     * @returns A score report with the similarity score and match determination
+     * @returns Numeric rule outcome with the similarity score and match determination
      */
-    private scoreAttribute(
-        accountAttribute: string,
-        identityAttribute: string,
-        matchingConfig: MatchingConfig
-    ): ScoreReport {
-        switch (matchingConfig.algorithm) {
-            case 'name-matcher':
-                return scoreNameMatcher(accountAttribute, identityAttribute, matchingConfig)
-            case 'jaro-winkler':
-                return scoreJaroWinkler(accountAttribute, identityAttribute, matchingConfig)
-            case 'dice':
-                return scoreDice(accountAttribute, identityAttribute, matchingConfig)
-            case 'double-metaphone':
-                return scoreDoubleMetaphone(accountAttribute, identityAttribute, matchingConfig)
-            case 'lig3':
-                return scoreLIG3(accountAttribute, identityAttribute, matchingConfig)
-            case 'binary':
-                return scoreBinary(accountAttribute, identityAttribute, matchingConfig)
-            case 'custom':
-                return scoreCustomVelocity(accountAttribute, identityAttribute, matchingConfig)
-        }
-        return makeSkippedReport(matchingConfig, 'Unknown algorithm')
-    }
-
     private scoreAttributeNumeric(
         accountAttribute: string,
         identityAttribute: string,
