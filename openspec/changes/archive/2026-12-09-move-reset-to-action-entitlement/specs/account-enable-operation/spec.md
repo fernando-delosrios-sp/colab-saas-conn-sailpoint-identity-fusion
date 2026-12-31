@@ -3,6 +3,7 @@
 ## REMOVED Requirements
 
 ### Requirement: Account enable pre-processes Fusion accounts and resets unique attributes
+
 **Reason**: Unique attribute reset has been moved out of `accountEnable` into the `reset` action entitlement (`accountUpdate`).
 **Migration**: Invoke `accountUpdate` adding `actions: ['reset']` when full unique attribute regeneration is needed.
 

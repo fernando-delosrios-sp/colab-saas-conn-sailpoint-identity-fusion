@@ -133,9 +133,7 @@ describe('LogService.metric', () => {
         const startedAt = Date.now()
         vi.advanceTimersByTime(1234)
         log.metric('test.operation', startedAt)
-        expect(mockLogger.info).toHaveBeenCalledWith(
-            expect.stringContaining('METRIC test.operation duration=1.2S')
-        )
+        expect(mockLogger.info).toHaveBeenCalledWith(expect.stringContaining('METRIC test.operation duration=1.2S'))
         vi.useRealTimers()
     })
 
@@ -179,9 +177,7 @@ describe('TrackedOperation via LogService.track', () => {
         const op = log.track('test.operation')
         vi.advanceTimersByTime(1234)
         op.done()
-        expect(mockLogger.info).toHaveBeenCalledWith(
-            expect.stringContaining('METRIC test.operation duration=1.2S')
-        )
+        expect(mockLogger.info).toHaveBeenCalledWith(expect.stringContaining('METRIC test.operation duration=1.2S'))
         vi.useRealTimers()
     })
 
@@ -254,14 +250,18 @@ describe('LogService step boundaries', () => {
         const log = new LogService({ spConnDebugLoggingEnabled: false })
         log.bindRunContext(new OperationRunContext())
 
-        const promise = log.runStep('process-identities', async () => {
-            vi.advanceTimersByTime(100)
-            return { count: 5 }
-        }, {
-            track: 'FusionService.processIdentities',
-            trackDone: (result) => ({ count: result.count }),
-            endDetail: (result) => ({ count: result.count }),
-        })
+        const promise = log.runStep(
+            'process-identities',
+            async () => {
+                vi.advanceTimersByTime(100)
+                return { count: 5 }
+            },
+            {
+                track: 'FusionService.processIdentities',
+                trackDone: (result) => ({ count: result.count }),
+                endDetail: (result) => ({ count: result.count }),
+            }
+        )
 
         await vi.runAllTimersAsync()
         await promise
@@ -352,9 +352,6 @@ describe('LogService phase and detail boundaries', () => {
         vi.useRealTimers()
     })
 })
-
-
-
 
 describe('LogService Log level gate', () => {
     beforeEach(() => {

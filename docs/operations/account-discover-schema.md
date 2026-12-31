@@ -19,7 +19,6 @@ flowchart TD
     Dedup --> Out([Return schema to ISC])
 ```
 
-
 ## Architecture diagram
 
 ![Account Discover Schema architecture diagram](../assets/images/operations/accountDiscoverSchema.png)
@@ -34,5 +33,3 @@ flowchart TD
 
 3.  **Output**:
     - Returns the generated schema object to ISC.
-
-

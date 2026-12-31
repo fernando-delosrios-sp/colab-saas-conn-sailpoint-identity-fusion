@@ -458,10 +458,7 @@ export async function fetchManagedAccounts(deps: ManagedAccountFetcherDeps, abor
                     )
                 }
                 if (batchLimitedSourceNames.has(source.name)) {
-                    batchCumulativeCount[source.name] = Math.max(
-                        batchCumulativeCount[source.name] ?? 0,
-                        collectedCount
-                    )
+                    batchCumulativeCount[source.name] = Math.max(batchCumulativeCount[source.name] ?? 0, collectedCount)
                     if (internalResult.newestCreated && batchWatermarkTimestamp) {
                         const previous = batchWatermarkTimestamp[source.name]
                         if (!previous || internalResult.newestCreated > previous) {
@@ -524,10 +521,7 @@ export async function fetchManagedAccounts(deps: ManagedAccountFetcherDeps, abor
             }
 
             if (batchLimitedSourceNames.has(source.name)) {
-                batchCumulativeCount[source.name] = Math.max(
-                    batchCumulativeCount[source.name] ?? 0,
-                    collectedCount
-                )
+                batchCumulativeCount[source.name] = Math.max(batchCumulativeCount[source.name] ?? 0, collectedCount)
                 if (newestCreated && batchWatermarkTimestamp) {
                     const previous = batchWatermarkTimestamp[source.name]
                     if (!previous || newestCreated > previous) {

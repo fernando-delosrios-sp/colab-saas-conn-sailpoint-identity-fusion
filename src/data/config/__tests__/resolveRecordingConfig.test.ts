@@ -98,9 +98,7 @@ describe('resolveRecordingConfig', () => {
         process.env.RECORD_CHAIN_NAME = 'env-chain'
         process.env.VERBOSE_RECORDING = 'true'
 
-        expect(
-            resolveRecordingConfig({ mode: 'record', scenarioName: 'cfg-scenario', verbose: false })
-        ).toEqual({
+        expect(resolveRecordingConfig({ mode: 'record', scenarioName: 'cfg-scenario', verbose: false })).toEqual({
             mode: 'record',
             scenarioName: 'cfg-scenario',
             chainName: 'cfg-scenario',

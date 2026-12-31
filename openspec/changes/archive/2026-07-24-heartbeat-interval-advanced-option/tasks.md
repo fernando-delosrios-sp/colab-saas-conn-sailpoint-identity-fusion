@@ -18,4 +18,3 @@
 
 - [x] 3.1 Add CHANGELOG entry: new advanced setting, default changed from 30s to 10s
 - [x] 3.2 Update ubiquitous-language glossary table entry for **Operation heartbeat** (default 10s) and add **Heartbeat interval** row when implementing spec archive
-

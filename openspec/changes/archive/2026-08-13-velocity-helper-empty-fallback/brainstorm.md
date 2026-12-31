@@ -10,17 +10,17 @@ A user reported this with `$Datefns.format($Datefns.parse($INACTIVE_DATE, "yyyy-
 
 ## Current Helper Audit
 
-| Helper | Failure behavior today | Leaks literal? |
-|--------|------------------------|----------------|
-| `$Normalize.*` | `withNormalizeFallback` → `''` | No |
-| `$MD5` | returns `''` directly | No |
-| `$JSON.stringify` | returns `''` on failure | No |
-| `$Datefns.*` | `withDatefnsFallback` → `''` (fixed in 0014641) | No |
-| `$JSON.parse` | returns `undefined` | **Yes** |
-| `$AddressParse.getCityState` / `getCityStateCode` | returns `undefined` | **Yes** |
-| `$AddressParse.parse` | returns `null` | **Yes** (null also triggers literal fallback in nested calls) |
-| `$AddressParse.getStateName` / `getStateCode` | returns `''` | No |
-| `$Math.*` / `$String.*` | native JS (e.g. `NaN`, `0`) | No (different semantics) |
+| Helper                                            | Failure behavior today                          | Leaks literal?                                                |
+| ------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------- |
+| `$Normalize.*`                                    | `withNormalizeFallback` → `''`                  | No                                                            |
+| `$MD5`                                            | returns `''` directly                           | No                                                            |
+| `$JSON.stringify`                                 | returns `''` on failure                         | No                                                            |
+| `$Datefns.*`                                      | `withDatefnsFallback` → `''` (fixed in 0014641) | No                                                            |
+| `$JSON.parse`                                     | returns `undefined`                             | **Yes**                                                       |
+| `$AddressParse.getCityState` / `getCityStateCode` | returns `undefined`                             | **Yes**                                                       |
+| `$AddressParse.parse`                             | returns `null`                                  | **Yes** (null also triggers literal fallback in nested calls) |
+| `$AddressParse.getStateName` / `getStateCode`     | returns `''`                                    | No                                                            |
+| `$Math.*` / `$String.*`                           | native JS (e.g. `NaN`, `0`)                     | No (different semantics)                                      |
 
 `evaluateVelocityTemplate` already converts empty-string render output to `undefined` for the attribute pipeline.
 
@@ -29,6 +29,7 @@ A user reported this with `$Datefns.format($Datefns.parse($INACTIVE_DATE, "yyyy-
 ### Q1: Scope — which helpers get the fallback?
 
 **Options:**
+
 - A: Only helpers that currently leak (JSON.parse, AddressParse)
 - B: All custom context helpers, including consolidating existing per-module wrappers
 - C: All helpers including native Math/String
@@ -42,6 +43,7 @@ Rationale: User asked for "this behaviour for all helper functions." Custom help
 ### Q2: Implementation — per-module wrappers vs shared utility?
 
 **Options:**
+
 - A: Copy `withNormalizeFallback` / `withDatefnsFallback` into each module
 - B: Extract shared `withVelocityHelperFallback` in a small util, use everywhere
 
@@ -54,6 +56,7 @@ Rationale: Three modules already have near-identical wrappers. A single function
 ### Q3: What should helpers return on failure?
 
 **Options:**
+
 - A: `undefined` (current broken behavior for some helpers)
 - B: `''` (empty string)
 - C: `null` (Velocity renders `"null"` string — rejected)
@@ -67,6 +70,7 @@ Rationale: Proven pattern from `$Normalize`, `$MD5`, `$JSON.stringify`. Velocity
 ### Q4: Which return types need wrapping?
 
 **Decision:** Wrap any custom helper method that can return `undefined` or `null` on failure. This includes:
+
 - `$JSON.parse`
 - `$AddressParse.getCityState`, `getCityStateCode`, `parse`
 - Re-wrap `$Datefns` exports via shared utility (behavior unchanged)
@@ -90,15 +94,15 @@ Methods that always return booleans (`$Datefns.isValid`, `$Datefns.isBefore`, et
 
 ## Files Affected
 
-| File | Change |
-|------|--------|
-| `contextHelpers/velocityFallback.ts` | New shared `withVelocityHelperFallback` |
-| `contextHelpers/normalize.ts` | Use shared wrapper (remove local duplicate) |
-| `contextHelpers/dateUtils.ts` | Use shared wrapper (remove local duplicate) |
-| `contextHelpers/json.ts` | Wrap `parse` |
-| `contextHelpers/addressParse.ts` | Wrap methods returning undefined/null |
-| `__tests__/formatting.test.ts` | Integration tests per helper namespace |
-| `docs/reference/velocity-context.md` | Document empty-output-on-failure contract |
+| File                                 | Change                                      |
+| ------------------------------------ | ------------------------------------------- |
+| `contextHelpers/velocityFallback.ts` | New shared `withVelocityHelperFallback`     |
+| `contextHelpers/normalize.ts`        | Use shared wrapper (remove local duplicate) |
+| `contextHelpers/dateUtils.ts`        | Use shared wrapper (remove local duplicate) |
+| `contextHelpers/json.ts`             | Wrap `parse`                                |
+| `contextHelpers/addressParse.ts`     | Wrap methods returning undefined/null       |
+| `__tests__/formatting.test.ts`       | Integration tests per helper namespace      |
+| `docs/reference/velocity-context.md` | Document empty-output-on-failure contract   |
 
 ## Acceptance Criteria
 

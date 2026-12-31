@@ -90,11 +90,11 @@ This is a rename-only refactor with no runtime or ISC connector API change.
 
 1. Update `AGENTS.md` and `eslint.config.mjs` (document + enforce target convention)
 2. **Model layer** — rename in dependency order:
-   - `fusionAccount.ts` (accessor backing + plain privates)
-   - `fusionCollections.ts`
-   - `fusionRun.ts`
-   - `fusionLayers.ts` (add `private` to former public `_` fields)
-   - `fusionCorrelation.ts`
+    - `fusionAccount.ts` (accessor backing + plain privates)
+    - `fusionCollections.ts`
+    - `fusionRun.ts`
+    - `fusionLayers.ts` (add `private` to former public `_` fields)
+    - `fusionCorrelation.ts`
 3. **Services** — remaining `_` privates in `sourceService`, `schemaService`, `matchingService`, `formService`, `definitionService/stateWrapper`
 4. **Tests** — update `(obj as any)._…` references
 5. **Verify** — `npm run lint` and `npm test`

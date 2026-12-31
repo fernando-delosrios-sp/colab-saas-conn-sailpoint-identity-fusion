@@ -5,23 +5,23 @@ Use this guide when you need to **validate Match or mapping changes before persi
 **Operation reference:** [Dry-run mode (account list)](../../operations/dry-run.md) · **Match tuning:** [Match tuning cookbooks](../configuration/match-tuning-cookbooks.md) · [Tuning matching algorithms](../configuration/tuning-matching-algorithms.md)
 
 !!! note "Didactic guide"
-    This page explains **when and how** to run dry-run analysis. For input fields, process flow, and output schema, see [Dry-run mode (account list)](../../operations/dry-run.md).
+This page explains **when and how** to run dry-run analysis. For input fields, process flow, and output schema, see [Dry-run mode (account list)](../../operations/dry-run.md).
 
 ---
 
 ## When you need this
 
-| Situation | Why dry-run |
-| --- | --- |
-| Changing Match thresholds or algorithms | See potential matches and score breakdowns without mutating the tenant |
-| Validating source ordering or attribute mapping | Confirm Map/Define output and `originSource` before production aggregation |
-| Reviewing correlation context | Inspect managed-account counts, issue summaries, and phase timing |
-| Large tenant | Use `saveFile: true` so the HTML report is written to disk on the connector host |
+| Situation                                       | Why dry-run                                                                      |
+| ----------------------------------------------- | -------------------------------------------------------------------------------- |
+| Changing Match thresholds or algorithms         | See potential matches and score breakdowns without mutating the tenant           |
+| Validating source ordering or attribute mapping | Confirm Map/Define output and `originSource` before production aggregation       |
+| Reviewing correlation context                   | Inspect managed-account counts, issue summaries, and phase timing                |
+| Large tenant                                    | Use `saveFile: true` so the HTML report is written to disk on the connector host |
 
 Dry-run runs the full Map, Define, and Match pipeline against live ISC **read** APIs. Write side effects are suppressed at the API adapter boundary — business logic is identical to a persistent aggregation.
 
 !!! warning "Platform note"
-    Dry-run is activated by passing `dryRun` on the `std:account:list` input. ISC scheduled aggregations do not send this input — use `spcx`, a test harness, or proxy mode for dry-run runs.
+Dry-run is activated by passing `dryRun` on the `std:account:list` input. ISC scheduled aggregations do not send this input — use `spcx`, a test harness, or proxy mode for dry-run runs.
 
 ---
 
@@ -29,10 +29,10 @@ Dry-run runs the full Map, Define, and Match pipeline against live ISC **read** 
 
 ### 1. Choose invocation path
 
-| Path | When to use |
-| --- | --- |
-| **Local (`spcx`)** | Development; connector built and running locally |
-| **Proxy server** | Large tenants; report written to server filesystem |
+| Path               | When to use                                        |
+| ------------------ | -------------------------------------------------- |
+| **Local (`spcx`)** | Development; connector built and running locally   |
+| **Proxy server**   | Large tenants; report written to server filesystem |
 
 Build the connector first:
 
@@ -49,18 +49,18 @@ Recommended starting point for Match tuning (100–500 managed accounts is a pra
 
 ```json
 {
-  "dryRun": {
-    "enabled": true,
-    "saveFile": true
-  }
+    "dryRun": {
+        "enabled": true,
+        "saveFile": true
+    }
 }
 ```
 
-| Option | Default | Purpose |
-| --- | --- | --- |
-| `enabled` | `false` | Set `true` for non-persistent analysis |
-| `saveFile` | `false` | Write HTML report to `./reports/dry-run-<host>-<timestamp>.html` |
-| `sendEmail` | — | Deliver the dry-run report email |
+| Option      | Default | Purpose                                                          |
+| ----------- | ------- | ---------------------------------------------------------------- |
+| `enabled`   | `false` | Set `true` for non-persistent analysis                           |
+| `saveFile`  | `false` | Write HTML report to `./reports/dry-run-<host>-<timestamp>.html` |
+| `sendEmail` | —       | Deliver the dry-run report email                                 |
 
 Full field reference: [Dry-run mode — Input options](../../operations/dry-run.md#input-options).
 
@@ -106,20 +106,19 @@ Dry-run cannot be combined with recording mode (`recording.mode: record` or `rep
 
 ## Troubleshooting
 
-| Symptom | Check |
-| --- | --- |
-| No HTML report | `saveFile: true` set; check `./reports/` on connector host |
-| Dry-run exits immediately | Reset flags enabled — clear in Developer Settings |
+| Symptom                        | Check                                                                        |
+| ------------------------------ | ---------------------------------------------------------------------------- |
+| No HTML report                 | `saveFile: true` set; check `./reports/` on connector host                   |
+| Dry-run exits immediately      | Reset flags enabled — clear in Developer Settings                            |
 | Results differ from production | Dry-run uses live read state; tenant may have changed since last aggregation |
-| Recording + dry-run conflict | Use one mode at a time |
+| Recording + dry-run conflict   | Use one mode at a time                                                       |
 
 ---
 
 ## Related guides
 
-| Topic | Resource |
-| --- | --- |
-| Input/output schema and process flow | [Dry-run mode (account list)](../../operations/dry-run.md) |
-| Scenario recording for regression | [Capture scenarios for replay](capture-scenarios-for-replay.md) |
-| Pre-release validation checklist | [Testing and validation](../validation-and-troubleshooting/testing-and-validation.md) |
-
+| Topic                                | Resource                                                                              |
+| ------------------------------------ | ------------------------------------------------------------------------------------- |
+| Input/output schema and process flow | [Dry-run mode (account list)](../../operations/dry-run.md)                            |
+| Scenario recording for regression    | [Capture scenarios for replay](capture-scenarios-for-replay.md)                       |
+| Pre-release validation checklist     | [Testing and validation](../validation-and-troubleshooting/testing-and-validation.md) |

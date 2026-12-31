@@ -16,7 +16,6 @@ import { DefinitionService } from '../../../../services/definitionService/defini
 import { SchemaService } from '../../../../services/schemaService/schemaService'
 import type { Mock } from 'vitest'
 
-
 function mergeFusionAccountIntoMap(fusionMap: Map<string, any>, fa: any): void {
     const nid = fa.managedKey || fa.key?.simple?.id || fa.attributes?.id
     if (!nid) return
@@ -28,11 +27,7 @@ function mergeFusionAccountIntoMap(fusionMap: Map<string, any>, fa: any): void {
     })
 }
 
-function mergeIscOutputIntoFusionMap(
-    fusionMap: Map<string, any>,
-    out: any,
-    state: ChainContext['state']
-): void {
+function mergeIscOutputIntoFusionMap(fusionMap: Map<string, any>, out: any, state: ChainContext['state']): void {
     const nid = out?.key?.simple?.id || out?.attributes?.id
     if (!nid || !out.attributes) return
     const identityId = findIdentityIdForIscAccount(out, state)
@@ -300,13 +295,7 @@ export function buildReplayContext(step: StepDefinition, context: ChainContext):
             state.setServiceRegistry(registry)
         }
 
-        applySimulatedRecordingTime(
-            registry.run,
-            step.id,
-            stepTimestamp,
-            context.scenario?.recordedAt,
-            registry.log
-        )
+        applySimulatedRecordingTime(registry.run, step.id, stepTimestamp, context.scenario?.recordedAt, registry.log)
 
         registry.res.send = vi.fn()
         context.registry = registry as unknown as MockRegistry
@@ -348,7 +337,12 @@ function configureNonReplayMocks(
     sweep: number,
     scenarioSources: Array<Record<string, unknown>>
 ): void {
-    const schemaService = new SchemaService(context.config as any, registry.log as any, registry.sources as any, registry.client as any)
+    const schemaService = new SchemaService(
+        context.config as any,
+        registry.log as any,
+        registry.sources as any,
+        registry.client as any
+    )
     registry.schemas = schemaService as any
 
     // Mock fetchAllSources to populate managedSources from config
@@ -470,7 +464,8 @@ function configureNonReplayMocks(
 
     // Mock form fetch methods to populate from recorded state
     const forms = state.getForms()
-    const finishedDecisions = (state.toJSON().finishedFusionDecisions as Array<Record<string, unknown>> | undefined) ?? []
+    const finishedDecisions =
+        (state.toJSON().finishedFusionDecisions as Array<Record<string, unknown>> | undefined) ?? []
     const seedDecisions = finishedDecisions.length > 0 ? finishedDecisions : forms
     if (seedDecisions.length > 0) {
         registry.forms.fetchFormInstances = vi.fn().mockResolvedValue(undefined)
@@ -520,15 +515,12 @@ function configureNonReplayMocks(
 
     // Mock the fusion service behavior specifically for replay runs
     const activeFusionIdentities = new Map<string, any>()
-    const mappingService = new MappingService(
-        context.config as any,
-        registry.log,
-    )
+    const mappingService = new MappingService(context.config as any, registry.log)
     const definitionService = new DefinitionService(
         context.config as any,
         registry.schemas as any,
         registry.log,
-        {} as any,
+        {} as any
     )
     ;(registry.fusion as any).refreshUniqueAttributes = vi.fn().mockResolvedValue(0)
 
@@ -565,10 +557,7 @@ function configureNonReplayMocks(
         console.log('processIdentity mock called for:', identity.id, 'attributes:', JSON.stringify(identity.attributes))
         const fusionAccount = FusionAccount.fromIdentity(identity)
         fusionAccount.addIdentityLayer(identity)
-        fusionAccount.addManagedAccountLayer(
-            registry.sources.run,
-            { pruneDeleted: true, addBlendHistory: true }
-        )
+        fusionAccount.addManagedAccountLayer(registry.sources.run, { pruneDeleted: true, addBlendHistory: true })
 
         // Force refresh to ensure attributes evaluate
         fusionAccount.setNeedsRefresh(true)
@@ -695,20 +684,22 @@ function configureNonReplayMocks(
         return { sent, eligible: faList.length }
     })
 
-    ;(registry.fusion as any).streamAndClearEligibleAccounts = vi.fn().mockImplementation(async (send: (account: any) => void, predicate: any) => {
-        let sent = 0
-        const faList = state.getFusionAccounts()
-        const eligibleList = faList.filter(predicate)
-        console.log('streamAndClearEligibleAccounts mock: eligible count:', eligibleList.length)
-        for (const account of eligibleList) {
-            const iscAccount = await registry.fusion.getISCAccount(account as any)
-            if (iscAccount) {
-                send(iscAccount)
-                sent++
+    ;(registry.fusion as any).streamAndClearEligibleAccounts = vi
+        .fn()
+        .mockImplementation(async (send: (account: any) => void, predicate: any) => {
+            let sent = 0
+            const faList = state.getFusionAccounts()
+            const eligibleList = faList.filter(predicate)
+            console.log('streamAndClearEligibleAccounts mock: eligible count:', eligibleList.length)
+            for (const account of eligibleList) {
+                const iscAccount = await registry.fusion.getISCAccount(account as any)
+                if (iscAccount) {
+                    send(iscAccount)
+                    sent++
+                }
             }
-        }
-        return { sent, eligible: eligibleList.length }
-    })
+            return { sent, eligible: eligibleList.length }
+        })
 }
 
 export function collectOutputs(context: ChainContext): unknown[] {
@@ -723,6 +714,3 @@ export function collectOutputs(context: ChainContext): unknown[] {
     }
     return sent
 }
-
-
-

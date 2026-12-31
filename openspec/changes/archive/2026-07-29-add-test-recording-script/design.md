@@ -10,12 +10,14 @@ The harness replay logic currently lives only in `chain.replay.test.ts`, which a
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Add `npm run test-recording -- <chainName>` for offline golden verification with drift output
 - Make `npm test` pass regardless of local `recordings/` contents
 - Fix config clobbering during CJS finalization
 - Extract shared verification logic reusable by CLI and unit tests
 
 **Non-Goals:**
+
 - Change `npm run replay` behavior
 - Refactor `ReplayAdapter` to use `ReplayApiAdapter` / real pipeline
 - Commit golden recordings to the repo or add CI recording gates
@@ -28,30 +30,30 @@ The harness replay logic currently lives only in `chain.replay.test.ts`, which a
 - **Choice:** `src/operations/__tests__/chain/harness/chainRecordingVerify.ts` exports `registerChainStepFns()` and `verifyChainRecording(scenarioPath)`.
 - **Reason:** Single source of truth for step registration and drift comparison; avoids duplicating 150+ lines in CLI.
 - **Considered alternatives:**
-  - *Vitest-only with env var* — Rejected: poor UX for manual/AI use.
-  - *Pure CJS duplicate* — Rejected: diverges from harness.
+    - _Vitest-only with env var_ — Rejected: poor UX for manual/AI use.
+    - _Pure CJS duplicate_ — Rejected: diverges from harness.
 
 ### D2: CLI invokes Vitest runner for verification
 
 - **Choice:** `scripts/test-recording.js` validates artifacts, then spawns `npx vitest run src/operations/__tests__/chain/verifyRecording.cli.test.ts` with `VERIFY_RECORDING_CHAIN` set. Integration coverage lives in `test-recording.script.test.ts` (spawn-based CLI tests).
 - **Reason:** `ReplayAdapter` requires Vitest globals (`vi.fn()`); a standalone tsx runner would fail without a mock environment. Spawning Vitest reuses the harness faithfully.
 - **Considered alternatives:**
-  - *Add tsx runner* — Rejected: `ServiceRegistry is not a constructor` / missing `vi` when run outside Vitest.
-  - *Add tsx to devDependencies* — Unnecessary given Vitest spawn works.
+    - _Add tsx runner_ — Rejected: `ServiceRegistry is not a constructor` / missing `vi` when run outside Vitest.
+    - _Add tsx to devDependencies_ — Unnecessary given Vitest spawn works.
 
 ### D3: chain.replay.test.ts uses temp fixture
 
 - **Choice:** Create minimal scenario in temp dir during test setup; assert harness mechanics and `compareOutputs` drift detection.
 - **Reason:** Tests verify the machinery, not developer recordings.
 - **Considered alternatives:**
-  - *Skip chain.replay.test entirely* — Rejected: loses harness regression coverage.
+    - _Skip chain.replay.test entirely_ — Rejected: loses harness regression coverage.
 
 ### D4: Preserve config on CJS finalize
 
 - **Choice:** `finalize-chain-artifacts.cjs` reads existing `scenario.json` if present; carries forward non-empty `config` into rebuilt scenario.
 - **Reason:** Connector `RecordingService.buildScenario()` writes full config; CJS rebuild should not destroy it.
 - **Considered alternatives:**
-  - *Skip CJS finalize when scenario exists* — Rejected: manifest/step counts still need refresh; partial merge is safer.
+    - _Skip CJS finalize when scenario exists_ — Rejected: manifest/step counts still need refresh; partial merge is safer.
 
 ## Risks / Trade-offs
 

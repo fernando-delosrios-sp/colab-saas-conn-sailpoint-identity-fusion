@@ -5,24 +5,28 @@ Identity Fusion NG documents and partially implements backwards compatibility fo
 ## What Changes
 
 **Schema attribute contract (`accounts`, `missing-accounts`, `originAccount`)**
+
 - From: Non-composite managed account IDs are tolerated — silently dropped, skipped with "legacy" warnings, or passed through via normalization fallbacks.
 - To: Only composite managed account keys (`sourceId::nativeIdentity`) are valid for managed-source references. Identity IDs remain valid for `originAccount` when `originSource` is `Identities`.
 - Reason: Align runtime behavior with the documented canonical form and ubiquitous language.
 - Impact: **Breaking** for tenants with persisted raw IDs until attributes are migrated.
 
 **Production code fallbacks**
+
 - From: `normalizeCompositeManagedAccountKey(value) ?? value` patterns in candidate registry, correlation, form processing, and origin metadata loading.
 - To: Composite key or reject — no raw-ID fallback.
 - Reason: Stop re-introducing invalid keys into lookups after normalization.
 - Impact: Non-breaking for tenants already on composite keys.
 
 **Account-read rebuild**
+
 - From: Dedicated "legacy non-composite managed account keys are skipped with warning" behavior framed as backwards compatibility.
 - To: Composite-only key parsing; invalid values logged as invalid managed account keys and skipped without failing the read.
 - Reason: Same resilience, honest contract.
 - Impact: Log message wording change only for compliant tenants.
 
 **Documentation**
+
 - From: `docs/reference/standard-account-schema.md` and schema attribute descriptions mention legacy raw ID support.
 - To: Composite-key-only descriptions.
 - Reason: Docs must match behavior.

@@ -6,17 +6,17 @@
 
 ## §0 Evidence
 
-| Metric | Value |
-|---|---|
-| Commits in cycle | 2 (`0ab3032` → `6359fb4`) |
-| Diff size | 12 files, +240/−166 lines |
-| Tasks complete | 27/27 (100%) |
-| Active hours | ~1.5 |
-| Subagent dispatches | 1 (general agent for all implementation) |
-| New external dependencies | None |
-| Post-merge bugs found | 0 |
-| `openspec validate` at archive | 35/35 passed |
-| Test signal | 933 passed, 2 skipped (unchanged) |
+| Metric                         | Value                                    |
+| ------------------------------ | ---------------------------------------- |
+| Commits in cycle               | 2 (`0ab3032` → `6359fb4`)                |
+| Diff size                      | 12 files, +240/−166 lines                |
+| Tasks complete                 | 27/27 (100%)                             |
+| Active hours                   | ~1.5                                     |
+| Subagent dispatches            | 1 (general agent for all implementation) |
+| New external dependencies      | None                                     |
+| Post-merge bugs found          | 0                                        |
+| `openspec validate` at archive | 35/35 passed                             |
+| Test signal                    | 933 passed, 2 skipped (unchanged)        |
 
 **Commit chain**: `0ab3032` (absorb repo, add methods) → `6359fb4` (make private, migrate callers)
 
@@ -40,10 +40,10 @@
 
 ## §3 Plan Deviations
 
-| Plan Task | Expected | Actual | Reason |
-|---|---|---|---|
-| Tasks 1.1–1.8 (add methods) | New methods to add | Already done in prior commit | `0ab3032` already absorbed FusionAccountRepository and added methods |
-| Tasks 4.1–4.4 (update tests) | Per-file test updates | Done via general agent | Tests were updated alongside caller migration in one pass |
+| Plan Task                    | Expected              | Actual                       | Reason                                                               |
+| ---------------------------- | --------------------- | ---------------------------- | -------------------------------------------------------------------- |
+| Tasks 1.1–1.8 (add methods)  | New methods to add    | Already done in prior commit | `0ab3032` already absorbed FusionAccountRepository and added methods |
+| Tasks 4.1–4.4 (update tests) | Per-file test updates | Done via general agent       | Tests were updated alongside caller migration in one pass            |
 
 No scope changes — the plan was followed end-to-end, just with more work already done in the prior commit than expected.
 
@@ -51,13 +51,13 @@ No scope changes — the plan was followed end-to-end, just with more work alrea
 
 ## §4 Skill / Workflow Compliance
 
-| Skill | Used? | Notes |
-|---|---|---|
-| `using-git-worktrees` | ✓ | Created `.worktrees/encapsulate-fusionrun-state` on branch `feature/encapsulate-fusionrun-state` |
-| `subagent-driven-development` | ⚠️ Partial | Used a single general agent for all implementation instead of per-task dispatch with review loops |
-| `test-driven-development` | ⚠️ Implicit | Tests already existed; no new tests written — the change was a pure refactor with existing coverage |
-| `requesting-code-review` | ✗ | Not performed — the single-agent implementation was self-reviewed |
-| `finishing-a-development-branch` | Pending | Next step after archive |
+| Skill                            | Used?       | Notes                                                                                               |
+| -------------------------------- | ----------- | --------------------------------------------------------------------------------------------------- |
+| `using-git-worktrees`            | ✓           | Created `.worktrees/encapsulate-fusionrun-state` on branch `feature/encapsulate-fusionrun-state`    |
+| `subagent-driven-development`    | ⚠️ Partial  | Used a single general agent for all implementation instead of per-task dispatch with review loops   |
+| `test-driven-development`        | ⚠️ Implicit | Tests already existed; no new tests written — the change was a pure refactor with existing coverage |
+| `requesting-code-review`         | ✗           | Not performed — the single-agent implementation was self-reviewed                                   |
+| `finishing-a-development-branch` | Pending     | Next step after archive                                                                             |
 
 ### Deliberately Skipped Skills
 
@@ -80,11 +80,12 @@ No scope changes — the plan was followed end-to-end, just with more work alrea
 ## §6 Promote Candidates → Long-Term Learning
 
 - [ ] 📌 **Refactors touching the same files in every task should use single-agent batch mode, not per-task isolation**
-  → **Promote to** schema
-  > **Why**: Per-task subagent dispatch for tightly-coupled refactors creates repeated context builds and coordination overhead without proportional review value. A single general agent with comprehensive instructions completed 12 plan tasks atomically in one pass.
-  > **How to apply**: When `plan.md` tasks all touch the same ≤10 files and are sequential (each depends on the previous), use a single implementation agent + one final review instead of per-task dispatch.
+      → **Promote to** schema
+
+    > **Why**: Per-task subagent dispatch for tightly-coupled refactors creates repeated context builds and coordination overhead without proportional review value. A single general agent with comprehensive instructions completed 12 plan tasks atomically in one pass.
+    > **How to apply**: When `plan.md` tasks all touch the same ≤10 files and are sequential (each depends on the previous), use a single implementation agent + one final review instead of per-task dispatch.
 
 - [ ] 📌 **Spec validation (SHALL/MUST) should be checked during planning, not post-implementation**
-  → **Promote to** schema
-  > **Why**: The MODIFIED requirement failed `openspec validate` because the requirement text lacked SHALL/MUST. This was caught at verify time, not during spec writing. If `openspec validate` ran as part of the proposal/specs artifact completion, the issue would have been caught earlier.
-  > **How to apply**: Add `openspec validate --all --json` as a PRECHECK in the specs artifact instruction.
+      → **Promote to** schema
+    > **Why**: The MODIFIED requirement failed `openspec validate` because the requirement text lacked SHALL/MUST. This was caught at verify time, not during spec writing. If `openspec validate` ran as part of the proposal/specs artifact completion, the issue would have been caught earlier.
+    > **How to apply**: Add `openspec validate --all --json` as a PRECHECK in the specs artifact instruction.

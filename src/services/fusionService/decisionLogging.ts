@@ -7,12 +7,7 @@ export type DecisionEventType = 'newIdentity' | 'merge' | 'noMatch' | 'autoMerge
 
 type DecisionLogPhase = 'discovered' | 'applied'
 
-export type DecisionApplyOutcome =
-    | 'registered'
-    | 'merged'
-    | 'reused-target'
-    | 'dropped-orphan'
-    | 'dropped-record'
+export type DecisionApplyOutcome = 'registered' | 'merged' | 'reused-target' | 'dropped-orphan' | 'dropped-record'
 
 export type DecisionCounts = {
     newIdentity: number

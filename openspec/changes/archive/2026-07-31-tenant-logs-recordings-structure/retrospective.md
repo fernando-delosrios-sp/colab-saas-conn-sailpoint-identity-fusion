@@ -35,34 +35,34 @@ Commit chain: pending user commit
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
-| 4.1 record-chain.js | Also updated `recording-paths.cjs` and `test-recording.js` list logic | Flat chain listing broke after tenant subdirs |
-| — | Added `BASEURL` env support in CJS scripts | Local dev scripts need tenant resolution without FusionConfig |
+| Plan task           | What changed                                                          | Why                                                           |
+| ------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------- |
+| 4.1 record-chain.js | Also updated `recording-paths.cjs` and `test-recording.js` list logic | Flat chain listing broke after tenant subdirs                 |
+| —                   | Added `BASEURL` env support in CJS scripts                            | Local dev scripts need tenant resolution without FusionConfig |
 
 ## 4. Skill / workflow compliance
 
-| Skill | Used |
-|-------|------|
-| superpowers:brainstorming | ✓ (via opsx-propose artifacts) |
-| superpowers:writing-plans | ✓ (plan.md) |
-| superpowers:using-git-worktrees | ✗ |
-| superpowers:subagent-driven-development | ✗ |
-| (transitive) test-driven-development | ✓ (tests before/alongside implementation) |
-| (transitive) superpowers:requesting-code-review | ✗ |
-| superpowers:finishing-a-development-branch | ✗ |
+| Skill                                           | Used                                      |
+| ----------------------------------------------- | ----------------------------------------- |
+| superpowers:brainstorming                       | ✓ (via opsx-propose artifacts)            |
+| superpowers:writing-plans                       | ✓ (plan.md)                               |
+| superpowers:using-git-worktrees                 | ✗                                         |
+| superpowers:subagent-driven-development         | ✗                                         |
+| (transitive) test-driven-development            | ✓ (tests before/alongside implementation) |
+| (transitive) superpowers:requesting-code-review | ✗                                         |
+| superpowers:finishing-a-development-branch      | ✗                                         |
 
 ### Deliberately Skipped Skills
 
 - **`superpowers:subagent-driven-development`**
-  - **What was skipped**: Per-task subagent dispatch loop
-  - **Why this cycle**: Focused path change (~20 files) with clear plan; direct implementation faster in single session
-  - **How to prevent recurrence**: scope-judgment rule — use subagents when task groups exceed 3 independent domains or touch >30 files
+    - **What was skipped**: Per-task subagent dispatch loop
+    - **Why this cycle**: Focused path change (~20 files) with clear plan; direct implementation faster in single session
+    - **How to prevent recurrence**: scope-judgment rule — use subagents when task groups exceed 3 independent domains or touch >30 files
 
 - **`superpowers:using-git-worktrees`**
-  - **What was skipped**: Isolated worktree
-  - **Why this cycle**: User workspace already on feature branch with no parallel work
-  - **How to prevent recurrence**: one-off — schema boundary case for in-place apply on existing branch
+    - **What was skipped**: Isolated worktree
+    - **Why this cycle**: User workspace already on feature branch with no parallel work
+    - **How to prevent recurrence**: one-off — schema boundary case for in-place apply on existing branch
 
 ## 5. Surprises
 
@@ -71,9 +71,10 @@ Commit chain: pending user commit
 ## 6. Promote candidates → long-term learning
 
 - [ ] 📌 **Consolidate tenant slug helper with ReportService** → **Promote to backlog**
-  > **Why**: Two copies of hostname-segment sanitization will drift over time.
-  > **How to apply**: When touching ReportService dry-run paths or tenant slug rules, refactor to shared `tenantSlugFromBaseurl`.
+
+    > **Why**: Two copies of hostname-segment sanitization will drift over time.
+    > **How to apply**: When touching ReportService dry-run paths or tenant slug rules, refactor to shared `tenantSlugFromBaseurl`.
 
 - [ ] 🟡 **Chain scripts need BASEURL for tenant folder** → **Promote to docs/reference/chain-recording.md** (done this cycle)
-  > **Why**: Local `npm run record` without baseurl lands in `unknown-tenant/`.
-  > **How to apply**: Document BASEURL env in chain-recording guide whenever tenant-scoped paths change.
+    > **Why**: Local `npm run record` without baseurl lands in `unknown-tenant/`.
+    > **How to apply**: Document BASEURL env in chain-recording guide whenever tenant-scoped paths change.

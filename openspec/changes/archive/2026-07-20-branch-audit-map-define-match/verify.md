@@ -41,8 +41,8 @@
 若有失敗項目，列出 id + issues：
 
 | Item | Type | Issues |
-|---|---|---|
-| — | — | — |
+| ---- | ---- | ------ |
+| —    | —    | —      |
 
 ---
 
@@ -53,8 +53,8 @@
 **未完成任務**（若有）：
 
 | Task | 未完成原因 | 是否阻塞 archive |
-|---|---|---|
-| — | — | — |
+| ---- | ---------- | ---------------- |
+| —    | —          | —                |
 
 ---
 
@@ -63,14 +63,14 @@
 對每個 `openspec/changes/<name>/specs/` 下的 capability 目錄，與
 `openspec/specs/<capability>/spec.md` 比對：
 
-| Capability | Sync 狀態 | 備註 |
-|---|---|---|
-| definition-service | ✗ 待 sync | |
-| fusion-run | ✗ 待 sync | |
-| fusion-service | ✗ 待 sync | |
-| mapping-service | ✗ 待 sync | |
-| matching-service | ✗ 待 sync | |
-| service-registry | ✗ 待 sync | |
+| Capability         | Sync 狀態 | 備註 |
+| ------------------ | --------- | ---- |
+| definition-service | ✗ 待 sync |      |
+| fusion-run         | ✗ 待 sync |      |
+| fusion-service     | ✗ 待 sync |      |
+| mapping-service    | ✗ 待 sync |      |
+| matching-service   | ✗ 待 sync |      |
+| service-registry   | ✗ 待 sync |      |
 
 ---
 
@@ -79,11 +79,11 @@
 抽樣比對 `design.md` 的決策是否反映在 `specs/*.md` 的 Requirements 與
 Scenarios 中：
 
-| 抽樣項 | design 描述 | specs 對應 | 差距 |
-|---|---|---|---|
-| RECORD_MODE Centralization | `isRecordMode` added to `FusionRun` | Covered in `fusion-run` | 無 |
-| Delegate wrappers removal | `FusionService` wrappers deleted | Covered in `fusion-service` | 無 |
-| Bottlenecks removal | Array spread deleted in `identityMatchesManagedAccountKey` | Covered in `matching-service` | 無 |
+| 抽樣項                     | design 描述                                                | specs 對應                    | 差距 |
+| -------------------------- | ---------------------------------------------------------- | ----------------------------- | ---- |
+| RECORD_MODE Centralization | `isRecordMode` added to `FusionRun`                        | Covered in `fusion-run`       | 無   |
+| Delegate wrappers removal  | `FusionService` wrappers deleted                           | Covered in `fusion-service`   | 無   |
+| Bottlenecks removal        | Array spread deleted in `identityMatchesManagedAccountKey` | Covered in `matching-service` | 無   |
 
 **漂移警告**（非阻塞）：
 
@@ -116,8 +116,8 @@ ls docs/superpowers/specs/*.md 2>/dev/null
 **洩漏清單**（若有）：
 
 | 檔案 | 內容是否已 captured 進 change | 建議動作 |
-|---|---|---|
-| — | — | — |
+| ---- | ----------------------------- | -------- |
+| —    | —                             | —        |
 
 > 不會擋住 archive。新的 schema-installed cycle 產生的洩漏,應搬進
 > `openspec/changes/<name>/brainstorm.md` 或 `design.md` 後刪原檔。
@@ -131,8 +131,8 @@ ls docs/superpowers/specs/*.md 2>/dev/null
 而非合理 deferral,建議在 retrospective Misses 中記錄。
 
 | Deferred dogfood (plan §) | Equivalent automated test | Coverage assessment | 真正 gap? |
-|---|---|---|---|
-| — | — | — | — |
+| ------------------------- | ------------------------- | ------------------- | --------- |
+| —                         | —                         | —                   | —         |
 
 > **何時可以整節空白**:plan.md 完全沒有 `[~]` 標記的 row 時,本節不需要填(空白即 PASS)。
 

@@ -22,6 +22,7 @@
 ## Out-of-scope file list
 
 These files are referenced by the rules but must not be modified:
+
 - `src/model/fusionAccountMatcher.ts`
 - `src/model/fusionAccountUtils.ts`
 - `src/model/fusionAccountTypes.ts` (except for re-exporting `FusionAccountState` if needed)
@@ -48,13 +49,13 @@ These files are referenced by the rules but must not be modified:
 - [ ] **Step 1: Create `src/model/fusionAccountRules/constructionRules.ts`** with four exported functions operating on `FusionAccountState`
 - [ ] **Step 2: Move private builders** (`initializeCoreState`, `initializeSources`, `initializeAttributeState`, `markIdentityOrigin`, `setOrigin`, `restoreOriginMetadata`, `restoreIdentityLinkage`, `restorePersistedCollections`, `ensureBaselineForIdentityOrigin`) as private helpers in constructionRules
 - [ ] **Step 3: Refactor factory methods** in `FusionAccount` into thin orchestrators:
-  ```typescript
-  public static fromFusionAccount(account: Account): FusionAccount {
-      const fusionAccount = new FusionAccount()
-      FusionAccountConstructionRules.buildFromFusionAccount(account, fusionAccount.state)
-      return fusionAccount
-  }
-  ```
+    ```typescript
+    public static fromFusionAccount(account: Account): FusionAccount {
+        const fusionAccount = new FusionAccount()
+        FusionAccountConstructionRules.buildFromFusionAccount(account, fusionAccount.state)
+        return fusionAccount
+    }
+    ```
 - [ ] **Step 4: Verify** — `npx tsc --noEmit` && `npx eslint "src/**/*.ts"` && `npx vitest run`
 
 ---
@@ -63,21 +64,21 @@ These files are referenced by the rules but must not be modified:
 
 - [ ] **Step 1: Create `src/model/fusionAccountRules/layerRules.ts`** with `addIdentityLayer`, `addManagedAccountLayer`, `addFusionDecisionLayer`
 - [ ] **Step 2: Adapt `MatchContext`** inside layer rules to use `state` object directly instead of closures over `this`:
-  ```typescript
-  const ctx: MatchContext = {
-      identityId: state.identityInfo?.id,
-      previousAccountIds: state.previousAccountIds,
-      missingAccountIdsSet: state.missingAccountIds,
-      accountIdsSet: state.accountIds,
-      setCorrelatedAccount: (id: string) => {
-          FusionAccountCollectionRules.addAccountId(state, id)
-          FusionAccountCollectionRules.removeMissingAccountId(state, id)
-      },
-      setUncorrelatedAccount: (id: string) => FusionAccountStatusRules.setUncorrelatedAccount(state, id),
-      addHistory: (message) => FusionAccountHistoryRules.addHistory(state, message),
-      // ... other callbacks
-  }
-  ```
+    ```typescript
+    const ctx: MatchContext = {
+        identityId: state.identityInfo?.id,
+        previousAccountIds: state.previousAccountIds,
+        missingAccountIdsSet: state.missingAccountIds,
+        accountIdsSet: state.accountIds,
+        setCorrelatedAccount: (id: string) => {
+            FusionAccountCollectionRules.addAccountId(state, id)
+            FusionAccountCollectionRules.removeMissingAccountId(state, id)
+        },
+        setUncorrelatedAccount: (id: string) => FusionAccountStatusRules.setUncorrelatedAccount(state, id),
+        addHistory: (message) => FusionAccountHistoryRules.addHistory(state, message),
+        // ... other callbacks
+    }
+    ```
 - [ ] **Step 3: Refactor layer methods** into thin orchestrators delegating to `FusionAccountLayerRules`
 - [ ] **Step 4: Verify** — `npx tsc --noEmit` && `npx eslint "src/**/*.ts"` && `npx vitest run`
 
@@ -107,26 +108,26 @@ These files are referenced by the rules but must not be modified:
 ## Task 6: Add a contract test for the state facade
 
 - [ ] **Step 1: Add contract test** to `src/model/__tests__/fusionAccount.test.ts`:
-  ```typescript
-  describe('FusionAccount state facade', () => {
-      it('exposes the same mutable state through the facade as through the state object', () => {
-          const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any)
-          const state = (acc as any).state as FusionAccountState
+    ```typescript
+    describe('FusionAccount state facade', () => {
+        it('exposes the same mutable state through the facade as through the state object', () => {
+            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any)
+            const state = (acc as any).state as FusionAccountState
 
-          acc.addAccountId('src-a::native-1')
-          expect(state.accountIds.has('src-a::native-1')).toBe(true)
-          expect(acc.accountIds).toContain('src-a::native-1')
+            acc.addAccountId('src-a::native-1')
+            expect(state.accountIds.has('src-a::native-1')).toBe(true)
+            expect(acc.accountIds).toContain('src-a::native-1')
 
-          acc.addStatus('test-status')
-          expect(state.statuses.has('test-status')).toBe(true)
-          expect(acc.statuses).toContain('test-status')
+            acc.addStatus('test-status')
+            expect(state.statuses.has('test-status')).toBe(true)
+            expect(acc.statuses).toContain('test-status')
 
-          acc.setCorrelatedAccount('src-a::native-1')
-          expect(state.accountIds.has('src-a::native-1')).toBe(true)
-          expect(state.missingAccountIds.has('src-a::native-1')).toBe(false)
-      })
-  })
-  ```
+            acc.setCorrelatedAccount('src-a::native-1')
+            expect(state.accountIds.has('src-a::native-1')).toBe(true)
+            expect(state.missingAccountIds.has('src-a::native-1')).toBe(false)
+        })
+    })
+    ```
 - [ ] **Step 2: Run** — `npx vitest run src/model/__tests__/fusionAccount.test.ts -t "FusionAccount state facade"` — expected PASS
 
 ---
@@ -164,6 +165,7 @@ src/model/
 ## Escape Hatches
 
 **STOP and report back if:**
+
 - Any characterization test from plan 002 fails after a refactor step.
 - The `MatchContext` cannot be adapted without changing `fusionAccountMatcher.ts`.
 - Any caller outside `src/model` needs to change to satisfy the compiler.

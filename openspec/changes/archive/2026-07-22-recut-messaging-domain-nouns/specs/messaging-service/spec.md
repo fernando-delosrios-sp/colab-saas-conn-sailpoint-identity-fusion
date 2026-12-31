@@ -3,9 +3,11 @@
 ## ADDED Requirements
 
 ### Requirement: Email rendering MUST accept clean domain DTOs without coupling to form or match scoring internals
+
 The email rendering component (`EmailRenderer` / refactored `MessagingService`) MUST render email templates, Handlebars helpers, and localized strings using dedicated domain DTOs, without importing match-scoring internal types or form-building structures.
 
 #### Scenario: Rendering an email with domain DTO
+
 - **GIVEN** an email rendering request with a standard email payload DTO
 - **WHEN** `EmailRenderer.renderEmail` is called
 - **THEN** HTML and text email contents are rendered successfully

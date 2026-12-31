@@ -104,9 +104,7 @@ describe('reviewerAvailability', () => {
                 SOURCE_ID,
                 new Set([FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any)])
             )
-            expect(
-                sourceManualReviewPathAvailable({ fusionEnableManualReview: false }, sourceInfo(), run)
-            ).toBe(false)
+            expect(sourceManualReviewPathAvailable({ fusionEnableManualReview: false }, sourceInfo(), run)).toBe(false)
         })
 
         it('returns false when manual review is enabled but no reviewers exist', () => {

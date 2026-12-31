@@ -5,12 +5,14 @@
 ## What Changes
 
 **Identity-phase outcome dispatch overlaps**
+
 - From: After `scoreIdentityPhase`, `runMatchSweep` awaits `dispatchOutcome` in a strict `for` loop (`src/services/matchingService/matchOutcomeDispatcher.ts`, identity-results loop).
 - To: The same `dispatchOutcome` work runs through `promiseAllBatched` with `getFusionParallelBatchSize(config)` (default 12). Exact-match application (`handleExactMatch` → `processFusionIdentityDecision`) is gated so only one automatic merge runs at a time. Partial-match forms and non-match registration may overlap.
 - Reason: Scoring is already concurrent; the remaining uncorrelated-sweep cost that is **not** matching is serial outcome I/O and registration.
 - Impact: Faster `uncorrelated-sweep` when many identity-phase results need forms or non-match registration. Outcome counts, form contents, and Fusion account keys stay the same. Peak in-flight form/decision HTTP is bounded by the fusion parallel cap **and** `ApiQueue`.
 
 **Unchanged**
+
 - `scoreIdentityPhase` / `scoringMaxConcurrency` / trigram / `scoreFusionAccount`
 - Deferred drain: sequential within source, concurrent across sources
 - Pre-score gate loop

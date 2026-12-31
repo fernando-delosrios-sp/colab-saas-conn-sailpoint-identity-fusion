@@ -123,4 +123,3 @@ describe('externalSettings.readSettings', () => {
         ).toThrow(/externalProcessingEnabled/)
     })
 })
-

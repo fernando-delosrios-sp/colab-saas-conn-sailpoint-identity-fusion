@@ -15,6 +15,7 @@
 ## Task 1: Sliding-window rate limiter
 
 **Files:**
+
 - Create: `src/services/clientService/rateLimiter.ts`
 - Create: `src/services/clientService/__tests__/rateLimiter.test.ts`
 - Modify: `src/services/clientService/types.ts`, `src/data/config/internal/clientService.ts`
@@ -29,6 +30,7 @@
 ## Task 2: Wire limiter into ApiQueue
 
 **Files:**
+
 - Modify: `src/services/clientService/queue.ts`
 - Modify: `src/services/serviceRegistry.ts` (queue config wiring)
 - Modify: `src/services/clientService/__tests__/apiQueue.test.ts`
@@ -45,6 +47,7 @@
 ## Task 3: Abort on timeout
 
 **Files:**
+
 - Modify: `src/services/clientService/clientService.ts`
 - Modify: `src/services/clientService/queue.ts` (pass through abort)
 - Modify: `src/services/clientService/__tests__/clientService.test.ts`
@@ -61,6 +64,7 @@
 ## Task 4: Defaults and connector-spec
 
 **Files:**
+
 - Modify: `src/data/config/settings/advancedConnectionSettings.ts`
 - Modify: `connector-spec.json`
 - Modify: `docs/guides/advanced-connection-settings.md`
@@ -84,14 +88,14 @@
 
 ## Reference
 
-| Aspect | Before | After |
-|--------|--------|-------|
-| Rate model | 100ms spacing (10 RPS) | 80/10s sliding window (max 100) |
-| Concurrency count | Includes throttle sleep | In-flight HTTP only |
-| Timeout | Reject only | Reject + abort HTTP |
-| Default concurrent | 10 | 20 |
-| Default parallel batch | 8 (hidden) | 12 (exposed) |
-| UI max concurrent | 10 | 30 |
+| Aspect                 | Before                  | After                           |
+| ---------------------- | ----------------------- | ------------------------------- |
+| Rate model             | 100ms spacing (10 RPS)  | 80/10s sliding window (max 100) |
+| Concurrency count      | Includes throttle sleep | In-flight HTTP only             |
+| Timeout                | Reject only             | Reject + abort HTTP             |
+| Default concurrent     | 10                      | 20                              |
+| Default parallel batch | 8 (hidden)              | 12 (exposed)                    |
+| UI max concurrent      | 10                      | 30                              |
 
 ## Out of scope
 

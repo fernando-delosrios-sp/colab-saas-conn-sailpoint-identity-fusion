@@ -7,6 +7,7 @@ German-speaking regions (DACH) and Nordic countries follow established digraph c
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Provide a `$Normalize.ascii(input, language?)` Velocity helper
 - Support German (`de`) with DACH digraph rules (`ä→ae`, `ö→oe`, `ü→ue`, `ß→ss`)
 - Support Norwegian/Danish/Swedish (`no`, `da`, `sv`) with Nordic digraph rules (`ä→ae`, `ö→oe`, `å→aa`, `ø→oe`)
@@ -15,6 +16,7 @@ German-speaking regions (DACH) and Nordic countries follow established digraph c
 - Always output lowercase ASCII for predictable chaining with `$Normalize.name()`
 
 **Non-Goals:**
+
 - No changes to `Normalize.name` or `Normalize.fullName`
 - No config/schema/changes to connector-spec.json
 - No changes to `formatting.normalize()` (checkbox post-processor)

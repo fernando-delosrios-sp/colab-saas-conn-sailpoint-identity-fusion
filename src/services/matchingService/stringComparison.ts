@@ -138,4 +138,3 @@ export const jaroWinkler = {
 export const diceCoefficient = {
     similarity: diceCoefficientSimilarity,
 }
-

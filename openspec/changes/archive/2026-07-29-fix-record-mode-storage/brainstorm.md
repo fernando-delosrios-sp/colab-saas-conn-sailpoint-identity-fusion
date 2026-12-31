@@ -17,6 +17,7 @@ Aggregation report sending works — confirmed by user. Local report artifact is
 ### Q2: What storage backend?
 
 **Options considered:**
+
 - NDJSON files only — zero deps, human-readable, but full-file load on replay
 - NDJSON + sidecar index — scale without deps
 - SQLite native (`better-sqlite3`) — indexed queries, native addon + ncc pain
@@ -45,23 +46,25 @@ Aggregation report sending works — confirmed by user. Local report artifact is
 ### Q5: Recording lifecycle fixes?
 
 **Issues:**
+
 1. Singleton `RecordingService` + `finalize()` after every operation — multi-op chains lose data
 2. `steps.ndjson` deleted on finalize
 3. No startup/finalize summary of artifact paths and api-log counts
 
 **Decision:**
+
 - Per-run `RecordingService` instance owned by `ServiceRegistry`
 - Finalize once at process exit (SIGINT/SIGTERM/beforeExit), not per operation
 - Keep `steps.ndjson`; write `manifest.json` on finalize
 
 ## Design Trade-offs
 
-| Trade-off | Acceptance |
-|-----------|------------|
-| NDJSON full load on replay | Accept for Phase 1; interface allows indexed backend later |
-| Env var fallback retained | Backward compat for `record-chain.js`; centralized in one resolver |
-| Phase capture not per-account layers | Sufficient for observability; replay needs api-log only |
-| SQLite deferred | Avoid ncc/native risk until real tenant recording proves NDJSON insufficient |
+| Trade-off                            | Acceptance                                                                   |
+| ------------------------------------ | ---------------------------------------------------------------------------- |
+| NDJSON full load on replay           | Accept for Phase 1; interface allows indexed backend later                   |
+| Env var fallback retained            | Backward compat for `record-chain.js`; centralized in one resolver           |
+| Phase capture not per-account layers | Sufficient for observability; replay needs api-log only                      |
+| SQLite deferred                      | Avoid ncc/native risk until real tenant recording proves NDJSON insufficient |
 
 ## Agreed Approach
 

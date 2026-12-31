@@ -34,12 +34,17 @@ export const accountRead = async (serviceRegistry: ServiceRegistry, input: StdAc
         log.stepEnd('load-sources-schema')
 
         log.stepStart('rebuild-fusion-account')
-        const fusionAccount = await rebuildFusionAccount(input.identity, ATTR_OPS_REFRESH, {
-            fusion,
-            identities,
-            sources,
-            log,
-        }, true)
+        const fusionAccount = await rebuildFusionAccount(
+            input.identity,
+            ATTR_OPS_REFRESH,
+            {
+                fusion,
+                identities,
+                sources,
+                log,
+            },
+            true
+        )
         assert(fusionAccount, `Fusion account not found for identity: ${input.identity}`)
         log.debug(`Found fusion account: ${fusionAccount.name || fusionAccount.managedKey}`)
         log.stepEnd('rebuild-fusion-account')
@@ -61,4 +66,3 @@ export const accountRead = async (serviceRegistry: ServiceRegistry, input: StdAc
         log.crash(`Failed to read account ${input.identity}`, error)
     }
 }
-

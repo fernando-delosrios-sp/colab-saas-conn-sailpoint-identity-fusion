@@ -26,10 +26,10 @@
 
 ## 3. Delta Spec Sync State
 
-| Capability | Sync State | Notes |
-|---|---|---|
+| Capability         | Sync State   | Notes                       |
+| ------------------ | ------------ | --------------------------- |
 | `matching-service` | ✗ Needs sync | Expected at `/opsx:archive` |
-| `fusion-run` | ✗ Needs sync | Expected at `/opsx:archive` |
+| `fusion-run`       | ✗ Needs sync | Expected at `/opsx:archive` |
 
 ---
 
@@ -63,18 +63,18 @@ N/A — no `[~]` rows in plan.md.
 
 ## Correctness: Scenario Coverage Matrix
 
-| Scenario | Covered? | Evidence |
-|---|---|---|
-| Jaro scores unchanged | ✅ | `stringComparison.test.ts` |
-| Jaro no-match edge case | ✅ | `stringComparison.test.ts` |
-| Missing attrs increment counter | ✅ | `matchService.test.ts:187-207` |
-| Unbuilt index no increment | ✅ | `matchService.test.ts:210-224` |
-| Throttled warning with log | ✅ | `matchService.test.ts:256-278` |
-| Counter accumulates (2 accounts) | ✅ | `matchService.test.ts:227-254` |
-| Counter starts at zero | ✅ | `fusionRun.test.ts:30` |
-| Dispatcher full-scan fallback | ✅ | `matchOutcomeDispatcher.ts:104-105` |
-| Iterable yields all accounts | ✅ | `fusionRun.test.ts:79-91` |
-| Getter copy preserved | ✅ | `fusionRun.test.ts:88-91` |
+| Scenario                         | Covered? | Evidence                            |
+| -------------------------------- | -------- | ----------------------------------- |
+| Jaro scores unchanged            | ✅       | `stringComparison.test.ts`          |
+| Jaro no-match edge case          | ✅       | `stringComparison.test.ts`          |
+| Missing attrs increment counter  | ✅       | `matchService.test.ts:187-207`      |
+| Unbuilt index no increment       | ✅       | `matchService.test.ts:210-224`      |
+| Throttled warning with log       | ✅       | `matchService.test.ts:256-278`      |
+| Counter accumulates (2 accounts) | ✅       | `matchService.test.ts:227-254`      |
+| Counter starts at zero           | ✅       | `fusionRun.test.ts:30`              |
+| Dispatcher full-scan fallback    | ✅       | `matchOutcomeDispatcher.ts:104-105` |
+| Iterable yields all accounts     | ✅       | `fusionRun.test.ts:79-91`           |
+| Getter copy preserved            | ✅       | `fusionRun.test.ts:88-91`           |
 
 ---
 

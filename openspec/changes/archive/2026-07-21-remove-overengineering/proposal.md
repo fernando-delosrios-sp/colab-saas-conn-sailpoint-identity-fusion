@@ -5,18 +5,21 @@ A recent codebase audit identified several areas of over-engineering and unneces
 ## What Changes
 
 **Drop uuid dependency**
+
 - From: Generating UUIDs via the `uuid` npm package
 - To: Generating UUIDs using Node 14.17+ native `crypto.randomUUID()`
 - Reason: The standard library handles this directly, eliminating a dependency
 - Impact: Non-breaking, internal only
 
 **Drop form-data dependency**
+
 - From: Using `form-data` npm package for multipart requests
 - To: Using Node 18+ native `FormData`
 - Reason: Native support exists in modern Node environments
 - Impact: Non-breaking, internal only
 
 **Remove YAGNI interfaces**
+
 - From: `WorkQueue` and `LockService` interfaces with only single implementations (`FusionRun` and `InMemoryLockService`)
 - To: Concrete classes only
 - Reason: Interfaces are not needed for single implementations, reducing boilerplate
@@ -25,9 +28,11 @@ A recent codebase audit identified several areas of over-engineering and unneces
 ## Capabilities
 
 ### New Capabilities
+
 None
 
 ### Modified Capabilities
+
 None
 
 ## Impact

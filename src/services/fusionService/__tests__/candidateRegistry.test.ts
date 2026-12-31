@@ -3,7 +3,9 @@ import { CandidateRegistry, CandidateRegistryDeps } from '../../matchingService/
 import { SourceType } from '../../../model/config'
 import { FusionAccount } from '../../../model/account'
 
-function makeRegistry(overrides: Partial<CandidateRegistryDeps> & { fusionMap?: Map<string, FusionAccount> } = {}): CandidateRegistry {
+function makeRegistry(
+    overrides: Partial<CandidateRegistryDeps> & { fusionMap?: Map<string, FusionAccount> } = {}
+): CandidateRegistry {
     const fusionMap = overrides.fusionMap ?? new Map()
     const { fusionMap: _, ...rest } = overrides
     const deps: CandidateRegistryDeps = {
@@ -20,7 +22,11 @@ describe('CandidateRegistry', () => {
         const sources = new Map()
         sources.set('Source A', { sourceType: SourceType.Authoritative, config: { deferredMatching: true } })
         const registry = makeRegistry({ sourcesByName: sources })
-        const account = { managedKey: 'src-a::nat-1', sourceName: 'Source A', sourceType: SourceType.Authoritative } as any
+        const account = {
+            managedKey: 'src-a::nat-1',
+            sourceName: 'Source A',
+            sourceType: SourceType.Authoritative,
+        } as any
         registry.registerPending(account)
         const result = [...registry.queryForSource('Source A')]
         expect(result).toHaveLength(1)
@@ -31,7 +37,11 @@ describe('CandidateRegistry', () => {
         const sources = new Map()
         sources.set('Source A', { sourceType: SourceType.Authoritative, config: { deferredMatching: true } })
         const registry = makeRegistry({ sourcesByName: sources, fusionMap: new Map() })
-        const account = { managedKey: 'src-a::nat-1', sourceName: 'Source A', sourceType: SourceType.Authoritative } as any
+        const account = {
+            managedKey: 'src-a::nat-1',
+            sourceName: 'Source A',
+            sourceType: SourceType.Authoritative,
+        } as any
         registry.registerPending(account)
         expect([...registry.queryForSource('Source A')]).toEqual([account])
     })
@@ -73,7 +83,11 @@ describe('CandidateRegistry', () => {
         const sources = new Map()
         sources.set('Source C', { sourceType: SourceType.Authoritative, config: { deferredMatching: false } })
         const registry = makeRegistry({ sourcesByName: sources })
-        const account = { managedKey: 'src-c::nat-1', sourceName: 'Source C', sourceType: SourceType.Authoritative } as any
+        const account = {
+            managedKey: 'src-c::nat-1',
+            sourceName: 'Source C',
+            sourceType: SourceType.Authoritative,
+        } as any
         registry.registerPending(account)
         expect([...registry.queryForSource('Source C')]).toHaveLength(0)
     })
@@ -137,7 +151,12 @@ describe('CandidateRegistry', () => {
                 statuses: ['nonMatched', 'uncorrelated'],
             },
         } as any)
-        const pending = { managedKey: 'source-a-id::native-1', sourceName: 'Source A', originAccountId: 'source-a-id::native-1', originSource: 'Source A' } as any
+        const pending = {
+            managedKey: 'source-a-id::native-1',
+            sourceName: 'Source A',
+            originAccountId: 'source-a-id::native-1',
+            originSource: 'Source A',
+        } as any
         registry.registerPersisted(persisted)
         registry.registerPending(pending)
         const result = [...registry.queryForSource('Source A')]
@@ -166,4 +185,3 @@ describe('CandidateRegistry', () => {
         expect([...registry.queryForSource('Source A')]).toEqual([persisted])
     })
 })
-

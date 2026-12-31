@@ -46,16 +46,11 @@ public buildFusionBlend(fusionAccount: FusionAccount, account: Account): FusionR
 ### D3: `IdentityProcessor.processIdentity` call site
 
 ```ts
-addManagedAccountLayer(
-    fusionAccount.state,
-    this.run,
-    this.deps.sources.managedAccountsAllById,
-    {
-        pruneDeleted: this.shouldPruneDeletedManagedAccounts(),
-        onBlend: (account) =>
-            this.run.recordFusionBlend(this.deps.buildFusionBlend(fusionAccount, account), this.deps.getTracker()),
-    }
-)
+addManagedAccountLayer(fusionAccount.state, this.run, this.deps.sources.managedAccountsAllById, {
+    pruneDeleted: this.shouldPruneDeletedManagedAccounts(),
+    onBlend: (account) =>
+        this.run.recordFusionBlend(this.deps.buildFusionBlend(fusionAccount, account), this.deps.getTracker()),
+})
 ```
 
 The free function `addManagedAccountLayer` from `model/fusionAccountRules/layerRules.ts` is used (not the method form) because the existing `identityProcessor.ts` already uses the free function form. This keeps the diff minimal.

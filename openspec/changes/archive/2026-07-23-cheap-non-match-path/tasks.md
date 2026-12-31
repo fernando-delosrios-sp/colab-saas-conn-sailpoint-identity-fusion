@@ -25,4 +25,3 @@
 
 - [x] 5.1 Add JSDoc on `setCaptureBreakdown` explaining run-scoped flag and interaction with deferred candidate type
 - [x] 5.2 Add brief comment on fast-path re-run trade-off in `compareFusionAccounts`
-

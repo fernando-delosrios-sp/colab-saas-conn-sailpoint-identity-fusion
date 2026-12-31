@@ -18,9 +18,9 @@
 37/37 items passed (36 specs + 1 change)
 ```
 
-| Item | Type | Issues |
-|---|---|---|
-| — | None blocking | INFO-only long-requirement notes on unrelated specs |
+| Item | Type          | Issues                                              |
+| ---- | ------------- | --------------------------------------------------- |
+| —    | None blocking | INFO-only long-requirement notes on unrelated specs |
 
 ---
 
@@ -31,8 +31,8 @@
 **Uncompleted tasks** (if any):
 
 | Task | Reason for not completing | Blocks archive? |
-|---|---|---|
-| — | — | — |
+| ---- | ------------------------- | --------------- |
+| —    | —                         | —               |
 
 ---
 
@@ -40,24 +40,24 @@
 
 Delta specs merged into main specs via `/opsx:sync` (manual agent merge).
 
-| Capability | Sync State | Notes |
-|---|---|---|
-| account-list-operation | ✓ Synced | Step + phase requirements added |
-| definition-service | ✓ Synced | UniqueRegistrationPlan + record registration |
-| mapping-service | ✓ Synced | Selective `onlyTargets` mapping |
-| matching-service | ✓ Synced | Bulk pre-pass + non-match dispatch updates |
+| Capability             | Sync State | Notes                                        |
+| ---------------------- | ---------- | -------------------------------------------- |
+| account-list-operation | ✓ Synced   | Step + phase requirements added              |
+| definition-service     | ✓ Synced   | UniqueRegistrationPlan + record registration |
+| mapping-service        | ✓ Synced   | Selective `onlyTargets` mapping              |
+| matching-service       | ✓ Synced   | Bulk pre-pass + non-match dispatch updates   |
 
 ---
 
 ## 4. Design / Specs Coherence Spot Check
 
-| Spot Check Item | design description | specs correspondence | Gap |
-|---|---|---|---|
-| Bulk pre-pass | D1, D4 | account-list + matching-service | None |
-| UniqueRegistrationPlan | D2 | definition-service | None |
-| Lightweight pipeline | D3 | definition + mapping specs | None |
-| Logging | D5 | account-list-operation | None |
-| Form decision reuse | design + D3 | matching-service scenario | None — `managedAccountForNoMatch` captured before assembly |
+| Spot Check Item        | design description | specs correspondence            | Gap                                                        |
+| ---------------------- | ------------------ | ------------------------------- | ---------------------------------------------------------- |
+| Bulk pre-pass          | D1, D4             | account-list + matching-service | None                                                       |
+| UniqueRegistrationPlan | D2                 | definition-service              | None                                                       |
+| Lightweight pipeline   | D3                 | definition + mapping specs      | None                                                       |
+| Logging                | D5                 | account-list-operation          | None                                                       |
+| Form decision reuse    | design + D3        | matching-service scenario       | None — `managedAccountForNoMatch` captured before assembly |
 
 **Drift warnings** (non-blocking):
 

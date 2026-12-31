@@ -5,18 +5,21 @@ Test infrastructure uses four overlapping mock seams (`mockRegistry.ts`, `regist
 ## What Changes
 
 **Delete duplicate mock registries**
+
 - From: Two parallel mock registries (`mockRegistry.ts` 164L, `registryMocking.ts` ~80L) with ~80% overlap, both casting `as any`
 - To: Single `createTestRegistry()` factory that builds a real `ServiceRegistry` with `FakeApiAdapter` as the only substituted dependency
 - Reason: Eliminates drift between mock implementations; type-checked interface
 - Impact: Breaking for test code only (no production code changes)
 
 **Refactor ReplayAdapter to run real pipeline**
+
 - From: 758-line `ReplayAdapter` re-implements pipeline phases independently of `corePipeline.ts`
 - To: `ReplayAdapter` delegates to the real `ServiceRegistry`-backed operation, capturing outputs for comparison
 - Reason: Prevents pipeline drift; adapter no longer needs coordinated edits on phase changes
 - Impact: Internal harness refactor, existing replay tests continue passing
 
 **Drive tests through ServiceRegistry.run()**
+
 - From: Tests construct mock registries piecemeal and pass them via context
 - To: Every operation test calls `ServiceRegistry.run(registry, () => operation(...))` with only `FakeApiAdapter` overridden
 - Reason: Same code paths as production; refactors no longer bounce off harnesses

@@ -88,28 +88,28 @@ All documentation (`docs/`, `README.md`, inline comments) SHALL use canonical te
 
 Replace glossary table rows as follows when this change is archived:
 
-| Term | Definition |
-|------|------------|
-| **Match** | The product step that determines whether a Fusion account corresponds to an existing identity, using scoring and optional automatic merge or manual review. |
-| **Automatic merge** | The decision to merge a matched Fusion account into a specific existing Fusion identity without manual review when the combined score meets the automatic merge threshold. |
-| **Match outcome dispatch** | The routing of a scored managed source account to one of four outcomes — exact match, partial match, deferred match, or non-match — and the application of the resulting action (automatic merge, review-form creation, deferred claim, or non-match registration). Implemented by `MatchOutcomeDispatcher` inside `src/services/matchingService/`. |
-| **Authorized** | `authorized` | Status after a **manual merge** by a reviewer. |
-| **FusionDecision** | A reviewer's decision on a review form. Contains the chosen outcome (merge with existing identity or create new identity), the submitter, comments, whether the decision is finished, and whether it was an automatic merge. |
-| **Automatic merge match score** | The minimum combined match score (0–100) above which a candidate is automatically merged into an existing Fusion identity without manual review. Requires **Enable automatic merge** to be on. |
-| **Matching Settings** | The section configuring per-attribute matching rules (algorithm, threshold, weight, mandatory, skip flags), the manual review score threshold, and automatic merge. |
+| Term                            | Definition                                                                                                                                                                                                                                                                                                                                          |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Match**                       | The product step that determines whether a Fusion account corresponds to an existing identity, using scoring and optional automatic merge or manual review.                                                                                                                                                                                         |
+| **Automatic merge**             | The decision to merge a matched Fusion account into a specific existing Fusion identity without manual review when the combined score meets the automatic merge threshold.                                                                                                                                                                          |
+| **Match outcome dispatch**      | The routing of a scored managed source account to one of four outcomes — exact match, partial match, deferred match, or non-match — and the application of the resulting action (automatic merge, review-form creation, deferred claim, or non-match registration). Implemented by `MatchOutcomeDispatcher` inside `src/services/matchingService/`. |
+| **Authorized**                  | `authorized`                                                                                                                                                                                                                                                                                                                                        | Status after a **manual merge** by a reviewer. |
+| **FusionDecision**              | A reviewer's decision on a review form. Contains the chosen outcome (merge with existing identity or create new identity), the submitter, comments, whether the decision is finished, and whether it was an automatic merge.                                                                                                                        |
+| **Automatic merge match score** | The minimum combined match score (0–100) above which a candidate is automatically merged into an existing Fusion identity without manual review. Requires **Enable automatic merge** to be on.                                                                                                                                                      |
+| **Matching Settings**           | The section configuring per-attribute matching rules (algorithm, threshold, weight, mandatory, skip flags), the manual review score threshold, and automatic merge.                                                                                                                                                                                 |
 
 ## Retired Terms (delta)
 
 Add to retired terms table:
 
-| Retired term | Canonical successor | Context |
-|--------------|---------------------|---------|
-| `automatic assignment` / `Automatic assignment` | automatic merge / **Automatic merge** | Match outcome |
-| `assign-existing-identity` | `merge-existing-identity` | Report/dry-run wire |
-| `link to existing identity` | merge with existing identity | Review forms, docs |
-| `automaticAssignment` | `automaticMerge` | Code property |
-| `fusionAssignmentDecisionMap` | `fusionMergeDecisionMap` | Code identifier |
-| `authorizedLinkDecision` | `mergeDecision` | Code identifier |
-| `fusionEnableAutoAssignment` | `fusionEnableAutoMerge` | Config key |
-| `fusionAutoAssignmentScore` | `fusionAutoMergeScore` | Config key |
-| `autoAssignedIdentityIds` / `markAutoAssigned` | `autoMergedIdentityIds` / `markAutoMerged` | Run state |
+| Retired term                                    | Canonical successor                        | Context             |
+| ----------------------------------------------- | ------------------------------------------ | ------------------- |
+| `automatic assignment` / `Automatic assignment` | automatic merge / **Automatic merge**      | Match outcome       |
+| `assign-existing-identity`                      | `merge-existing-identity`                  | Report/dry-run wire |
+| `link to existing identity`                     | merge with existing identity               | Review forms, docs  |
+| `automaticAssignment`                           | `automaticMerge`                           | Code property       |
+| `fusionAssignmentDecisionMap`                   | `fusionMergeDecisionMap`                   | Code identifier     |
+| `authorizedLinkDecision`                        | `mergeDecision`                            | Code identifier     |
+| `fusionEnableAutoAssignment`                    | `fusionEnableAutoMerge`                    | Config key          |
+| `fusionAutoAssignmentScore`                     | `fusionAutoMergeScore`                     | Config key          |
+| `autoAssignedIdentityIds` / `markAutoAssigned`  | `autoMergedIdentityIds` / `markAutoMerged` | Run state           |

@@ -7,24 +7,28 @@ The account-list pipeline treats reporting as an inline afterthought with no fai
 ## What Changes
 
 **Report becomes an epilogue, not a phase**
+
 - From: reporting is inline in `accountList`, labeled "PHASE 6", while `reportService` logs contradictory "PHASE 7" markers for the same step.
 - To: a guarded `reportPhase()` epilogue helper runs after the pipeline regardless of outcome; labels become "Epilogue: …"; the ubiquitous-language spec gains the **Epilogue** term.
 - Reason: an artifact that renders the phase timings cannot itself be a phase (it must patch its own timing in after rendering).
 - Impact: non-breaking; log/label changes only.
 
 **Failure-resilient reporting**
+
 - From: a mid-stream `res.send` crash aborts the run before the fusion report; in dry-run `res.send(summary)` runs before `finalizeDryRunReport`, so a stream error loses the HTML file and email.
 - To: pipeline errors are captured (`runError`), the epilogue always runs (each step individually guarded, never throws), then the error is rethrown so the run is still marked failed. Dry-run emission order becomes file → email → summary (most-durable-first, most-fragile-last). Partial `sent` count is tracked via `streamProgress` for observability.
 - Reason: durable artifacts must survive the failure they are meant to explain.
 - Impact: non-breaking on success path; failure path now emits reports before failing.
 
 **State is all-or-nothing on failure**
+
 - From: (unchanged behavior, now explicit) when the stream dies mid-send, `saveState()`/`saveBatchCumulativeCount()` are skipped.
 - To: same, codified as a decision: a failed run persists no state.
 - Reason: all-or-nothing semantics chosen over partial-state continuity.
 - Impact: no behavior change; documented contract.
 
 **Dry-run performs no correlation writes or delayed-aggregation work**
+
 - From: `isAggregationMode` is true for dry-run (`operationContext === 'accountList'`), so `applyPerSourceCorrelationIfNeeded` PATCHes ISC identities during dry-run; `fetchPhase` always fetches the delayed-aggregation sender workflow.
 - To: correlation-on-aggregation is suppressed in dry-run; `fetchDelayedAggregationSender` is guarded by `isPersistent`.
 - Reason: dry-run must be a read-only analysis.

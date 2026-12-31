@@ -7,6 +7,7 @@ This change adds two **account-snapshot** strategies on both merge radios. Mappi
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Persist `mainAccount` and `originAccount` as `AttributeMergeMode` values; include them in `DefaultAttributeMergeMode`
 - Put **Main account** first on both radios; new-install default `attributeMerge` is `mainAccount`
 - Resolve one snapshot per attribute: Main = `mainAccount` snapshot if found else origin; Origin = origin only
@@ -15,6 +16,7 @@ This change adds two **account-snapshot** strategies on both merge radios. Mappi
 - Document origin vs managed origin and Main vs Origin vs First found
 
 **Non-Goals:**
+
 - Migrating stored `attributeMerge` on existing sources
 - Changing Velocity context (`$account`, `$originSource`, `$originAccount`)
 - Removing or reinterpreting the `$originSource` Source-name token
@@ -25,31 +27,37 @@ This change adds two **account-snapshot** strategies on both merge radios. Mappi
 ## Decisions
 
 ### D1: Persisted values match schema attribute names
+
 - **Choice**: `AttributeMergeMode.MainAccount = 'mainAccount'`, `AttributeMergeMode.OriginAccount = 'originAccount'`
 - **Reason**: UI labels, schema attributes, and config values stay aligned; `DefaultAttributeMergeMode` can include both (unlike `source`, which still needs a name field)
 - **Considered alternatives**: Short `main`/`origin` (rejected — extra mapping layer; existing `source` is short because it is not a schema attribute)
 
 ### D2: Origin snapshot resolver in MappingService, aligned with `$account`
+
 - **Choice**: Before the mapping loop, resolve `originSnapshot` from the Fusion account: if `originSource` is Identities and `originAccount` matches the identity id, use `attributeBag.identity` (already injected as source `Identities`); else find the managed row in `sourceAttributeMap` whose `getManagedAccountSnapshotKey` (or `_id`) equals `originAccount`
 - **Reason**: Same objects as Velocity `$account`; Mapping already has the Identities bag and key finder for `mainAccount`
 - **Considered alternatives**: Reuse DefinitionService’s private `resolveOriginAccountObjectForVelocity` (rejected for this change — private, Velocity-specific schema wrapping); extract a shared util only if both copies drift in apply
 
 ### D3: Helpers take an explicit origin snapshot
+
 - **Choice**: Pass `originSnapshot` into `processAttributeMapping` as an optional argument. Origin account merge reads only that snapshot. Main account merge reads `prioritizedAccount` if present, else `originSnapshot`. Neither iterates `sourceOrder`
 - **Reason**: Keeps First found / Source name on the existing loop; account modes cannot accidentally fall through
 - **Considered alternatives**: Encode as Source name with a synthetic token (rejected — source-level, wrong grain); treat as First found with a one-account `sourceOrder` (rejected — easy to reintroduce fallback)
 
 ### D4: Radio order and default
+
 - **Choice**: Main account, Origin account, First found, Keep a list, Concatenate; per-attribute adds Source name last. `connectorSpecInitialValues.attributeMerge` and `connector-spec.json` initialValues become `mainAccount`. `readSettings` missing-key fallback follows the new default
 - **Reason**: Locked in discovery; Source name still needs `parentValue: source`
 - **Considered alternatives**: Origin as default (rejected — user chose Main)
 
 ### D5: First found unchanged
+
 - **Choice**: First found still checks `prioritizedAccount` then walks source order. Origin snapshot is not a First found fallback
 - **Reason**: Existing sources keep `"first"`; Main/Origin are the no-fallback policies
 - **Considered alternatives**: Make First found fall back to origin when `mainAccount` is unset (rejected — that is Main account merge)
 
 ### D6: Schema cardinality
+
 - **Choice**: SchemaService continues to set `multi` only for `AttributeMergeMode.List`. Main/Origin are single-valued
 - **Reason**: Existing List-only check; no schema-service requirement change
 - **Considered alternatives**: Treat account modes as list (rejected — one snapshot, one value)

@@ -15,6 +15,7 @@ Terms marked promote → ubiquitous-language delta at specs phase — not stored
 
 **<!-- Term -->** (`draft`):
 <!-- One or two sentences. What it IS, not what it does. -->
+
 _Avoid_: <!-- synonyms not to use -->
 
 ## Decisions

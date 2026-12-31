@@ -5,6 +5,7 @@
 `FusionAccountBase` (350 lines, `src/model/fusionAccountBase.ts`) is a thin pass-through: every public method is a 1–3 line delegation to a function in one of 8 rule modules under `src/model/fusionAccountRules/`. Each of the 54 rule functions has exactly one production caller — the facade method that delegates to it. `FusionAccountState` is a data container with 41 public fields, giving every rule function unrestricted access to the full state graph.
 
 This creates three problems:
+
 1. **Fragmentation**: understanding "blend a managed account" requires reading `layerRules.ts` → `fusionAccountMatcher.ts` → `collectionRules.ts` → `historyRules.ts` — four files for one behavior.
 2. **Shallow facade**: the ~70 public methods add no abstraction — they are a 1:1 projection of rule functions onto a class interface.
 3. **No encapsulation**: `FusionAccountState` fields are public so any rule can touch any field. There is no enforcement of which concern owns which state.
@@ -12,6 +13,7 @@ This creates three problems:
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Delete the 8 rule module files and `FusionAccountState` — inline rule logic into methods on behavior-rich sub-objects
 - Create three sub-objects that each own a slice of state as private fields and expose domain-level methods
 - Reduce the `FusionAccount` public API from ~70 pass-through methods to ~20 direct methods + sub-object access
@@ -19,6 +21,7 @@ This creates three problems:
 - Make every behavior traceable to a single file
 
 **Non-Goals:**
+
 - Changing behavioral logic — this is a pure structural refactor
 - Changing `FusionAccountMatcher` public API — its functions become methods on sub-objects but expose the same signatures
 - Changing any files outside `src/model/` except for API migration (callers must use new sub-object path)
@@ -30,13 +33,14 @@ This creates three problems:
 
 Each sub-object owns a cohesive slice of the state graph as private fields and exposes domain-level methods:
 
-| Sub-object | Owns (private) | Exposes (public) |
-|---|---|---|
+| Sub-object            | Owns (private)                                                                                                                                                        | Exposes (public)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **FusionCollections** | accountIds, missingAccountIds, statuses, actions, reviews, sources, fusionMatches, history, previousAccountIds, managedAccountInfo, pendingReviewUrls, reviewPromises | `accounts.add(id)`, `accounts.remove(id)`, `accounts.addMissing(id)`, `accounts.removeMissing(id)`, `accounts.getMissingForSource(name)`, `statuses.add(s)`, `statuses.remove(s)`, `statuses.has(s)`, `statuses.setNonMatched()`, `actions.add(a)`, `actions.remove(a)`, `reviews.add(r)`, `reviews.remove(r)`, `reviews.addFusionReview(url)`, `reviews.removeFusionReview(url)`, `reviews.clearFusionReviews()`, `sources.add(s)`, `sources.remove(s)`, `matches.add(m)`, `matches.clearRefs()`, `history.importFromArray(arr)`, `syncToBag(bag)`, readonly getters for all collections |
-| **FusionCorrelation** | correlationPromises | `addPromise(accountId, promise)`, `updateStatus()`, `resolvePendingOperations(awaitCorrelations?)`, `resolvePendingReviewUrls()`, `addPendingReviewUrl(url)`, `addReviewPromise(promise)` |
-| **FusionLayers** | needsRefresh, needsReset, isIdentity, identityInfo state | `addIdentityLayer(state, identity)`, `addManagedAccountLayer(state, workQueue, accounts, opts)`, `addFusionDecisionLayer(state, decision)`, `addFusionMatch(state, match)`, `clearFusionIdentityReferences(state)` |
+| **FusionCorrelation** | correlationPromises                                                                                                                                                   | `addPromise(accountId, promise)`, `updateStatus()`, `resolvePendingOperations(awaitCorrelations?)`, `resolvePendingReviewUrls()`, `addPendingReviewUrl(url)`, `addReviewPromise(promise)`                                                                                                                                                                                                                                                                                                                                                                                                 |
+| **FusionLayers**      | needsRefresh, needsReset, isIdentity, identityInfo state                                                                                                              | `addIdentityLayer(state, identity)`, `addManagedAccountLayer(state, workQueue, accounts, opts)`, `addFusionDecisionLayer(state, decision)`, `addFusionMatch(state, match)`, `clearFusionIdentityReferences(state)`                                                                                                                                                                                                                                                                                                                                                                        |
 
 **Rationale**: The three sub-objects map directly to the three architectural concerns identified in ARCHITECTURE-REVIEW:
+
 - Collections — "what is on this account" (entitlements, history, sources)
 - Correlation — "how this account links to managed accounts" (correlation state, promises, deferred operations)
 - Layers — "how this account is built" (the three data-enrichment phases)
@@ -54,10 +58,12 @@ This eliminates the problem of any rule function being able to mutate any field 
 ### D3: `configure()` moves to constructor — config passed directly
 
 Current flow:
+
 1. `FusionAccount.configure(config)` — sets static field
 2. `FusionAccount.fromXYZ(...)` — factory reads static field
 
 New flow:
+
 1. `FusionAccount.fromXYZ(account, config)` — config passed as factory parameter
 2. Constructors read config from parameter, not static
 
@@ -68,6 +74,7 @@ New flow:
 ### D4: FusionAccountMatcher functions become FusionLayers private methods
 
 `fusionAccountMatcher.ts` has 4 exported functions that are only called from `addManagedAccountLayer` in `layerRules.ts`:
+
 - `processIdentityMatchedAccounts`
 - `processPreviousRunMatchedAccounts`
 - `preserveMissingAccountContext`
@@ -78,6 +85,7 @@ These become private methods on `FusionLayers` since they are internal implement
 ### D5: Caller migration path
 
 Existing callers access:
+
 ```typescript
 fusionAccount.addAccountId(id, message)
 fusionAccount.removeMissingAccountId(id)
@@ -86,6 +94,7 @@ fusionAccount.updateCorrelationStatus()
 ```
 
 After migration:
+
 ```typescript
 fusionAccount.collections.accounts.add(id, message)
 fusionAccount.collections.accounts.removeMissing(id)
@@ -98,6 +107,7 @@ Each caller file is updated atomically — not gradually. The facade methods are
 ### D6: Read-only collection getters replace flat accessors
 
 Current facade exposes:
+
 - `get accountIds(): string[]` (array allocation on every call)
 - `get accountIdsSet(): ReadonlySet<string>` (zero-copy)
 - `get attributes(): Attributes`
@@ -105,6 +115,7 @@ Current facade exposes:
 - `get attributeBag(): FusionAttributeBag`
 
 After migration:
+
 - `fusionAccount.collections.accountIds` → `ReadonlySet<string>` (zero-copy, no getter hiding)
 - `fusionAccount.collections.statuses` → `ReadonlySet<string>`
 - `fusionAccount.collections.reviews` → `ReadonlySet<string>`
@@ -112,6 +123,7 @@ After migration:
 - `fusionAccount.collections.history` → `readonly string[]`
 
 Attribute access stays on `FusionAccount` directly (it's not a collection concern):
+
 - `fusionAccount.getAttribute(name)` → unchanged
 - `fusionAccount.attributeBag` → `FusionAttributeBag` (readonly reference)
 

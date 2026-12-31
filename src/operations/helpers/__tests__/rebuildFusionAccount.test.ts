@@ -464,10 +464,10 @@ describe('rebuildFusionAccount', () => {
             log: registry.log,
         })
 
-        expect(resolveOriginIdentityInScope).toHaveBeenCalledWith(
-            'identity-baseline',
-            { id: 'identity-baseline', accounts: [] }
-        )
+        expect(resolveOriginIdentityInScope).toHaveBeenCalledWith('identity-baseline', {
+            id: 'identity-baseline',
+            accounts: [],
+        })
         expect(processFusionAccount).toHaveBeenCalledWith(
             registry.sources.fusionAccountsByNativeIdentity.get('fusion-baseline'),
             {},
@@ -511,7 +511,3 @@ describe('rebuildFusionAccount', () => {
         expect(processFusionAccount).not.toHaveBeenCalled()
     })
 })
-
-
-
-

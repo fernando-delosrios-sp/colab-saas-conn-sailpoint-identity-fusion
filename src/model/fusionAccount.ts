@@ -538,11 +538,7 @@ export class FusionAccount {
     // ============================================================================
 
     syncCollectionAttributesToBag(): void {
-        this.collections.syncToBag(
-            this.attributeBagValue.current,
-            this.layers.originSource,
-            this.layers.originAccount
-        )
+        this.collections.syncToBag(this.attributeBagValue.current, this.layers.originSource, this.layers.originAccount)
     }
 
     toISCAccount(): any {

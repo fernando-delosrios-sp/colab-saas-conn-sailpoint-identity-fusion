@@ -33,8 +33,8 @@ Observed failure: account remains on the work queue → uncorrelated sweep score
 - **Choice:** In `extractAccountInfoOverride`, when `shouldRemoveAccountFromMap` is true and `run.hasManagedAccount(normalizedAccountId)`, call `run.claimAccount(normalizedAccountId, identityId)` if the key is still in the work queue; if not in queue, no-op (already depleted).
 - **Reason:** Matches fernando intent while staying compatible with inventory-only lookups for metadata return paths.
 - **Considered alternatives:**
-  - Reintroduce full `Account` snapshot map — rejected; memory regression from `19397b7`.
-  - Match-only skip via `pendingReviewContextByAccountId` without Fetch claim — rejected as sole fix; Fetch must remain authoritative for cross-run behavior.
+    - Reintroduce full `Account` snapshot map — rejected; memory regression from `19397b7`.
+    - Match-only skip via `pendingReviewContextByAccountId` without Fetch claim — rejected as sole fix; Fetch must remain authoritative for cross-run behavior.
 
 ### D2: Add optional `identityId` to `ManagedAccountInfo`
 

@@ -23,21 +23,21 @@
 
 ## 3. Delta Spec Sync State
 
-| Capability | Sync State | Notes |
-|---|---|---|
+| Capability       | Sync State   | Notes                       |
+| ---------------- | ------------ | --------------------------- |
 | `client-service` | ✗ Needs sync | Expected at `/opsx:archive` |
 
 ---
 
 ## 4. Design / Specs Coherence Spot Check
 
-| Spot Check Item | design description | specs correspondence | Gap |
-|---|---|---|---|
-| D1: Sliding window 80/10s | `SlidingWindowRateLimiter` | ADDED requirement + `rateLimiter.test.ts` | None |
-| D2: Legacy RPS mapping | derive window max from RPS | `resolveRateLimitMaxRequests` tests | None |
-| D3: Decouple concurrency | rate wait before `activeRequests++` | `apiQueue.test.ts` 5b, 5c + design edge-case note | None |
-| D4: Abort on timeout | AbortController + axios signal | `helpers.test.ts`, `sdkApiAdapter.test.ts`, `clientService.test.ts` | None |
-| D5–D6: Defaults + batch exposure | connector-spec + settings | config files updated | None |
+| Spot Check Item                  | design description                  | specs correspondence                                                | Gap  |
+| -------------------------------- | ----------------------------------- | ------------------------------------------------------------------- | ---- |
+| D1: Sliding window 80/10s        | `SlidingWindowRateLimiter`          | ADDED requirement + `rateLimiter.test.ts`                           | None |
+| D2: Legacy RPS mapping           | derive window max from RPS          | `resolveRateLimitMaxRequests` tests                                 | None |
+| D3: Decouple concurrency         | rate wait before `activeRequests++` | `apiQueue.test.ts` 5b, 5c + design edge-case note                   | None |
+| D4: Abort on timeout             | AbortController + axios signal      | `helpers.test.ts`, `sdkApiAdapter.test.ts`, `clientService.test.ts` | None |
+| D5–D6: Defaults + batch exposure | connector-spec + settings           | config files updated                                                | None |
 
 ---
 
@@ -65,11 +65,11 @@
 
 ### Summary
 
-| Dimension | Status |
-|---|---|
-| Completeness | 16/16 tasks, 5/5 requirements implemented |
-| Correctness | 5/5 reqs covered; 8/8 spec scenarios tested |
-| Coherence | Design decisions followed |
+| Dimension    | Status                                      |
+| ------------ | ------------------------------------------- |
+| Completeness | 16/16 tasks, 5/5 requirements implemented   |
+| Correctness  | 5/5 reqs covered; 8/8 spec scenarios tested |
+| Coherence    | Design decisions followed                   |
 
 ### CRITICAL
 

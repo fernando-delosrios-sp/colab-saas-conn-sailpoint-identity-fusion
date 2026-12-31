@@ -1,6 +1,6 @@
 ## Context
 
-ISC source configuration shows `sectionHelpMessage` HTML when an operator expands a section. Developer Settings is the troubleshooting surface; operators use it to confirm which connector package is deployed. Today the help *talks about* a version in the section header, but `sectionTitle` is `Developer Settings` and no semver appears. Canonical copy lives in `scripts/connector-spec-help-lib.cjs` (`SECTION_HELP`) and is written into committed `connector-spec.json` by `scripts/slim-connector-spec-help.cjs`. `scripts/check-connector-spec-help.cjs` already runs in `npm run lint`.
+ISC source configuration shows `sectionHelpMessage` HTML when an operator expands a section. Developer Settings is the troubleshooting surface; operators use it to confirm which connector package is deployed. Today the help _talks about_ a version in the section header, but `sectionTitle` is `Developer Settings` and no semver appears. Canonical copy lives in `scripts/connector-spec-help-lib.cjs` (`SECTION_HELP`) and is written into committed `connector-spec.json` by `scripts/slim-connector-spec-help.cjs`. `scripts/check-connector-spec-help.cjs` already runs in `npm run lint`.
 
 ## Goals / Non-Goals
 

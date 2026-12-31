@@ -52,6 +52,7 @@ Only one METRIC wraps the entire Refresh body. `recordRefreshedAccount()` increm
 ```
 
 `applyAttributeProcessing` (`accountAssembly.ts:102-106`) calls `mapAttributes` then `refreshNormalAttributes` synchronously/async — split timing requires either:
+
 - (preferred) lightweight timers inside `applyAttributeProcessing` that write to the same accumulator when a callback/deps hook is present, **or**
 - separate timers wrapping `mapAttributes` and `refreshNormalAttributes` inside `FusionService` by inlining two calls instead of `applyAttributeProcessing` — **reject**; keep recipe in AccountAssembly and pass an optional `RefreshMetricsPort` through deps.
 
@@ -90,6 +91,7 @@ Only one METRIC wraps the entire Refresh body. `recordRefreshedAccount()` increm
 ### D1: Metrics live on `OperationRunContext`
 
 Add `RefreshPhaseMetrics` with:
+
 - `accountsProcessed: number`
 - Per bucket: `{ totalMs: number, invocations: number }` for keys `prelude`, `managedLayer`, `uniqueRegister`, `map`, `normalDefine`, `correlation`, `finalize`
 - Workload counters: `definitionsEvaluated`, `definitionsSkipped`, `managedAccountsBlended`, `queueEntriesScanned` (optional hook from FusionLayers when index package lands — stub counter at 0 until then)

@@ -69,4 +69,3 @@ export function recordingScenarioDirRelative(scenarioRef: string, baseurl?: stri
     const { tenant, scenarioName } = parseRecordingScenarioRef(scenarioRef, baseurl)
     return path.join('recordings', tenant, scenarioName)
 }
-

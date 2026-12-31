@@ -19,6 +19,7 @@
 - **Test coverage signal**: vitest count 930 passed, 2 skipped
 
 Commit chain:
+
 ```
 N/A
 ```
@@ -37,32 +38,32 @@ N/A
 ## 3. Plan deviations
 
 | Plan task | What changed | Why |
-|-----------|--------------|-----|
+| --------- | ------------ | --- |
 | -         | -            | -   |
 
 ## 4. Skill / workflow compliance
 
-| Skill                                            | Used |
-|--------------------------------------------------|------|
-| superpowers:brainstorming                        | ✓    |
-| superpowers:writing-plans                        | ✓    |
-| superpowers:using-git-worktrees                  | ✓    |
-| superpowers:subagent-driven-development          | ✗    |
-| (transitive) superpowers:test-driven-development | ✓    |
-| (transitive) superpowers:requesting-code-review  | ✗    |
+| Skill                                            | Used        |
+| ------------------------------------------------ | ----------- |
+| superpowers:brainstorming                        | ✓           |
+| superpowers:writing-plans                        | ✓           |
+| superpowers:using-git-worktrees                  | ✓           |
+| superpowers:subagent-driven-development          | ✗           |
+| (transitive) superpowers:test-driven-development | ✓           |
+| (transitive) superpowers:requesting-code-review  | ✗           |
 | superpowers:finishing-a-development-branch       | ✗ (pending) |
 
 ### Deliberately Skipped Skills
 
 - **`superpowers:subagent-driven-development`**
-  - **What was skipped**: Delegating each micro-task to a fresh subagent.
-  - **Why this cycle**: Subagent delegation is not yet natively integrated via tool in the Antigravity IDE platform for coding loops (only browser subagent exists). Used direct execution coupled with the `ponytail` skill.
-  - **How to prevent recurrence**: `one-off — schema boundary case, no prevention possible`
+    - **What was skipped**: Delegating each micro-task to a fresh subagent.
+    - **Why this cycle**: Subagent delegation is not yet natively integrated via tool in the Antigravity IDE platform for coding loops (only browser subagent exists). Used direct execution coupled with the `ponytail` skill.
+    - **How to prevent recurrence**: `one-off — schema boundary case, no prevention possible`
 
 - **`superpowers:requesting-code-review`**
-  - **What was skipped**: Delegating a code review subagent.
-  - **Why this cycle**: Tied to `subagent-driven-development`.
-  - **How to prevent recurrence**: `one-off — schema boundary case, no prevention possible`
+    - **What was skipped**: Delegating a code review subagent.
+    - **Why this cycle**: Tied to `subagent-driven-development`.
+    - **How to prevent recurrence**: `one-off — schema boundary case, no prevention possible`
 
 ## 5. Surprises
 
@@ -71,5 +72,5 @@ N/A
 ## 6. Promote candidates → long-term learning
 
 - [ ] 📌 **Support execution fallback in opsx-apply** → **Promote to schema**
-  > **Why**: Because the `subagent-driven-development` skill cannot be used in platforms where agents cannot spawn code-execution subagents.
-  > **How to apply**: Add instructions for direct execution if the agent has limited tool-chain for subagent orchestration.
+    > **Why**: Because the `subagent-driven-development` skill cannot be used in platforms where agents cannot spawn code-execution subagents.
+    > **How to apply**: Add instructions for direct execution if the agent has limited tool-chain for subagent orchestration.

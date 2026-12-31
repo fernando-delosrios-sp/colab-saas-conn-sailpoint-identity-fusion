@@ -13,6 +13,7 @@ Stakeholders: operators monitoring aggregations, developers debugging runs, exte
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Every host-visible INFO line during operations uses `[context] KIND payload` format
 - One START + one END per phase boundary (no duplicate timing lines)
 - `DETAIL` kind for operational milestones (sources loaded, emails sent, workflow resolved)
@@ -21,6 +22,7 @@ Stakeholders: operators monitoring aggregations, developers debugging runs, exte
 - Spec/docs aligned with implementation
 
 **Non-Goals:**
+
 - JSON structured logs to ISC host (plain text contract unchanged)
 - External logging HTTP payload shape changes
 - Rewriting debug-level Velocity/normalize/form builder logs

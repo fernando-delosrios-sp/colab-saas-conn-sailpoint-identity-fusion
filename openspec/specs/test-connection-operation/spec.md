@@ -3,7 +3,9 @@
 ## Purpose
 
 The test-connection operation validates connector initialization and required service access. This spec defines the contract for connectivity validation behavior.
+
 ## Requirements
+
 ### Requirement: Test connection validates sources and JMESPath filters
 
 The test-connection operation SHALL fetch all configured sources and validate account JMESPath filters before returning success.
@@ -78,4 +80,3 @@ When all applicable validations pass, the test-connection operation SHALL return
 - **GIVEN** all applicable validations pass
 - **WHEN** the test-connection operation completes
 - **THEN** the connector SHALL send `{}` as the operation result
-

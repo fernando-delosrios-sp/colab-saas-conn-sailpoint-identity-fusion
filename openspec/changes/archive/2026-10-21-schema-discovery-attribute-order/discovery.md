@@ -1,14 +1,14 @@
 ## Scope
 
 **In:** Make schema discovery (`SchemaService.buildDynamicSchema`) account for attribute sources in the order **attribute definitions → attribute mappings → managed account source schemas → identity schema** (identity only when identity scope is enabled), and encode that order as the connector's contract for case-insensitive name-collision resolution.
-**Out:** The dedupe algorithm itself (case-insensitive, first-wins — unchanged), the order of attributes *within* one source, fusion base structural attributes, reverse-correlation attributes, and the schema-ingestion path (`setFusionAccountSchema`).
+**Out:** The dedupe algorithm itself (case-insensitive, first-wins — unchanged), the order of attributes _within_ one source, fusion base structural attributes, reverse-correlation attributes, and the schema-ingestion path (`setFusionAccountSchema`).
 
 ## Language
 
 No new ubiquitous-language terms. This change reuses existing canonical terms; a conflict check against `openspec/specs/ubiquitous-language/spec.md` found no drift.
 
-- **Attribute Mapping** (canonical, reused): a configured rule that maps source attributes to a Fusion account attribute name. Glossary: *Attribute Mapping Definitions*.
-- **Attribute Definition** (canonical, reused): a Normal or Unique definition rule that computes a Fusion account attribute value. Glossary: *Normal attribute definition*, *Unique attribute definition*.
+- **Attribute Mapping** (canonical, reused): a configured rule that maps source attributes to a Fusion account attribute name. Glossary: _Attribute Mapping Definitions_.
+- **Attribute Definition** (canonical, reused): a Normal or Unique definition rule that computes a Fusion account attribute value. Glossary: _Normal attribute definition_, _Unique attribute definition_.
 - **Managed source / managed account source** (canonical, reused): an authoritative source whose accounts enter Map, Define, and Match.
 - **Identity scope** (canonical, reused): the set of identities included via `includeIdentities` / `identityScopeQuery`.
 - **Discovery attribute-source order** (`draft`): the fixed precedence sequence in which `buildDynamicSchema` collects candidate attributes before case-insensitive dedupe. Not proposed for promotion — it is a spec-level behavior, not a user-facing glossary noun.

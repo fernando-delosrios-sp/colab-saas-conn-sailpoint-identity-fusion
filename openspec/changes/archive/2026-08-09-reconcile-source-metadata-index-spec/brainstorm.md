@@ -6,12 +6,12 @@ Spec drift audit (2026-08-08) flagged **SourceService parallel map** as medium s
 
 Investigation shows three SourceService-side structures plus one FusionRun map:
 
-| Structure | Key | Owner | Role |
-|---|---|---|---|
-| `_allSources` | ordered list | SourceService | discovery cache; `allSources` / `managedSources` getters |
-| `sourcesById` | ISC source id | SourceService | fetch-by-id, aggregation, rebuild |
-| `run.sourcesByName` | source name | FusionRun | matching, forms, cross-service lookups |
-| `sources` (config) | static | SourceService ctor | fallback in `getSourceConfig` |
+| Structure           | Key           | Owner              | Role                                                     |
+| ------------------- | ------------- | ------------------ | -------------------------------------------------------- |
+| `_allSources`       | ordered list  | SourceService      | discovery cache; `allSources` / `managedSources` getters |
+| `sourcesById`       | ISC source id | SourceService      | fetch-by-id, aggregation, rebuild                        |
+| `run.sourcesByName` | source name   | FusionRun          | matching, forms, cross-service lookups                   |
+| `sources` (config)  | static        | SourceService ctor | fallback in `getSourceConfig`                            |
 
 Discovery (`sourceDiscovery.ts`) populates all three atomically with the same `SourceInfo` object references. Managed accounts already follow FusionRun-only inventory (no `managedAccountsAllById`).
 
@@ -24,6 +24,7 @@ Recording snapshots (`RunStateSnapshot`) include `sourcesByName` only; `restore(
 ### Q1: Should `run.sourcesByName` exclude fusion source after `initializeSourceReviewers`?
 
 **Options:**
+
 - A — Yes, by design (document current behavior)
 - B — No, keep full discovery map (code change)
 
@@ -32,6 +33,7 @@ Recording snapshots (`RunStateSnapshot`) include `sourcesByName` only; `restore(
 ### Q2: Should run snapshots include an id index?
 
 **Options:**
+
 - A — Name-only sufficient (status quo)
 - B — Add `sourcesById` to snapshot schema
 
@@ -40,6 +42,7 @@ Recording snapshots (`RunStateSnapshot`) include `sourcesByName` only; `restore(
 ### Q3: Is `_allSources` part of the drift scope?
 
 **Options:**
+
 - A — Scope = `sourcesById` vs `run.sourcesByName` only; `_allSources` is internal discovery cache
 - B — Treat all SourceService source structures as drift
 
@@ -48,6 +51,7 @@ Recording snapshots (`RunStateSnapshot`) include `sourcesByName` only; `restore(
 ### Q4: Reconcile by changing code or specs?
 
 **Options:**
+
 - A — Spec-only: document dual-index pattern and phase-scoped `sourcesByName`
 - B — Remove `sourcesById`; derive from `_allSources`
 - C — Move all source metadata to FusionRun
@@ -56,11 +60,11 @@ Recording snapshots (`RunStateSnapshot`) include `sourcesByName` only; `restore(
 
 ## Trade-offs
 
-| Choice | Upside | Downside |
-|---|---|---|
-| Spec-only (A) | Closes drift quickly; no deployment risk | Three views remain; requires clear spec tiers |
-| Keep fusion out of post-identity map (Q1-A) | Matches matching/reviewer semantics | Future code must not assume fusion in `sourcesByName` after identity phase |
-| Name-only snapshots (Q2-A) | No schema change | Mid-run replay by id requires `fetchAllSources` bootstrap |
+| Choice                                      | Upside                                   | Downside                                                                   |
+| ------------------------------------------- | ---------------------------------------- | -------------------------------------------------------------------------- |
+| Spec-only (A)                               | Closes drift quickly; no deployment risk | Three views remain; requires clear spec tiers                              |
+| Keep fusion out of post-identity map (Q1-A) | Matches matching/reviewer semantics      | Future code must not assume fusion in `sourcesByName` after identity phase |
+| Name-only snapshots (Q2-A)                  | No schema change                         | Mid-run replay by id requires `fetchAllSources` bootstrap                  |
 
 ## Success Criteria
 

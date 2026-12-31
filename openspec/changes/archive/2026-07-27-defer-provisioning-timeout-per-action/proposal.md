@@ -5,18 +5,21 @@ Background `correlateAccounts` PATCHes enqueued during Process can abort with `A
 ## What Changes
 
 **Per-action provisioning timeout**
+
 - From: Timer starts when `ClientService.execute()` enqueues; queue wait and rate-limit wait consume the budget
 - To: Timer starts when the queue invokes the request function (after rate-limit slot, before HTTP); each attempt gets a fresh budget
 - Reason: Restore intended in-flight-only timeout; fix early-enqueued LOW-priority PATCH aborts during Epilogue drain
 - Impact: Non-breaking behavior correction; long-queued requests no longer abort before HTTP starts
 
 **Abort error propagation**
+
 - From: Queue abort handlers reject with generic `Error('Aborted')`
 - To: Reject with `signal.reason` when present (e.g. timeout message)
 - Reason: Operators can distinguish timeout vs caller abort in logs
 - Impact: Non-breaking log format improvement
 
 **STATUS `q` includes rate-limiter wait**
+
 - From: `q` = FIFO queue length only; dequeued items awaiting rate slots invisible
 - To: `q` = FIFO queue length + `rateLimitWaitCount`
 - Reason: Reconcile `0q` with steady completion deltas during Epilogue drain

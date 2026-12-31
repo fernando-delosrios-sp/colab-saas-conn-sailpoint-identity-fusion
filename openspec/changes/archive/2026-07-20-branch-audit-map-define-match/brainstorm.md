@@ -21,29 +21,37 @@ design.md 從本檔萃取並重新整理為結構化設計文件。
 Based on feedback, the following decisions were made:
 
 ### 1. Fix Phase Number Mismatch
+
 Update JSDoc comments to correctly map to the actual pipeline runner phase numbers in `corePipeline.ts`.
 
 ### 2. Centralize `RECORD_MODE` Environment Check
+
 Add an `isRecordMode` boolean property initialized using `process.env.RECORD_MODE === 'true'` in `fusionRun.ts`.
 Replace all scattered `process.env.RECORD_MODE` checks with the centralized property `this.run.isRecordMode` (or equivalent context path) in `corePipeline.ts` and `serviceRegistry.ts`.
 
 ### 3. Inline `FusionService` Delegations
+
 Remove the 1-line wrapper methods (`handleIdentityMatch`, `handlePartialMatch`, `handleDeferredMatch`, `handleNonMatch`, `handleExactMatch`, `handleNoReviewerAccount`, `handleNonAuthoritativeNoMatch`) in `fusionService.ts`. Have the internal `FusionService` callers reference `this.outcomeHandler` directly.
 
 ### 4. Remove `hasEquivalentManagedAccountId` Bottleneck
+
 Delete this function from `matchingService.ts` entirely as it is unused dead code and previously identified as a bottleneck.
 
 ### 5. Eliminate Set Spreading in `identityMatchesManagedAccountKey`
+
 Replace the `candidates` array (which spreads `accountIdsSet` and `missingAccountIdsSet`) with direct `for` loop iterations in `matchingService.ts` to prevent O(n) array allocations on every invocation in a hot path.
 
 ### 6. Deduplicate `getManagedAccountSnapshotKey`
+
 Export the common function in `velocityAccountSnapshot.ts`.
 Remove local duplicated functions and import the shared one in `mappingService.ts` and `definitionService.ts`.
 
 ### 7. Remove Dead Exports
+
 Un-export or remove `COMPOUND_KEY_UNIQUE_ID_ATTRIBUTE`, `createBatchProgressLogger`, `WEIGHTED_MEAN_ALGORITHM`, and the unused `ManagedAccountEntry` interface from `constants.ts`, `collections.ts`, `matchingService.ts`, and `fusionRun.ts`.
 
 ### 8. Formatting & Readability Fixes
+
 - Fix inconsistent indentation at `fusionService.ts:1326` and `managedAccountOutcomeHandler.ts:104`.
 - Remove empty "Public Cleanup Methods" section header in `fusionService.ts`.
 - Remove dangling orphan JSDoc block in `fusionService.ts`.

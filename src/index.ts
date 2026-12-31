@@ -54,7 +54,8 @@ export const connector = async () => {
         )
         .stdAccountCreate(
             createOperationHandler('accountCreate', accountCreate, {
-                errorMessage: (input) => `Failed to create account ${resolveIdentityNameFromCreateInput(input) ?? input.identity}`,
+                errorMessage: (input) =>
+                    `Failed to create account ${resolveIdentityNameFromCreateInput(input) ?? input.identity}`,
             })
         )
         .stdAccountUpdate(
@@ -83,7 +84,6 @@ export const connector = async () => {
                 errorMessage: 'Failed to discover schema',
             })
         )
-
 }
 
 /**
@@ -101,4 +101,3 @@ export const connectorCustomizer = async () => {
     }
     return records.connectorCustomizer()
 }
-

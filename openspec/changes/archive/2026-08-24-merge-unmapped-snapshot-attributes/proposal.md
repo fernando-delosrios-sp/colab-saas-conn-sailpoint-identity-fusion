@@ -5,18 +5,21 @@ Operators expect the global default attribute merge to apply to same-named attri
 ## What Changes
 
 **Unmapped snapshot keys use the global default merge**
+
 - From: Map targets are only `attributeMaps[].newAttribute`. Same-named attributes with no mapping row are not merged on refresh. Living spec still says schema-defined attributes are mapping targets; runtime never did that.
 - To: On a full `mapAttributes` (no `onlyTargets`), MappingService also merges **unmapped snapshot keys**: names present on live snapshots this invocation that are not mapping targets and not on the control/overlay denylist. Each uses `defaultAttributeMerge` and same-name lookup via the existing merge function. Empty results follow the same clear/identity-fallback path as explicit maps.
 - Reason: Refresh unmapped attributes without schema-wide cost.
 - Impact: **Behavior change** on refresh for sources with no mapping row for a given name. Existing stored First found / List will start merging those keys. New installs (Main account default) refresh them from main, else origin. Stored `attributeMerge` values are not migrated.
 
 **Identities is a first-class snapshot**
+
 - From: The identity bag is injected into Map only when `originSource` is Identities. Origin for that case is a special branch. `mainAccount` cannot resolve to an identity on managed-origin rows.
 - To: When the identity bag is present, register it under the identity id in `sourceAttributeMap` and the snapshot-key index. Origin and main are index lookups. Identity-origin is not a second merge algebra.
 - Reason: Main/origin may point at Identities or a managed account on any Fusion row that has the bag.
 - Impact: Non-breaking for mapped attributes whose snapshots already behaved this way on identity-origin. Managed-origin rows can resolve Identities if `mainAccount` / `originAccount` holds the identity id.
 
 **Unchanged**
+
 - Explicit mapping rows, per-attribute merge overrides, First found / List / Concatenate / Source name algorithms
 - `FusionAccountKind.Identity` still skips Map
 - Selective `onlyTargets` does not add implicit keys (record unique registration)

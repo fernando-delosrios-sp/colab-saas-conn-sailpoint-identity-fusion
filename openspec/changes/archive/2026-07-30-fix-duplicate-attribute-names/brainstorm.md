@@ -6,11 +6,11 @@ ISC treats account schema attribute names as **case-insensitive**. When managed-
 
 Observed collisions in production:
 
-| Logical name | Colliding variants |
-|---|---|
-| username | `Username` + `username` |
-| firstname | `FirstName` + `firstname` |
-| lastname | `LastName` + `lastname` |
+| Logical name | Colliding variants        |
+| ------------ | ------------------------- |
+| username     | `Username` + `username`   |
+| firstname    | `FirstName` + `firstname` |
+| lastname     | `LastName` + `lastname`   |
 
 `SchemaService.buildDynamicSchema()` already uses a lowercase-key `Map` to merge attribute sources, but the collision handler **overwrites** the first entry's metadata with the later attribute's properties (only preserving the first entry's casing). The user requirement is simpler: **keep the first found, drop all later variants**.
 
@@ -29,6 +29,7 @@ A secondary gap exists in `setFusionAccountSchema()`: internal lookup structures
 **Decision:** First attribute encountered in the established merge order wins **entirely** (name casing + type + multi + description). Later variants are discarded with no merge.
 
 **Merge order (unchanged):**
+
 1. Fusion static attributes
 2. Managed source account schema attributes (sources reversed, sequential)
 3. Identity schema attributes
@@ -52,11 +53,11 @@ A secondary gap exists in `setFusionAccountSchema()`: internal lookup structures
 
 ## Approaches considered
 
-| Approach | Pros | Cons |
-|---|---|---|
-| **A. Fix collision handler to skip (recommended)** | Minimal diff, matches existing Map-based design | Requires helper extraction for ingest path |
-| B. Post-process filter on final attributes array | Easy to add | Doesn't fix internal maps in `setFusionAccountSchema` |
-| C. Normalize all names to lowercase | Eliminates casing ambiguity | Breaking change for existing configs referencing `FirstName` |
+| Approach                                           | Pros                                            | Cons                                                         |
+| -------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------ |
+| **A. Fix collision handler to skip (recommended)** | Minimal diff, matches existing Map-based design | Requires helper extraction for ingest path                   |
+| B. Post-process filter on final attributes array   | Easy to add                                     | Doesn't fix internal maps in `setFusionAccountSchema`        |
+| C. Normalize all names to lowercase                | Eliminates casing ambiguity                     | Breaking change for existing configs referencing `FirstName` |
 
 ## Agreed approach
 

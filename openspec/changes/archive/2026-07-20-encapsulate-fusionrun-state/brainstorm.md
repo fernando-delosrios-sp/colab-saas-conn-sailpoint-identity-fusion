@@ -51,6 +51,7 @@ if (this.run.fusionAccountMap.get(existingAccount.managedKey) === existingAccoun
 The existing `FusionRun` spec says: "SHALL NOT contain business logic, service dependencies, or side-effecting operations." But `registerFusionAccount` (absorbed from repo) uses LogService for conflict warnings.
 
 **Options:**
+
 - Accept LogService, update spec — collection validation != business logic
 - Keep conflict tracking separate — simple map writes only
 - Callback pattern — no service dependency
@@ -59,22 +60,22 @@ The existing `FusionRun` spec says: "SHALL NOT contain business logic, service d
 
 ## Design Trade-offs
 
-| Trade-off | Choice | Why |
-|-----------|--------|-----|
-| FusionRun size | Grows ~170→350 lines | Methods are thin (1-5 lines). Class stays focused on state management |
-| Repository class | Deleted | Absorbed into FusionRun. No need for wrapper when FusionRun IS the repository |
-| Field visibility | TypeScript `private` | True `#private` breaks tests. Convention + compiler enforcement is sufficient |
-| Infrastructure fields | Remain public | Set once at init. Adding getters/setters would be ceremony |
-| Caller impact | ~100 lines removed across callers | Each caller loses 5-15 lines of Map manipulation, replaced by 1-3 method calls |
+| Trade-off             | Choice                            | Why                                                                            |
+| --------------------- | --------------------------------- | ------------------------------------------------------------------------------ |
+| FusionRun size        | Grows ~170→350 lines              | Methods are thin (1-5 lines). Class stays focused on state management          |
+| Repository class      | Deleted                           | Absorbed into FusionRun. No need for wrapper when FusionRun IS the repository  |
+| Field visibility      | TypeScript `private`              | True `#private` breaks tests. Convention + compiler enforcement is sufficient  |
+| Infrastructure fields | Remain public                     | Set once at init. Adding getters/setters would be ceremony                     |
+| Caller impact         | ~100 lines removed across callers | Each caller loses 5-15 lines of Map manipulation, replaced by 1-3 method calls |
 
 ## Callers Mapped
 
-| Caller | Before | After |
-|--------|--------|-------|
-| identityProcessor | Raw map surgery, custom iteration | hasFusionIdentity, findFusionAccountForIdentity, removeFusionAccount, registerFusionAccount |
-| fusionService | Duplicate wrappers + raw assignments | Direct FusionRun method calls |
-| identityService | Raw map clear/set/delete + protected dance | clearIdentities, addIdentity, removeIdentity |
-| formService | Raw array push/assign + Map get/set | addDecision, clearDecisions, addReviewUrl* |
-| managedAccountOutcomeHandler | Raw Set.add | markAutoAssigned |
-| decisionProcessor | Raw Map.get | getFusionIdentity |
-| FusionAccountRepository | Deleted | Absorbed |
+| Caller                       | Before                                     | After                                                                                       |
+| ---------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| identityProcessor            | Raw map surgery, custom iteration          | hasFusionIdentity, findFusionAccountForIdentity, removeFusionAccount, registerFusionAccount |
+| fusionService                | Duplicate wrappers + raw assignments       | Direct FusionRun method calls                                                               |
+| identityService              | Raw map clear/set/delete + protected dance | clearIdentities, addIdentity, removeIdentity                                                |
+| formService                  | Raw array push/assign + Map get/set        | addDecision, clearDecisions, addReviewUrl*                                                  |
+| managedAccountOutcomeHandler | Raw Set.add                                | markAutoAssigned                                                                            |
+| decisionProcessor            | Raw Map.get                                | getFusionIdentity                                                                           |
+| FusionAccountRepository      | Deleted                                    | Absorbed                                                                                    |

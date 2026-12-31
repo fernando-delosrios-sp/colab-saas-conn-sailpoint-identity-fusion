@@ -5,29 +5,35 @@
 ## What Changes
 
 **FusionAccountBase layer methods**
+
 - From: `FusionAccountBase` exposes 4 layer methods that accept service-layer context as parameters and delegate to free functions via `this.state`
 - To: Layer methods removed from `FusionAccountBase`. `state` becomes `public readonly`. Callers import from `layerRules.ts` and pass `fusionAccount.state` directly
 - Reason: The methods don't operate on anything `FusionAccountBase` owns; they just pass state + external context to free functions
 - Impact: Non-breaking for connector operations. Internal API change — tests that call layer methods on `FusionAccount` need updating
 
 **addManagedAccountLayer call site in DecisionProcessor**
+
 - From: `fusionAccount.addManagedAccountLayer(this.run, this.deps.sources.managedAccountsAllById, { pruneDeleted, skipBlendHistory, onBlend })`
 - To: `addManagedAccountLayer(fusionAccount.state, this.run, this.deps.sources.managedAccountsAllById, { pruneDeleted, skipBlendHistory, onBlend })`
 - Reason: DecisionProcessor already owns all the context; the fusionAccount pass-through was an unnecessary indirection
 - Impact: Same parameters, same behavior, different receiver
 
 **addManagedAccountLayer call site in IdentityProcessor**
+
 - Same pattern as DecisionProcessor — replace `fusionAccount.addManagedAccountLayer(...)` with free function call
 
 **addManagedAccountLayer call site in FusionService.processFusionAccount**
+
 - Same pattern — direct free function call with `fusionAccount.state`
 
 **addIdentityLayer, addFusionDecisionLayer, addFusionMatch**
+
 - Same treatment: delete thin wrappers, callers use free functions from `layerRules.ts`
 
 ## Capabilities
 
 ### Modified Capabilities
+
 - `fusion-service`: FusionAccount exposes `public readonly state`; layer pass-through methods removed; processors import layer free functions directly and pass `fusionAccount.state`
 - `matching-service`: `addFusionMatch` called as free function with `fusionAccount.state` instead of instance method
 

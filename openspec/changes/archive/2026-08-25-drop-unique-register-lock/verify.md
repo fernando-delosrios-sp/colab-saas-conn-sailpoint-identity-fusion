@@ -8,11 +8,11 @@
 
 ## Summary
 
-| Dimension | Status |
-| --- | --- |
-| Completeness | 13/13 tasks, 2/2 requirements implemented |
-| Correctness | 2/2 reqs covered; 5/5 scenarios have named tests |
-| Coherence | Design D1–D4 followed |
+| Dimension    | Status                                           |
+| ------------ | ------------------------------------------------ |
+| Completeness | 13/13 tasks, 2/2 requirements implemented        |
+| Correctness  | 2/2 reqs covered; 5/5 scenarios have named tests |
+| Coherence    | Design D1–D4 followed                            |
 
 ## Completeness
 
@@ -22,13 +22,13 @@
 
 ## Correctness
 
-| Scenario | Test |
-| --- | --- |
-| Parallel registration yields the same unique set as a serial walk | `registerUniqueValuesFromRecordManagedAccounts registers 25 distinct values with batch size 12` |
-| Unique-set writes remain lock-serialized per attribute name | `it.each` in `recordUniqueRegistration.test.ts` |
-| Existing-value registration does not take the unique registry lock | same `it.each` |
-| Missing values still skip without error | `registerUniqueValuesFromRecordManagedAccounts skips missing unique values without error` |
-| Refresh unique register does not enter unique lock | `Refresh unique register does not enter unique lock` |
+| Scenario                                                           | Test                                                                                            |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| Parallel registration yields the same unique set as a serial walk  | `registerUniqueValuesFromRecordManagedAccounts registers 25 distinct values with batch size 12` |
+| Unique-set writes remain lock-serialized per attribute name        | `it.each` in `recordUniqueRegistration.test.ts`                                                 |
+| Existing-value registration does not take the unique registry lock | same `it.each`                                                                                  |
+| Missing values still skip without error                            | `registerUniqueValuesFromRecordManagedAccounts skips missing unique values without error`       |
+| Refresh unique register does not enter unique lock                 | `Refresh unique register does not enter unique lock`                                            |
 
 Generation lock still covered by `two concurrent refreshUniqueAttributes calls...` and `does not hold unique:${name} during evaluateAttributeTemplate`. Unregister still uses `unique:` lock (`definitionService.ts:346-351`). Register loop has no `await`.
 

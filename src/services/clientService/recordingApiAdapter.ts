@@ -91,18 +91,43 @@ export class RecordingApiAdapter implements IscApiAdapter {
         })
     }
 
-    get accountsApi() { return this.createApiProxy('accounts', this.inner.accountsApi) }
-    get identitiesApi() { return this.createApiProxy('identities', this.inner.identitiesApi) }
-    get searchApi() { return this.createApiProxy('search', this.inner.searchApi) }
-    get sourcesApi() { return this.createApiProxy('sources', this.inner.sourcesApi) }
-    get customFormsApi() { return this.createApiProxy('customForms', this.inner.customFormsApi) }
-    get workflowsApi() { return this.createApiProxy('workflows', this.inner.workflowsApi) }
-    get entitlementsApi() { return this.createApiProxy('entitlements', this.inner.entitlementsApi) }
-    get transformsApi() { return this.createApiProxy('transforms', this.inner.transformsApi) }
-    get governanceGroupsApi() { return this.createApiProxy('governanceGroups', this.inner.governanceGroupsApi) }
-    get taskManagementApi() { return this.createApiProxy('taskManagement', this.inner.taskManagementApi) }
-    get identityProfilesApi() { return this.createApiProxy('identityProfiles', this.inner.identityProfilesApi) }
-    get identityAttributesApi() { return this.createApiProxy('identityAttributes', this.inner.identityAttributesApi) }
-    get machineAccountsApi() { return this.createApiProxy('machineAccounts', this.inner.machineAccountsApi) }
+    get accountsApi() {
+        return this.createApiProxy('accounts', this.inner.accountsApi)
+    }
+    get identitiesApi() {
+        return this.createApiProxy('identities', this.inner.identitiesApi)
+    }
+    get searchApi() {
+        return this.createApiProxy('search', this.inner.searchApi)
+    }
+    get sourcesApi() {
+        return this.createApiProxy('sources', this.inner.sourcesApi)
+    }
+    get customFormsApi() {
+        return this.createApiProxy('customForms', this.inner.customFormsApi)
+    }
+    get workflowsApi() {
+        return this.createApiProxy('workflows', this.inner.workflowsApi)
+    }
+    get entitlementsApi() {
+        return this.createApiProxy('entitlements', this.inner.entitlementsApi)
+    }
+    get transformsApi() {
+        return this.createApiProxy('transforms', this.inner.transformsApi)
+    }
+    get governanceGroupsApi() {
+        return this.createApiProxy('governanceGroups', this.inner.governanceGroupsApi)
+    }
+    get taskManagementApi() {
+        return this.createApiProxy('taskManagement', this.inner.taskManagementApi)
+    }
+    get identityProfilesApi() {
+        return this.createApiProxy('identityProfiles', this.inner.identityProfilesApi)
+    }
+    get identityAttributesApi() {
+        return this.createApiProxy('identityAttributes', this.inner.identityAttributesApi)
+    }
+    get machineAccountsApi() {
+        return this.createApiProxy('machineAccounts', this.inner.machineAccountsApi)
+    }
 }
-

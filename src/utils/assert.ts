@@ -41,7 +41,7 @@ export function assert<T>(
     if (isNullish || isFalse) {
         const registry = tryGetServiceRegistry()
         if (registry && typeof registry === 'object' && 'log' in registry) {
-            (registry as { log: { crash: (msg: string) => void } }).log.crash(message)
+            ;(registry as { log: { crash: (msg: string) => void } }).log.crash(message)
         } else {
             logger.error(message)
             throw new ConnectorError(message, ConnectorErrorType.Generic)

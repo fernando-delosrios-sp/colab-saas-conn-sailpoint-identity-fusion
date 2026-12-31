@@ -5,7 +5,8 @@ import { verifyScenarioRecording, printScenarioVerifyReport } from './harness/sc
 const scenarioName =
     process.env.VERIFY_RECORDING_SCENARIO?.trim() ??
     (process.env.VERIFY_RECORDING_CHAIN?.trim()
-        ? (console.warn('VERIFY_RECORDING_CHAIN is deprecated; use VERIFY_RECORDING_SCENARIO'), process.env.VERIFY_RECORDING_CHAIN.trim())
+        ? (console.warn('VERIFY_RECORDING_CHAIN is deprecated; use VERIFY_RECORDING_SCENARIO'),
+          process.env.VERIFY_RECORDING_CHAIN.trim())
         : undefined)
 const baseurl = process.env.BASEURL
 

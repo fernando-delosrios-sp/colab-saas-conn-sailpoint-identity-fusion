@@ -21,13 +21,14 @@
 ## Task 1: Tenant slug utility
 
 **Files:**
+
 - Modify: `src/utils/url.ts`
 - Create/Modify: `src/utils/__tests__/url.test.ts`
 
 - [ ] **Step 1:** Write failing tests for `tenantSlugFromBaseurl`:
-  - `https://acme.api.identitynow.com` → `acme`
-  - `https://10.0.0.1/api` → sanitized IP segment
-  - `''` / invalid → `unknown-tenant`
+    - `https://acme.api.identitynow.com` → `acme`
+    - `https://10.0.0.1/api` → sanitized IP segment
+    - `''` / invalid → `unknown-tenant`
 
 - [ ] **Step 2:** Run test file — verify failures
 
@@ -42,6 +43,7 @@
 ## Task 2: Tenant-scoped log paths
 
 **Files:**
+
 - Modify: `src/services/logService/fileLogSink.ts`
 - Modify: `src/services/logService/logService.ts`
 - Modify: `src/services/logService/__tests__/externalLoggingRouting.test.ts`
@@ -65,6 +67,7 @@
 ## Task 3: Tenant-scoped recording paths
 
 **Files:**
+
 - Modify: `src/data/recordingPaths.ts`
 - Modify: `src/services/recordingService/ndjsonRecordingStore.ts`
 - Modify: `src/services/recordingService/recordingStore.ts`
@@ -92,6 +95,7 @@
 ## Task 4: Scripts
 
 **Files:**
+
 - Modify: `scripts/record-chain.js`
 
 - [ ] **Step 1:** Update console log line to print tenant-scoped path when baseurl available (read from env/config if script has access; otherwise document pattern in message)
@@ -103,6 +107,7 @@
 ## Task 5: Documentation
 
 **Files:**
+
 - Modify: `docs/reference/proxy-mode.md`
 - Modify: `docs/reference/chain-recording.md`
 - Modify: `docs/use-guides/operation/connection-and-observability-tuning.md`
@@ -129,13 +134,13 @@
 
 ## Verification checklist (maps to verify.md)
 
-| Spec scenario | Test / check |
-|---------------|--------------|
-| log-service: tenant-scoped disk path | `externalLoggingRouting.test.ts` |
-| log-service: unknown-tenant fallback | `externalLoggingRouting.test.ts` |
-| log-service: LOG_FILE unchanged | `externalLoggingRouting.test.ts` |
-| log-service: slug helper | `url.test.ts` |
-| recording-service: record under tenant dir | recording path unit test |
-| recording-service: no chain name collision | recording path unit test |
-| recording-service: replay tenant path | chain replay fixture test |
-| documentation-site: proxy-mode path | manual read `docs/reference/proxy-mode.md` |
+| Spec scenario                              | Test / check                               |
+| ------------------------------------------ | ------------------------------------------ |
+| log-service: tenant-scoped disk path       | `externalLoggingRouting.test.ts`           |
+| log-service: unknown-tenant fallback       | `externalLoggingRouting.test.ts`           |
+| log-service: LOG_FILE unchanged            | `externalLoggingRouting.test.ts`           |
+| log-service: slug helper                   | `url.test.ts`                              |
+| recording-service: record under tenant dir | recording path unit test                   |
+| recording-service: no chain name collision | recording path unit test                   |
+| recording-service: replay tenant path      | chain replay fixture test                  |
+| documentation-site: proxy-mode path        | manual read `docs/reference/proxy-mode.md` |

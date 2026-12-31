@@ -23,7 +23,7 @@ Define-step rules. Unique definitions run after normal definitions and preserve 
 
 ## Decisions
 
-Context: `3762e06 feat(mapping): refresh unmapped snapshot keys with the default merge` closed the "unmapped attributes are static after Fusion account creation" gap for names still present on a snapshot. The candidate set is built by walking live snapshots (`collectUnmappedSnapshotKeys`), so a name that disappeared from every contributing account never becomes a target. Map seeds its working copy from `{ ...attributeBag.current }` and only writes or deletes target names, so the create-time value survives every refresh. `needsRefresh` gates only *whether* Map runs, not *which* names it considers, so forced refresh on `accountRead` does not help. Reproduced against `recordings/cambridge-sb/accountread`: `STUDENT_ID` stays `sailpoint-307803971` after Jackdaw dropped the attribute; a throwaway MappingService test failed with `expected 'sailpoint-307803971' to be undefined`.
+Context: `3762e06 feat(mapping): refresh unmapped snapshot keys with the default merge` closed the "unmapped attributes are static after Fusion account creation" gap for names still present on a snapshot. The candidate set is built by walking live snapshots (`collectUnmappedSnapshotKeys`), so a name that disappeared from every contributing account never becomes a target. Map seeds its working copy from `{ ...attributeBag.current }` and only writes or deletes target names, so the create-time value survives every refresh. `needsRefresh` gates only _whether_ Map runs, not _which_ names it considers, so forced refresh on `accountRead` does not help. Reproduced against `recordings/cambridge-sb/accountread`: `STUDENT_ID` stays `sailpoint-307803971` after Jackdaw dropped the attribute; a throwaway MappingService test failed with `expected 'sailpoint-307803971' to be undefined`.
 
 Q1: Where do vanished-key candidates come from?
 Chosen: **Union of live-snapshot keys and `attributeBag.current` keys**, filtered by the existing denylist. Not a Fusion schema walk — cost still scales with the tenant schema, and the bag already holds exactly the names that could go stale.
@@ -35,7 +35,7 @@ Q3: Do Define outputs clear?
 Chosen: **No.** Exclude every definition-owned name from the vanished-key candidate set. This is forced by pipeline order, not preference: `registerUniqueAttributes` runs before Map, and `refreshUniqueAttributes` preserves an existing unique value by reading it from the bag, so clearing a unique name would regenerate it and churn identity keys. Normal definition outputs are recomputed by Define after Map, so clearing them is at best a no-op and at worst a transient hole for templates that read sibling definition outputs.
 
 Q4: What happens when an operator deletes a definition row?
-Chosen: **The orphaned value clears.** Exclusion is computed from the *current* definition lists, so a removed definition's name is no longer excluded and becomes a vanished snapshot key on the next refresh.
+Chosen: **The orphaned value clears.** Exclusion is computed from the _current_ definition lists, so a removed definition's name is no longer excluded and becomes a vanished snapshot key on the next refresh.
 
 Q5: Does selective Map (`onlyTargets`) gain vanished keys?
 Chosen: **No.** Unchanged — record unique registration must not expand its write set.

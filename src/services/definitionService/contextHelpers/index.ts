@@ -5,4 +5,3 @@ import { JSONHelper } from './json'
 import { MD5 } from './md5'
 
 export const contextHelpers = { Datefns, Math, String, AddressParse, Normalize, JSON: JSONHelper, MD5 }
-

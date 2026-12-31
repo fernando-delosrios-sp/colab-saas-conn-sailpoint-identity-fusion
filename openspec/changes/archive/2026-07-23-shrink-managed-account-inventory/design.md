@@ -3,6 +3,7 @@
 Each aggregation run loads managed source accounts into `FusionRun.managedAccountsById` (work queue) and mirrors every entry into `managedAccountsAllById` (full `Account` snapshot). The work queue shrinks via `claimAccount` during matching and form processing; the snapshot persists until `SourceService.clearManagedAccounts()` at output phase. Peak memory therefore holds two references to every managed account plus full Account object retention for the snapshot lifetime.
 
 Consumers after queue depletion need only:
+
 - Key existence (form deletion when account no longer in run)
 - Display metadata: `name`, `id`, `sourceName`, `sourceId`, `nativeIdentity`
 - Fusion layer prune/preserve: `.has(key)` and lightweight field lookup — **not** the current work queue state
@@ -12,6 +13,7 @@ The original advisor plan proposed `managedAccountKeySet` + `managedAccountInfoC
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Replace `managedAccountsAllById` with `managedAccountInventory: Map<string, ManagedAccountInfo>`
 - Centralize population in `setManagedAccount`; expose `hasManagedAccount`, `getManagedAccountInfo`, `clearManagedAccountState`
 - Migrate all non-test consumers to accessors
@@ -20,6 +22,7 @@ The original advisor plan proposed `managedAccountKeySet` + `managedAccountInfoC
 - Preserve identical form, report, fusion layer, and matching behavior
 
 **Non-Goals:**
+
 - Changing matching algorithms or work-queue claim semantics
 - Storing full Account objects in inventory for new consumers without explicit design
 - Performance benchmarks in CI

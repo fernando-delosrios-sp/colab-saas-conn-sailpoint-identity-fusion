@@ -78,8 +78,27 @@ export function format(date: Date | string | number, formatStr?: string): string
  */
 
 const FORMAT_TOKENS = [
-    'yyyy', 'yy', 'MM', 'M', 'dd', 'd', 'HH', 'H', 'mm', 'm', 'ss', 's',
-    'XXX', 'ZZZ', 'xxx', 'XX', 'ZZ', 'xx', 'X', 'Z', 'x',
+    'yyyy',
+    'yy',
+    'MM',
+    'M',
+    'dd',
+    'd',
+    'HH',
+    'H',
+    'mm',
+    'm',
+    'ss',
+    's',
+    'XXX',
+    'ZZZ',
+    'xxx',
+    'XX',
+    'ZZ',
+    'xx',
+    'X',
+    'Z',
+    'x',
 ]
 
 function tokenToRegexPattern(match: string): string {
@@ -382,7 +401,10 @@ export function isEqual(date: Date | string | number, dateToCompare: Date | stri
 /**
  * Get the difference in calendar days between two dates (UTC)
  */
-export function differenceInDays(dateLeft: Date | string | number, dateRight: Date | string | number): number | undefined {
+export function differenceInDays(
+    dateLeft: Date | string | number,
+    dateRight: Date | string | number
+): number | undefined {
     const leftStart = startOfDay(dateLeft)
     const rightStart = startOfDay(dateRight)
     if (!leftStart || !rightStart) {
@@ -455,4 +477,3 @@ export const Datefns = {
     now,
     isValid,
 }
-

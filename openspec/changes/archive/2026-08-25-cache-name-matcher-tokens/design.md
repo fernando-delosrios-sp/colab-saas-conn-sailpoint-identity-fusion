@@ -7,12 +7,14 @@ Drift check: `git rev-parse --short HEAD` → `25acd10` at package authoring tim
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Cache token arrays keyed by normalized name string.
 - Cache double-metaphone codes keyed by token string.
 - Identical match scores to current behavior for all existing fixtures.
 - Deterministic test: one `doubleMetaphone` call per distinct token across a multi-identity sweep.
 
 **Non-Goals:**
+
 - Numeric cheap-path scorers (separate change).
 - Token-pair Jaro-Winkler memoization inside `calculateTokenSimilarity`.
 - Changing name-matcher weights or matching semantics.

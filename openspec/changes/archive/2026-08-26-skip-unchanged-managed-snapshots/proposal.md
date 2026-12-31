@@ -5,12 +5,14 @@ Quiet account-list Refresh still takes on the order of 1.5 hours for ~100k Fusio
 ## What Changes
 
 **Source snapshot materialization vs claim-only absorb**
+
 - From: `FusionLayers.setManagedAccount` always spreads managed account attributes onto `attributeBag.sources` whenever a linked key is found on the work queue, then claims the key. Specs say previously correlated stale accounts are still “blended and claimed.”
 - To: Decide once per Fusion row **before** `claimAccount` whether live source snapshots are required this row. If not, claim-only absorb (queue claim, keys, uncorrelated, `managedAccountInfo`) without source snapshot materialization. If yes, materialize snapshots for all remaining live linked accounts on that row (Map merge and `$accounts` need the full set). `claimAccount` still deletes the Account from the work queue in both paths.
 - Reason: After claim, full attributes are gone from `managedAccountsById`; prune/`needsRefresh` discovered late cannot recover them. Whole-row decide-before-claim is the only safe skip.
 - Impact: Non-breaking for ISC account output when Map already skips (`!needsRefresh`). Tenants with Always recalculate, force attribute refresh, new blends, deletions, or over-threshold `modified` keep current materialization. Quiet Refresh heap and CPU should drop.
 
 **Unchanged**
+
 - When `needsRefresh` is set (new blend, prune-deleted, over-threshold managed `modified`, identity `modified`, force/rebuild flags)
 - Map/Define skip rules
 - Visiting every Fusion account during Refresh (STATUS `refreshed`)

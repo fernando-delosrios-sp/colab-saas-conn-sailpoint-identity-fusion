@@ -33,29 +33,29 @@
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
-| Delta spec path | Flat `specs/match-outcome-dispatch/` | OpenSpec parser requires single-level capability folders |
-| Main spec sync | Manual merge before archive | Faster verify fix; archive uses `--skip-specs` or idempotent sync |
+| Plan task       | What changed                         | Why                                                               |
+| --------------- | ------------------------------------ | ----------------------------------------------------------------- |
+| Delta spec path | Flat `specs/match-outcome-dispatch/` | OpenSpec parser requires single-level capability folders          |
+| Main spec sync  | Manual merge before archive          | Faster verify fix; archive uses `--skip-specs` or idempotent sync |
 
 ## 4. Skill / workflow compliance
 
-| Skill | Used |
-|-------|------|
-| superpowers:brainstorming | ✓ (brainstorm.md) |
-| superpowers:writing-plans | ✓ (plan.md) |
-| superpowers:using-git-worktrees | ✗ |
-| superpowers:subagent-driven-development | ✗ |
-| (transitive) test-driven-development | partial |
-| (transitive) requesting-code-review | ✗ |
-| superpowers:finishing-a-development-branch | ✗ |
+| Skill                                      | Used              |
+| ------------------------------------------ | ----------------- |
+| superpowers:brainstorming                  | ✓ (brainstorm.md) |
+| superpowers:writing-plans                  | ✓ (plan.md)       |
+| superpowers:using-git-worktrees            | ✗                 |
+| superpowers:subagent-driven-development    | ✗                 |
+| (transitive) test-driven-development       | partial           |
+| (transitive) requesting-code-review        | ✗                 |
+| superpowers:finishing-a-development-branch | ✗                 |
 
 ### Deliberately Skipped Skills
 
 - **`superpowers:subagent-driven-development`**
-  - **What was skipped**: Per-task subagent dispatch with code review gates
-  - **Why this cycle**: Single focused change (~12 files); user drove `/opsx:apply` directly in one session
-  - **How to prevent recurrence**: scope-judgment rule — use subagents when change touches 3+ independent subsystems or exceeds 20 tasks
+    - **What was skipped**: Per-task subagent dispatch with code review gates
+    - **Why this cycle**: Single focused change (~12 files); user drove `/opsx:apply` directly in one session
+    - **How to prevent recurrence**: scope-judgment rule — use subagents when change touches 3+ independent subsystems or exceeds 20 tasks
 
 ## 5. Surprises
 
@@ -65,9 +65,10 @@
 ## 6. Promote candidates → long-term learning
 
 - [ ] 🟡 **OpenSpec delta paths must be flat capability folders** → **Promote to memory**
-  > **Why**: Nested `specs/matching-service/match-outcome-dispatch/` parsed as zero deltas
-  > **How to apply**: When writing change delta specs, use `specs/<capability>/spec.md` matching openspec list output
+
+    > **Why**: Nested `specs/matching-service/match-outcome-dispatch/` parsed as zero deltas
+    > **How to apply**: When writing change delta specs, use `specs/<capability>/spec.md` matching openspec list output
 
 - [ ] 📌 **Separate scoringMaxConcurrency from managedAccountsBatchSize** → **One-off** (documented in connector-spec helpKey)
-  > **Why**: Operators may expect batch size alone to control throughput
-  > **How to apply**: Already in developer settings description
+    > **Why**: Operators may expect batch size alone to control throughput
+    > **How to apply**: Already in developer settings description

@@ -26,11 +26,11 @@ flowchart LR
     Match --> DROP[Orphan or record drop]
 ```
 
-| Step | What it does | Why it matters |
-| --- | --- | --- |
-| **Map** | Align attributes from managed sources into a single Fusion account schema; merge values from multiple sources (first found, list, concatenate, or source preference). | Correlation fails when source data is inconsistent. Map normalizes the input *before* you correlate. |
-| **Define** | Create derived attributes — unique IDs, UUIDs, counters, normalized names/phones/dates — using Apache Velocity templates and collision-safe generators. | ISC has no built-in way to mint unique identifiers or run rich attribute computation at aggregation time. |
-| **Match** | Score Fusion accounts against identities in scope with configurable similarity algorithms; route uncertain hits to manual review forms. | Find duplicates and near-duplicates that strict correlation rules would miss. |
+| Step       | What it does                                                                                                                                                          | Why it matters                                                                                            |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| **Map**    | Align attributes from managed sources into a single Fusion account schema; merge values from multiple sources (first found, list, concatenate, or source preference). | Correlation fails when source data is inconsistent. Map normalizes the input _before_ you correlate.      |
+| **Define** | Create derived attributes — unique IDs, UUIDs, counters, normalized names/phones/dates — using Apache Velocity templates and collision-safe generators.               | ISC has no built-in way to mint unique identifiers or run rich attribute computation at aggregation time. |
+| **Match**  | Score Fusion accounts against identities in scope with configurable similarity algorithms; route uncertain hits to manual review forms.                               | Find duplicates and near-duplicates that strict correlation rules would miss.                             |
 
 Each capability works independently or together. For **matching**, the Fusion source is usually **authoritative** so it decides which accounts create identities and which correlate to existing ones. For **mapping and defining only** (unique IDs, consolidated attributes), Fusion is often deployed as a side-car — authoritative mode is optional.
 
@@ -49,13 +49,13 @@ Operation modes (**Authoritative**, **Records**, **Orphan**) change how each ste
 
 Full product documentation lives in [`docs/`](docs/README.md) and on the [documentation site](https://fernando-delosrios-sp.github.io/colab-saas-conn-sailpoint-identity-fusion/). Use the site (not this README) for setup, configuration, and operations.
 
-| Start here | Link |
-| --- | --- |
-| Home (Map → Define → Match) | [docs/index.md](docs/index.md) |
-| Getting started | [docs/getting-started/index.md](docs/getting-started/index.md) |
-| Map, Define, Match guides | [Mapping](docs/use-guides/configuration/mapping-attributes.md) · [Defining](docs/use-guides/configuration/defining-attributes.md) · [Matching](docs/use-guides/configuration/matching-identities.md) |
-| Configuration reference | [docs/configuration/index.md](docs/configuration/index.md) |
-| Use guides | [docs/use-guides/configuration/index.md](docs/use-guides/configuration/index.md) |
+| Start here                  | Link                                                                                                                                                                                                 |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home (Map → Define → Match) | [docs/index.md](docs/index.md)                                                                                                                                                                       |
+| Getting started             | [docs/getting-started/index.md](docs/getting-started/index.md)                                                                                                                                       |
+| Map, Define, Match guides   | [Mapping](docs/use-guides/configuration/mapping-attributes.md) · [Defining](docs/use-guides/configuration/defining-attributes.md) · [Matching](docs/use-guides/configuration/matching-identities.md) |
+| Configuration reference     | [docs/configuration/index.md](docs/configuration/index.md)                                                                                                                                           |
+| Use guides                  | [docs/use-guides/configuration/index.md](docs/use-guides/configuration/index.md)                                                                                                                     |
 
 Preview locally: `npm run docs:serve` (see [docs/README.md](docs/README.md) for build details).
 

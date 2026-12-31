@@ -20,11 +20,11 @@
 
 ## 3. Delta Spec Sync State
 
-| Capability | Sync 狀態 | 備註 |
-|---|---|---|
+| Capability               | Sync 狀態 | 備註                                                                      |
+| ------------------------ | --------- | ------------------------------------------------------------------------- |
 | `match-outcome-dispatch` | ✓ 已 sync | Moved to `openspec/specs/matching-service/match-outcome-dispatch/spec.md` |
-| `fusion-run` | ✓ 已 sync | Added requirements appended to `openspec/specs/fusion-run/spec.md` |
-| `ubiquitous-language` | ✓ 已 sync | Match outcome dispatch term already present in main spec and glossary |
+| `fusion-run`             | ✓ 已 sync | Added requirements appended to `openspec/specs/fusion-run/spec.md`        |
+| `ubiquitous-language`    | ✓ 已 sync | Match outcome dispatch term already present in main spec and glossary     |
 
 ## 4. Design / Specs Coherence Spot Check
 

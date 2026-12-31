@@ -50,7 +50,10 @@ function classifyClassMethodOrigin(
     return { origin: `${className}>${methodName}`, isOperation: false }
 }
 
-function classifyFunctionOrigin(functionName: string, isOperationByPath: boolean): { origin: string; isOperation: boolean } {
+function classifyFunctionOrigin(
+    functionName: string,
+    isOperationByPath: boolean
+): { origin: string; isOperation: boolean } {
     const isOperation = OPERATION_NAMES.has(functionName) || isOperationByPath
     if (isOperation) {
         return { origin: `[${functionName}]`, isOperation: true }

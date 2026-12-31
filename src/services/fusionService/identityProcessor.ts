@@ -49,7 +49,13 @@ export class IdentityProcessor {
             action: 'processing identity documents',
             count: identities.length,
         })
-        const results = await batchProcess(identities, 'Identity documents', (x) => this.processIdentity(x), this.config, this.log)
+        const results = await batchProcess(
+            identities,
+            'Identity documents',
+            (x) => this.processIdentity(x),
+            this.config,
+            this.log
+        )
         this.log.detail({
             action: 'identity documents phase finished',
             count: identities.length,
@@ -81,10 +87,7 @@ export class IdentityProcessor {
         const identityId = identity.id
 
         if (!this.run.hasFusionIdentity(identityId)) {
-            const existingAccount = this.run.findFusionAccountForIdentity(
-                identity,
-                this.deps.configSourceNames
-            )
+            const existingAccount = this.run.findFusionAccountForIdentity(identity, this.deps.configSourceNames)
             if (existingAccount) {
                 this.log.debug(
                     `Reusing existing Fusion account ${existingAccount.managedKey} for identity ` +
@@ -116,5 +119,3 @@ export class IdentityProcessor {
         return undefined
     }
 }
-
-

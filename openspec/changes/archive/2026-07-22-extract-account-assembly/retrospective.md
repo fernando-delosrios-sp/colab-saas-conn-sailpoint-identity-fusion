@@ -25,21 +25,21 @@
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
+| Plan task | What changed                                                                     | Why                                     |
+| --------- | -------------------------------------------------------------------------------- | --------------------------------------- |
 | 1.2       | Added `mockConfig.sources = []` and `FusionAccount.configure` in unit test setup | Required by `FusionAccount` constructor |
 
 ## 4. Skill / workflow compliance
 
-| Skill | Used |
-|---|---|
-| superpowers:brainstorming | ✓ |
-| superpowers:writing-plans | ✓ |
-| superpowers:using-git-worktrees | ✓ |
-| superpowers:subagent-driven-development | ✓ |
-| (transitive) superpowers:test-driven-development | ✓ |
-| (transitive) superpowers:requesting-code-review | ✓ |
-| superpowers:finishing-a-development-branch | ✓ |
+| Skill                                            | Used |
+| ------------------------------------------------ | ---- |
+| superpowers:brainstorming                        | ✓    |
+| superpowers:writing-plans                        | ✓    |
+| superpowers:using-git-worktrees                  | ✓    |
+| superpowers:subagent-driven-development          | ✓    |
+| (transitive) superpowers:test-driven-development | ✓    |
+| (transitive) superpowers:requesting-code-review  | ✓    |
+| superpowers:finishing-a-development-branch       | ✓    |
 
 ### Deliberately Skipped Skills
 
@@ -52,5 +52,5 @@ None.
 ## 6. Promote candidates -> long-term learning
 
 - [ ] 📌 **Verify unit test setup for domain models that require static configuration** -> **One-off**
-  > **Why**: Static model initializers need explicit mock setup in new unit test files.
-  > **How to apply**: Call `Model.configure({...})` in `beforeEach`.
+    > **Why**: Static model initializers need explicit mock setup in new unit test files.
+    > **How to apply**: Call `Model.configure({...})` in `beforeEach`.

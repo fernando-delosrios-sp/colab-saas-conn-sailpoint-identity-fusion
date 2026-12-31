@@ -5,29 +5,34 @@ When a Fusion Match joins a managed account to an existing Fusion identity, the 
 ## What Changes
 
 **Match outcome vocabulary**
+
 - From: automatic assignment, link to existing identity, assign-existing-identity
 - To: automatic merge, merge with existing identity, merge-existing-identity
 - Reason: Single canonical term for Match → existing identity
 - Impact: Breaking — reports, dry-run output, email templates, tests
 
 **Configuration**
+
 - From: `fusionEnableAutoAssignment`, `fusionAutoAssignmentScore`, "Enable automatic assignment"
 - To: `fusionEnableAutoMerge`, `fusionAutoMergeScore`, "Enable automatic merge"
 - Reason: Config keys and UI align with merge vocabulary
 - Impact: Breaking — stored connector configs (one-time read migration from old keys)
 
 **Code identifiers**
+
 - From: `fusionAssignmentDecisionMap`, `getFusionAssignmentDecision`, `authorizedLinkDecision`, `automaticAssignment`, `autoAssignedIdentityIds`, `markAutoAssigned`
 - To: `fusionMergeDecisionMap`, `getFusionMergeDecision`, `mergeDecision`, `automaticMerge`, `autoMergedIdentityIds`, `markAutoMerged`
 - Reason: Code matches ubiquitous language
 - Impact: Internal + snapshot field `autoMergedIds`
 
 **User-facing strings**
+
 - Review form prompts: "merge with existing identity"
 - History: "Auto-merged …", "Merged … by …"
 - Heartbeat/events: `autoMerged` instead of `autoAssigned`
 
 **Status entitlement (unchanged wire)**
+
 - From glossary: "manually correlated to an identity by a reviewer"
 - To: "status after manual merge by a reviewer" (`authorized` wire value unchanged)
 

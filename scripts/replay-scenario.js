@@ -2,10 +2,7 @@
 const readline = require('readline')
 const { spawnSync } = require('child_process')
 const path = require('path')
-const {
-    listScenariosWithApiLog,
-    resolveScenarioRefFromArgv,
-} = require('./recording-paths.cjs')
+const { listScenariosWithApiLog, resolveScenarioRefFromArgv } = require('./recording-paths.cjs')
 
 function parseReplayArgv(argv) {
     const orchestratorArgs = [path.join(__dirname, 'scenario-replay-orchestrator.cjs')]

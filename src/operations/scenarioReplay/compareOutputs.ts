@@ -190,4 +190,3 @@ export function compareOutputs(
 
     return { match: drift.length === 0, drift }
 }
-

@@ -2,11 +2,11 @@
 
 - [x] 1.1 In `src/model/__tests__/fusionAccount.test.ts`, add a describe `managed-account modified vs fusion modified` using the file’s existing `FusionAccount.configure` (`fusionAccountRefreshThresholdInSeconds: 3600`). Pattern: `addManagedAccountLayer merges managed account` (queue + `previousAccountIds` from persisted `attributes.accounts`). Put ISO `modified` on the Fusion ISC account and on the queued managed account. Do not use `undefined` as the Fusion timestamp in assertions.
 - [x] 1.2 Cases (Fusion `modified` = `2024-06-01T12:00:00.000Z` unless noted):
-  - (a) persisted `accounts: ['src-a::keep-1']`, managed `modified` `2024-01-01T00:00:00.000Z` (older) → after `addManagedAccountLayer`, `needsRefresh` is `false`; key claimed from queue
-  - (b) same correlation, managed `modified` `2024-06-01T14:00:00.000Z` (2 hours later, exceeds 3600s) → `needsRefresh` is `true`
-  - (c) same correlation, managed `modified` `2024-06-01T12:30:00.000Z` (30 minutes later, within 3600s) → `needsRefresh` is `false`
-  - (d) Fusion from `fromIdentity` (no previous ids), managed on identity index → `needsRefresh` is `true` even if managed `modified` is older than now
-  - (e) persisted Fusion **without** `modified`, previously correlated managed with `modified` `2024-06-01T14:00:00.000Z` → timestamp path does not set `needsRefresh` (`false` if no new blend / prune)
+    - (a) persisted `accounts: ['src-a::keep-1']`, managed `modified` `2024-01-01T00:00:00.000Z` (older) → after `addManagedAccountLayer`, `needsRefresh` is `false`; key claimed from queue
+    - (b) same correlation, managed `modified` `2024-06-01T14:00:00.000Z` (2 hours later, exceeds 3600s) → `needsRefresh` is `true`
+    - (c) same correlation, managed `modified` `2024-06-01T12:30:00.000Z` (30 minutes later, within 3600s) → `needsRefresh` is `false`
+    - (d) Fusion from `fromIdentity` (no previous ids), managed on identity index → `needsRefresh` is `true` even if managed `modified` is older than now
+    - (e) persisted Fusion **without** `modified`, previously correlated managed with `modified` `2024-06-01T14:00:00.000Z` → timestamp path does not set `needsRefresh` (`false` if no new blend / prune)
 - [x] 1.3 Optional: in `src/utils/__tests__/date.test.ts`, add `isNewerThan` cases with `thresholdMs = 60_000`: T vs T+30s false; T vs T+90s true. Do not change `src/utils/date.ts`.
 - [x] 1.4 Run tests — expect RED on 1.2(a), 1.2(c), and 1.2(e) while `setManagedAccount` still passes `undefined` as the reference.
 

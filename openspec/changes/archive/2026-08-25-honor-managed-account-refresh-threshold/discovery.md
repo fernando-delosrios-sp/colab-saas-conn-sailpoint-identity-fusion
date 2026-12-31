@@ -8,12 +8,12 @@
 
 ## Language terms
 
-| Term | Status |
-|------|--------|
-| **FusionLayers** | promote — owns `needsRefresh` |
-| **Refresh on each aggregation** | promote — Refresh-off Define follows `needsRefresh` |
-| **Aggregation** | promote |
-| needsRefresh | draft — flag meaning “underlying source data changed”; not a glossary Term entry in this change |
+| Term                            | Status                                                                                          |
+| ------------------------------- | ----------------------------------------------------------------------------------------------- |
+| **FusionLayers**                | promote — owns `needsRefresh`                                                                   |
+| **Refresh on each aggregation** | promote — Refresh-off Define follows `needsRefresh`                                             |
+| **Aggregation**                 | promote                                                                                         |
+| needsRefresh                    | draft — flag meaning “underlying source data changed”; not a glossary Term entry in this change |
 
 ## Decisions
 

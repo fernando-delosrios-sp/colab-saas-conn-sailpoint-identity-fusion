@@ -5,18 +5,21 @@ Three low-risk improvements surfaced during matching hot-path review: Jaro-Winkl
 ## What Changes
 
 **Part A — Jaro match array allocation (`stringComparison.ts`)**
+
 - From: `new Array(len).fill(false)` for match tracking in `jaroSimilarity`
 - To: Zero-initialized `Uint8Array(len)` with `1`/`0` flags
 - Reason: Lower allocation and fill overhead on a high-frequency scoring path
 - Impact: Non-breaking; identical Jaro numeric results
 
 **Part B — Full-scan fallback observability (`matchingService.ts`, `fusionRun.ts`, epilogue)**
+
 - From: `getCandidates` returns `undefined` silently when all mandatory trigram attributes are missing; dispatcher scans all identities
 - To: Increment `run.fullScanFallbackCount`, emit throttled warnings via `LogService`, summarize count in terminal epilogue
 - Reason: Surface ineffective trigram blocking caused by empty mandatory attributes or mapping gaps
 - Impact: Non-breaking; optional `log` parameter on `getCandidates`
 
 **Part C — Iteration without array copies (`fusionRun.ts`, callers)**
+
 - From: `allFusionAccounts` getter copies via `Array.from` on every access; iteration-only callers pay unnecessary cost
 - To: Add `fusionAccountsIterable()` generator; switch iteration-only call sites in `fusionService.ts` and `decisionProcessor.ts`
 - Reason: Align with existing `allFusionIdentities` pattern; preserve copying getter for spread/array consumers

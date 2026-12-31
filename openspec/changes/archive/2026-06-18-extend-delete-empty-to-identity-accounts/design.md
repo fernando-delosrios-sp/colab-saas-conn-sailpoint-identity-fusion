@@ -7,6 +7,7 @@ The identity scope (configured via `includeIdentities` and `identityScopeQuery`)
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Allow identity-origin Fusion accounts to be marked `orphan` when their origin identity is absent from the configured identity scope and no managed source accounts remain.
 - Preserve existing `baseline` status on identity-origin orphan accounts.
 - Apply the rule consistently across full aggregations and single-account operations (read, update, enable, disable).
@@ -14,6 +15,7 @@ The identity scope (configured via `includeIdentities` and `identityScopeQuery`)
 - Preserve existing managed-origin orphan behavior exactly.
 
 **Non-Goals:**
+
 - Changing how `deleteEmpty` filters orphans in the output layer.
 - Removing or redefining the `baseline` status.
 - Affecting record/orphan source-type policies or Match workflows.
@@ -22,28 +24,33 @@ The identity scope (configured via `includeIdentities` and `identityScopeQuery`)
 ## Decisions
 
 ### 1. Detect identity-origin by `originSource`, not by composite IDs
+
 Identity-origin accounts already set `originSource = 'Identities'` and `originAccount = identity.id` in `FusionAccount.fromIdentity()`. Persisted accounts restore these fields in `fromFusionAccount()`. This avoids introducing a new ID convention and reuses existing schema attributes.
 
 ### 2. Track scope membership separately from general identity cache
+
 `IdentityService.fetchIdentities()` loads exactly the configured scope. Single-account rebuilds call `fetchIdentityById()`, which must remain available for hydration but should not affect the scope decision. Therefore a dedicated `identityIdsInScope` set is populated only by `fetchIdentities()`, and `hasIdentityInScope()` checks that set.
 
 ### 3. Targeted scope check for single-account operations
+
 Calling `fetchIdentities()` during a single-account rebuild could be expensive for large scopes. Instead, `IdentityService.isIdentityInScope(id)` performs a single search with `id:"<id>"` combined with the configured scope query. If `includeIdentities` is false or no scope query is defined, the result follows the same semantics as `fetchIdentities()`.
 
 ### 4. Keep `baseline` when adding `orphan`
+
 The `baseline` entitlement indicates the account originated from a pre-existing identity. Removing it would lose audit context. The new status is additive: an identity-origin orphan carries both `baseline` and `orphan`.
 
 ### 5. Orphan assignment stays in `FusionAccount.addManagedAccountLayer`
+
 The model already owns the rule "no managed accounts means orphan." Extending that rule to consider the origin identity keeps the decision close to the data it depends on. Callers supply the precomputed scope flag.
 
 ## Risks / Trade-offs
 
-| Risk | Mitigation |
-|---|---|
-| Legacy identity-origin accounts without `originAccount` set would not be detected. | Fall back to `identityId` when `originAccount` is missing. |
-| Single-account operations now perform an extra scoped search. | The search is targeted by `id` and only runs when the rebuilt account is identity-origin. |
-| Empty `identityScopeQuery` with `includeIdentities=true` loads no identities; all identity-origin accounts with no managed accounts become orphan. | This matches the semantics that the configured scope is the source of truth. |
-| `deleteEmpty` filtering is reused without change; if a bug exists there it affects both account types. | No change to output filtering; existing behavior is preserved. |
+| Risk                                                                                                                                               | Mitigation                                                                                |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Legacy identity-origin accounts without `originAccount` set would not be detected.                                                                 | Fall back to `identityId` when `originAccount` is missing.                                |
+| Single-account operations now perform an extra scoped search.                                                                                      | The search is targeted by `id` and only runs when the rebuilt account is identity-origin. |
+| Empty `identityScopeQuery` with `includeIdentities=true` loads no identities; all identity-origin accounts with no managed accounts become orphan. | This matches the semantics that the configured scope is the source of truth.              |
+| `deleteEmpty` filtering is reused without change; if a bug exists there it affects both account types.                                             | No change to output filtering; existing behavior is preserved.                            |
 
 ## Migration Plan
 

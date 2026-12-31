@@ -35,29 +35,29 @@ Commit chain: pending first commit at archive time.
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
-| 1.3 format flag for aggregation | Gated at call sites instead of formatter option | Simpler; counter never increments during accountList |
-| 2.2 pending display | Added Process negative test + label counter test post-verify | Closed verify gaps |
+| Plan task                       | What changed                                                 | Why                                                  |
+| ------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------- |
+| 1.3 format flag for aggregation | Gated at call sites instead of formatter option              | Simpler; counter never increments during accountList |
+| 2.2 pending display             | Added Process negative test + label counter test post-verify | Closed verify gaps                                   |
 
 ## 4. Skill / workflow compliance
 
-| Skill | Used |
-|-------|------|
-| superpowers:brainstorming | ✓ (decision log in brainstorm.md) |
-| superpowers:writing-plans | ✓ (plan.md) |
-| superpowers:using-git-worktrees | ✗ |
-| superpowers:subagent-driven-development | ✗ |
-| (transitive) test-driven-development | ✓ (tests added alongside implementation) |
-| (transitive) requesting-code-review | ✗ |
-| superpowers:finishing-a-development-branch | ✗ (deferred — no commit/PR yet) |
+| Skill                                      | Used                                     |
+| ------------------------------------------ | ---------------------------------------- |
+| superpowers:brainstorming                  | ✓ (decision log in brainstorm.md)        |
+| superpowers:writing-plans                  | ✓ (plan.md)                              |
+| superpowers:using-git-worktrees            | ✗                                        |
+| superpowers:subagent-driven-development    | ✗                                        |
+| (transitive) test-driven-development       | ✓ (tests added alongside implementation) |
+| (transitive) requesting-code-review        | ✗                                        |
+| superpowers:finishing-a-development-branch | ✗ (deferred — no commit/PR yet)          |
 
 ### Deliberately Skipped Skills
 
 - **superpowers:subagent-driven-development**
-  - **What was skipped**: Per-task subagent dispatch from plan.md
-  - **Why this cycle**: Single-session logging fix with clear spec; parent agent implemented directly after `/opsx:apply`
-  - **How to prevent recurrence**: scope-judgment rule — use subagent-driven-development when plan has 5+ independent task groups or multi-file service refactors
+    - **What was skipped**: Per-task subagent dispatch from plan.md
+    - **Why this cycle**: Single-session logging fix with clear spec; parent agent implemented directly after `/opsx:apply`
+    - **How to prevent recurrence**: scope-judgment rule — use subagent-driven-development when plan has 5+ independent task groups or multi-file service refactors
 
 ## 5. Surprises
 
@@ -67,9 +67,10 @@ Commit chain: pending first commit at archive time.
 ## 6. Promote candidates → long-term learning
 
 - [ ] 🟡 **Correlation logs must distinguish enqueue vs drain vs entitlement** → **Promote to memory** (type: feedback)
-  > **Why**: Production accountList logs conflated three metrics and looked contradictory.
-  > **How to apply**: When adding observability for async/optimistic operations, always log enqueued, completed, and pending separately.
+
+    > **Why**: Production accountList logs conflated three metrics and looked contradictory.
+    > **How to apply**: When adding observability for async/optimistic operations, always log enqueued, completed, and pending separately.
 
 - [ ] 📌 **Commit before verify/archive when possible** → **One-off**
-  > **Why**: Verify evidence referenced working tree; reproducibility improves with committed SHAs.
-  > **How to apply**: Commit implementation before `/opsx:verify` on future changes.
+    > **Why**: Verify evidence referenced working tree; reproducibility improves with committed SHAs.
+    > **How to apply**: Commit implementation before `/opsx:verify` on future changes.

@@ -1,8 +1,11 @@
 # email-service Specification
 
 ## Purpose
+
 TBD - created by archiving change decouple-messaging-domain-services. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: Email Rendering and Delivery
 
 The `EmailService` SHALL compile localized Handlebars templates and dispatch emails directly via `ClientService`. When `enableLocalization` is enabled, `EmailService` SHALL resolve the recipient's effective locale from `FusionConfig` and identity attributes before template compilation.
@@ -80,5 +83,3 @@ When localization is enabled, review email subjects MUST be rendered in the reci
 - **AND** MUST NOT contain the English-only default subject string
 
 ---
-
-

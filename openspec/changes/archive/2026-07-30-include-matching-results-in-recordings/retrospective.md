@@ -41,34 +41,34 @@ Commit chain (chronological):
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
-| 1.2 | Added FusionService analysis-recorder test, not only configureScoring | Verify gap — task description required deferred score proof |
-| Verify | Extra fix pass before archive | Strict scenario coverage gate |
+| Plan task | What changed                                                          | Why                                                         |
+| --------- | --------------------------------------------------------------------- | ----------------------------------------------------------- |
+| 1.2       | Added FusionService analysis-recorder test, not only configureScoring | Verify gap — task description required deferred score proof |
+| Verify    | Extra fix pass before archive                                         | Strict scenario coverage gate                               |
 
 ## 4. Skill / workflow compliance
 
-| Skill | Used |
-|-------|------|
-| superpowers:brainstorming | ✓ (opsx-propose) |
-| superpowers:writing-plans | ✓ (plan.md) |
-| superpowers:using-git-worktrees | ✗ |
-| superpowers:subagent-driven-development | ✗ |
+| Skill                                            | Used                                 |
+| ------------------------------------------------ | ------------------------------------ |
+| superpowers:brainstorming                        | ✓ (opsx-propose)                     |
+| superpowers:writing-plans                        | ✓ (plan.md)                          |
+| superpowers:using-git-worktrees                  | ✗                                    |
+| superpowers:subagent-driven-development          | ✗                                    |
 | (transitive) superpowers:test-driven-development | ✓ (tests before/with implementation) |
-| (transitive) superpowers:requesting-code-review | ✗ |
-| superpowers:finishing-a-development-branch | ✗ (deferred to post-archive) |
+| (transitive) superpowers:requesting-code-review  | ✗                                    |
+| superpowers:finishing-a-development-branch       | ✗ (deferred to post-archive)         |
 
 ### Deliberately Skipped Skills
 
 - **`superpowers:subagent-driven-development`**
-  - **What was skipped**: Per-task subagent dispatch from plan.md
-  - **Why this cycle**: Single-agent apply in one session; plan tasks small enough to execute directly
-  - **How to prevent recurrence**: scope-judgment rule — use subagents when plan has 5+ independent file groups or TDD cycles exceed 30 min
+    - **What was skipped**: Per-task subagent dispatch from plan.md
+    - **Why this cycle**: Single-agent apply in one session; plan tasks small enough to execute directly
+    - **How to prevent recurrence**: scope-judgment rule — use subagents when plan has 5+ independent file groups or TDD cycles exceed 30 min
 
 - **`superpowers:using-git-worktrees`**
-  - **What was skipped**: Isolated worktree for feature branch
-  - **Why this cycle**: Change applied on existing dirty branch with related replay work
-  - **How to prevent recurrence**: CLAUDE.md trigger — open worktree when worktree already has unrelated diffs
+    - **What was skipped**: Isolated worktree for feature branch
+    - **Why this cycle**: Change applied on existing dirty branch with related replay work
+    - **How to prevent recurrence**: CLAUDE.md trigger — open worktree when worktree already has unrelated diffs
 
 ## 5. Surprises
 
@@ -77,9 +77,10 @@ Commit chain (chronological):
 ## 6. Promote candidates → long-term learning
 
 - [ ] 🟡 **Epilogue integration tests for every new recording artifact** → **Promote to memory**
-  > **Why**: Unit test on `writeMatchingResults` passed but verify failed until epilogue test added
-  > **How to apply**: When adding RecordingService write methods, always add matching `accountListPhases.test.ts` epilogue case
+
+    > **Why**: Unit test on `writeMatchingResults` passed but verify failed until epilogue test added
+    > **How to apply**: When adding RecordingService write methods, always add matching `accountListPhases.test.ts` epilogue case
 
 - [ ] 📌 **Re-record dev chains after new artifact types** → **One-off**
-  > **Why**: `fernando` lacks artifact until manual re-record; fallback replay test covers gap
-  > **How to apply**: Document in README (done); re-record when validating matching regressions
+    > **Why**: `fernando` lacks artifact until manual re-record; fallback replay test covers gap
+    > **How to apply**: Document in README (done); re-record when validating matching regressions

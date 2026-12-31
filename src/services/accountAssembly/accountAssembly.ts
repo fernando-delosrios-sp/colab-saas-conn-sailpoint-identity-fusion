@@ -95,22 +95,19 @@ export class AccountAssembly {
         options: AssembleAccountOptions = {}
     ): Promise<void> {
         assert(this.deps.run.managedAccountsById, 'Managed accounts have not been loaded')
-        fusionAccount.addManagedAccountLayer(
-            this.deps.run,
-            {
-                pruneDeleted: this.shouldPruneDeletedManagedAccounts(),
-                addBlendHistory: options.addBlendHistory ?? true,
-                skipBlendHistoryForManagedKeys: options.skipBlendHistoryForManagedKeys,
-                onBlend: (account) => this.recordBlend(fusionAccount, account),
-                onQueueScan: options.onQueueScan,
-                forceAttributeRefresh: options.forceAttributeRefresh,
-                refreshMapping: options.refreshMapping,
-                refreshDefinition: options.refreshDefinition,
-                resetDefinition: options.resetDefinition,
-                hasEligibleAlwaysRecalculate: options.hasEligibleAlwaysRecalculate,
-                requireLiveSourceSnapshots: options.requireLiveSourceSnapshots,
-            }
-        )
+        fusionAccount.addManagedAccountLayer(this.deps.run, {
+            pruneDeleted: this.shouldPruneDeletedManagedAccounts(),
+            addBlendHistory: options.addBlendHistory ?? true,
+            skipBlendHistoryForManagedKeys: options.skipBlendHistoryForManagedKeys,
+            onBlend: (account) => this.recordBlend(fusionAccount, account),
+            onQueueScan: options.onQueueScan,
+            forceAttributeRefresh: options.forceAttributeRefresh,
+            refreshMapping: options.refreshMapping,
+            refreshDefinition: options.refreshDefinition,
+            resetDefinition: options.resetDefinition,
+            hasEligibleAlwaysRecalculate: options.hasEligibleAlwaysRecalculate,
+            requireLiveSourceSnapshots: options.requireLiveSourceSnapshots,
+        })
         this.deps.log.debug(
             `Applied managed account layer for ${fusionAccount.name}: ` +
                 `${fusionAccount.accountIdsSet.size} account(s), ${fusionAccount.missingAccountIdsSet.size} missing`
@@ -158,4 +155,3 @@ export class AccountAssembly {
         this.deps.run.registerFusionAccount(fusionAccount)
     }
 }
-

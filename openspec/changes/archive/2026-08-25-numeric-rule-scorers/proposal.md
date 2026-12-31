@@ -5,20 +5,23 @@ Identity-sweep scoring still allocates a `ScoreReport` per rule on every compari
 ## What Changes
 
 **Numeric rule scorers on identity fast path**
+
 - From: `evaluateRuleTotals` → `dispatchRuleScore` → `makeScoreReport` for every rule; pass re-enters full path.
 - To: Numeric APIs return `{ score, isMatch, skipped, skipReason? }`; scratch array reused per comparison; on pass, materialize `ScoreReport[]` once without re-scoring.
 - Reason: Dominant `account × identity × rule` allocation and double CPU on matches.
 - Impact: `scoringHelpers.ts`, `matchingService.ts`, tests.
 
 **Remove captureBreakdown / configureScoring**
+
 - From: `FusionService.initializeManagedAccountProcessing` calls `configureScoring({ captureBreakdown })`; identity sweep branches on flag.
 - To: No `ScoringOptions`, no `configureScoring`; identity sweep always numeric fast path; deferred always full path by type.
 - Reason: Flag only added wasted non-match work; stored match breakdowns identical after reconstruction.
 - Impact: `types.ts`, `fusionService.ts`, `fusion-service` and `matching-service` spec deltas, report init tests.
 
 **Unchanged**
+
 - Deferred candidate comparisons always build full breakdown.
-- `shouldCaptureManagedAccountReportData()` for report *slice* capture (not scoring mode).
+- `shouldCaptureManagedAccountReportData()` for report _slice_ capture (not scoring mode).
 - Combined score formula, mandatory rules, skip-on-missing/threshold semantics.
 
 ## Capabilities

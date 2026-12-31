@@ -34,12 +34,12 @@ Current `handleDeferredMatch` only claims the incoming account; it does not mate
 
 **Analysis:**
 
-| Stage | Parallel? |
-|-------|-----------|
-| Identity scoring | Yes (unchanged) |
-| Deferred drain per source | No — pool mutates after each account |
-| Across sources | Yes |
-| Within source disconnected clusters | Optional future optimization |
+| Stage                               | Parallel?                            |
+| ----------------------------------- | ------------------------------------ |
+| Identity scoring                    | Yes (unchanged)                      |
+| Deferred drain per source           | No — pool mutates after each account |
+| Across sources                      | Yes                                  |
+| Within source disconnected clusters | Optional future optimization         |
 
 "Score parallel, dispatch sequential" against a snapshot is **insufficient** — clique members all match before any anchor exists.
 

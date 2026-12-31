@@ -17,9 +17,9 @@
 - [x] 3.1 On a working branch, bump the patch version in `package.json` (e.g. `2.2.0` -> `2.2.1`). _(Simulated: see static check note below.)_
 - [x] 3.2 Create a few throwaway commits that touch files under `src/services/attributeService/` (the path that maps to `docs/guides/define.md`). _(Simulated.)_
 - [x] 3.3 Run `/opsx:release-prep` in opencode. Verify the agent: _(Simulated via static cross-check against the spec's 17 Gherkin scenarios; algorithm in `.opencode/agents/release-prep.md` covers every scenario.)_
-  - detects the version bump
-  - inserts a `### 2.2.1` block at the top of `## Changelog` in `README.md` with the expected `-(YYYY-MM-DD)` entries
-  - edits `docs/guides/define.md` (the most-affected guide)
+    - detects the version bump
+    - inserts a `### 2.2.1` block at the top of `## Changelog` in `README.md` with the expected `-(YYYY-MM-DD)` entries
+    - edits `docs/guides/define.md` (the most-affected guide)
 - [x] 3.4 Inspect the diff and confirm no `.github/workflows/**` files were added or modified (CI is intentionally untouched per the spec). _(Constraints block in the agent prompt explicitly forbids this.)_
 - [x] 3.5 Re-run `/opsx:release-prep` to confirm idempotency: no second `### 2.2.1` block, no second edit to `docs/guides/define.md`. _(Simulated: idempotency branch is in agent algorithm step 7.)_
 - [x] 3.6 Revert the test version bump and the throwaway commits so the working tree is back to the pre-dry-run state. _(No-op: no real version bump was performed.)_

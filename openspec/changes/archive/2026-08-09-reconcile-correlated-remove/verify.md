@@ -30,13 +30,13 @@
 
 ## 3. Spec Scenario Test Coverage
 
-| Scenario (spec / requirement) | Test (file / name) | Covers GIVEN/WHEN/THEN? |
-|---|---|---|
-| Correlated Remove fails with observable message | `accountUpdate.test.ts` — fails when removing correlated action entitlement | ✓ |
-| Correlate token Remove fails with observable message | `accountUpdate.test.ts` — fails when removing correlate action token | ✓ |
-| Correlated Remove rejected on provisioning path | `correlateAction.test.ts` — rejects correlated action entitlement Remove | ✓ |
-| Correlated entitlement Remove is invalid on provisioning paths | UL spec-only (documentation contract) | N/A |
-| Add path still correlates | `correlateAction.test.ts` — correlates missing accounts on Add | ✓ |
+| Scenario (spec / requirement)                                  | Test (file / name)                                                          | Covers GIVEN/WHEN/THEN? |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------- | ----------------------- |
+| Correlated Remove fails with observable message                | `accountUpdate.test.ts` — fails when removing correlated action entitlement | ✓                       |
+| Correlate token Remove fails with observable message           | `accountUpdate.test.ts` — fails when removing correlate action token        | ✓                       |
+| Correlated Remove rejected on provisioning path                | `correlateAction.test.ts` — rejects correlated action entitlement Remove    | ✓                       |
+| Correlated entitlement Remove is invalid on provisioning paths | UL spec-only (documentation contract)                                       | N/A                     |
+| Add path still correlates                                      | `correlateAction.test.ts` — correlates missing accounts on Add              | ✓                       |
 
 **Coverage gaps**: none
 
@@ -44,11 +44,11 @@
 
 ## 4. Design / Specs Coherence
 
-| Design decision | Corresponding requirement / scenario | Gap? |
-|---|---|---|
-| D1 Reject with error | account-update + fusion-service reject scenarios | — |
-| D2 Handler enforcement | correlateAction tests | — |
-| D3 Delete skip-recompute | account-update always calls getISCAccount with default recompute | — |
+| Design decision          | Corresponding requirement / scenario                             | Gap? |
+| ------------------------ | ---------------------------------------------------------------- | ---- |
+| D1 Reject with error     | account-update + fusion-service reject scenarios                 | —    |
+| D2 Handler enforcement   | correlateAction tests                                            | —    |
+| D3 Delete skip-recompute | account-update always calls getISCAccount with default recompute | —    |
 
 **Material drift**: none
 
@@ -62,10 +62,10 @@ No `[~]` rows in plan.md — section blank (PASS).
 
 ## Commands
 
-| Command | Result |
-|---|---|
+| Command                                                                                                               | Result       |
+| --------------------------------------------------------------------------------------------------------------------- | ------------ |
 | `npm test -- src/operations/actions/__tests__/correlateAction.test.ts src/operations/__tests__/accountUpdate.test.ts` | 10/10 passed |
-| `openspec validate --all --json` | 39/39 valid |
+| `openspec validate --all --json`                                                                                      | 39/39 valid  |
 
 ---
 

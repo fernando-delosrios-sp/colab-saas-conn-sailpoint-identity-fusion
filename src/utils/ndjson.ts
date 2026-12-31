@@ -59,7 +59,8 @@ export function forEachNdjsonLine(
 
     const emit = (raw: Buffer): void => {
         if (raw.length === 0) return
-        const line = raw[raw.length - 1] === CARRIAGE_RETURN ? raw.toString('utf-8', 0, raw.length - 1) : raw.toString('utf-8')
+        const line =
+            raw[raw.length - 1] === CARRIAGE_RETURN ? raw.toString('utf-8', 0, raw.length - 1) : raw.toString('utf-8')
         if (line.length > 0) callback(line)
     }
 

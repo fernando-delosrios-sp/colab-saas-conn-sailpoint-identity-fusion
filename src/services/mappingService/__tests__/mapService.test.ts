@@ -1412,7 +1412,11 @@ describe('MappingService nullish identity-bag fallback', () => {
     const mockLog = { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() } as any
     const config = {
         attributeMaps: [
-            { newAttribute: 'department', existingAttributes: ['department'], attributeMerge: AttributeMergeMode.First },
+            {
+                newAttribute: 'department',
+                existingAttributes: ['department'],
+                attributeMerge: AttributeMergeMode.First,
+            },
         ],
         attributeMerge: AttributeMergeMode.First,
         sources: [{ name: 'Record Source' }],

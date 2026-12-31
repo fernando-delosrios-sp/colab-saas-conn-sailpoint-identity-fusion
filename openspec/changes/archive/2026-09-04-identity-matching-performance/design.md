@@ -11,6 +11,7 @@ Drift check: `git rev-parse --short HEAD` at apply time.
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Recall-safe **candidate blocking** so K ≪ M for algorithms with proven predicates.
 - Identity scoring retains **top-K identity matches** (form ordering), not first-K.
 - Small **exhaustive-scoring oracle** tests; never exhaustive-score 100k in production or CI.
@@ -18,6 +19,7 @@ Drift check: `git rev-parse --short HEAD` at apply time.
 - Keep `buildTrigramIndex` as the sole public scoring-prep entry during init (builds every identity-side blocking index).
 
 **Non-Goals:**
+
 - Deferred-phase O(P²) scoring, sequential drain, or deferred comparison metrics.
 - Record unique registration / historical two-source cookbooks.
 - Worker threads / native thread pools for scorers.
@@ -33,15 +35,15 @@ Each **mandatory** matching rule with `(fusionScore ?? 0) > 0` MAY contribute a 
 
 If zero mandatory rules contribute a blocker, `getCandidates` returns `undefined` (full baseline) and increments `fullScanFallbackCount`.
 
-Mandatory-missing block is unchanged: no non-missing value for any *indexable* mandatory attribute → empty Set, `mandatoryMissingBlockCount`, no full scan.
+Mandatory-missing block is unchanged: no non-missing value for any _indexable_ mandatory attribute → empty Set, `mandatoryMissingBlockCount`, no full scan.
 
 ### D2: Proven blockers in this change
 
-| Algorithm | Blocker | Recall argument |
-|-----------|---------|-----------------|
-| Binary | Exact value index (`normalized value → identity ids`) | Mandatory Binary match requires identical strings; non-equal identities cannot pass. |
-| LIG3 | Length-ratio buckets using the same bound already applied in the LIG3 scorer | Identities outside the bound cannot reach `fusionScore`. |
-| Jaro-Winkler, Dice, double-metaphone, name-matcher, custom Velocity | None in this change | No proven necessary condition from padded-trigram intersection (JW counterexample). |
+| Algorithm                                                           | Blocker                                                                      | Recall argument                                                                      |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Binary                                                              | Exact value index (`normalized value → identity ids`)                        | Mandatory Binary match requires identical strings; non-equal identities cannot pass. |
+| LIG3                                                                | Length-ratio buckets using the same bound already applied in the LIG3 scorer | Identities outside the bound cannot reach `fusionScore`.                             |
+| Jaro-Winkler, Dice, double-metaphone, name-matcher, custom Velocity | None in this change                                                          | No proven necessary condition from padded-trigram intersection (JW counterexample).  |
 
 Padded trigram intersection MUST NOT be applied as a sole or intersecting filter for unsafe algorithms. Trigram code MAY remain for tests or a future proven bound; it is not the default identity blocker after this change.
 

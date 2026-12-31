@@ -48,4 +48,3 @@ describe('tenant-scoped recording store isolation', () => {
         fs.rmSync(dirB, { recursive: true, force: true })
     })
 })
-

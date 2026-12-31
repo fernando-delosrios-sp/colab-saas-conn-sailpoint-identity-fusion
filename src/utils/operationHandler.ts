@@ -163,7 +163,8 @@ export function createOperationHandler(
         const serviceRegistry = new ServiceRegistry(config, context, res, operationName)
         serviceRegistry.abortSignal = operationAbort.signal
         const customizerInternalRecordsDir =
-            typeof input?.customizerInternalRecordsDir === 'string' && input.customizerInternalRecordsDir.trim().length > 0
+            typeof input?.customizerInternalRecordsDir === 'string' &&
+            input.customizerInternalRecordsDir.trim().length > 0
                 ? input.customizerInternalRecordsDir
                 : undefined
         if (customizerInternalRecordsDir) {
@@ -221,18 +222,11 @@ export function createOperationHandler(
             stopWatchingStream = watchResponseStreamDisconnect(res, abortOperation)
 
             serviceRegistry.log.detail({ mode: runMode })
-            serviceRegistry.recording?.startOperation(
-                operationName,
-                input,
-                res,
-                serviceRegistry.run
-            )
+            serviceRegistry.recording?.startOperation(operationName, input, res, serviceRegistry.run)
             await ServiceRegistry.run(serviceRegistry, () =>
                 runOperation(runMode, operationName, context, serviceRegistry, input, defaultFn)
             )
-            serviceRegistry.recording?.endOperation(
-                serviceRegistry.run
-            )
+            serviceRegistry.recording?.endOperation(serviceRegistry.run)
         } catch (error) {
             if (error instanceof ConnectorError) throw error
             logger.error(error)
@@ -249,8 +243,3 @@ export function createOperationHandler(
         }
     }
 }
-
-
-
-
-

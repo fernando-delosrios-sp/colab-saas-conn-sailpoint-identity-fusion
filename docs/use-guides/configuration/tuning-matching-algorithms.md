@@ -5,8 +5,7 @@ Identity Fusion NG uses **similarity scoring** to detect potential matching iden
 **Configuration reference:** [Attribute Matching Settings](../../configuration/matching.md)
 
 !!! note "Didactic guide"
-    This page explains **how and when** to configure settings with examples. For field keys, types, defaults, and constraints, see the linked **Configuration reference**.
-
+This page explains **how and when** to configure settings with examples. For field keys, types, defaults, and constraints, see the linked **Configuration reference**.
 
 ---
 
@@ -14,13 +13,13 @@ Identity Fusion NG uses **similarity scoring** to detect potential matching iden
 
 Matching algorithms calculate **similarity scores** (0–100) between attribute values from different identities. These scores determine whether two identities are potential matches.
 
-| Component                         | Purpose                                                        | Configuration location                                                              |
-| --------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| **Fusion attribute matches**      | Define which attributes to compare                             | Attribute Matching Settings → Matching Settings                                     |
+| Component                         | Purpose                                                        | Configuration location                                                                                           |
+| --------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| **Fusion attribute matches**      | Define which attributes to compare                             | Attribute Matching Settings → Matching Settings                                                                  |
 | **Matching algorithm**            | How to calculate similarity                                    | Per attribute (Enhanced Name Matcher, Jaro-Winkler, Dice, Double Metaphone, Binary, Custom Algorithm (Velocity)) |
-| **Minimum similarity (per rule)** | Threshold for that rule; also its weight in the combined score | Per attribute (0–100)                                                               |
-| **Minimum combined match score**  | Global floor for the weighted combined score                   | Matching Settings (0–100)                                                           |
-| **Mandatory match**               | Rule must pass its minimum for a potential match               | Per attribute (Yes/No)                                                              |
+| **Minimum similarity (per rule)** | Threshold for that rule; also its weight in the combined score | Per attribute (0–100)                                                                                            |
+| **Minimum combined match score**  | Global floor for the weighted combined score                   | Matching Settings (0–100)                                                                                        |
+| **Mandatory match**               | Rule must pass its minimum for a potential match               | Per attribute (Yes/No)                                                                                           |
 
 ![Fusion attribute matches - Configuration interface](../../assets/images/matching-algorithms-config.png)
 
@@ -30,15 +29,15 @@ Matching algorithms calculate **similarity scores** (0–100) between attribute 
 
 ### Algorithm comparison matrix
 
-| Algorithm                 | Best for                                          | Strengths                                                              | Weaknesses                                                       | Computational cost |
-| ------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------ |
-| **Enhanced Name Matcher** | Person names (full, first, last)                  | Handles order variations, titles, suffixes, cultural naming, nicknames | May be overly permissive for non-name fields                     | Medium             |
-| **Jaro-Winkler**          | Short strings, codes, emails, usernames           | Emphasizes prefix matching; good for typos at start; fast              | Less effective for long text; suffix typos score lower           | Low                |
-| **Dice**                  | Longer text (addresses, job titles, descriptions) | Robust for substring matching; handles reordering well                 | Can miss phonetic variations; requires adequate text length      | Medium             |
-| **Double Metaphone**      | Names with spelling variations, phonetic matching | Catches "Catherine"/"Katherine", "John"/"Jon", "Smith"/"Smyth"         | May generate false positives for short names; language-dependent | Low                |
-| **LIG3**                  | Compound identifiers, names with missing parts    | Excellent with international accents and compound gap handling         | Heavily punishes transpositions (e.g. inverted dates/names)      | High               |
-| **Binary (Exact Match)**  | Stable identifiers (employee ID, email, UUID)      | Trivial threshold configuration (any value below 100 is a non-match) | Case- and whitespace-sensitive; no tolerance for variation        | Lowest             |
-| **Custom Algorithm (Velocity)** | Domain-specific requirements                      | Inline Apache Velocity per rule; no separate customizer package              | Requires expression design and testing                           | Low                |
+| Algorithm                       | Best for                                          | Strengths                                                              | Weaknesses                                                       | Computational cost |
+| ------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------ |
+| **Enhanced Name Matcher**       | Person names (full, first, last)                  | Handles order variations, titles, suffixes, cultural naming, nicknames | May be overly permissive for non-name fields                     | Medium             |
+| **Jaro-Winkler**                | Short strings, codes, emails, usernames           | Emphasizes prefix matching; good for typos at start; fast              | Less effective for long text; suffix typos score lower           | Low                |
+| **Dice**                        | Longer text (addresses, job titles, descriptions) | Robust for substring matching; handles reordering well                 | Can miss phonetic variations; requires adequate text length      | Medium             |
+| **Double Metaphone**            | Names with spelling variations, phonetic matching | Catches "Catherine"/"Katherine", "John"/"Jon", "Smith"/"Smyth"         | May generate false positives for short names; language-dependent | Low                |
+| **LIG3**                        | Compound identifiers, names with missing parts    | Excellent with international accents and compound gap handling         | Heavily punishes transpositions (e.g. inverted dates/names)      | High               |
+| **Binary (Exact Match)**        | Stable identifiers (employee ID, email, UUID)     | Trivial threshold configuration (any value below 100 is a non-match)   | Case- and whitespace-sensitive; no tolerance for variation       | Lowest             |
+| **Custom Algorithm (Velocity)** | Domain-specific requirements                      | Inline Apache Velocity per rule; no separate customizer package        | Requires expression design and testing                           | Low                |
 
 ### Decision tree: Which algorithm to use?
 
@@ -137,8 +136,8 @@ What type of attribute are you comparing?
 
 **Prefix weighting example:**
 
-| String 1               | String 2               | Score | Note                                        |
-| ---------------------- | ---------------------- | ----- | ------------------------------------------- |
+| String 1                 | String 2                 | Score | Note                                        |
+| ------------------------ | ------------------------ | ----- | ------------------------------------------- |
 | `john.smith@company.com` | `john.smyth@company.com` | 95    | High due to strong prefix match             |
 | `john.smith@company.com` | `jane.smith@company.com` | 82    | Lower due to prefix mismatch (john vs jane) |
 | `smithj@company.com`     | `smithjo@company.com`    | 97    | Very close; prefix nearly identical         |
@@ -257,15 +256,15 @@ What type of attribute are you comparing?
 
 **Recommended thresholds:**
 
-| Use case                  | Threshold | Rationale                                                  |
-|---------------------------|-----------|------------------------------------------------------------|
-| Employee ID / UUID / email | 100       | Anything less than an exact match should be a non-match    |
-| Identifier after Define-level normalization | 100 | Pre-normalize in **Define**, then require exact equality  |
+| Use case                                    | Threshold | Rationale                                                |
+| ------------------------------------------- | --------- | -------------------------------------------------------- |
+| Employee ID / UUID / email                  | 100       | Anything less than an exact match should be a non-match  |
+| Identifier after Define-level normalization | 100       | Pre-normalize in **Define**, then require exact equality |
 
 **Examples:**
 
 | String 1     | String 2     | Score | Match? (threshold 100) |
-|--------------|--------------|-------|------------------------|
+| ------------ | ------------ | ----- | ---------------------- |
 | EMP-2024-001 | EMP-2024-001 | 100   | Yes                    |
 | EMP-2024-001 | emp-2024-001 | 0     | No                     |
 | EMP-2024-001 | EMP-2024-002 | 0     | No                     |
@@ -362,13 +361,13 @@ What type of attribute are you comparing?
 
 For each **Fusion attribute match**, configure:
 
-| Field                          | Purpose                                   | Options / Notes                                                                                      |
-| ------------------------------ | ----------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| **Attribute**                  | Account attribute name to compare         | Must exist on Fusion accounts; examples: `name`, `email`, `firstname`, `lastname`, `displayName` |
-| **Matching algorithm**         | Algorithm to calculate similarity         | Enhanced Name Matcher, Jaro-Winkler, Dice, Double Metaphone, Binary (Exact Match), Custom Algorithm (Velocity) |
-| **Custom match score (Velocity)** | Template when algorithm is Custom      | Apache Velocity; must output 0–100. Context: `$accountValue`, `$candidateValue`, `$attribute`                    |
-| **Minimum similarity [0-100]** | Threshold and blend weight for this rule  | Higher values are stricter and count more in the **combined match score**                            |
-| **Mandatory match?**           | Must pass this rule for a potential match | Passing mandatories contribute to the weighted combined score like other rules                       |
+| Field                             | Purpose                                   | Options / Notes                                                                                                |
+| --------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| **Attribute**                     | Account attribute name to compare         | Must exist on Fusion accounts; examples: `name`, `email`, `firstname`, `lastname`, `displayName`               |
+| **Matching algorithm**            | Algorithm to calculate similarity         | Enhanced Name Matcher, Jaro-Winkler, Dice, Double Metaphone, Binary (Exact Match), Custom Algorithm (Velocity) |
+| **Custom match score (Velocity)** | Template when algorithm is Custom         | Apache Velocity; must output 0–100. Context: `$accountValue`, `$candidateValue`, `$attribute`                  |
+| **Minimum similarity [0-100]**    | Threshold and blend weight for this rule  | Higher values are stricter and count more in the **combined match score**                                      |
+| **Mandatory match?**              | Must pass this rule for a potential match | Passing mandatories contribute to the weighted combined score like other rules                                 |
 
 ### Single attribute vs multi-attribute matching
 
@@ -450,21 +449,21 @@ With **minimum combined match score** 80 → potential match if all mandatory ru
 
 ### Tuning workflow
 
-| Phase                    | Action                                                    | Goal                                  | Metrics                                   |
-| ------------------------ | --------------------------------------------------------- | ------------------------------------- | ----------------------------------------- |
-| **1. Baseline**          | Use starting thresholds from table above                  | Conservative; low false positive rate | Review 10–20 initial matches manually     |
+| Phase                    | Action                                                                                | Goal                                  | Metrics                                   |
+| ------------------------ | ------------------------------------------------------------------------------------- | ------------------------------------- | ----------------------------------------- |
+| **1. Baseline**          | Use starting thresholds from table above                                              | Conservative; low false positive rate | Review 10–20 initial matches manually     |
 | **2. Test with sample**  | Run on 100–500 accounts (recommended via [dry-run mode](../../operations/dry-run.md)) | Assess match quality                  | False positive rate, false negative rate  |
-| **3. Analyze results**   | Review all generated forms                                | Identify patterns                     | Are false positives due to one attribute? |
-| **4. Adjust thresholds** | Increase (stricter) or decrease (looser)                  | Balance precision vs recall           | Target: <10% false positive rate          |
-| **5. Retest**            | Run on same or different sample                           | Validate improvements                 | Compare metrics to phase 2                |
-| **6. Production**        | Remove sample limits                                      | Full deployment                       | Monitor ongoing                           |
+| **3. Analyze results**   | Review all generated forms                                                            | Identify patterns                     | Are false positives due to one attribute? |
+| **4. Adjust thresholds** | Increase (stricter) or decrease (looser)                                              | Balance precision vs recall           | Target: <10% false positive rate          |
+| **5. Retest**            | Run on same or different sample                                                       | Validate improvements                 | Compare metrics to phase 2                |
+| **6. Production**        | Remove sample limits                                                                  | Full deployment                       | Monitor ongoing                           |
 
 ### Balancing precision and recall
 
-| Scenario                 | Symptom                               | Adjustment                                                                                     |
-| ------------------------ | ------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| **High false positives** | Many forms for obvious non-duplicates | Raise thresholds; add mandatory matches for critical attributes                                |
-| **High false negatives** | Missing obvious matches               | Lower thresholds; add more attributes; try different algorithms                                |
+| Scenario                 | Symptom                               | Adjustment                                                                            |
+| ------------------------ | ------------------------------------- | ------------------------------------------------------------------------------------- |
+| **High false positives** | Many forms for obvious non-duplicates | Raise thresholds; add mandatory matches for critical attributes                       |
+| **High false negatives** | Missing obvious matches               | Lower thresholds; add more attributes; try different algorithms                       |
 | **Borderline cases**     | Many ambiguous matches                | Toggle **Enable automatic assignment** for obvious ones; manual review for borderline |
 
 ![Similarity scores on review form - Detail view](../../assets/images/matching-algorithms-scores-form.png)

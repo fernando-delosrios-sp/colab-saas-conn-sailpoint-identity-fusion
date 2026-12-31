@@ -3,7 +3,9 @@
 ## Purpose
 
 The client service (`src/services/clientService/`) is the queued HTTP client used to talk to SailPoint IdentityIQ / ISC. It serializes outbound requests through a priority-aware `ApiQueue` so the connector can throttle, retry, and shed load without overwhelming the upstream. The same queue is used for both the SDK client and the ISC adapter, and exposes stats (`QueueStats`, `QueuedItemInfo`) for observability. This spec defines the contract for queue behavior, priority ordering, and how queued items are dequeued as upstream capacity becomes available.
+
 ## Requirements
+
 ### Requirement: The client service MUST serialize outbound HTTP requests through a priority-aware queue
 
 The client service MUST funnel every outbound HTTP call to SailPoint (whether via the SDK client or the ISC adapter) through the shared `ApiQueue`. The queue MUST respect the per-item `QueuePriority`, MUST expose `QueueStats` and `QueuedItemInfo` for observability, and MUST dequeue items as upstream capacity becomes available rather than issuing unbounded parallel requests. The queue MUST enforce rate limits via a sliding-window cap on request starts and MUST count `activeRequests` only while HTTP work is in flight.
@@ -409,10 +411,12 @@ When an `ApiQueue` item is rejected because its `abortSignal` is aborted, the qu
 The client service SHALL expose an `ApiLogReader` interface for loading recorded API entries. `loadApiLog` SHALL support loading from a file path (existing behavior) and from a `RecordingStore` or manifest-declared store type. Replay setup SHALL use the manifest store type when present.
 
 #### Scenario: loadApiLog reads NDJSON file path
+
 - **WHEN** `loadApiLog` is called with a path to a valid `api-log.ndjson` file
 - **THEN** it SHALL return an array of `ApiLogEntry` objects parsed from NDJSON lines
 
 #### Scenario: Replay uses manifest-declared store
+
 - **GIVEN** a chain directory with `manifest.json` declaring `store: 'ndjson'` and a non-empty `api-log.ndjson`
 - **WHEN** replay mode loads the chain recording
 - **THEN** all api-log entries SHALL be available to `ReplayApiAdapter`
@@ -450,4 +454,3 @@ The `call()` method does not support a generator-based searchAfter overload. `id
 ### `createRetriesConfig()` retained in helpers.ts
 
 This function is used by `sdkApiAdapter.ts` to set `retriesConfig.retries = 0` at the axios SDK level. This disables axios-level retry so the `ApiQueue` is the sole retry authority, preventing double-retry. It is not dead code.
-

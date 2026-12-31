@@ -55,6 +55,7 @@ It's populated by SourceService and consumed by FormService and ReportService. T
 ### Q6: Dead field cleanup strategy
 
 Six dead fields identified:
+
 1. FormService: `_fusionIdentityDecisions`, `_pendingReviewUrlsByReviewerId`, `_pendingCandidateIdentityIds`, `_pendingReviewUrlsByCandidateId`
 2. SourceService: `managedAccountsByIdentityId`
 3. FusionRun: `managedAccountsAllById?` (the optional declaration — replace with non-optional)
@@ -65,24 +66,24 @@ Plus FusionService pass-through getters that expose raw access: `sourcesByName`,
 
 ## Design Trade-offs
 
-| Trade-off | Choice | Why |
-|-----------|--------|-----|
-| Tracker on FusionRun vs FusionService | FusionRun | Per-run state. Snapshot must see it. |
-| Trigram index on FusionRun vs MatchingService | FusionRun | Per-run cache. Separates lifecycle from logic. |
-| Form counters on FusionRun | FusionRun | Already mostly moved; these are the stragglers. |
-| fusionAssignmentDecisionMap stays in FormService | FormService | Truly internal — never consumed outside FormService. |
-| managedAccountsAllById canonical location | FusionRun | SourceService already accesses `run`. Natural consolidation. |
-| FusionService pass-through getters | Deleted | Callers already read from `run` directly in most cases. Residual wrappers are dead code. |
+| Trade-off                                        | Choice      | Why                                                                                      |
+| ------------------------------------------------ | ----------- | ---------------------------------------------------------------------------------------- |
+| Tracker on FusionRun vs FusionService            | FusionRun   | Per-run state. Snapshot must see it.                                                     |
+| Trigram index on FusionRun vs MatchingService    | FusionRun   | Per-run cache. Separates lifecycle from logic.                                           |
+| Form counters on FusionRun                       | FusionRun   | Already mostly moved; these are the stragglers.                                          |
+| fusionAssignmentDecisionMap stays in FormService | FormService | Truly internal — never consumed outside FormService.                                     |
+| managedAccountsAllById canonical location        | FusionRun   | SourceService already accesses `run`. Natural consolidation.                             |
+| FusionService pass-through getters               | Deleted     | Callers already read from `run` directly in most cases. Residual wrappers are dead code. |
 
 ## Callers Mapped
 
-| State | From | To |
-|-------|------|----|
-| Tracker + sweep machine | FusionService lines 85, 1193-1195 | FusionRun |
-| Trigram index + norm caches | MatchingService lines 74-75, 84-86 | FusionRun |
-| Form counters | FormService lines 65-69 | FusionRun |
-| Form delete queue | FormService lines 44-49 | FusionRun |
-| managedAccountsAllById | SourceService line 67 | FusionRun (canonical) |
-| 4 dead FormService fields | FormService lines 50,53,60,62 | **Deleted** |
-| managedAccountsByIdentityId | SourceService line 70 | **Deleted** (dead, only FusionRun copy used) |
-| FusionService pass-through getters | FusionService lines 70-83 | **Deleted** |
+| State                              | From                               | To                                           |
+| ---------------------------------- | ---------------------------------- | -------------------------------------------- |
+| Tracker + sweep machine            | FusionService lines 85, 1193-1195  | FusionRun                                    |
+| Trigram index + norm caches        | MatchingService lines 74-75, 84-86 | FusionRun                                    |
+| Form counters                      | FormService lines 65-69            | FusionRun                                    |
+| Form delete queue                  | FormService lines 44-49            | FusionRun                                    |
+| managedAccountsAllById             | SourceService line 67              | FusionRun (canonical)                        |
+| 4 dead FormService fields          | FormService lines 50,53,60,62      | **Deleted**                                  |
+| managedAccountsByIdentityId        | SourceService line 70              | **Deleted** (dead, only FusionRun copy used) |
+| FusionService pass-through getters | FusionService lines 70-83          | **Deleted**                                  |

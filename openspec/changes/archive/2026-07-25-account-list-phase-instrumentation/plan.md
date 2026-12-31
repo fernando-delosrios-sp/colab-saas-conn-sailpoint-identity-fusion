@@ -20,6 +20,7 @@
 ## Task 1: Process phase — managed-account-init STEP
 
 **Files:**
+
 - Modify: `src/operations/helpers/accountListPhases.ts` (~L239)
 
 - [ ] **Step 1:** Open `processPhase` and locate the bare `await fusion.initializeManagedAccountProcessing()` call (between identity cache handling and `orphan-identity-hydration`)
@@ -41,6 +42,7 @@ log.stepEnd('managed-account-init', { remaining: sources.run.managedAccountsById
 ## Task 2: Output phase — clear-managed-accounts STEP
 
 **Files:**
+
 - Modify: `src/operations/helpers/accountListPhases.ts` (~L288-292)
 
 - [ ] **Step 1:** Inside `outputPhase`, in the `if (!sources.run.isRecordMode)` branch where `sources.clearManagedAccounts()` is called, wrap the call:
@@ -66,6 +68,7 @@ if (!sources.run.isRecordMode) {
 ## Task 3: Verification
 
 **Files:**
+
 - Reference: `openspec/changes/account-list-phase-instrumentation/specs/account-list-operation/spec.md`
 
 - [ ] **Step 1:** Run full test suite: `npm test`
@@ -73,9 +76,9 @@ if (!sources.run.isRecordMode) {
 - [ ] **Step 2:** Run linter: `npm run lint`
 
 - [ ] **Step 3:** Manual smoke — run accountList via `npm run dev` (no debugger attached) against tenant dataset; grep log for:
-  - `STEP managed-account-init START` before `orphan-identity-hydration`
-  - `STEP clear-managed-accounts START` before `form-cleanup`
-  - Compare Process phase timer vs sum of logged steps (gap should shrink vs debugger-attached profile)
+    - `STEP managed-account-init START` before `orphan-identity-hydration`
+    - `STEP clear-managed-accounts START` before `form-cleanup`
+    - Compare Process phase timer vs sum of logged steps (gap should shrink vs debugger-attached profile)
 
 ---
 

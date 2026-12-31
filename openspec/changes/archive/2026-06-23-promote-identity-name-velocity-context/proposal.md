@@ -12,6 +12,7 @@ For identity-based Fusion accounts, the Velocity context is incomplete: `$name` 
 ## Capabilities
 
 ### Modified Capabilities
+
 - `fusion-account-attribute-resolution`: Extend Velocity context completeness for identity-based accounts.
 
 ## Impact

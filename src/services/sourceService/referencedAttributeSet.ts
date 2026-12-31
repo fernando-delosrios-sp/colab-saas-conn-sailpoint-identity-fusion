@@ -39,10 +39,7 @@ function extractTemplateReferences(expression: string | undefined, into: Set<str
  * Computes the referenced attribute set for a run. Call once per run after the Fusion
  * account schema is loaded.
  */
-export function buildReferencedAttributeSet(
-    config: FusionConfig,
-    fusionSchemaAttributeNames: string[]
-): Set<string> {
+export function buildReferencedAttributeSet(config: FusionConfig, fusionSchemaAttributeNames: string[]): Set<string> {
     const set = new Set<string>()
 
     for (const name of fusionSchemaAttributeNames) {
@@ -170,10 +167,7 @@ function getAttributeBagPruner(referencedAttributeSet: ReadonlySet<string>): Att
  * referenced) so repeated values are deduplicated and raw HTTP response objects can be
  * collected immediately. Top-level system fields are never pruned here.
  */
-export function pruneManagedAccountAttributes(
-    account: Account,
-    referencedAttributeSet: ReadonlySet<string>
-): Account {
+export function pruneManagedAccountAttributes(account: Account, referencedAttributeSet: ReadonlySet<string>): Account {
     const attributes = account.attributes
     if (!attributes || typeof attributes !== 'object') return account
     const pruner = getAttributeBagPruner(referencedAttributeSet)

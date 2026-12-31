@@ -114,4 +114,3 @@ export const fusionAccountSchemaAttributes: SchemaAttribute[] = [
         entitlement: false,
     },
 ]
-

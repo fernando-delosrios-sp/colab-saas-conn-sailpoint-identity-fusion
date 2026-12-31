@@ -50,5 +50,3 @@ describe('EmailService email header subtitle', () => {
         expect(subtitle).toBe('tenant.identitynow.com - Source Fusion')
     })
 })
-
-

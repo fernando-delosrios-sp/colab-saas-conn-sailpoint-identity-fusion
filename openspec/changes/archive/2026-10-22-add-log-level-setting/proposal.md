@@ -5,24 +5,28 @@ Operators can silence external log delivery but cannot dial down what the connec
 ## What Changes
 
 **Advanced Settings → Log Settings**
+
 - From: no host-log level control; only the platform `spConnDebugLoggingEnabled` boolean (info/debug) exists.
 - To: a new **Log Settings** section with a **Log level** radio — Error / Warn / Info / Debug — default **Info**, stored as `logLevel`.
 - Reason: give operators an explicit verbosity dial between "everything" and "nothing".
 - Impact: additive UI section; non-breaking. New `logLevel` key in connector-spec initial values.
 
 **Level gate in `LogService`**
+
 - From: `log()` always formats the message, conditionally captures caller origin, calls the SDK logger for every level, and tracks warn/error issues.
-- To: `log()`, `assert()`, and `crash()` skip messages below the configured **Log level** *before* building the message or capturing caller origin. Warn/error aggregation issue tracking is unchanged so reports stay accurate.
+- To: `log()`, `assert()`, and `crash()` skip messages below the configured **Log level** _before_ building the message or capturing caller origin. Warn/error aggregation issue tracking is unchanged so reports stay accurate.
 - Reason: honoring the level early removes avoidable work as well as avoidable output.
 - Impact: observable output at and above the level is unchanged; behavior below the level changes from "built then discarded" to "not built".
 
 **Precedence with the platform debug toggle**
+
 - From: explicit `logLevel` (never set by the UI) > `spConnDebugLoggingEnabled` > `info`.
 - To: `spConnDebugLoggingEnabled === true` forces `debug`; otherwise the **Log level** setting applies (default `info`).
 - Reason: keep the platform debug escape hatch working now that the setting is always defined.
 - Impact: non-breaking for existing configs; debug toggle still wins.
 
 **External logging interaction**
+
 - From: external delivery filtered solely by **External logging level**; messages below the host level were still built.
 - To: host emission is gated by **Log level**; external delivery stays gated by **External logging level**; message construction is skipped only when neither active sink wants it.
 - Reason: quieten the host stream without regressing external-debug setups.

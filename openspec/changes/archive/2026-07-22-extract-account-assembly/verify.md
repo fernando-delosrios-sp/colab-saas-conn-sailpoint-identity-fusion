@@ -24,19 +24,19 @@
 
 ## 3. Delta Spec Sync State
 
-| Capability | Sync State | Notes |
-|---|---|---|
+| Capability       | Sync State   | Notes                |
+| ---------------- | ------------ | -------------------- |
 | account-assembly | To be synced | Will sync on archive |
-| fusion-service | To be synced | Will sync on archive |
+| fusion-service   | To be synced | Will sync on archive |
 
 ---
 
 ## 4. Design / Specs Coherence Spot Check
 
-| Spot Check Item | design description | specs correspondence | Gap |
-|---|---|---|---|
-| AccountAssembly extraction | Shared assembly recipe extracted into `src/services/accountAssembly/` | `account-assembly/spec.md` requirements match design | None |
-| Processor Delegation | `FusionService`, `IdentityProcessor`, `DecisionProcessor`, `MatchOutcomeDispatcher` delegate to `AccountAssembly` | `fusion-service/spec.md` modified requirements match design | None |
+| Spot Check Item            | design description                                                                                                | specs correspondence                                        | Gap  |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ---- |
+| AccountAssembly extraction | Shared assembly recipe extracted into `src/services/accountAssembly/`                                             | `account-assembly/spec.md` requirements match design        | None |
+| Processor Delegation       | `FusionService`, `IdentityProcessor`, `DecisionProcessor`, `MatchOutcomeDispatcher` delegate to `AccountAssembly` | `fusion-service/spec.md` modified requirements match design | None |
 
 ---
 

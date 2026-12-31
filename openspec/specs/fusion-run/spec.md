@@ -11,10 +11,12 @@ FusionRun (`src/model/fusionRun.ts`) is the centralized state container for a si
 FusionRun SHALL be the centralized state container for a single operation run. All services SHALL read from and write to FusionRun rather than holding internal mutable state. No mutable state relevant to the operation run SHALL exist outside FusionRun.
 
 #### Scenario: Services read managed accounts from FusionRun
+
 - **WHEN** any service needs access to managed source accounts
 - **THEN** it SHALL read from run.managedAccountsById, not from a service-local field
 
 #### Scenario: Match scoring updates FusionRun directly
+
 - **WHEN** MatchingService computes match scoring duration
 - **THEN** the duration SHALL be written to run.matchScoringMs, not accumulated in MatchingService
 
@@ -23,12 +25,14 @@ FusionRun SHALL be the centralized state container for a single operation run. A
 FusionRun SHALL contain maps, sets, and state fields for all data loaded and processed during an operation run: managed accounts, identities, Fusion accounts, Fusion identities, source information, form decisions, form counters, form delete queue, matching state, aggregation tracker, candidate blocking indexes, normalization caches, managed account processing state machine, analysis recording, and timing metrics.
 
 #### Scenario: FusionRun contains managed account state
+
 - **WHEN** aggregation loads managed accounts
 - **THEN** run.managedAccountsById SHALL contain all loaded managed accounts initially
 - **AND** run.managedAccountsByIdentityId SHALL contain identity-grouped accounts
 - **AND** run.managedAccountInventory SHALL contain lightweight metadata for every loaded key (populated by `setManagedAccount`)
 
 #### Scenario: FusionRun contains fusion processing state
+
 - **WHEN** fusion accounts are processed
 - **THEN** run.fusionAccountMap SHALL contain all fusion accounts
 - **AND** run.fusionIdentityMap SHALL contain identity-linked fusion accounts
@@ -37,6 +41,7 @@ FusionRun SHALL contain maps, sets, and state fields for all data loaded and pro
 - **AND** run.currentRunNonMatchedKeysBySource SHALL track non-matched account keys per source
 
 #### Scenario: FusionRun contains matching state
+
 - **WHEN** matching sweeps run
 - **THEN** run.linkedAccountKeyIndex SHALL contain correlated account keys
 - **AND** run.analysisRecorder SHALL capture per-account analysis results
@@ -47,16 +52,19 @@ FusionRun SHALL contain maps, sets, and state fields for all data loaded and pro
 - **AND** run.normalizedCache and run.nameNormalizedCache SHALL contain normalization caches
 
 #### Scenario: FusionRun contains form lifecycle state
+
 - **WHEN** form processing runs
 - **THEN** run.formsCreated, run.formInstancesCreated, run.formsFound, run.formInstancesFound, and run.answeredFormInstancesProcessed SHALL track form processing counters
 - **AND** run.formsToDelete, run.formDeleteQueue, run.queuedFormDeleteIds, run.pendingFormDeleteTasks, and run.activeFormDeleteWorkers SHALL track the form deletion lifecycle
 
 #### Scenario: FusionRun contains aggregation tracker state
+
 - **WHEN** aggregation runs
 - **THEN** run.getTracker() SHALL return the active AggregationTracker
 - **AND** run.setTracker(tracker) SHALL set the tracker for the current run
 
 #### Scenario: FusionRun contains managed account processing phase state
+
 - **WHEN** managed account processing is initialized
 - **THEN** run.managedAccountProcessingState SHALL reflect the current state (`idle` or `initialized`)
 - **AND** run.managedAccountProcessingStartedAt SHALL record the start timestamp
@@ -67,6 +75,7 @@ FusionRun SHALL contain maps, sets, and state fields for all data loaded and pro
 FusionRun SHALL contain the following form-related per-run state: fusion identity decisions, pending candidate identity IDs, pending review URL mappings, form counters, and form deletion queue state.
 
 #### Scenario: FusionRun contains form decision state
+
 - **WHEN** form decisions are processed during an operation run
 - **THEN** run.fusionIdentityDecisions SHALL contain the processed fusion identity decisions
 - **AND** run.pendingCandidateIdentityIds SHALL contain candidate identity IDs with pending form instances
@@ -74,10 +83,12 @@ FusionRun SHALL contain the following form-related per-run state: fusion identit
 - **AND** run.pendingReviewUrlsByCandidateId SHALL map candidate identity IDs to pending form instance URLs
 
 #### Scenario: FusionRun contains form counters
+
 - **WHEN** form processing runs
 - **THEN** run.formsCreated, run.formInstancesCreated, run.formsFound, run.formInstancesFound, and run.answeredFormInstancesProcessed SHALL track form processing counters
 
 #### Scenario: FusionRun contains form deletion queue
+
 - **WHEN** form deletion is queued
 - **THEN** run.formsToDelete, run.formDeleteQueue, run.queuedFormDeleteIds, run.pendingFormDeleteTasks, and run.activeFormDeleteWorkers SHALL track the form deletion lifecycle
 
@@ -86,11 +97,13 @@ FusionRun SHALL contain the following form-related per-run state: fusion identit
 FusionRun SHALL expose a `snapshot()` method that returns a complete serializable representation of the current state. It SHALL expose a `restore(snapshot)` method that reconstructs the state from a previously captured snapshot, enabling deterministic replay.
 
 #### Scenario: Snapshot captures complete state
+
 - **WHEN** run.snapshot() is called during a run
 - **THEN** the returned snapshot SHALL contain: managedAccounts, managedAccountInventory, fusionAccounts, identities, formDecisions, fusionIdentityDecisions, pendingCandidateIdentityIds, pendingReviewUrlsByReviewerId, pendingReviewUrlsByCandidateId, sourcesByName, currentRunNonMatchedKeysBySource, fusionBlends, autoMergedIds, matchScoringMs, phaseTimings, formCounters, formDeleteQueue, managedAccountProcessing, trigramIndexBuilt
 - **AND** the snapshot SHALL be JSON-serializable
 
 #### Scenario: Restore reconstructs identical state
+
 - **GIVEN** a snapshot captured from a run
 - **WHEN** a new FusionRun.restore(snapshot) is called
 - **THEN** all maps, sets, and scalar values SHALL match the captured state
@@ -101,16 +114,19 @@ FusionRun SHALL expose a `snapshot()` method that returns a complete serializabl
 FusionRun SHALL expose domain methods for all collection mutations. External code SHALL NOT directly mutate FusionRun's internal Maps, Sets, or Arrays. FusionRun SHALL own the knowledge of its internal storage topology.
 
 #### Scenario: Registering a fusion account
+
 - **WHEN** a processor needs to register a FusionAccount
 - **THEN** it SHALL call run.registerFusionAccount(fa) rather than directly setting run.fusionAccountMap or run.fusionIdentityMap
 - **AND** FusionRun SHALL determine the correct internal map based on the account's identityId and type
 
 #### Scenario: Removing a fusion account
+
 - **WHEN** a processor needs to remove a FusionAccount
 - **THEN** it SHALL call run.removeFusionAccount(fa) rather than directly deleting from internal maps
 - **AND** FusionRun SHALL locate and remove the account from whichever internal collection holds it
 
 #### Scenario: Finding a fusion account for an identity
+
 - **WHEN** a processor needs to check if an existing FusionAccount matches a newly-observed identity
 - **THEN** it SHALL call run.findFusionAccountForIdentity(identity, sourceNames) rather than iterating internal maps directly
 - **AND** FusionRun SHALL search both correlated and uncorrelated accounts internally
@@ -120,11 +136,13 @@ FusionRun SHALL expose domain methods for all collection mutations. External cod
 FusionRun SHALL NOT orchestrate between services, trigger side effects in external systems, or coordinate multi-phase operations. It MAY perform collection-management validation (e.g., conflict detection, duplicate warnings) and MAY use LogService for state-integrity warnings.
 
 #### Scenario: FusionRun may use LogService for validation
+
 - **WHEN** registerFusionAccount detects a conflicting identity registration
 - **THEN** it SHALL log a warning via LogService
 - **AND** it SHALL NOT trigger side effects in other services
 
 #### Scenario: FusionRun does not orchestrate services
+
 - **WHEN** a FusionRun method is called
 - **THEN** it SHALL NOT call methods on IdentityService, FormService, MatchService, or other services
 - **AND** it SHALL NOT initiate API calls or modify external system state
@@ -134,10 +152,12 @@ FusionRun SHALL NOT orchestrate between services, trigger side effects in extern
 FusionRun SHALL expose methods for identity cache mutations: addIdentity, removeIdentity, clearIdentities, getIdentity, and hasIdentity. External code SHALL NOT directly mutate the identityMap.
 
 #### Scenario: Adding an identity to the cache
+
 - **WHEN** IdentityService fetches identities
 - **THEN** it SHALL call run.addIdentity(id, document) rather than run.identityMap.set(id, document)
 
 #### Scenario: Clearing the identity cache
+
 - **WHEN** the identity cache needs to be reset
 - **THEN** the caller SHALL call run.clearIdentities() rather than run.identityMap.clear()
 
@@ -146,10 +166,12 @@ FusionRun SHALL expose methods for identity cache mutations: addIdentity, remove
 FusionRun SHALL expose methods for scoring state mutations: markAutoMerged, isAutoMerged, and resetScoringState. External code SHALL NOT directly mutate autoMergedIdentityIds or matchScoringMs.
 
 #### Scenario: Recording an automatic merge
+
 - **WHEN** the match engine automatically merges an identity
 - **THEN** it SHALL call run.markAutoMerged(identityId) rather than run.autoMergedIdentityIds.add(identityId)
 
 #### Scenario: Resetting scoring state for a new run
+
 - **WHEN** a new managed account processing phase starts
 - **THEN** the orchestrator SHALL call run.resetScoringState() rather than manually clearing autoMergedIdentityIds and resetting matchScoringMs
 
@@ -158,6 +180,7 @@ FusionRun SHALL expose methods for scoring state mutations: markAutoMerged, isAu
 RecordingService SHALL call run.snapshot() to capture operation state, replacing the previous pattern of passing individual SourceService, IdentityService, and FormService references.
 
 #### Scenario: RecordingService uses FusionRun snapshot
+
 - **WHEN** RecordingService.startOperation is called
 - **THEN** it SHALL receive FusionRun as a parameter
 - **AND** it SHALL call run.snapshot() to capture the initial state
@@ -168,14 +191,17 @@ RecordingService SHALL call run.snapshot() to capture operation state, replacing
 FusionRun SHALL contain boolean properties denoting the global execution mode of the run, specifically whether the run is executing in record mode (`isRecordMode`). Record mode SHALL be derived from the resolved `config.recording.mode === 'record'` passed to the constructor. FusionRun SHALL NOT read `process.env.RECORD_MODE` directly. Environment variables `RECORD_MODE`, `RECORD_CHAIN_NAME`, and `VERBOSE_RECORDING` SHALL be consumed only by `resolveRecordingConfig()` during config load.
 
 #### Scenario: FusionRun derives isRecordMode from resolved config
+
 - **WHEN** `FusionRun` is constructed with `config.recording.mode = 'record'`
 - **THEN** `isRecordMode` SHALL be `true`
 
 #### Scenario: FusionRun is not in record mode when config mode is off
+
 - **WHEN** `FusionRun` is constructed with `config.recording.mode = 'off'` regardless of `RECORD_MODE` env
 - **THEN** `isRecordMode` SHALL be `false`
 
 #### Scenario: FusionRun evaluates environment variables on initialization
+
 - **WHEN** `FusionRun` is constructed
 - **THEN** it SHALL NOT read `process.env.RECORD_MODE`
 - **AND** `isRecordMode` SHALL reflect only the resolved `config.recording.mode` passed to the constructor
@@ -185,10 +211,12 @@ FusionRun SHALL contain boolean properties denoting the global execution mode of
 FusionRun SHALL expose domain verbs for managed account processing state mutations required by the Match step: `queueDisableOperation(account)`, `removeMatchAccount(id)`, and `claimAccount(key, identityId)`. External code SHALL NOT directly mutate internal queues or work queues.
 
 #### Scenario: Match module queues a disable operation
+
 - **WHEN** `MatchOutcomeDispatcher` determines that an orphan managed account should be disabled
 - **THEN** it SHALL call `run.queueDisableOperation(account)` rather than mutating a service-local queue
 
 #### Scenario: Match module removes a managed account from the work queue
+
 - **WHEN** `MatchOutcomeDispatcher` determines that a managed account no longer needs matching
 - **THEN** it SHALL call `run.removeMatchAccount(id)` rather than directly deleting from `run.managedAccountsById`
 
@@ -199,10 +227,12 @@ FusionRun SHALL expose domain verbs for managed account processing state mutatio
 FusionRun SHALL expose domain verbs that hide the internal `analysisRecorder` from callers: `recordAnalysis(analysis)`, `trackFailed(fusionAccount, message)`, and any other recorder operations needed by the Match step. The `analysisRecorder` field SHALL be typed as `ManagedAccountAnalysisRecording` (port in `src/model/managedAccountAnalysisRecording.ts`). External pipeline code SHALL NOT directly reference `run.analysisRecorder`; `FusionService` MAY assign the concrete `ManagedAccountAnalysisRecorder` at construction time.
 
 #### Scenario: Match module records a failed form
+
 - **WHEN** `MatchOutcomeDispatcher` fails to create a review form
 - **THEN** it SHALL call `run.trackFailed(fusionAccount, message)` rather than `run.analysisRecorder!.trackFailed(...)`
 
 #### Scenario: No non-null assertions on recorder
+
 - **WHEN** code reviews inspect Match-step code
 - **THEN** there SHALL be no `run.analysisRecorder!` references
 
@@ -213,14 +243,17 @@ FusionRun SHALL expose domain verbs that hide the internal `analysisRecorder` fr
 FusionRun SHALL own the AggregationTracker and managed account processing state machine. FusionService SHALL delegate tracker and phase state access to FusionRun rather than holding them as service-instance fields.
 
 #### Scenario: FusionService sets tracker on FusionRun
+
 - **WHEN** FusionService initializes aggregation
 - **THEN** it SHALL call `run.setTracker(tracker)` rather than storing `this._tracker`
 
 #### Scenario: Sub-components access tracker via FusionRun
+
 - **WHEN** a managed account processor needs the aggregation tracker
 - **THEN** it SHALL call `run.getTracker()` rather than receiving a tracker via closure from FusionService
 
 #### Scenario: Managed account processing state lives on FusionRun
+
 - **WHEN** FusionService initializes managed account processing
 - **THEN** it SHALL call `run.startManagedAccountProcessing(batchSize)` rather than setting `this._managedAccountProcessingState`
 - **AND** upon completion it SHALL call `run.resetManagedAccountProcessing()` rather than setting `this._managedAccountProcessingState = 'idle'`
@@ -230,11 +263,13 @@ FusionRun SHALL own the AggregationTracker and managed account processing state 
 FusionRun SHALL own the trigram blocking index and normalization caches. MatchingService SHALL access these via `run` rather than `this`.
 
 #### Scenario: MatchingService builds trigram index on FusionRun
+
 - **WHEN** MatchingService.buildTrigramIndex is called
 - **THEN** it SHALL populate `run.trigramIndexByAttribute` and `run.indexedMandatoryAttributes`
 - **AND** it SHALL NOT access `this.trigramIndexByAttribute` or `this.indexedMandatoryAttributes`
 
 #### Scenario: MatchingService uses normalization caches from FusionRun
+
 - **WHEN** MatchingService normalizes a string value for scoring
 - **THEN** it SHALL read and write `run.normalizedCache` and `run.nameNormalizedCache`
 - **AND** it SHALL NOT access `this.normalizedCache` or `this.nameNormalizedCache`
@@ -244,14 +279,17 @@ FusionRun SHALL own the trigram blocking index and normalization caches. Matchin
 FusionRun SHALL own form processing counters and the form deletion queue state. FormService SHALL read and write these via `run` rather than `this`.
 
 #### Scenario: FormService increments counters on FusionRun
+
 - **WHEN** FormService creates a form
 - **THEN** it SHALL call `run.incrementFormsCreated()` rather than `this._formsCreated++`
 
 #### Scenario: FormService manages delete queue via FusionRun
+
 - **WHEN** FormService queues a form for deletion
 - **THEN** it SHALL call `run.queueFormForDeletion(formDefId)` rather than `this.formsToDelete.add(formDefId)`
 
 #### Scenario: FormService resets all form state via FusionRun
+
 - **WHEN** FormService.resetFormDataState is called
 - **THEN** it SHALL call `run.resetFormState()` which resets both counters and delete queue
 
@@ -286,23 +324,27 @@ FusionRun SHALL retain managed account attribute bodies after `claimAccount` (an
 FusionRun SHALL maintain `managedAccountInventory`, a map of managed account keys to `ManagedAccountInfo` records containing at minimum `id`, `name`, `sourceName`, and optionally `sourceId`, `nativeIdentity`, and `identityId`. The inventory SHALL be populated when `setManagedAccount` is called and SHALL retain every key loaded during the run until explicitly cleared, independent of work-queue depletion via `claimAccount`. When `account.uncorrelated === true`, `setManagedAccount` SHALL omit `identityId` from `managedAccountInventory` and `claimedAccountRetention` and SHALL NOT index `account.identityId` in `managedAccountsByIdentityId`. Inventory SHALL remain metadata-only. Claimed account retention is a separate store for post-claim attribute bodies and SHALL NOT replace or duplicate inventory responsibilities.
 
 #### Scenario: Inventory retains keys after work queue claim
+
 - **GIVEN** a managed account key loaded via `setManagedAccount`
 - **WHEN** `claimAccount` removes the key from `managedAccountsById`
 - **THEN** `hasManagedAccount(key)` SHALL still return true
 - **AND** `getManagedAccountInfo(key)` SHALL return the cached metadata
 
 #### Scenario: Inventory stores identityId for claim fallback
+
 - **WHEN** `setManagedAccount` registers a managed account with a non-empty `identityId` and `uncorrelated` is not `true`
 - **THEN** `managedAccountInventory.get(key).identityId` SHALL equal that identity id
 - **AND** FormService MAY use inventory `identityId` when invoking `claimAccount` after the work-queue entry was already removed in the same Fetch pass
 
 #### Scenario: Uncorrelated managed account shadow identityId is not indexed or stored in inventory
+
 - **GIVEN** a managed source account with `uncorrelated: true` and a non-empty ISC shadow `identityId`
 - **WHEN** `setManagedAccount` registers the account
 - **THEN** `managedAccountsByIdentityId.has(account.identityId)` SHALL be `false`
 - **AND** `getManagedAccountInfo(key)?.identityId` SHALL be `undefined`
 
 #### Scenario: Inventory is populated in setManagedAccount only
+
 - **WHEN** SourceService loads a managed account
 - **THEN** it SHALL call `run.setManagedAccount(key, account)` once
 - **AND** FusionRun SHALL update both the work queue and inventory in that method
@@ -314,16 +356,19 @@ FusionRun SHALL maintain `managedAccountInventory`, a map of managed account key
 FusionRun SHALL expose `hasManagedAccount(key: string): boolean`, `getManagedAccountInfo(key: string): ManagedAccountInfo | undefined`, and `clearManagedAccountState(): void` for managed account lifecycle operations. External code SHALL use these accessors instead of reading a full-account Match work-queue snapshot map. Claimed account retention accessors used for rematerialization are separate from inventory accessors.
 
 #### Scenario: Form service checks account existence via accessor
+
 - **WHEN** FormService determines whether a managed account still exists in the run
 - **THEN** it SHALL call `run.hasManagedAccount(accountId)`
 - **AND** it SHALL NOT read from a resurrected Match work-queue full-account map
 
 #### Scenario: Report service resolves display metadata via accessor
+
 - **WHEN** ReportService resolves a managed account display name or ISC account id
 - **THEN** it SHALL call `run.getManagedAccountInfo(managedAccountKey)`
 - **AND** it SHALL NOT read from a resurrected Match work-queue full-account map
 
 #### Scenario: Output phase clears managed account state
+
 - **WHEN** SourceService clears managed accounts at output phase
 - **THEN** it SHALL call `run.clearManagedAccountState()`
 - **AND** the work queue, inventory, and claimed account retention SHALL be empty afterward
@@ -453,10 +498,12 @@ For each orphan correlated managed account whose identity is hydrated, the conne
 FusionRun SHALL expose a run-scoped numeric field `mandatoryMissingBlockCount` initialized to zero at run start. MatchingService SHALL increment this field when getCandidates returns an empty candidate set because the managed account has no value for any indexable mandatory trigram attribute.
 
 #### Scenario: Counter starts at zero
+
 - **WHEN** a new FusionRun is constructed for an operation
 - **THEN** `mandatoryMissingBlockCount` SHALL be `0`
 
 #### Scenario: Counter accumulates across multiple accounts
+
 - **GIVEN** two managed accounts each triggering mandatory-missing block in the same run
 - **WHEN** both are processed through getCandidates
 - **THEN** `mandatoryMissingBlockCount` SHALL equal `2`
@@ -503,15 +550,18 @@ FusionRun SHALL expose a run-scoped numeric field `identityCandidateSetSizeSum` 
 FusionRun SHALL expose a run-scoped numeric field `fullScanFallbackCount` initialized to zero at run start. MatchingService SHALL increment this field when getCandidates returns undefined because no recall-safe candidate blocker applies (index not built, or no mandatory rule with a proven blocker can filter), not when returning an empty set for mandatory-missing accounts.
 
 #### Scenario: Counter starts at zero
+
 - **WHEN** a new FusionRun is constructed for an operation
 - **THEN** `fullScanFallbackCount` SHALL be `0`
 
 #### Scenario: Counter accumulates across multiple accounts
+
 - **GIVEN** two managed accounts each triggering full-scan fallback because candidate blocking was unavailable in the same run
 - **WHEN** both are processed through `getCandidates`
 - **THEN** `fullScanFallbackCount` SHALL equal `2`
 
 #### Scenario: Undefined getCandidates increments the counter
+
 - **GIVEN** matching configuration whose mandatory rules have no recall-safe blocker (for example only Jaro-Winkler)
 - **WHEN** getCandidates is called for an account that has values for those attributes
 - **THEN** getCandidates SHALL return undefined
@@ -522,11 +572,13 @@ FusionRun SHALL expose a run-scoped numeric field `fullScanFallbackCount` initia
 FusionRun SHALL provide `fusionAccountsIterable()` returning an iterable over fusion accounts in `_fusionAccountMap` without allocating a new array. The existing `allFusionAccounts` getter SHALL continue to return a defensive copy for callers requiring a mutable array or spread composition.
 
 #### Scenario: Iterable yields all fusion accounts
+
 - **GIVEN** fusion accounts registered in `run.fusionAccountMap`
 - **WHEN** a consumer iterates `run.fusionAccountsIterable()`
 - **THEN** each registered fusion account SHALL be yielded exactly once
 
 #### Scenario: Getter copy preserved for array consumers
+
 - **WHEN** a caller accesses `run.allFusionAccounts`
 - **THEN** a new array copy SHALL be returned
 - **AND** mutating the returned array SHALL NOT mutate internal run state
@@ -559,6 +611,7 @@ FusionRun SHALL maintain an optional simulated current time in milliseconds. Whe
 FusionRun SHALL resolve the `skipDuplicateFusionAccounts` Developer Setting at run start. When registering a Fusion account whose Fusion identity already has a registered Fusion account with a different account key, FusionRun SHALL skip the duplicate (setting enabled) or overwrite the existing account (setting disabled). A registration with the same account key SHALL update the existing account in place regardless of the setting.
 
 #### Scenario: Setting disabled overwrites the existing account
+
 - **GIVEN** the `skipDuplicateFusionAccounts` Developer Setting is disabled
 - **AND** a Fusion identity already has a registered Fusion account with account key `A`
 - **WHEN** a Fusion account with account key `B` and the same Fusion identity is registered
@@ -566,6 +619,7 @@ FusionRun SHALL resolve the `skipDuplicateFusionAccounts` Developer Setting at r
 - **AND** a conflict warning SHALL be logged
 
 #### Scenario: Setting enabled keeps the first account and skips the duplicate
+
 - **GIVEN** the `skipDuplicateFusionAccounts` Developer Setting is enabled
 - **AND** a Fusion identity already has a registered Fusion account with account key `A`
 - **WHEN** a Fusion account with account key `B` and the same Fusion identity is registered
@@ -574,12 +628,14 @@ FusionRun SHALL resolve the `skipDuplicateFusionAccounts` Developer Setting at r
 - **AND** a conflict warning SHALL be logged
 
 #### Scenario: Same account key is an in-place update in both states
+
 - **GIVEN** a Fusion identity already has a registered Fusion account with account key `A`
 - **WHEN** a Fusion account with the same account key `A` is registered
 - **THEN** the incoming account SHALL replace the existing account in the identity map
 - **AND** no conflict warning SHALL be logged
 
 #### Scenario: Duplicate is skipped even without reporting available
+
 - **GIVEN** the `skipDuplicateFusionAccounts` Developer Setting is enabled
 - **AND** no tracker or logger is attached to the run
 - **WHEN** a Fusion account with a different account key for an already-registered Fusion identity is registered
@@ -590,24 +646,28 @@ FusionRun SHALL resolve the `skipDuplicateFusionAccounts` Developer Setting at r
 `FusionRun` SHALL back `managedAccountsById`, `claimedAccountRetention`, `managedAccountInventory`, and `identityMap` with a `Map`-compatible compressed in-memory block store (`CompressedBlockMap`). Entries up to the in-heap threshold (default `10_000`) SHALL stay as live objects; additional entries SHALL be stored in raw-DEFLATE compressed blocks in memory and served through a bounded LRU read cache. When all records in an individual sealed block are deleted or overwritten, `CompressedBlockMap` SHALL release that block's compressed buffer and evict its LRU cache entry immediately without waiting for the entire map to empty. The store MUST NOT write to the filesystem.
 
 #### Scenario: Small run preserves direct object identity
+
 - **GIVEN** a `CompressedBlockMap` configured with an in-heap threshold of `10_000`
 - **WHEN** fewer than `10_000` managed source accounts are stored via `setManagedAccount`
 - **THEN** `run.managedAccountsById` SHALL remain an instance of `Map`
 - **AND** `run.managedAccountsById.get(key)` SHALL return the exact object reference stored
 
 #### Scenario: Large run compresses spilled blocks in memory with full Map parity
+
 - **GIVEN** a `CompressedBlockMap` configured with an in-heap threshold of `2` and block size of `4`
 - **WHEN** `12` managed source accounts are inserted, read, overwritten, deleted, and iterated via `keys()`, `values()`, `entries()`, `forEach()`, and `[Symbol.iterator]()`
 - **THEN** all spilled entries SHALL be compressed in sealed raw-DEFLATE blocks in memory
 - **AND** every `Map` operation (`size`, `has`, `get`, `delete`, and all iterators) SHALL return results identical to a standard `Map`
 
 #### Scenario: Draining all keys in one sealed block releases that block immediately
+
 - **GIVEN** a `CompressedBlockMap` holding multiple sealed compressed blocks
 - **WHEN** every key belonging to the first sealed block is deleted via `delete(key)` while later sealed blocks still retain live keys
 - **THEN** the first sealed block's compressed buffer SHALL be released (`byteLength === 0`) and evicted from the LRU read cache immediately
 - **AND** all remaining keys in later blocks SHALL continue to resolve accurately via `get(key)` and iterators
 
 #### Scenario: Clearing the store releases all compressed blocks and read caches
+
 - **GIVEN** a `FusionRun` holding compressed blocks in `managedAccountsById`, `claimedAccountRetention`, `managedAccountInventory`, and `identityMap`
 - **WHEN** `clearWorkQueue()`, `clearManagedAccountState()`, or `clearIdentities()` is called
 - **THEN** the cleared store's `size` SHALL become `0`
@@ -618,12 +678,14 @@ FusionRun SHALL resolve the `skipDuplicateFusionAccounts` Developer Setting at r
 When `CompressedBlockMap` enables composite key partitioning (used by `managedAccountsById`, `claimedAccountRetention`, and `managedAccountInventory`), keys containing `::` SHALL be indexed in a two-level `sourceId → nativeIdentity → slot` map so `<sourceId>::` is not duplicated per entry. Non-composite keys SHALL use a fallback partition, and external iterators SHALL reconstruct full keys unchanged.
 
 #### Scenario: Composite keys round-trip without duplicating sourceId prefixes
+
 - **GIVEN** a source-partitioned `CompressedBlockMap` with multiple managed source accounts sharing `sourceId` `"src-ad-1"`
 - **WHEN** accounts are stored under `"src-ad-1::user-1"` through `"src-ad-1::user-20"` and later read via `get`, `has`, `keys`, `entries`, and `delete`
 - **THEN** internal partitions SHALL store `"src-ad-1"` once as the outer partition key and `"user-1"` through `"user-20"` as inner keys
 - **AND** external `keys()` and `entries()` SHALL yield `"src-ad-1::user-1"` through `"src-ad-1::user-20"`
 
 #### Scenario: Non-composite keys remain supported in the fallback partition
+
 - **GIVEN** a source-partitioned `CompressedBlockMap`
 - **WHEN** an entry is stored under a key without `::` (such as `"plain-id"`)
 - **THEN** `get("plain-id")`, `has("plain-id")`, `keys()`, and `delete("plain-id")` SHALL behave identically to a standard `Map`
@@ -633,6 +695,7 @@ When `CompressedBlockMap` enables composite key partitioning (used by `managedAc
 `FusionRun.managedAccountsByIdentityId` SHALL store single-account identity links without allocating a `Set<string>` during `setManagedAccount`, promoting an entry to `Set<string>` only when a second key is added for the same `identityId` or when `managedAccountsByIdentityId.get(identityId)` is called externally. Internal `FusionRun` methods SHALL operate on the compact representation directly.
 
 #### Scenario: Single-account identity links do not allocate Sets during bulk ingest
+
 - **GIVEN** a `FusionRun` ingesting managed source accounts where each `identityId` maps to one managed account key
 - **WHEN** `setManagedAccount` registers those accounts and `claimAccount` or `claimAccountsForIdentity` later claims them
 - **THEN** `managedAccountsByIdentityId` SHALL remain an instance of `Map`
@@ -640,6 +703,7 @@ When `CompressedBlockMap` enables composite key partitioning (used by `managedAc
 - **AND** `claimAccountsForIdentity(identityId)` SHALL claim the account and remove the identity entry
 
 #### Scenario: Multi-account identity links and direct Map.get callers remain fully compatible
+
 - **GIVEN** a `FusionRun` with one managed account registered for `identityId` `"id-1"`
 - **WHEN** a second managed account is registered for `"id-1"` or a caller reads `run.managedAccountsByIdentityId.get("id-1")`
 - **THEN** `run.managedAccountsByIdentityId.get("id-1")` SHALL return a `Set<string>` containing all registered managed account keys for `"id-1"`

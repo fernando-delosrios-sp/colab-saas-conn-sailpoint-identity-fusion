@@ -5,18 +5,21 @@ External logging and recording on a shared proxy server currently write to flat 
 ## What Changes
 
 **Default external log path (proxy server)**
+
 - From: `logs/fusion-{YYYYMMDD}.log` when `LOG_FILE` is unset
 - To: `logs/<tenant>/fusion-{YYYYMMDD}.log` where `<tenant>` is derived from connection `baseurl`
 - Reason: Isolate log streams per tenant on shared infrastructure
 - Impact: Non-breaking for operators using explicit `LOG_FILE`; default-path operators see new subdirectory layout
 
 **Default recording chain directory**
+
 - From: `recordings/{chainName}/`
 - To: `recordings/<tenant>/{chainName}/`
 - Reason: Prevent chain-name collisions across tenants on the same proxy host
 - Impact: Non-breaking for env-driven local dev when `baseurl` is set in config; existing flat recordings are not migrated automatically
 
 **Tenant slug derivation**
+
 - From: No tenant segment in artifact paths
 - To: Shared helper extracts filesystem-safe slug from `config.baseurl` (first hostname label); fallback `unknown-tenant`
 - Reason: Reuse connection settings without new ISC UI fields

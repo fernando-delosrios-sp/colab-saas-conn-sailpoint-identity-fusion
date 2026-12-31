@@ -119,9 +119,11 @@ describe('AccountAssembly', () => {
         it('times map and normalDefine separately via onSubStep', async () => {
             const onSubStep = vi.fn()
             const onDefineStats = vi.fn()
-            mockDefinitionService.refreshNormalAttributes.mockImplementation(async (_account: unknown, onStats?: (stats: { evaluated: number; skipped: number }) => void) => {
-                onStats?.({ evaluated: 2, skipped: 0 })
-            })
+            mockDefinitionService.refreshNormalAttributes.mockImplementation(
+                async (_account: unknown, onStats?: (stats: { evaluated: number; skipped: number }) => void) => {
+                    onStats?.({ evaluated: 2, skipped: 0 })
+                }
+            )
             const account = FusionAccount.fromIdentity({ id: 'id-1', name: 'Identity 1' })
             await assembly.applyAttributeProcessing(account, { onSubStep, onDefineStats })
 
@@ -178,4 +180,3 @@ describe('AccountAssembly', () => {
         })
     })
 })
-

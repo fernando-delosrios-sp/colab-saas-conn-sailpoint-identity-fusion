@@ -1,6 +1,7 @@
 # records-customizer Specification
 
 ## Purpose
+
 Defines the structure, compilation, and execution behavior of the standalone Records Customizer project (`customizers/records/`).
 
 ## Requirements
@@ -10,18 +11,22 @@ Defines the structure, compilation, and execution behavior of the standalone Rec
 The Records Customizer `beforeStd*` hooks (`beforeStdTestConnection`, `beforeStdAccountList`, `beforeStdAccountRead`, `beforeStdAccountCreate`, `beforeStdAccountUpdate`, `beforeStdAccountEnable`, `beforeStdAccountDisable`, and `beforeStdEntitlementList`) SHALL provide the absolute location of the packaged Internal Record configuration, manifest, and artifacts when they are present. The hooks SHALL NOT provide a unique-value index directory. A package with no Internal Record configuration SHALL remain valid.
 
 #### Scenario: Hook provides both optional customizer payloads
+
 - **REMOVED** — superseded by **Hook provides the Internal Record package location**. The hook no longer returns a unique-value index directory.
 
 #### Scenario: Existing index-only package remains compatible
+
 - **REMOVED** — superseded by **Package without Internal Record artifacts remains valid**. A package without Internal Record artifacts stays valid, and there is no index directory to return.
 
 #### Scenario: Hook provides the Internal Record package location
+
 - **GIVEN** a customizer package containing an Internal Record configuration and manifest
 - **WHEN** Identity Security Cloud invokes `beforeStdAccountList`
 - **THEN** the returned input SHALL include the resolved Internal Record package location
 - **AND** it SHALL NOT include a unique-value index directory
 
 #### Scenario: Package without Internal Record artifacts remains valid
+
 - **GIVEN** a customizer package with no Internal Record configuration
 - **WHEN** Identity Security Cloud invokes `beforeStdAccountList`
 - **THEN** the hook SHALL complete

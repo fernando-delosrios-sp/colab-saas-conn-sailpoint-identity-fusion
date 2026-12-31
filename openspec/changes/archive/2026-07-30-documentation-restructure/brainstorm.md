@@ -24,6 +24,7 @@ Identity Fusion NG MkDocs site is poorly structured and partially stale. Issues 
 ### Q1: Configuration vs Use guides split?
 
 **Options considered:**
+
 - A) Configuration = field/menu reference; Use guides = workflows & scenarios
 - B) Configuration = all ISC settings; Use guides = run-time usage
 - C) Configuration = thin overview only; depth stays in guides
@@ -33,6 +34,7 @@ Identity Fusion NG MkDocs site is poorly structured and partially stale. Issues 
 ### Q2: Where do concepts live?
 
 **Decision:** No standalone Concepts section.
+
 - Individual terms → Glossary
 - Map-Define-Match framework → **embedded in Home** (`index.md`), retire `concepts/map-define-match.md`
 - Operation modes → **embedded in Getting started Overview** (not Home)
@@ -43,6 +45,7 @@ Identity Fusion NG MkDocs site is poorly structured and partially stale. Issues 
 **Initial roster:** map, define, match, algorithms, sources, connection tuning, testing, dry-run, troubleshooting, migration.
 
 **Refinements:**
+
 - Split `match.md` into **Matching identities** + **Review forms and reviewers**
 - Proxy mode: **no Use guide** — Configuration reference (fields) + Technical reference (deployment manual)
 - testing-process: standalone Use guide (not under Change management)
@@ -53,12 +56,12 @@ Identity Fusion NG MkDocs site is poorly structured and partially stale. Issues 
 
 **Decision:** Four subsections, all following **`[Topic] guides`** naming (mirrors parent "Use guides"):
 
-| Subsection | Guides |
-|---|---|
-| **Configuration guides** | map, define, match, review, algorithms, sources |
-| **Operation guides** | dry-run, connection/observability tuning |
-| **Validation and troubleshooting guides** | testing-process, troubleshooting |
-| **Deployment guides** | migration from v1 |
+| Subsection                                | Guides                                          |
+| ----------------------------------------- | ----------------------------------------------- |
+| **Configuration guides**                  | map, define, match, review, algorithms, sources |
+| **Operation guides**                      | dry-run, connection/observability tuning        |
+| **Validation and troubleshooting guides** | testing-process, troubleshooting                |
+| **Deployment guides**                     | migration from v1                               |
 
 Folder slugs omit `-guides` suffix: `use-guides/configuration/`, `operation/`, `validation-and-troubleshooting/`, `deployment/`.
 
@@ -70,11 +73,11 @@ Folder slugs omit `-guides` suffix: `use-guides/configuration/`, `operation/`, `
 
 ## Design trade-offs
 
-| Approach | Pros | Cons |
-|---|---|---|
-| A: Spec-driven Configuration + guide rewrite | Single source of truth; guides can't drift | Requires doc-generation script |
-| B: Nav-first without generation | Faster | Config/spec drift |
-| C: README fragment sync | One edit location | Conflicts with slim README intent |
+| Approach                                     | Pros                                       | Cons                              |
+| -------------------------------------------- | ------------------------------------------ | --------------------------------- |
+| A: Spec-driven Configuration + guide rewrite | Single source of truth; guides can't drift | Requires doc-generation script    |
+| B: Nav-first without generation              | Faster                                     | Config/spec drift                 |
+| C: README fragment sync                      | One edit location                          | Conflicts with slim README intent |
 
 **Recommendation:** A
 
@@ -105,4 +108,3 @@ Slim to repo landing page: pitch, docs site link, read-next table. Remove config
 - Proxy: Configuration + Technical reference only
 - Glossary in nav
 - `npm run ci:docs-review` passes
-

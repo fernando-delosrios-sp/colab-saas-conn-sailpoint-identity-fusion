@@ -5,18 +5,21 @@ The Developer Settings **Reset accounts?** toggle currently couples account wipe
 ## What Changes
 
 **Developer Settings toggles**
+
 - From: Single `reset` boolean that deletes forms, clears fusion state, and exits with zero accounts
 - To: Independent `resetAccounts` and `resetForms` booleans (both default `false`), each auto-disabled after one persistent aggregation
 - Reason: Decouple account rebuild from form cleanup
 - Impact: Non-breaking with legacy `reset` read fallback; connector-spec key renamed to `resetAccounts`
 
 **Reset accounts behavior**
+
 - From: Deletes forms as part of account reset
 - To: Clears `fusionState`, resets batch counters, emits zero accounts, exits early — forms untouched unless `resetForms` is also enabled
 - Reason: Preserve pending reviews during account rebuild when desired
 - Impact: Operators must explicitly enable `resetForms` to replicate prior coupled behavior
 
 **Reset forms behavior**
+
 - From: Only runs as side effect of account reset
 - To: Standalone flag that deletes all Fusion review form definitions during Setup, then continues normal aggregation
 - Reason: Allow form cleanup without account wipe

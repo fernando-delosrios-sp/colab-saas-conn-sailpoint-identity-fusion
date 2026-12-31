@@ -12,12 +12,12 @@ Dry-run mode cannot be combined with recording mode (`recording.mode: record` or
 
 ## When to use it
 
-| Use case | Why dry-run |
-| -------- | ----------- |
-| Tune Match thresholds and algorithms | See potential matches, score breakdowns, and streamed Fusion accounts without mutating the tenant |
-| Validate source ordering and attribute mapping | Confirm Map/Define output, JIT unique attributes, and `originSource` behavior before a production aggregation |
-| Review correlation and matching context | Inspect managed-account counts, issue summaries, and phase timing with the same account stream ISC would receive |
-| Large-tenant analysis | Use `saveFile: true` to write the HTML report to disk when the HTTP response is not the primary deliverable |
+| Use case                                       | Why dry-run                                                                                                      |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Tune Match thresholds and algorithms           | See potential matches, score breakdowns, and streamed Fusion accounts without mutating the tenant                |
+| Validate source ordering and attribute mapping | Confirm Map/Define output, JIT unique attributes, and `originSource` behavior before a production aggregation    |
+| Review correlation and matching context        | Inspect managed-account counts, issue summaries, and phase timing with the same account stream ISC would receive |
+| Large-tenant analysis                          | Use `saveFile: true` to write the HTML report to disk when the HTTP response is not the primary deliverable      |
 
 ## Input options
 
@@ -25,19 +25,19 @@ Pass a `dryRun` object on the `std:account:list` input:
 
 ```json
 {
-  "dryRun": {
-    "enabled": true,
-    "saveFile": true,
-    "sendEmail": ["reviewer@example.com"]
-  }
+    "dryRun": {
+        "enabled": true,
+        "saveFile": true,
+        "sendEmail": ["reviewer@example.com"]
+    }
 }
 ```
 
-| Option | Type | Default | Description |
-| ------ | ---- | ------- | ----------- |
-| `enabled` | boolean | `false` | Set to `true` to run in non-persistent dry-run mode. |
-| `saveFile` | boolean | `false` | Write an HTML report to `./reports/dry-run-<host>-<timestamp>.html` on the connector host. |
-| `sendEmail` | string or string[] | — | Deliver the dry-run report email to the specified address(es). |
+| Option      | Type               | Default | Description                                                                                |
+| ----------- | ------------------ | ------- | ------------------------------------------------------------------------------------------ |
+| `enabled`   | boolean            | `false` | Set to `true` to run in non-persistent dry-run mode.                                       |
+| `saveFile`  | boolean            | `false` | Write an HTML report to `./reports/dry-run-<host>-<timestamp>.html` on the connector host. |
+| `sendEmail` | string or string[] | —       | Deliver the dry-run report email to the specified address(es).                             |
 
 When `enabled` is `false` or absent, the operation runs as a normal persistent aggregation and `saveFile` / `sendEmail` are silently ignored.
 
@@ -57,7 +57,6 @@ flowchart TD
     Epilogue --> End([End])
 ```
 
-
 ## Architecture diagram
 
 ![Dry Run architecture diagram](../assets/images/operations/custom-dryrun.png)
@@ -73,17 +72,17 @@ flowchart TD
 
 ### What is suppressed (no tenant write side effects)
 
-| Side effect | Persistent aggregation | Dry-run |
-| ----------- | ---------------------- | ------- |
-| Process lock | Acquired | Skipped |
-| ISC write API calls | Executed | Inhibited via `DryRunApiAdapter` (synthetic responses) |
-| Save attribute / batch state to tenant | Yes | Skipped (code may run; PATCH inhibited) |
-| Form cleanup API deletes | Yes | Skipped |
-| Delayed-aggregation workflow fetch and scheduling | Yes (when configured) | No fetch; no scheduling |
-| Reset forms / reset accounts flags | Applied when set | Detected but not applied |
+| Side effect                                       | Persistent aggregation | Dry-run                                                |
+| ------------------------------------------------- | ---------------------- | ------------------------------------------------------ |
+| Process lock                                      | Acquired               | Skipped                                                |
+| ISC write API calls                               | Executed               | Inhibited via `DryRunApiAdapter` (synthetic responses) |
+| Save attribute / batch state to tenant            | Yes                    | Skipped (code may run; PATCH inhibited)                |
+| Form cleanup API deletes                          | Yes                    | Skipped                                                |
+| Delayed-aggregation workflow fetch and scheduling | Yes (when configured)  | No fetch; no scheduling                                |
+| Reset forms / reset accounts flags                | Applied when set       | Detected but not applied                               |
 
 !!! note "Reset flags in dry-run"
-    If **Reset accounts?** or **Reset forms?** is enabled, dry-run detects the flag and exits early without applying the reset or streaming accounts. Use a persistent aggregation (or clear the flag) when you intend to perform a reset.
+If **Reset accounts?** or **Reset forms?** is enabled, dry-run detects the flag and exits early without applying the reset or streaming accounts. Use a persistent aggregation (or clear the flag) when you intend to perform a reset.
 
 ## Output
 
@@ -95,17 +94,17 @@ Dry-run emits the same `StdAccountListOutput` objects as a persistent aggregatio
 
 After the pipeline completes, the connector logs a JSON run summary to `console.log`:
 
-| Field | Description |
-| ----- | ----------- |
-| `rowsSent` | Number of Fusion accounts streamed via `res.send` |
-| `identitiesFound` | Identities loaded during the run (scope fetch plus supplemental loads such as global reviewer or report-target owners) |
-| `managedAccountsFound` | Managed accounts loaded during fetch |
-| `fusionAccountsFound` | Fusion accounts loaded from the Fusion source |
-| `totalProcessingTime` | Total elapsed time for the run |
-| `phaseTiming` | Per-phase elapsed breakdown |
-| `issueSummary` | Warning and error counts with sampled messages |
-| `options` | `{ saveFile, sendEmail }` reflecting the input used |
-| `reportHtmlOutputPath` | Present when `saveFile` wrote an HTML report |
+| Field                  | Description                                                                                                            |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `rowsSent`             | Number of Fusion accounts streamed via `res.send`                                                                      |
+| `identitiesFound`      | Identities loaded during the run (scope fetch plus supplemental loads such as global reviewer or report-target owners) |
+| `managedAccountsFound` | Managed accounts loaded during fetch                                                                                   |
+| `fusionAccountsFound`  | Fusion accounts loaded from the Fusion source                                                                          |
+| `totalProcessingTime`  | Total elapsed time for the run                                                                                         |
+| `phaseTiming`          | Per-phase elapsed breakdown                                                                                            |
+| `issueSummary`         | Warning and error counts with sampled messages                                                                         |
+| `options`              | `{ saveFile, sendEmail }` reflecting the input used                                                                    |
+| `reportHtmlOutputPath` | Present when `saveFile` wrote an HTML report                                                                           |
 
 ### HTML report (`saveFile` or `sendEmail`)
 
@@ -157,8 +156,3 @@ See [Proxy mode](../reference/proxy-mode.md) for architecture and setup.
 - [Analyze changes with dry-run](../use-guides/operation/analyze-with-dry-run.md) — non-persistent validation workflow
 - [Tuning matching algorithms](../use-guides/configuration/tuning-matching-algorithms.md) — recommended testing approach
 - [Glossary: dry-run mode](../concepts/glossary.md) — canonical term definition
-
-
-
-
-

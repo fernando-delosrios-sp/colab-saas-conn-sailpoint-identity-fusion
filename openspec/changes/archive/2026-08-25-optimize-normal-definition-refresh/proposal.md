@@ -5,29 +5,34 @@ Tenant configs with many Normal definitions (~17 of 22 with **Refresh on each ag
 ## What Changes
 
 **Per-definition refresh gate**
+
 - From: `processNormalDefinition` never reads `definition.refresh`; all non-static definitions evaluate whenever account enters Define
 - To: Skip evaluation when `!definition.refresh && !definition.static && !fusionAccount.needsRefresh && !fusionAccount.needsReset && !forceAttributeRefresh && hasExistingValue`
 - Reason: Matches defining-attributes guide table
 - Impact: Accounts unchanged since last run skip refresh=No definitions
 
 **Account-level force gate**
+
 - From: `anyNormalDefinitionRefresh` in `forceRefresh` forces Define for every account when any definition has refresh=true
 - To: Remove `anyNormalDefinitionRefresh` from account-level gate; enter `refreshNormalAttributes` when `needsRefresh || forceAttributeRefresh || needsReset`; per-definition loop applies refresh rules
 - Reason: Stale accounts should not run refresh=No definitions; refresh=Yes definitions still run every aggregation
 - Impact: **Behavior change** for tenants relying on global re-evaluation — aligns with docs
 
 **Render context reuse**
+
 - From: `copyVelocityCallerContext(context)` on every `evaluateVelocityTemplate` call
 - To: Build one null-prototype render context per account refresh pass; update own properties after each definition write; helpers merged once
 - Reason: Removes O(definitions × attributes) copying
 - Impact: Same template outputs; must preserve helper override and `$constructor` safety
 
 **Datefns format regex cache**
+
 - From: `buildFormatRegex` creates new RegExp per parse call
 - To: Module-level cache keyed by format string
 - Impact: Small win for date-heavy configs (4+ Datefns defs)
 
 **Unchanged**
+
 - Static definition skip for existing fusion rows
 - Immutable identity/display attributes for existing rows
 - Falsy-clear behavior

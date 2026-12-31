@@ -117,4 +117,3 @@
 - [ ] Proxy: Configuration + Technical reference only
 - [ ] README has no field tables
 - [ ] `ci:docs-review` passes
-

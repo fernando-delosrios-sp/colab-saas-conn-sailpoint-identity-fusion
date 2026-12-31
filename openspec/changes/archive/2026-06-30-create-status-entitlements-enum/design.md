@@ -1,14 +1,15 @@
 ## Context
 
-`src/data/status.ts` is the only place where the connector declares the *set* of status entitlements (`authorized`, `auto`, `baseline`, `manual`, `orphan`, `nonMatched`, `reviewer`, `requested`, `uncorrelated`, `activeReviews`, `candidate`). The *string IDs* from that file are then hand-typed in roughly a dozen call sites that mutate or read the `FusionAccount._statuses` set. There is no shared vocabulary, so the compiler cannot help if a developer mistypes `'activeReviews'` as `'activeReview'` (single-s vs single — has happened before in similar codebases) or writes `'nonMatched'` as `'non_matched'`.
+`src/data/status.ts` is the only place where the connector declares the _set_ of status entitlements (`authorized`, `auto`, `baseline`, `manual`, `orphan`, `nonMatched`, `reviewer`, `requested`, `uncorrelated`, `activeReviews`, `candidate`). The _string IDs_ from that file are then hand-typed in roughly a dozen call sites that mutate or read the `FusionAccount._statuses` set. There is no shared vocabulary, so the compiler cannot help if a developer mistypes `'activeReviews'` as `'activeReview'` (single-s vs single — has happened before in similar codebases) or writes `'nonMatched'` as `'non_matched'`.
 
 We want a single TypeScript `enum` (string-valued) that names every status entitlement. Adding a new status becomes "add one member, one entry in `data/status.ts`, and the compiler tells you every site that still needs updating." Existing public signatures on `FusionAccount` (`addStatus`, `removeStatus`, `hasStatus`) keep their `string` parameters so persisted payloads and external callers stay compatible — the enum is the canonical source of values, not a new public contract.
 
-The existing `Status` class in `src/model/status.ts` represents an entitlement *object* (wrapping an `EntitlementSource` for serialization via the SDK). It is not the same concept as a status identifier, so it stays as is. To avoid the name collision with the requested `Status` enum, the new enum is named `StatusEntitlement` and lives in its own file `src/model/statusEntitlement.ts`. The class file `status.ts` continues to export the class `Status`.
+The existing `Status` class in `src/model/status.ts` represents an entitlement _object_ (wrapping an `EntitlementSource` for serialization via the SDK). It is not the same concept as a status identifier, so it stays as is. To avoid the name collision with the requested `Status` enum, the new enum is named `StatusEntitlement` and lives in its own file `src/model/statusEntitlement.ts`. The class file `status.ts` continues to export the class `Status`.
 
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Provide one TypeScript `enum StatusEntitlement` whose string values are exactly the `id` of every entry in `src/data/status.ts`.
 - Make `src/data/status.ts` derive each `id` from the enum, so the data file cannot drift from the enum.
 - Replace status ID string literals at every call site that the connector owns (production + test) with the corresponding enum member.
@@ -16,6 +17,7 @@ The existing `Status` class in `src/model/status.ts` represents an entitlement *
 - Add a unit test that locks the enum↔data contract.
 
 **Non-Goals:**
+
 - Renaming the existing `Status` class in `src/model/status.ts`.
 - Changing the serialized shape of the `statuses` attribute on the fusion account.
 - Tightening `addStatus` / `removeStatus` / `hasStatus` to accept only the enum (that is a future, breaking change for any external caller).
@@ -27,6 +29,7 @@ The existing `Status` class in `src/model/status.ts` represents an entitlement *
 ### Decision 1: Plain `enum` (string-valued), not `const enum` or string-literal union
 
 A regular `enum` is requested ("create an enum") and gives us:
+
 - Named members usable at the call site (`StatusEntitlement.Baseline`).
 - Runtime iteration (helpful in tests and for emitting the entitlement list back to the SDK).
 - A single string-valued definition (`Authorized = 'authorized'`) so the runtime value is the same string the SDK has historically used.
@@ -35,11 +38,11 @@ A regular `enum` is requested ("create an enum") and gives us:
 
 ### Decision 2: File location `src/model/statusEntitlement.ts`, name `StatusEntitlement`
 
-The class `Status` already lives in `src/model/status.ts` and represents an entitlement *object*. Naming the new identifier `Status` would shadow or conflict with the class (depending on import ordering in modules that import both). `StatusEntitlement` mirrors the existing `Entitlement` class naming and is unambiguous. The filename `statusEntitlement.ts` follows the project's existing `camelCase.ts` convention for model files (e.g., `fusionAccount.ts`).
+The class `Status` already lives in `src/model/status.ts` and represents an entitlement _object_. Naming the new identifier `Status` would shadow or conflict with the class (depending on import ordering in modules that import both). `StatusEntitlement` mirrors the existing `Entitlement` class naming and is unambiguous. The filename `statusEntitlement.ts` follows the project's existing `camelCase.ts` convention for model files (e.g., `fusionAccount.ts`).
 
 ### Decision 3: `FusionAccount` API stays `string`-typed
 
-Persisted fusion accounts round-trip the `statuses` array as `string[]` in the SDK attribute bag. Tightening `addStatus(status: StatusEntitlement)` would break loading accounts whose statuses were persisted with strings that don't match a current enum member (e.g. an old connector that wrote a now-removed status). The enum is the *internal* vocabulary; the boundary stays string-typed. Internally, every internal call site uses the enum.
+Persisted fusion accounts round-trip the `statuses` array as `string[]` in the SDK attribute bag. Tightening `addStatus(status: StatusEntitlement)` would break loading accounts whose statuses were persisted with strings that don't match a current enum member (e.g. an old connector that wrote a now-removed status). The enum is the _internal_ vocabulary; the boundary stays string-typed. Internally, every internal call site uses the enum.
 
 ### Decision 4: One member per status, exact string match
 
@@ -47,17 +50,17 @@ Each enum member's string value is the existing ID verbatim:
 
 ```ts
 export enum StatusEntitlement {
-    Authorized     = 'authorized',
-    Auto           = 'auto',
-    Baseline       = 'baseline',
-    Manual         = 'manual',
-    Orphan         = 'orphan',
-    NonMatched     = 'nonMatched',
-    Reviewer       = 'reviewer',
-    Requested      = 'requested',
-    Uncorrelated   = 'uncorrelated',
-    ActiveReviews  = 'activeReviews',
-    Candidate      = 'candidate',
+    Authorized = 'authorized',
+    Auto = 'auto',
+    Baseline = 'baseline',
+    Manual = 'manual',
+    Orphan = 'orphan',
+    NonMatched = 'nonMatched',
+    Reviewer = 'reviewer',
+    Requested = 'requested',
+    Uncorrelated = 'uncorrelated',
+    ActiveReviews = 'activeReviews',
+    Candidate = 'candidate',
 }
 ```
 
@@ -75,7 +78,7 @@ export const statuses: EntitlementSource[] = [
 ]
 ```
 
-This makes the data file the *consumer* of the enum. If a status is added in the enum, the data file is the next place a developer must edit, and the missing entry is obvious.
+This makes the data file the _consumer_ of the enum. If a status is added in the enum, the data file is the next place a developer must edit, and the missing entry is obvious.
 
 ### Decision 6: Replace literals at every call site we own
 

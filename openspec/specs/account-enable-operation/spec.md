@@ -3,7 +3,9 @@
 ## Purpose
 
 The account-enable operation enables an existing account. This spec defines the contract for account enablement behavior.
+
 ## Requirements
+
 ### Requirement: Account enable preserves nativeIdentity and name
 
 The account-enable operation SHALL NOT change the Fusion account `nativeIdentity` or account name established at creation.
@@ -13,7 +15,6 @@ The account-enable operation SHALL NOT change the Fusion account `nativeIdentity
 - **GIVEN** a Fusion account created with a fixed `nativeIdentity` and name
 - **WHEN** the account-enable operation completes successfully
 - **THEN** the returned ISC account SHALL retain the same `nativeIdentity` and Fusion account name
-
 
 ### Requirement: Account enable rebuilds with REFRESH and preserves unique values
 

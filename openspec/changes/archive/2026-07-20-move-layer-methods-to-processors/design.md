@@ -25,22 +25,24 @@ The active change `encapsulate-fusionrun-state` is moving raw Map access into Fu
 
 ### Current call sites
 
-| Free function | Callers (service layer) |
-|---|---|
+| Free function            | Callers (service layer)                                                  |
+| ------------------------ | ------------------------------------------------------------------------ |
 | `addManagedAccountLayer` | DecisionProcessor, IdentityProcessor, FusionService.processFusionAccount |
-| `addIdentityLayer` | DecisionProcessor, IdentityProcessor, FusionService.processFusionAccount |
-| `addFusionDecisionLayer` | DecisionProcessor, FusionService.processFusionAccount |
-| `addFusionMatch` | MatchingService |
+| `addIdentityLayer`       | DecisionProcessor, IdentityProcessor, FusionService.processFusionAccount |
+| `addFusionDecisionLayer` | DecisionProcessor, FusionService.processFusionAccount                    |
+| `addFusionMatch`         | MatchingService                                                          |
 
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Remove the 4 thin-wrapper layer methods from `FusionAccountBase`
 - Expose `state` (or equivalent access) so processors can call free functions directly
 - Update all call sites to import from `layerRules.ts` and pass `fusionAccount.state`
 - Keep `FusionAccountBase` test suite passing with equivalent free-function-based tests
 
 **Non-Goals:**
+
 - Rename or restructure `FusionAccountState` contents
 - Change method signatures of the free functions
 - Remove `FusionAccountBase` entirely (the other ~66 methods are fine where they are)
@@ -53,25 +55,25 @@ The active change `encapsulate-fusionrun-state` is moving raw Map access into Fu
 - **Choice**: `public readonly state: FusionAccountState`
 - **Reason**: `FusionAccountState` is already a plain data class with no invariants — there's nothing to protect. A getter would be ceremony without purpose. `readonly` prevents reassignment while allowing mutation (mutation is already the pattern via free functions). Plus `fusionAccount.state` reads more naturally than `fusionAccount.getState()`.
 - **Alternatives considered**:
-  - `getState()` method: Adds ceremony, no real protection. Rejected.
-  - Keep `protected` + add a public `get state()` getter: Equivalent to `public readonly` but more characters. Rejected.
-  - Make individual free functions static methods on FusionAccountState: Over-engineering, pollutes the data class. Rejected.
+    - `getState()` method: Adds ceremony, no real protection. Rejected.
+    - Keep `protected` + add a public `get state()` getter: Equivalent to `public readonly` but more characters. Rejected.
+    - Make individual free functions static methods on FusionAccountState: Over-engineering, pollutes the data class. Rejected.
 
 ### D2: What to delete from FusionAccountBase
 
 - **Choice**: Remove only the 4 layer methods and their imports from `layerRules.ts`. Leave everything else intact.
 - **Reason**: The other ~66 methods are genuine model operations (getters, setters, status management, review management) that operate on state the model owns. The 4 layer methods are the only ones that accept external service-layer context.
 - **Alternatives considered**:
-  - Delete all pass-through methods (~20): Too aggressive, would break valid model operations. Rejected.
-  - Convert to static: No advantage, same number of indirections. Rejected.
+    - Delete all pass-through methods (~20): Too aggressive, would break valid model operations. Rejected.
+    - Convert to static: No advantage, same number of indirections. Rejected.
 
 ### D3: Import strategy for callers
 
 - **Choice**: Each processor imports what it needs directly from `layerRules.ts`. DecisionProcessor imports all 4; IdentityProcessor imports `addManagedAccountLayer` + `addIdentityLayer`; FusionService imports all 4; MatchingService imports `addFusionMatch`.
 - **Reason**: Tree-shakeable. No indirection. Each caller only sees the functions it uses. Consistent with the existing pattern where `FusionAccountBase` already imports from `layerRules.ts`.
 - **Alternatives considered**:
-  - Barrel re-export from `fusionAccount.ts`: Adds an import hop without benefit. Rejected.
-  - Import through a service: Over-engineering for 4 function calls. Rejected.
+    - Barrel re-export from `fusionAccount.ts`: Adds an import hop without benefit. Rejected.
+    - Import through a service: Over-engineering for 4 function calls. Rejected.
 
 ## Risks / Trade-offs
 

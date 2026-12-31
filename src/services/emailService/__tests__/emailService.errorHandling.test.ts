@@ -91,4 +91,3 @@ describe('EmailService.getRecipientEmails', () => {
         expect(identities.fetchIdentityProfileById).toHaveBeenCalledWith('owner-1')
     })
 })
-

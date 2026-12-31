@@ -3,20 +3,25 @@
 ## Purpose
 
 This spec defines the build, test, lint, and development tooling conventions for the project, as well as the directory structure and code conventions that all contributors (human or AI) should follow.
+
 ## Requirements
+
 ### Requirement: Build and dev commands are documented
 
 All essential project commands SHALL be documented in `.agents/AGENTS.md` with their purpose.
 
 #### Scenario: Build command is documented
+
 - **WHEN** a contributor needs to compile the project
 - **THEN** they find `npm run build` documented with its purpose (clean + sync spec + bundle with ncc)
 
 #### Scenario: Test command is documented
+
 - **WHEN** a contributor needs to run tests
 - **THEN** they find `npm test` documented as running the Vitest suite
 
 #### Scenario: Lint command is documented
+
 - **WHEN** a contributor needs to verify code quality before committing
 - **THEN** they find `npm run lint` documented as ESLint + knip dead-code check
 
@@ -25,14 +30,17 @@ All essential project commands SHALL be documented in `.agents/AGENTS.md` with t
 The `src/` directory layout and key architectural patterns SHALL be documented in `.agents/AGENTS.md`.
 
 #### Scenario: Service implementations are locatable
+
 - **WHEN** a contributor needs to modify or add service logic
 - **THEN** they know services live under `src/services/` with barrel exports via `index.ts`
 
 #### Scenario: Test files are locatable
+
 - **WHEN** a contributor needs to find or create tests
 - **THEN** they know tests live in `__tests__/` directories alongside the code they test
 
 #### Scenario: Domain models are locatable
+
 - **WHEN** a contributor needs to understand or extend domain logic
 - **THEN** they know domain models live under `src/model/`
 
@@ -86,46 +94,57 @@ Use guides under `docs/use-guides/` SHALL follow documented information-architec
 Field-level reference material SHALL live under `docs/configuration/`, `docs/reference/`, or `docs/operations/` — not duplicated as embedded mini-guides inside topic pages.
 
 #### Scenario: Topic guide has a single concern
+
 - **WHEN** a contributor adds or edits a file under `docs/use-guides/` (other than `index.md` routers)
 - **THEN** the page addresses one practical configuration or operation goal
 - **AND** detailed workflows for other topics are linked, not copied inline
 
 #### Scenario: Use guide structure is validated locally and in CI
+
 - **WHEN** a contributor runs `npm run lint:docs-guides` or CI runs `ci:docs-review`
 - **THEN** `scripts/check-use-guide-structure.cjs` verifies duplicate H2 headings and owned-section violations across use guides
 - **AND** the command exits non-zero when a non-allowlisted duplicate H2 or embedded owned section is detected
 
 #### Scenario: Documentation conventions are documented for contributors
+
 - **WHEN** a contributor edits MkDocs use guides
 - **THEN** `AGENTS.md` documents router vs topic vs reference roles and the `lint:docs-guides` command
 
 ### Requirement: Dead Code Prevention
+
 The CI/CD pipeline and local build process SHALL error out if there are any unused exports, types, or variables in the codebase.
 
 #### Scenario: Unused export is added
+
 - **WHEN** a developer adds an export that is not imported anywhere
 - **THEN** the linter/static analysis tool (`knip`) will report an error
 - **AND** the CI pipeline will fail
 
 ### Requirement: Strict Type Declarations
+
 The linter SHALL warn on any usage of explicit `any` and error on `case` block declarations without block scoping.
 
 #### Scenario: A developer uses explicit `any`
+
 - **WHEN** a developer writes `let data: any`
 - **THEN** the linter will emit a warning
 
 #### Scenario: A developer declares a variable in a case clause without a block
+
 - **WHEN** a developer writes `case 'foo': const bar = 1; break;`
 - **THEN** the linter will emit an error
 
 ### Requirement: Use Native APIs for UUID and FormData
+
 The system MUST use native Node.js APIs (`crypto.randomUUID()` and `FormData`) instead of external dependencies (`uuid` and `form-data`) to reduce package footprint.
 
 #### Scenario: Generating UUIDs
+
 - **WHEN** a unique identifier is required for a correlation or fusion process
 - **THEN** the system uses `crypto.randomUUID()` to generate it
 
 #### Scenario: Processing multipart forms
+
 - **WHEN** the system communicates with the API using multipart payloads
 - **THEN** it uses native `FormData`
 
@@ -358,4 +377,3 @@ The ESLint configuration SHALL forbid `_`-prefixed names on class members (prope
 - **GIVEN** a class declares `private nameValue?: string` with a public `get name()` accessor
 - **WHEN** they run `npm run lint`
 - **THEN** ESLint does not report a naming-convention violation
-

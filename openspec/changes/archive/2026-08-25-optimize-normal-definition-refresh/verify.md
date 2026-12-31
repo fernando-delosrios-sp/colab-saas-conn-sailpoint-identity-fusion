@@ -6,15 +6,15 @@
 
 ## Checks
 
-| Check | Result |
-| --- | --- |
-| All `tasks.md` items `[x]` | PASS |
-| Scenario tests named after spec scenarios (`refresh flag semantics`, sequential render-context reuse) | PASS |
-| Canonical tests + `npm run typecheck` + `npm run lint` | PASS |
-| `openspec validate --all --json` — both changes `valid: true` | PASS |
-| Design D1–D5 reflected (per-definition skip, account-level gate without `anyNormalDefinitionRefresh`, render context reuse, Datefns cache, `onStats` skipped counts) | PASS |
-| Defining-attributes guide already matches implementation — no use-guide edit | PASS |
-| Changelog 2026-08-25 Improvements | PASS |
+| Check                                                                                                                                                                | Result |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| All `tasks.md` items `[x]`                                                                                                                                           | PASS   |
+| Scenario tests named after spec scenarios (`refresh flag semantics`, sequential render-context reuse)                                                                | PASS   |
+| Canonical tests + `npm run typecheck` + `npm run lint`                                                                                                               | PASS   |
+| `openspec validate --all --json` — both changes `valid: true`                                                                                                        | PASS   |
+| Design D1–D5 reflected (per-definition skip, account-level gate without `anyNormalDefinitionRefresh`, render context reuse, Datefns cache, `onStats` skipped counts) | PASS   |
+| Defining-attributes guide already matches implementation — no use-guide edit                                                                                         | PASS   |
+| Changelog 2026-08-25 Improvements                                                                                                                                    | PASS   |
 
 ## Spec vs code
 

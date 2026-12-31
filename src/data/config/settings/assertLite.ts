@@ -24,4 +24,3 @@ export function softAssert(condition: unknown, message: string, _level: 'warn' |
     }
     return true
 }
-

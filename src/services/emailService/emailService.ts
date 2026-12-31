@@ -205,9 +205,7 @@ export class EmailService {
                         getWorkflow?: (params: { id: string }) => Promise<{ data?: unknown } | unknown>
                     }
                     const resp = await workflowsApi?.getWorkflow?.({ id: workflow.id! })
-                    return resp && typeof resp === 'object' && 'data' in resp
-                        ? (resp as { data?: unknown }).data
-                        : resp
+                    return resp && typeof resp === 'object' && 'data' in resp ? (resp as { data?: unknown }).data : resp
                 },
                 { context: `EmailService>getWorkflow id=${workflow.id}` }
             )
@@ -283,7 +281,9 @@ export class EmailService {
         }
     }
 
-    private describeWorkflowResponse(response: { data?: unknown; body?: unknown; error?: unknown } | null | undefined): string {
+    private describeWorkflowResponse(
+        response: { data?: unknown; body?: unknown; error?: unknown } | null | undefined
+    ): string {
         const data = response?.data ?? response?.body ?? response?.error
         if (data === undefined || data === null) return ''
         if (typeof data === 'string') return `: ${data}`

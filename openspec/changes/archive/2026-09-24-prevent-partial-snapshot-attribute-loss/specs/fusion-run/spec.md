@@ -33,17 +33,20 @@ FusionRun SHALL retain managed account attribute bodies after `claimAccount` (an
 FusionRun SHALL maintain `managedAccountInventory`, a map of managed account keys to `ManagedAccountInfo` records containing at minimum `id`, `name`, `sourceName`, and optionally `sourceId`, `nativeIdentity`, and `identityId`. The inventory SHALL be populated when `setManagedAccount` is called and SHALL retain every key loaded during the run until explicitly cleared, independent of work-queue depletion via `claimAccount`. Inventory SHALL remain metadata-only. Claimed account retention is a separate store for post-claim attribute bodies and SHALL NOT replace or duplicate inventory responsibilities.
 
 #### Scenario: Inventory retains keys after work queue claim
+
 - **GIVEN** a managed account key loaded via `setManagedAccount`
 - **WHEN** `claimAccount` removes the key from `managedAccountsById`
 - **THEN** `hasManagedAccount(key)` SHALL still return true
 - **AND** `getManagedAccountInfo(key)` SHALL return the cached metadata
 
 #### Scenario: Inventory stores identityId for claim fallback
+
 - **WHEN** `setManagedAccount` registers a managed account with a non-empty `identityId`
 - **THEN** `managedAccountInventory.get(key).identityId` SHALL equal that identity id
 - **AND** FormService MAY use inventory `identityId` when invoking `claimAccount` after the work-queue entry was already removed in the same Fetch pass
 
 #### Scenario: Inventory is populated in setManagedAccount only
+
 - **WHEN** SourceService loads a managed account
 - **THEN** it SHALL call `run.setManagedAccount(key, account)` once
 - **AND** FusionRun SHALL update both the work queue and inventory in that method
@@ -55,16 +58,19 @@ FusionRun SHALL maintain `managedAccountInventory`, a map of managed account key
 FusionRun SHALL expose `hasManagedAccount(key: string): boolean`, `getManagedAccountInfo(key: string): ManagedAccountInfo | undefined`, and `clearManagedAccountState(): void` for managed account lifecycle operations. External code SHALL use these accessors instead of reading a full-account Match work-queue snapshot map. Claimed account retention accessors used for rematerialization are separate from inventory accessors.
 
 #### Scenario: Form service checks account existence via accessor
+
 - **WHEN** FormService determines whether a managed account still exists in the run
 - **THEN** it SHALL call `run.hasManagedAccount(accountId)`
 - **AND** it SHALL NOT read from a resurrected Match work-queue full-account map
 
 #### Scenario: Report service resolves display metadata via accessor
+
 - **WHEN** ReportService resolves a managed account display name or ISC account id
 - **THEN** it SHALL call `run.getManagedAccountInfo(managedAccountKey)`
 - **AND** it SHALL NOT read from a resurrected Match work-queue full-account map
 
 #### Scenario: Output phase clears managed account state
+
 - **WHEN** SourceService clears managed accounts at output phase
 - **THEN** it SHALL call `run.clearManagedAccountState()`
 - **AND** the work queue, inventory, and claimed account retention SHALL be empty afterward

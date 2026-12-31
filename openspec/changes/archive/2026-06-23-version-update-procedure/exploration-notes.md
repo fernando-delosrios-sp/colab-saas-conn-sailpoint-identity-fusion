@@ -2,7 +2,7 @@
 
 Captured during /opsx-explore on 2026-06-23. Records the
 alternatives considered and the choices made, so future agents
-(including future-you) can recall *why* this change looks the way
+(including future-you) can recall _why_ this change looks the way
 it does.
 
 ## Problem framing

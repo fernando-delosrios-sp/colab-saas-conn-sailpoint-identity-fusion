@@ -3,6 +3,7 @@
 `MatchingService.compareFusionAccounts` scores a managed account against one identity candidate across all configured matching rules. It builds a `ScoreReport[]`, computes a weighted combined score, and calls `fusionAccount.addFusionMatch` only when `combinedPasses` is true. The scores array and per-rule objects are allocated unconditionally — including for comparisons that fail mandatory rules, hit max-achievable early exit, or fall below the combined threshold.
 
 Downstream consumers of full breakdowns:
+
 - Stored `FusionMatch.scores` (review forms, exact-match detection)
 - Report capture when `shouldCaptureReportData` is true
 - Deferred-candidate comparisons (`MatchCandidateType.Deferred`)
@@ -14,12 +15,14 @@ Constraints from advisor plan 002: do not modify scoring helpers, types, or `Mat
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Avoid `ScoreReport[]` and per-rule report allocation on identity-sweep comparisons that fail the combined threshold
 - Preserve identical match outcomes, stored match breakdowns, and report/deferred behavior
 - Wire run-level `captureBreakdown` from `FusionService.initializeManagedAccountProcessing`
 - Add regression test for non-match behavior with fast path enabled
 
 **Non-Goals:**
+
 - Changing scoring algorithms or thresholds
 - Optimizing match-path allocation beyond necessary re-run for breakdown
 - Worker threads or parallel scoring changes

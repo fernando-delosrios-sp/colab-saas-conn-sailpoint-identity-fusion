@@ -3,7 +3,9 @@
 ## Purpose
 
 The account-update operation applies provisioning updates to an existing account. This spec defines the contract for account update behavior.
+
 ## Requirements
+
 ### Requirement: Account update rebuilds Fusion account with attribute operations NONE
 
 The account-update operation SHALL rebuild the target Fusion account using attribute operations `NONE` (no attribute refresh or unique reset) before applying entitlement changes, then return the updated ISC Fusion account.
@@ -113,8 +115,6 @@ When `input.changes` contains action entitlement Add or Remove operations, the a
 - **GIVEN** an existing Fusion account
 - **WHEN** an unsupported action token is assigned during account update
 - **THEN** the operation SHALL fail with message matching `Unsupported action: <actionName>`
-
-
 
 ### Requirement: Account update supports reset action entitlement
 

@@ -5,12 +5,14 @@ Identity Fusion's Match step compares every managed account against many identit
 ## What Changes
 
 **Non-match comparison path**
+
 - From: Every account–identity comparison allocates `ScoreReport[]` and per-rule `ScoreReport` objects regardless of outcome
 - To: Fast path computes combined score using running totals only; full breakdown allocated only when threshold passes or breakdown is explicitly required
 - Reason: Eliminate dominant allocation source on non-match comparisons
 - Impact: Non-breaking; match outcomes, review forms, and report data unchanged when breakdown is required
 
 **Run-scoped breakdown flag**
+
 - From: No control over when score breakdowns are materialized
 - To: `MatchingService.setCaptureBreakdown()` set from `FusionService` during managed-account processing init, combined with deferred-candidate type guard
 - Reason: Report capture and deferred scoring still need full breakdowns; normal aggregation identity sweep does not for non-matches

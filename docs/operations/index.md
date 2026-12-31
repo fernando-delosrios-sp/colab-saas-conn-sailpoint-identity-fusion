@@ -23,4 +23,3 @@ This section documents the connector operations that ISC invokes, including conn
 ## Entitlements
 
 - [Entitlement list](entitlement-list.md): Returns entitlement objects for aggregation.
-

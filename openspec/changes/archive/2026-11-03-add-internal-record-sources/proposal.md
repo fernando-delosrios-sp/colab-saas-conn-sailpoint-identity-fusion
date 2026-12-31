@@ -5,18 +5,21 @@ Internal accounts often exist only as export dumps, so they cannot enrich matchi
 ## What Changes
 
 **Internal account ingestion**
+
 - From: The customizer accepts only one-column value CSVs and configured Record sources must be discovered and fetched from ISC.
 - To: A headered internal-record dump packaged with the customizer can be selected by file name as an external Record source and streamed into the existing Record processing path.
 - Reason: Internal records can participate in enrichment without an ISC source copy.
 - Impact: Additive configuration and customizer package format; existing managed sources retain their behavior.
 
 **Record provenance in reports**
+
 - From: Report references distinguish only Authoritative, Record, and Orphan source types.
 - To: References originating from an Internal Record source retain the Record type and display an `INTERNAL` provenance badge.
 - Reason: Operators must distinguish packaged records from configured managed sources.
 - Impact: Additive report presentation and report-model metadata.
 
 **Runtime storage validation**
+
 - From: The customizer has compact hash indexes but no full-record format or measured ramfs behavior.
 - To: Packaging produces a manifest-backed, stream-readable compiled record artifact and ships a repeatable benchmark/diagnostic that compares it to streaming CSV by package size, throughput, heap, external memory, and RSS.
 - Reason: A ramfs can still consume the runtime memory budget; performance claims must be measured.
@@ -25,9 +28,11 @@ Internal accounts often exist only as export dumps, so they cannot enrich matchi
 ## Capabilities
 
 ### New Capabilities
+
 - `internal-record-sources`: Package, configure, validate, and stream internal-record dumps as external Record sources, including bounded-memory instrumentation.
 
 ### Modified Capabilities
+
 - `records-customizer`: Extend the customizer artifact and hook contract to expose the internal-record manifest and compiled artifact alongside unique-value indexes.
 - `source-service`: Discover and fetch configured Internal Record sources from customizer package data instead of ISC while preserving source filtering boundaries.
 - `fusion-service`: Process Internal Record sources with Record semantics and preserve internal provenance.

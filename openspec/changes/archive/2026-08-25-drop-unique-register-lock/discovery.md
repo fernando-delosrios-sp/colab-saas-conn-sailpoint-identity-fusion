@@ -8,17 +8,17 @@
 
 ## Language terms
 
-| Term | Status |
-|------|--------|
-| **Record unique registration** | promote |
-| Unique registry lock | draft — `locks.withLock` key `unique:${definition.name}`; not a glossary Term entry |
-| **Define** | promote |
+| Term                           | Status                                                                              |
+| ------------------------------ | ----------------------------------------------------------------------------------- |
+| **Record unique registration** | promote                                                                             |
+| Unique registry lock           | draft — `locks.withLock` key `unique:${definition.name}`; not a glossary Term entry |
+| **Define**                     | promote                                                                             |
 
 ## Decisions
 
 - **Perf:** Refresh calls `registerUniqueAttributes` for every Fusion account (`fusionService.ts` uniqueRegister sub-step). Each unique definition `await`s the per-name lock then `Set.add`. That serializes the parallel Fusion-account walk on `unique:<name>` even though the value already exists and add is a single synchronous mutation.
 - **Safety:** Node is single-threaded. `Set.add` / `Set.has` with no `await` between them cannot interleave. `tryRegisterUniqueValue` already keeps has-then-add in one lock callback with no inner `await`. Preserve-existing in `processUniqueDefinition` already `Set.add`s without the unique lock (`definitionService.ts:809-811`). Removing the lock from register matches that pattern and **removes** a yield that currently lets tasks interleave.
-- **Spec conflict:** `definition-service` requirement **Record unique registration processes accounts in bounded parallel batches** currently says unique-set mutations SHALL remain serialized via the unique-attribute lock, and a scenario requires both parallel registrations to enter that lock. Reopen: existing-value insert does not take the lock; collision-safe *generation* still does.
+- **Spec conflict:** `definition-service` requirement **Record unique registration processes accounts in bounded parallel batches** currently says unique-set mutations SHALL remain serialized via the unique-attribute lock, and a scenario requires both parallel registrations to enter that lock. Reopen: existing-value insert does not take the lock; collision-safe _generation_ still does.
 - **Keep** `unregisterUniqueAttributes` locked (not on the Refresh hot path; delete+debug log).
 
 ## Open questions

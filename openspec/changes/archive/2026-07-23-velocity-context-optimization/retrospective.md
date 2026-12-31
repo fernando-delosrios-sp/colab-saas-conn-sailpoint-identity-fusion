@@ -40,33 +40,33 @@ Commit chain (chronological):
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
-| — | None | Plan executed as written |
+| Plan task | What changed | Why                      |
+| --------- | ------------ | ------------------------ |
+| —         | None         | Plan executed as written |
 
 ## 4. Skill / workflow compliance
 
-| Skill | Used |
-|-------|------|
-| superpowers:brainstorming | ✓ (via advisor plan → brainstorm.md) |
-| superpowers:writing-plans | ✓ (plan.md written manually) |
-| superpowers:using-git-worktrees | ✗ |
-| superpowers:subagent-driven-development | ✗ |
-| (transitive) superpowers:test-driven-development | ✗ |
-| (transitive) superpowers:requesting-code-review | ✗ |
-| superpowers:finishing-a-development-branch | ✗ |
+| Skill                                            | Used                                 |
+| ------------------------------------------------ | ------------------------------------ |
+| superpowers:brainstorming                        | ✓ (via advisor plan → brainstorm.md) |
+| superpowers:writing-plans                        | ✓ (plan.md written manually)         |
+| superpowers:using-git-worktrees                  | ✗                                    |
+| superpowers:subagent-driven-development          | ✗                                    |
+| (transitive) superpowers:test-driven-development | ✗                                    |
+| (transitive) superpowers:requesting-code-review  | ✗                                    |
+| superpowers:finishing-a-development-branch       | ✗                                    |
 
 ### Deliberately Skipped Skills
 
 - **`superpowers:subagent-driven-development`**
-  - **What was skipped**: Fresh subagent per plan micro-task
-  - **Why this cycle**: Single-line perf optimization with 979 existing tests; subagent overhead exceeds value
-  - **How to prevent recurrence**: `scope-judgment rule` — changes touching ≤1 file with no new tests may use direct apply; multi-file or contract changes require subagent path
+    - **What was skipped**: Fresh subagent per plan micro-task
+    - **Why this cycle**: Single-line perf optimization with 979 existing tests; subagent overhead exceeds value
+    - **How to prevent recurrence**: `scope-judgment rule` — changes touching ≤1 file with no new tests may use direct apply; multi-file or contract changes require subagent path
 
 - **`superpowers:using-git-worktrees`**
-  - **What was skipped**: Isolated worktree
-  - **Why this cycle**: Non-breaking internal optimization on existing branch with no parallel work conflict
-  - **How to prevent recurrence**: `one-off — schema boundary case` — trivial hotfix path on active branch
+    - **What was skipped**: Isolated worktree
+    - **Why this cycle**: Non-breaking internal optimization on existing branch with no parallel work conflict
+    - **How to prevent recurrence**: `one-off — schema boundary case` — trivial hotfix path on active branch
 
 ## 5. Surprises
 
@@ -75,9 +75,10 @@ Commit chain (chronological):
 ## 6. Promote candidates → long-term learning
 
 - [ ] 📌 **Verify Object.assign source order when replacing spread merges** → **Promote to memory** (type: feedback)
-  > **Why**: `{ ...context, ...contextHelpers }` and `Object.assign(null, context, contextHelpers)` are equivalent; reversed order inverts precedence silently
-  > **How to apply**: When optimizing spread-then-assign patterns, always map spread order to assign order before merging
+
+    > **Why**: `{ ...context, ...contextHelpers }` and `Object.assign(null, context, contextHelpers)` are equivalent; reversed order inverts precedence silently
+    > **How to apply**: When optimizing spread-then-assign patterns, always map spread order to assign order before merging
 
 - [ ] 📌 **Add collision test when spec documents helper precedence** → **One-off** (optional follow-up test)
-  > **Why**: Precedence is guaranteed by code but not explicitly tested
-  > **How to apply**: Next touch to formatting.test.ts security section
+    > **Why**: Precedence is guaranteed by code but not explicitly tested
+    > **How to apply**: Next touch to formatting.test.ts security section

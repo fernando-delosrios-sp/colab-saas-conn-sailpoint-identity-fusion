@@ -13,10 +13,10 @@ const NAME_PARTICLES = new Set(['van', 'von', 'de', 'del', 'della', 'di', 'da', 
  * ä→ae, ö→oe, ü→ue, ß→ss
  */
 const DACH_DIGRAPHS: Record<string, string> = {
-    'ä': 'ae',
-    'ö': 'oe',
-    'ü': 'ue',
-    'ß': 'ss',
+    ä: 'ae',
+    ö: 'oe',
+    ü: 'ue',
+    ß: 'ss',
 }
 
 /**
@@ -24,10 +24,10 @@ const DACH_DIGRAPHS: Record<string, string> = {
  * ä→ae, ö→oe, å→aa, ø→oe
  */
 const NORDIC_DIGRAPHS: Record<string, string> = {
-    'ä': 'ae',
-    'ö': 'oe',
-    'å': 'aa',
-    'ø': 'oe',
+    ä: 'ae',
+    ö: 'oe',
+    å: 'aa',
+    ø: 'oe',
 }
 
 /**
@@ -346,7 +346,9 @@ function normalizeUsAddress(address: string): string | undefined {
         }
     }
 
-    const cityStateMatch = address.match(/([A-Za-z][A-Za-z\s]*?),\s*([A-Z]{2}|[A-Za-z][A-Za-z\s]+?)\s*(\d{5}(?:-\d{4})?)?\s*$/)
+    const cityStateMatch = address.match(
+        /([A-Za-z][A-Za-z\s]*?),\s*([A-Z]{2}|[A-Za-z][A-Za-z\s]+?)\s*(\d{5}(?:-\d{4})?)?\s*$/
+    )
     if (!cityStateMatch) return undefined
 
     const [, city, stateInput, zip] = cityStateMatch
@@ -363,7 +365,9 @@ function normalizeUsAddress(address: string): string | undefined {
 }
 
 function normalizeUkAddress(address: string): string | undefined {
-    const ukMatch = address.match(/([A-Za-z][A-Za-z\s]*?),\s*([A-Z]{2,4}|[A-Za-z][A-Za-z\s]+?)\s*([A-Z]{1,2}\d[\dA-Z]?(?:\s*\d[A-Z]{2})?)?\s*$/i)
+    const ukMatch = address.match(
+        /([A-Za-z][A-Za-z\s]*?),\s*([A-Z]{2,4}|[A-Za-z][A-Za-z\s]+?)\s*([A-Z]{1,2}\d[\dA-Z]?(?:\s*\d[A-Z]{2})?)?\s*$/i
+    )
     if (!ukMatch) return undefined
 
     const [, city, regionInput, postcode] = ukMatch

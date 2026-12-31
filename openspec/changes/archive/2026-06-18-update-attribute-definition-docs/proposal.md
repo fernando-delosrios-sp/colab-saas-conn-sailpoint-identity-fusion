@@ -13,27 +13,28 @@ This change brings all three documentation layers in sync with the real behavior
 ## What Changes
 
 1. **Update inline help in `connector-spec.json`** (Normal and Unique sections):
-   - Replace legacy `_name`/`_source`/`_sourceId`/`_nativeIdentity` notation with the nested `source.name` / `source.id` / `schema.name` / `schema.id` structure.
-   - Add `$originSource` to the documented context variables.
-   - Explain that `$sources` is a Map — use `$sources.get('HR')` (not `$sources.HR`).
-   - Add the `$isUnique(value)` helper to the Unique section help and the unique-expression helpKey.
-   - Add the `$counter` auto-append caveat: skipped when the expression contains Velocity directives (`#if`/`#set`/`#end`).
-   - Document the optional `$Normalize.date` priority and `$Normalize.phone` default-country parameters.
-   - Expand the `$Datefns` method list.
+    - Replace legacy `_name`/`_source`/`_sourceId`/`_nativeIdentity` notation with the nested `source.name` / `source.id` / `schema.name` / `schema.id` structure.
+    - Add `$originSource` to the documented context variables.
+    - Explain that `$sources` is a Map — use `$sources.get('HR')` (not `$sources.HR`).
+    - Add the `$isUnique(value)` helper to the Unique section help and the unique-expression helpKey.
+    - Add the `$counter` auto-append caveat: skipped when the expression contains Velocity directives (`#if`/`#set`/`#end`).
+    - Document the optional `$Normalize.date` priority and `$Normalize.phone` default-country parameters.
+    - Expand the `$Datefns` method list.
 2. **Fix `README.md` Attribute Definition table** (`:131-177`):
-   - Remove the "Attribute Type" column or rewrite it so that UUID and Counter-based are described as Unique sub-modes (use `$UUID`, toggle `useIncrementalCounter`).
-   - Change `maxAttempts` default from `100` to `20`.
-   - Mark the expression as **required** for Unique definitions (UUID mode still requires `$UUID` in the expression; "no expression needed" is a fiction).
+    - Remove the "Attribute Type" column or rewrite it so that UUID and Counter-based are described as Unique sub-modes (use `$UUID`, toggle `useIncrementalCounter`).
+    - Change `maxAttempts` default from `100` to `20`.
+    - Mark the expression as **required** for Unique definitions (UUID mode still requires `$UUID` in the expression; "no expression needed" is a fiction).
 3. **Rewrite the type-by-type sections in `docs/guides/define.md`**:
-   - Replace the "UUID type" and "Counter-based type" sections with sub-mode sections under "Unique type".
-   - Fix `maxAttempts` default to `20`.
-   - Replace legacy `_id` notation in the available-data table with nested `source`/`schema` references.
+    - Replace the "UUID type" and "Counter-based type" sections with sub-mode sections under "Unique type".
+    - Fix `maxAttempts` default to `20`.
+    - Replace legacy `_id` notation in the available-data table with nested `source`/`schema` references.
 4. **No code changes** — this is a documentation-only change.
 5. **Validate** the JSON still parses and the docs build cleanly.
 
 ## Capabilities
 
 ### New Capabilities
+
 - `attribute-definition-documentation`: Captures the documentation-accuracy requirements for attribute-definition help text and guides — the in-app `connector-spec.json` help, the per-attribute table in `README.md`, and the full guide in `docs/guides/define.md`. The spec describes what each documentation surface must say about Velocity context, helper methods, the `$isUnique` helper, the `$counter` auto-append rules, the legacy/nested snapshot key convention, and the `maxAttempts` default.
 
 ## Impact

@@ -13,6 +13,7 @@
 ## Task 1: Spec updates (pre-code)
 
 **Files:**
+
 - Modify: `openspec/specs/account-list-operation/spec.md`
 - Delete: `openspec/specs/custom-dryrun-operation/spec.md`
 - Modify: `openspec/specs/ubiquitous-language/spec.md`
@@ -20,6 +21,7 @@
 - Modify: `docs/concepts/glossary.md`
 
 **Interfaces:**
+
 - Produces: updated specs reflecting dry-run mode, retired `custom:dryrun` term, report alignment
 
 - [ ] **Step 1:** Read delta specs from `openspec/changes/consolidate-dryrun-accountlist/specs/` — these contain the exact ADDED/MODIFIED/REMOVED requirements to apply.
@@ -46,9 +48,11 @@ git commit -m "spec: consolidate dry-run into account-list, retire custom:dryrun
 ## Task 2: Deepen the operation-run module — run descriptor
 
 **Files:**
+
 - Modify: `src/operations/helpers/corePipeline.ts`
 
 **Interfaces:**
+
 - Produces: `RunDescriptor` type, `executeRun(serviceRegistry, descriptor)` function
 - Consumes: existing phase functions (to be made private)
 
@@ -156,9 +160,7 @@ export interface CorePipelineOptions {
 
 ```typescript
 const isPersistent = options.mode.persistence
-const ownerIncluded = isPersistent
-    ? (fusion.fusionReportOnAggregation || fusion.fusionOwnerIsGlobalReviewer)
-    : false
+const ownerIncluded = isPersistent ? fusion.fusionReportOnAggregation || fusion.fusionOwnerIsGlobalReviewer : false
 ```
 
 - [ ] **Step 7:** Update `processPhase` — same `isPersistent` replacement.
@@ -185,11 +187,13 @@ git commit -m "refactor: deepen operation-run module — RunDescriptor replaces 
 ## Task 3: Update callers of PipelineRunner → executeRun
 
 **Files:**
+
 - Modify: `src/operations/accountList.ts`
 - Modify: `src/operations/dryRun.ts` (temporary — deleted in Task 5)
 - Modify: `src/operations/helpers/generateReport.ts`
 
 **Interfaces:**
+
 - Consumes: `executeRun(serviceRegistry, descriptor, schema?, tracker?)` from Task 2
 - Produces: accountList calls executeRun directly; generateReport's fetchAndProcessForReport uses stopAfter
 
@@ -204,10 +208,15 @@ export const accountList = async (serviceRegistry: ServiceRegistry, input: StdAc
 
     try {
         log.info('Starting aggregation')
-        const result = await executeRun(serviceRegistry, {
-            persistence: true,
-            outputPolicy: { keepAlive: 'memory' },
-        }, input.schema, tracker)
+        const result = await executeRun(
+            serviceRegistry,
+            {
+                persistence: true,
+                outputPolicy: { keepAlive: 'memory' },
+            },
+            input.schema,
+            tracker
+        )
 
         if (!result.shouldContinue) return
         result.timer.end(
@@ -250,15 +259,20 @@ export async function fetchAndProcessForReport(serviceRegistry: ServiceRegistry)
 import { executeRun } from './helpers/corePipeline'
 
 // In dryRun function:
-const result = await executeRun(serviceRegistry, {
-    persistence: false,
-    outputPolicy: { keepAlive: 'simple', keepAliveIntervalMs: 15_000 },
-    dryRunOptions: {
-        saveFile: runtimeOptions.writeToDisk,
-        sendEmail: runtimeOptions.sendReportTo,
+const result = await executeRun(
+    serviceRegistry,
+    {
+        persistence: false,
+        outputPolicy: { keepAlive: 'simple', keepAliveIntervalMs: 15_000 },
+        dryRunOptions: {
+            saveFile: runtimeOptions.writeToDisk,
+            sendEmail: runtimeOptions.sendReportTo,
+        },
+        stopAfter: 'process',
     },
-    stopAfter: 'process',
-}, input.schema, tracker)
+    input.schema,
+    tracker
+)
 ```
 
 - [ ] **Step 4:** Run tests to confirm compilation:
@@ -281,9 +295,11 @@ git commit -m "refactor: switch callers from PipelineRunner.run to executeRun"
 ## Task 4: Add dryRun input to accountList
 
 **Files:**
+
 - Modify: `src/operations/accountList.ts`
 
 **Interfaces:**
+
 - Consumes: `executeRun` from Task 2
 - Produces: accountList with dry-run mode support
 
@@ -343,9 +359,7 @@ export const accountList = async (serviceRegistry: ServiceRegistry, input: StdAc
         }
 
         const label = dryRun ? 'Dry-run analysis' : 'Account list operation'
-        result.timer.end(
-            `✓ ${label} completed successfully - ${result.outputCount ?? 0} account(s) processed`
-        )
+        result.timer.end(`✓ ${label} completed successfully - ${result.outputCount ?? 0} account(s) processed`)
     } catch (error) {
         if (error instanceof ConnectorError) throw error
         throw error
@@ -406,6 +420,7 @@ git commit -m "feat: add dryRun input parameter to accountList operation"
 ## Task 5: Delete dryRun command and helpers
 
 **Files:**
+
 - Delete: `src/operations/dryRun.ts`
 - Delete: `src/operations/helpers/dryRunHelpers.ts`
 - Delete: `src/operations/helpers/buildDryRunPayload.ts`
@@ -416,12 +431,14 @@ git commit -m "feat: add dryRun input parameter to accountList operation"
 - Modify: `connector-spec.json`
 
 **Interfaces:**
+
 - Consumes: dry-run logic now lives in accountList
 - Produces: clean deletion of ~1,400 lines + command registration
 
 - [ ] **Step 1:** Remove `custom:dryrun` registration from `src/index.ts`:
 
 Delete lines importing and registering dryRun:
+
 ```typescript
 // DELETE:
 import { dryRun } from './operations/dryRun'
@@ -457,6 +474,7 @@ npm run build 2>&1 | head -30
 ```
 
 Fix any compilation errors from dangling imports. Key places to check:
+
 - `src/operations/helpers/corePipeline.ts` — remove `generateReport` import if it was only used by dryRun's report path
 - `src/services/reportService.ts` — `DryRunRuntimeOptions` type may still be imported/used
 
@@ -480,9 +498,11 @@ git commit -m "feat: delete custom:dryrun command and helpers (~1400 lines)"
 ## Task 6: Update report service — dry-run delivery
 
 **Files:**
+
 - Modify: `src/services/reportService.ts`
 
 **Interfaces:**
+
 - Consumes: dry-run options from accountList input (not from `setDryRunRuntimeOptions`)
 - Produces: `writeAndSendDryRunReport` takes explicit `saveFile`/`sendEmail` params; `includeNonMatches: false` fixed
 
@@ -547,12 +567,14 @@ git commit -m "refactor: ReportService accepts dry-run options directly, include
 ## Task 7: Update downstream consumers (OperationContext removal)
 
 **Files:**
+
 - Modify: `src/model/operationContext.ts`
 - Modify: `src/services/fusionService/fusionService.ts`
 - Modify: `src/services/accountAssembly/accountAssembly.ts`
 - Modify: `src/services/serviceRegistry.ts`
 
 **Interfaces:**
+
 - Consumes: `RunDescriptor` from Task 2
 - Produces: `OperationContext` enum deleted; consumers check descriptor or a simple `isAggregationMode` flag
 
@@ -619,6 +641,7 @@ git commit -m "refactor: remove OperationContext enum — replaced by boolean fl
 ## Task 8: Rewrite tests
 
 **Files:**
+
 - Modify: `src/operations/helpers/__tests__/corePipeline.test.ts`
 - Modify: `src/operations/__tests__/accountList.test.ts`
 - Modify: `src/operations/__tests__/harness/operationTestRegistry.ts`
@@ -626,6 +649,7 @@ git commit -m "refactor: remove OperationContext enum — replaced by boolean fl
 - Modify: `src/services/__tests__/reportService.test.ts`
 
 **Interfaces:**
+
 - Consumes: `executeRun` + `RunDescriptor` from Task 2; accountList with dryRun input from Task 4
 - Produces: tests exercising aggregation and dry-run modes through the verb interface
 
@@ -664,11 +688,11 @@ describe('executeRun (dry-run)', () => {
 ```typescript
 describe('accountList — dry-run mode', () => {
     it('streams 1-to-1 StdAccountListOutput rows', async () => {
-        const scenario = createAggregationScenario({ /* ... */ })
+        const scenario = createAggregationScenario({/* ... */})
         const registry = createTwoSweepRegistry(scenario)
         const input: any = {
             dryRun: { enabled: true },
-            schema: { /* ... */ },
+            schema: {/* ... */},
         }
         await accountList(registry, input)
         // Assert: rows sent via res.send are plain StdAccountListOutput
@@ -701,12 +725,14 @@ git commit -m "test: rewrite tests for executeRun + accountList dry-run mode"
 ## Task 9: Documentation updates
 
 **Files:**
+
 - Modify: `README.md`
 - Delete: `docs/operations/custom-dryrun.md`
 - Modify: `docs/guides/match.md`
 - Modify: `CHANGELOG.md`
 
 **Interfaces:**
+
 - Produces: user-facing docs reflecting dry-run mode
 
 - [ ] **Step 1:** Rewrite `README.md` §"Custom command: custom:dryrun" (L310-351) → "Dry-run mode":
@@ -730,6 +756,7 @@ All rows are 1-to-1 `StdAccountListOutput`, identical to aggregation rows. Analy
 ### Migration from `custom:dryrun`
 
 The `custom:dryrun` command is removed. Replace invocations:
+
 - **Before:** `custom:dryrun` with `includeExisting`/`includeMatched`/`writeToDisk`/`sendReportTo` flags
 - **After:** `std:account:list` with `{ dryRun: { enabled: true, saveFile: true, sendEmail: [...] } }`
 ```
@@ -791,7 +818,7 @@ Expected: all tests pass (existing tests + new dry-run mode scenario tests).
 - [ ] **Step 4:** Visual diff — verify line-count reduction:
 
 ```bash
-echo "Lines deleted:" && git diff --stat HEAD~10 | grep -E "dryRun|buildDryRun|dryRunHelpers|corePipeline|operationContext" 
+echo "Lines deleted:" && git diff --stat HEAD~10 | grep -E "dryRun|buildDryRun|dryRunHelpers|corePipeline|operationContext"
 ```
 
 Expected: ~1,400 lines net deletion.

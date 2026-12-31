@@ -28,7 +28,7 @@ Defaults and UI caps (`maxConcurrentRequests` max 10, `requestsPerSecond` max 12
 
 **Q3: How should concurrency interact with rate limiting?**
 
-- **Chosen (A):** Decouple — rate limiter gates *start times*; `activeRequests` counts only in-flight HTTP (not throttle sleep).
+- **Chosen (A):** Decouple — rate limiter gates _start times_; `activeRequests` counts only in-flight HTTP (not throttle sleep).
 - **Rejected:** Status quo — slots occupied during sleep reduce effective parallelism on slow responses.
 
 **Q4: Should timed-out requests keep running?**
@@ -43,9 +43,9 @@ Defaults and UI caps (`maxConcurrentRequests` max 10, `requestsPerSecond` max 12
 **Q6: What default tuning values?**
 
 - **Chosen:**
-  - `maxConcurrentRequests`: **20** (UI max **30**)
-  - `parallelBatchSize`: **12** (expose in connector-spec Advanced Connection Settings)
-  - Rate window: **80 / 10s** default, **100 / 10s** max
+    - `maxConcurrentRequests`: **20** (UI max **30**)
+    - `parallelBatchSize`: **12** (expose in connector-spec Advanced Connection Settings)
+    - Rate window: **80 / 10s** default, **100 / 10s** max
 - **Backward compat:** When only legacy `requestsPerSecond` is set, derive window cap as `requestsPerSecond × (windowMs / 1000)`.
 
 ## Agreed approach

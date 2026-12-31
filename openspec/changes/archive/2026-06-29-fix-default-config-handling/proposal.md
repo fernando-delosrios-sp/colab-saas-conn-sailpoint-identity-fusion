@@ -12,10 +12,12 @@ The current configuration handling in `src/data/config/settings/*.ts` unpredicta
 ## Capabilities
 
 ### New Capabilities
-*(None)*
+
+_(None)_
 
 ### Modified Capabilities
-*(None - This is an internal configuration refactoring and drift cleanup. No requirement-level behaviors are changing.)*
+
+_(None - This is an internal configuration refactoring and drift cleanup. No requirement-level behaviors are changing.)_
 
 ## Impact
 

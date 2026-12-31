@@ -198,4 +198,3 @@ function compareOutputs(actual, expected, stepId) {
 }
 
 module.exports = { compareOutputs }
-

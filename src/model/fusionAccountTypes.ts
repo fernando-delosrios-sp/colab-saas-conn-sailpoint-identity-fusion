@@ -21,7 +21,6 @@ export interface IdentityInfo {
     displayName: string
 }
 
-
 /**
  * Container for all attribute layers associated with a fusion account.
  * Tracks current and previous attribute values, identity attributes,
@@ -39,7 +38,3 @@ export type FusionAttributeBag = {
     /** Attribute objects grouped by source name (supports multi-account-per-source scenarios) */
     sources: Map<string, Attributes[]>
 }
-
-
-
-

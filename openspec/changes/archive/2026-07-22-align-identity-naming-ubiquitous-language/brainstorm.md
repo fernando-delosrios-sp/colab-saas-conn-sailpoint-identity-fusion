@@ -21,7 +21,7 @@ The `FusionAccount` model currently carries three overlapping name concepts:
 - `FusionAccount.identityName` — `IdentityInfo.name`, which today is the identity alias/login chain (`IdentityDocument.name`, `account.identity?.name`, `decision.identityName`).
 - `FusionAccount.identityDisplayName` — `IdentityInfo.displayName`, a human-friendly fallback chain (`attributes.displayName`, `identity.name`, etc.).
 
-The Fusion display attribute (`fusionDisplayAttribute`, usually `name`) is set by `applyDisplayAttributeOverride`, which currently uses `identityName`. For identity-origin accounts this means the display attribute becomes the identity *alias/login*, not the authoritative display name. For correlated managed-account origins, the identity document is often not loaded, so the display attribute falls back to the managed account name.
+The Fusion display attribute (`fusionDisplayAttribute`, usually `name`) is set by `applyDisplayAttributeOverride`, which currently uses `identityName`. For identity-origin accounts this means the display attribute becomes the identity _alias/login_, not the authoritative display name. For correlated managed-account origins, the identity document is often not loaded, so the display attribute falls back to the managed account name.
 
 The SDK/API field naming is also inconsistent:
 
@@ -31,28 +31,32 @@ The SDK/API field naming is also inconsistent:
 ## Decision chain
 
 **Q1: What should the Fusion display attribute override use?**
+
 - Decision: the authoritative identity alias, i.e. the SDK's top-level `IdentityDocument.displayName`.
 
 **Q2: What should reports, review forms, emails, and logs use?**
+
 - Decision: a human-friendly fallback label that prefers `IdentityDocument.attributes.displayName`, then `IdentityDocument.name`, then `FusionAccount.name`.
 
 **Q3: What should happen to the current `identityDisplayName` concept?**
+
 - Decision: it is redundant and replaced by the human-friendly label above.
 
 **Q4: Is `FusionAccount.name` (state.name) still needed?**
+
 - Decision: yes, but it is an internal source title. It mirrors `Account.name` / `Identity.name` and is used for logging, history entries, and conflict tracking. It is not the output display attribute.
 
 ## Agreed terms
 
-| Term | Definition |
-|---|---|
-| **Identity alias** | Authoritative account name from the SDK's top-level `IdentityDocument.displayName`. Used for Fusion display attribute overrides and identity lookup. Not `IdentityDocument.name`. |
-| **Identity name** | Human-friendly reference label: `IdentityDocument.attributes.displayName` → `IdentityDocument.name` → `FusionAccount.name`. Used in reports, review forms, emails, logs. Replaces `identity display name`. |
-| **Fusion account name** | `FusionAccount.name` / `state.name`. Mirrors `Account.name` / `Identity.name`. Internal use only (logging, history, conflict tracking). |
+| Term                    | Definition                                                                                                                                                                                                 |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Identity alias**      | Authoritative account name from the SDK's top-level `IdentityDocument.displayName`. Used for Fusion display attribute overrides and identity lookup. Not `IdentityDocument.name`.                          |
+| **Identity name**       | Human-friendly reference label: `IdentityDocument.attributes.displayName` → `IdentityDocument.name` → `FusionAccount.name`. Used in reports, review forms, emails, logs. Replaces `identity display name`. |
+| **Fusion account name** | `FusionAccount.name` / `state.name`. Mirrors `Account.name` / `Identity.name`. Internal use only (logging, history, conflict tracking).                                                                    |
 
 ## Design trade-offs
 
-- **Lookup field mismatch**: because the SDK reports the authoritative name as `displayName` while the search API uses `name.exact`, identity lookup must use the *identity alias value* as the lookup term, typically via `name.exact` or a tenant-mapped equivalent.
+- **Lookup field mismatch**: because the SDK reports the authoritative name as `displayName` while the search API uses `name.exact`, identity lookup must use the _identity alias value_ as the lookup term, typically via `name.exact` or a tenant-mapped equivalent.
 - **Velocity context**: expose `identity.alias`, `identity.name`, and `identity.id` so templates can choose the authoritative vs. friendly label.
 - **Wire/serialization**: fields named `identityName` in `FusionMatch`, `MatchingCandidate`, and `FusionDecision` currently hold the human-friendly label. Under the new terms they are correctly named `identityName`, but their source value changes from the old `identityDisplayName` chain to the new chain.
 - **`IdentityInfo` rename**: to avoid confusion, the internal `IdentityInfo` fields should be renamed from `name`/`displayName` to `identityAlias`/`identityName`.

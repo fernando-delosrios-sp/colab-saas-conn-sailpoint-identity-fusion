@@ -3,6 +3,7 @@
 `fusionDisplayAttribute` and `fusionIdentityAttribute` are special schema attributes in Fusion. They are not fixed names; they point to whatever attributes the account schema defines as `displayAttribute` and `identityAttribute`. These attributes must always be present on every Fusion account.
 
 Currently the connector provides fallbacks, but the guarantee is incomplete:
+
 - `fusionIdentityAttribute` can be deleted when neither `originAccountId` nor the persisted `originAccount` attribute is available.
 - Identity-origin accounts only explicitly set `fusionDisplayAttribute`; `fusionIdentityAttribute` relies on indirect fallbacks.
 - Correlated managed accounts fall back to the original managed account name for `fusionDisplayAttribute` instead of the associated identity's name.
@@ -18,6 +19,7 @@ This change closes those gaps so the two attributes are always populated accordi
 ## Capabilities
 
 ### Modified Capabilities
+
 - `fusion-account-attribute-resolution`: Change how the identity/display attributes are defaulted when definitions do not produce a value.
 
 ## Impact

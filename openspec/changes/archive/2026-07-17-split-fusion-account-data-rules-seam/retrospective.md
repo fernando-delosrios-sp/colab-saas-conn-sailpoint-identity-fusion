@@ -35,36 +35,36 @@
 
 ## §3 Plan Deviations
 
-| Planned | Actual | Reason |
-|---|---|---|
-| Subagent-driven-development for all 7 tasks | Inline implementation after Task 3 subagent failed | Task 3 subagent returned empty and did not integrate layer rules; inline was more reliable for tightly coupled refactor |
-| `fusionAccount.ts` under ~400 lines | 962 lines | Public API surface is too large to fit under 400 without removing methods or JSDoc comments |
-| `collectionRules`, `statusRules`, `historyRules` created in Tasks 4–5 | Minimal stubs created in Task 3 | Task 3's `MatchContext` callbacks needed these functions before the modules formally existed |
-| `updateCorrelationStatus` split between status and correlation rules | Kept whole function in `correlationRules.ts` | Splitting an atomic status/action update into two functions would create a confusing API |
+| Planned                                                               | Actual                                             | Reason                                                                                                                  |
+| --------------------------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Subagent-driven-development for all 7 tasks                           | Inline implementation after Task 3 subagent failed | Task 3 subagent returned empty and did not integrate layer rules; inline was more reliable for tightly coupled refactor |
+| `fusionAccount.ts` under ~400 lines                                   | 962 lines                                          | Public API surface is too large to fit under 400 without removing methods or JSDoc comments                             |
+| `collectionRules`, `statusRules`, `historyRules` created in Tasks 4–5 | Minimal stubs created in Task 3                    | Task 3's `MatchContext` callbacks needed these functions before the modules formally existed                            |
+| `updateCorrelationStatus` split between status and correlation rules  | Kept whole function in `correlationRules.ts`       | Splitting an atomic status/action update into two functions would create a confusing API                                |
 
 ---
 
 ## §4 Skill / Workflow Compliance
 
-| Skill | Used | Notes |
-|---|---|---|
-| `superpowers:using-git-worktrees` | ✓ | Created `.worktrees/split-fusion-account-data-rules-seam` and worked there |
-| `superpowers:subagent-driven-development` | ✗ | Attempted for Tasks 1–2; Task 3 subagent failed to integrate changes, so continued inline |
-| `superpowers:test-driven-development` | ✓ | Ran full tests after each task; contract test added in Task 6 |
-| `superpowers:requesting-code-review` | ✗ | Did not dispatch separate reviewer subagents; relied on inline verification and passing tests |
-| `superpowers:finishing-a-development-branch` | Pending | Will invoke after archive and worktree merge |
+| Skill                                        | Used    | Notes                                                                                         |
+| -------------------------------------------- | ------- | --------------------------------------------------------------------------------------------- |
+| `superpowers:using-git-worktrees`            | ✓       | Created `.worktrees/split-fusion-account-data-rules-seam` and worked there                    |
+| `superpowers:subagent-driven-development`    | ✗       | Attempted for Tasks 1–2; Task 3 subagent failed to integrate changes, so continued inline     |
+| `superpowers:test-driven-development`        | ✓       | Ran full tests after each task; contract test added in Task 6                                 |
+| `superpowers:requesting-code-review`         | ✗       | Did not dispatch separate reviewer subagents; relied on inline verification and passing tests |
+| `superpowers:finishing-a-development-branch` | Pending | Will invoke after archive and worktree merge                                                  |
 
 ### Deliberately Skipped Skills
 
 - **`superpowers:subagent-driven-development`**
-  - **What was skipped**: Using fresh subagents for Tasks 3–7 after Task 3 implementer returned an empty result and left `FusionAccount.ts` un-integrated.
-  - **Why this cycle**: The Task 3 subagent produced `layerRules.ts` but did not wire it into `FusionAccount.ts`, did not commit, and returned no status. Re-dispatching risked similar failures for the remaining tightly coupled tasks. The refactor is a single-file decomposition where each task builds on the previous, making subagent context fragmentation costly.
-  - **How to prevent recurrence**: For tightly coupled refactors of one large file, prefer `superpowers:executing-plans` or inline implementation with human checkpointing. Update the schema to flag changes whose plan touches the same file across >2 tasks as "low subagent suitability".
+    - **What was skipped**: Using fresh subagents for Tasks 3–7 after Task 3 implementer returned an empty result and left `FusionAccount.ts` un-integrated.
+    - **Why this cycle**: The Task 3 subagent produced `layerRules.ts` but did not wire it into `FusionAccount.ts`, did not commit, and returned no status. Re-dispatching risked similar failures for the remaining tightly coupled tasks. The refactor is a single-file decomposition where each task builds on the previous, making subagent context fragmentation costly.
+    - **How to prevent recurrence**: For tightly coupled refactors of one large file, prefer `superpowers:executing-plans` or inline implementation with human checkpointing. Update the schema to flag changes whose plan touches the same file across >2 tasks as "low subagent suitability".
 
 - **`superpowers:requesting-code-review`**
-  - **What was skipped**: Formal task-level and final whole-branch reviewer subagents.
-  - **Why this cycle**: The change was mechanical and backed by a comprehensive characterization test suite. Passing `tsc`, `eslint`, and `vitest run` provided the primary quality signal. The inline implementation kept the full context in one place, reducing the need for external review.
-  - **How to prevent recurrence**: For changes >500 lines of diff or touching >5 files, always dispatch a final reviewer subagent even if tests pass. Add a CLAUDE.md trigger: "diff > 500 lines → code review subagent".
+    - **What was skipped**: Formal task-level and final whole-branch reviewer subagents.
+    - **Why this cycle**: The change was mechanical and backed by a comprehensive characterization test suite. Passing `tsc`, `eslint`, and `vitest run` provided the primary quality signal. The inline implementation kept the full context in one place, reducing the need for external review.
+    - **How to prevent recurrence**: For changes >500 lines of diff or touching >5 files, always dispatch a final reviewer subagent even if tests pass. Add a CLAUDE.md trigger: "diff > 500 lines → code review subagent".
 
 ---
 
@@ -79,16 +79,18 @@
 ## §6 Promote Candidates
 
 - [ ] 🔴 **Subagent suitability check for tightly coupled refactors** → Promote to schema/skill: before applying a plan, score tasks by coupling (same file touched across tasks). If score is high, route to inline or executing-plans instead of subagent-driven-development.
-  > **Why**: Subagent context loss on single-file decomposition caused integration failure.
-  > **How to apply**: When a plan's tasks all modify the same file and depend on previous state, prefer inline or executing-plans.
+
+    > **Why**: Subagent context loss on single-file decomposition caused integration failure.
+    > **How to apply**: When a plan's tasks all modify the same file and depend on previous state, prefer inline or executing-plans.
 
 - [ ] 🟡 **Diff-size trigger for mandatory code review** → Promote to CLAUDE.md.
-  > **Why**: Skipping formal review on a 2,000-line diff is risky even with passing tests.
-  > **How to apply**: If a branch diff exceeds 500 lines or touches >5 files, dispatch a code-reviewer subagent before finishing.
+
+    > **Why**: Skipping formal review on a 2,000-line diff is risky even with passing tests.
+    > **How to apply**: If a branch diff exceeds 500 lines or touches >5 files, dispatch a code-reviewer subagent before finishing.
 
 - [ ] 📌 **Preserve exact history import semantics** → Promote to test-driven-development skill example.
-  > **Why**: A subtle behavior difference in `importHistory` was caught only by existing tests, not by obvious reasoning.
-  > **How to apply**: When moving a function that processes persisted data, include a before/after test for raw entry preservation.
+    > **Why**: A subtle behavior difference in `importHistory` was caught only by existing tests, not by obvious reasoning.
+    > **How to apply**: When moving a function that processes persisted data, include a before/after test for raw entry preservation.
 
 ---
 

@@ -13,18 +13,14 @@
 const fs = require('fs')
 const path = require('path')
 
-const CORE_MINIMUM = [
-    'idn:accounts:manage',
-    'sp:search:read',
-    'idn:sources:manage',
-    'idn:source-schema:manage',
-]
+const CORE_MINIMUM = ['idn:accounts:manage', 'sp:search:read', 'idn:sources:manage', 'idn:source-schema:manage']
 
 const CONDITIONAL = {
     'idn:accounts-state:manage': 'Orphan disable non-matching accounts',
     'idn:mis-account:manage': 'Orphan Ownership mode (PATCH machine-account ownerIdentity)',
     'idn:identity:read': 'Match review, report email, or global reviewers (GET /identities/{id} for email)',
-    'idn:identity-profile-attribute:read': 'Include identities in the scope (Discover Schema lists identity attributes)',
+    'idn:identity-profile-attribute:read':
+        'Include identities in the scope (Discover Schema lists identity attributes)',
     'idn:task-management:read': 'aggregationMode: before on any managed source',
     'sp:forms:manage': 'Match step enabled (matching rules configured)',
     'sp:workflow:manage': 'Review or report email, or delayed aggregation',
@@ -91,9 +87,7 @@ function orphanDisableEnabled(sources) {
 }
 
 function orphanOwnershipEnabled(sources) {
-    return sources.some(
-        (s) => s && s.sourceType === 'orphan' && s.orphanProcessingMode === 'ownership'
-    )
+    return sources.some((s) => s && s.sourceType === 'orphan' && s.orphanProcessingMode === 'ownership')
 }
 
 function reportEmailEnabled(config) {
@@ -187,7 +181,9 @@ function main() {
     console.log(`# PAT scope recommendation for ${path.basename(resolved)}`)
     console.log('')
     if (result.mapDefineOnly) {
-        console.log('Deployment pattern: Map/Define side-car (core minimum plus identity-attribute list when identities are in scope)')
+        console.log(
+            'Deployment pattern: Map/Define side-car (core minimum plus identity-attribute list when identities are in scope)'
+        )
     } else {
         console.log('Deployment pattern: Match or extended features (core minimum + detected conditionals)')
     }

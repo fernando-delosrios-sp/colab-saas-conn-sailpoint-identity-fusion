@@ -30,24 +30,24 @@ The prior change placed hydration at fetchPhase over all correlated managed acco
 - **Choice:** Collect distinct `identityId` values from `managedAccountsById` entries where `account.uncorrelated === false`, evaluated after refresh and before the correlated sweep.
 - **Reason:** Refresh claims linked correlated accounts via `addManagedAccountLayer`. Remaining correlated queue entries are orphans that become new Fusion accounts — the only path needing alias override from out-of-scope hydration.
 - **Considered alternatives:**
-  - All fetched correlated accounts — rejected; includes linked accounts whose Fusion row already owns display semantics.
-  - Fusion account `identityId` scan after refresh — rejected; pulls in existing rows outside scope.
+    - All fetched correlated accounts — rejected; includes linked accounts whose Fusion row already owns display semantics.
+    - Fusion account `identityId` scan after refresh — rejected; pulls in existing rows outside scope.
 
 ### D2: Timing = processPhase, before correlated sweep
 
 - **Choice:** Call hydration after `initializeManagedAccountProcessing()` and immediately before `processCorrelatedManagedAccounts()`.
 - **Reason:** Satisfies "before managed-account sweep"; linked-account index is ready; queue reflects post-refresh state; runs before `identities.clear()`.
 - **Considered alternatives:**
-  - fetchPhase — rejected; queue not depleted; fusion accounts absent.
-  - Inline per-account in dispatcher — rejected; loses batch deduplication and 50-id chunking.
+    - fetchPhase — rejected; queue not depleted; fusion accounts absent.
+    - Inline per-account in dispatcher — rejected; loses batch deduplication and 50-id chunking.
 
 ### D3: Apply identity layer in MatchOutcomeDispatcher orphan branch
 
 - **Choice:** After `assembleManagedAccount(account)` when handling `account.uncorrelated === false` and not linked in Fusion, call `addIdentityLayer` if identity is in cache and not protected.
 - **Reason:** Single creation site for orphan-derived Fusion accounts; layer must exist before attribute processing serializes via `getISCAccount`.
 - **Considered alternatives:**
-  - Pre-sweep loop over `_fusionAccountMap` — rejected; orphans not registered yet.
-  - Inside `assembleManagedAccount` unconditionally — rejected; also used for uncorrelated paths that should not layer identity.
+    - Pre-sweep loop over `_fusionAccountMap` — rejected; orphans not registered yet.
+    - Inside `assembleManagedAccount` unconditionally — rejected; also used for uncorrelated paths that should not layer identity.
 
 ### D4: Keep `hydrateMissingIdentitiesById` for batch fetch
 

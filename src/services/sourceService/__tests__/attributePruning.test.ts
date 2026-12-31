@@ -82,7 +82,11 @@ function makeSourceInfo(configOverrides: Record<string, unknown> = {}): SourceIn
 
 function makeFetcherDeps(
     accounts: Account[],
-    options: { referencedAttributeSet?: ReadonlySet<string>; recordMode?: boolean; sourceConfig?: Record<string, unknown> } = {}
+    options: {
+        referencedAttributeSet?: ReadonlySet<string>
+        recordMode?: boolean
+        sourceConfig?: Record<string, unknown>
+    } = {}
 ): { deps: ManagedAccountFetcherDeps; run: FusionRun } {
     const run = new FusionRun(
         undefined,

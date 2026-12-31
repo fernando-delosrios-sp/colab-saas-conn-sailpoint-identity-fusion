@@ -115,9 +115,7 @@ export class ScenarioRunner {
     }
 
     async executeStep(stepOrId: StepDefinition | string): Promise<StepResult> {
-        const step = typeof stepOrId === 'string'
-            ? this.scenario.steps.find((s) => s.id === stepOrId)
-            : stepOrId
+        const step = typeof stepOrId === 'string' ? this.scenario.steps.find((s) => s.id === stepOrId) : stepOrId
 
         if (!step) {
             const stepId = typeof stepOrId === 'string' ? stepOrId : 'unknown'
@@ -259,6 +257,3 @@ export function registerStepFn(
 function getStepFn(operation: string): ((step: StepDefinition, context: ChainContext) => Promise<unknown>) | undefined {
     return stepFns.get(operation)
 }
-
-
-

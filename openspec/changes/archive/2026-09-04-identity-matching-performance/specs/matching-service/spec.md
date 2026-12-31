@@ -134,32 +134,38 @@ MatchingService SHALL treat padded-trigram maps as an optional, algorithm-specif
 MatchingService SHALL receive FusionRun at construction time and read/write all shared state through it. MatchingService SHALL NOT hold internal mutable state beyond configuration. Candidate blocking indexes (including Binary exact-value indexes, LIG3 length buckets, and any remaining trigram maps), `indexedMandatoryAttributes`, `trigramIndexBuilt`, normalization caches (`normalizedCache`, `nameNormalizedCache`), and name-matcher artifact caches (`nameMatcherTokenCache`, `nameMatcherPhoneticCache`) SHALL live on FusionRun, not on MatchingService.
 
 #### Scenario: MatchingService reads fusion identities from FusionRun
+
 - **WHEN** MatchingService needs the set of existing fusion identities
 - **THEN** it SHALL read from run.fusionIdentityMap, not from a service-local cache
 
 #### Scenario: Match outcome dispatch writes domain results to FusionRun
+
 - **WHEN** MatchOutcomeDispatcher creates a new Fusion account from a non-match or completes an automatic merge
 - **THEN** new or updated accounts SHALL be written to run.fusionAccountMap
 - **AND** auto-merged identity IDs SHALL be written to run.autoMergedIdentityIds when applicable
 
 #### Scenario: MatchingService builds trigram index on FusionRun
+
 - **WHEN** MatchingService.buildTrigramIndex is called
 - **THEN** it SHALL populate run.trigramIndexByAttribute, run.indexedMandatoryAttributes, and run.trigramIndexBuilt when those structures still apply
 - **AND** it SHALL populate FusionRun fields for Binary and LIG3 blocking indexes when those algorithms are configured
 - **AND** there SHALL be no blocking-index fields on MatchingService
 
 #### Scenario: MatchingService uses normalization caches from FusionRun
+
 - **WHEN** MatchingService normalizes a string value for scoring
 - **THEN** it SHALL read and write run.normalizedCache and run.nameNormalizedCache
 - **AND** there SHALL be no normalizedCache or nameNormalizedCache fields on MatchingService
 
 #### Scenario: Name-matcher token splits are cached on FusionRun
+
 - **GIVEN** a normalized name string produced by the name-matcher normalization path
 - **WHEN** name-matcher scoring splits that string into tokens more than once during the same operation run
 - **THEN** the token array SHALL be read from run.nameMatcherTokenCache after the first split
 - **AND** MatchingService SHALL NOT re-split the same normalized string on every comparison
 
 #### Scenario: Name-matcher phonetic codes are cached on FusionRun
+
 - **GIVEN** a name token with length greater than one
 - **WHEN** name-matcher phonetic scoring encodes that token more than once during the same operation run
 - **THEN** doubleMetaphone SHALL be invoked at most once for that token
@@ -170,6 +176,7 @@ MatchingService SHALL receive FusionRun at construction time and read/write all 
 When scoring produces an exact match (all evaluated rules score 100, none skipped) and automatic merge is enabled, MatchOutcomeDispatcher SHALL create a synthetic decision and merge the managed account into the matching Fusion identity without creating a review form. When more than one retained identity match is exact, MatchOutcomeDispatcher SHALL merge into the rank-1 identity after top-K form sort (combined score, then identity id), not whichever identity was compared first.
 
 #### Scenario: Exact match triggers automatic merge
+
 - **GIVEN** automatic merge is enabled and scoring produces an exact match
 - **WHEN** MatchOutcomeDispatcher handles the outcome
 - **THEN** a synthetic FusionDecision SHALL be created with `automaticMerge: true`
@@ -177,6 +184,7 @@ When scoring produces an exact match (all evaluated rules score 100, none skippe
 - **AND** no review form SHALL be created
 
 #### Scenario: Two exact matches auto-merge the rank-1 identity
+
 - **GIVEN** automatic merge is enabled
 - **AND** two identities are exact matches after identity-phase scoring
 - **WHEN** MatchOutcomeDispatcher handles the outcome
@@ -188,6 +196,7 @@ When scoring produces an exact match (all evaluated rules score 100, none skippe
 When a built candidate-blocking index has indexable mandatory attributes and a managed account has no non-missing value for any of those attributes, MatchingService SHALL return an empty candidate set from getCandidates, increment run.mandatoryMissingBlockCount on FusionRun, and SHALL NOT increment run.fullScanFallbackCount for that event. When a LogService is provided, MatchingService SHALL emit throttled warning logs (first five events, then every 100th) describing mandatory-attribute blocking with zero candidates. MatchingService SHALL return undefined from getCandidates only when no recall-safe blocker applies (including index not built or no indexable mandatory attributes that can filter), preserving caller full-scan fallback for that case.
 
 #### Scenario: Missing all indexed mandatory values returns empty set
+
 - **GIVEN** a built blocking index with at least one indexable mandatory attribute
 - **AND** a managed account with missing or empty values for all indexed mandatory attributes
 - **WHEN** getCandidates is called with the account
@@ -196,12 +205,14 @@ When a built candidate-blocking index has indexable mandatory attributes and a m
 - **AND** run.fullScanFallbackCount SHALL remain unchanged
 
 #### Scenario: Unbuilt index does not increment mandatory missing block counter
+
 - **GIVEN** run.trigramIndexBuilt is false
 - **WHEN** getCandidates is called
 - **THEN** the method SHALL return undefined
 - **AND** run.mandatoryMissingBlockCount SHALL remain unchanged
 
 #### Scenario: Identity scoring performs zero comparisons for empty set
+
 - **GIVEN** getCandidates returns an empty Set for a managed account
 - **WHEN** match outcome dispatch scores identity candidates for that account
 - **THEN** scoreFusionAccount SHALL perform zero identity comparisons

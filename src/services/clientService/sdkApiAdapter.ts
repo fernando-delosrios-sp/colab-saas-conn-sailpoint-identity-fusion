@@ -1,6 +1,21 @@
 import https from 'https'
 import axios, { AxiosInstance } from 'axios'
-import { Configuration, AccountsV2025Api, IdentitiesV2025Api, SearchApi, SourcesV2025Api, CustomFormsV2025Api, WorkflowsV2025Api, EntitlementsV2025Api, TransformsApi, GovernanceGroupsV2025Api, TaskManagementV2025Api, IdentityProfilesV2025Api, IdentityAttributesV2025Api, MachineAccountsV2025Api } from 'sailpoint-api-client'
+import {
+    Configuration,
+    AccountsV2025Api,
+    IdentitiesV2025Api,
+    SearchApi,
+    SourcesV2025Api,
+    CustomFormsV2025Api,
+    WorkflowsV2025Api,
+    EntitlementsV2025Api,
+    TransformsApi,
+    GovernanceGroupsV2025Api,
+    TaskManagementV2025Api,
+    IdentityProfilesV2025Api,
+    IdentityAttributesV2025Api,
+    MachineAccountsV2025Api,
+} from 'sailpoint-api-client'
 import { IscApiAdapter } from './iscApiAdapter'
 import { FusionConfig } from '../../model/config'
 import { createRetriesConfig, getRequestAbortSignal } from './helpers'
@@ -60,7 +75,6 @@ export class SdkApiAdapter implements IscApiAdapter {
 
         this.config = new Configuration({ ...fusionConfig, tokenUrl, baseOptions: { httpsAgent: agent } } as any)
         this.config.retriesConfig = retriesConfig
-
     }
 
     public get accountsApi(): AccountsV2025Api {
@@ -96,7 +110,11 @@ export class SdkApiAdapter implements IscApiAdapter {
     }
 
     public get governanceGroupsApi(): GovernanceGroupsV2025Api {
-        return (this.governanceGroupsApiValue ??= new GovernanceGroupsV2025Api(this.config, undefined, this.axiosInstance))
+        return (this.governanceGroupsApiValue ??= new GovernanceGroupsV2025Api(
+            this.config,
+            undefined,
+            this.axiosInstance
+        ))
     }
 
     public get taskManagementApi(): TaskManagementV2025Api {
@@ -104,16 +122,26 @@ export class SdkApiAdapter implements IscApiAdapter {
     }
 
     public get identityProfilesApi(): IdentityProfilesV2025Api {
-        return (this.identityProfilesApiValue ??= new IdentityProfilesV2025Api(this.config, undefined, this.axiosInstance))
+        return (this.identityProfilesApiValue ??= new IdentityProfilesV2025Api(
+            this.config,
+            undefined,
+            this.axiosInstance
+        ))
     }
 
     public get identityAttributesApi(): IdentityAttributesV2025Api {
-        return (this.identityAttributesApiValue ??= new IdentityAttributesV2025Api(this.config, undefined, this.axiosInstance))
+        return (this.identityAttributesApiValue ??= new IdentityAttributesV2025Api(
+            this.config,
+            undefined,
+            this.axiosInstance
+        ))
     }
 
     public get machineAccountsApi(): MachineAccountsV2025Api {
-        return (this.machineAccountsApiValue ??= new MachineAccountsV2025Api(this.config, undefined, this.axiosInstance))
+        return (this.machineAccountsApiValue ??= new MachineAccountsV2025Api(
+            this.config,
+            undefined,
+            this.axiosInstance
+        ))
     }
 }
-
-

@@ -6,26 +6,26 @@
 
 - **Command**: `npm run lint`
 - **Result**: PASS
-  - 0 ESLint errors
-  - 0 ESLint warnings
-  - knip: 4 pre-existing unused-export warnings (unrelated to this change)
+    - 0 ESLint errors
+    - 0 ESLint warnings
+    - knip: 4 pre-existing unused-export warnings (unrelated to this change)
 
 ### 2. Tests
 
 - **Command**: `npm test`
 - **Result**: PASS
-  - 933 tests passed
-  - 2 skipped (pre-existing)
-  - 0 failed
-  - Duration: ~4s
+    - 933 tests passed
+    - 2 skipped (pre-existing)
+    - 0 failed
+    - Duration: ~4s
 
 ### 3. Build
 
 - **Command**: `npm run build`
 - **Result**: PASS
-  - ncc bundle produced at `dist/index.js` (9547 kB)
-  - TypeScript compilation clean
-  - No type errors
+    - ncc bundle produced at `dist/index.js` (9547 kB)
+    - TypeScript compilation clean
+    - No type errors
 
 ### 4. Code-level checks
 
@@ -71,7 +71,7 @@
 
 - **Before**: called from `IdentityProcessor.processIdentities` via `await this.deps.initializeSourceReviewers()`
 - **After**: called from `FusionService.processIdentities` directly (`src/services/fusionService/fusionService.ts:642`)
-- **Note**: the `initializeSourceReviewers` *method* on `FusionService` is still defined (`src/services/fusionService/fusionService.ts:1325`) and is the implementation. Only the call site moved.
+- **Note**: the `initializeSourceReviewers` _method_ on `FusionService` is still defined (`src/services/fusionService/fusionService.ts:1325`) and is the implementation. Only the call site moved.
 - **Status**: PASS
 
 #### 4.8 `shouldPruneDeletedManagedAccounts` and `isAggregationAccountListMode` are KEPT on FusionService
@@ -95,10 +95,10 @@
 
 - The `setFusionAccount` test spy was updated from `fusionService.setFusionAccount` to `fusionService.run.registerFusionAccount`. The new spy target is the actual write site after the change. The test passes.
 - All 933 tests pass, including:
-  - 60+ tests under `processIdentities` (exercises the new inlined methods)
-  - 100+ tests under `processManagedAccounts` (exercises the new outcome handler methods)
-  - 20+ tests under `processFusionIdentityDecision` (exercises the new decision processor)
-  - All 6 `setFusionAccount routing` tests (exercises the `run.registerFusionAccount` direct call)
+    - 60+ tests under `processIdentities` (exercises the new inlined methods)
+    - 100+ tests under `processManagedAccounts` (exercises the new outcome handler methods)
+    - 20+ tests under `processFusionIdentityDecision` (exercises the new decision processor)
+    - All 6 `setFusionAccount routing` tests (exercises the `run.registerFusionAccount` direct call)
 
 ## Out of scope (verified unchanged)
 

@@ -14,10 +14,7 @@ import * as UK from './ukGeoData'
 
 // Re-export US and UK modules for direct access
 
-
 // Re-export types
-
-
 
 /**
  * Unified City API compatible with country-state-city library

@@ -90,10 +90,9 @@ describe('CorrelationManager aggregation correlation', () => {
     })
 
     it('does not run link correlation when no source uses correlationMode correlate', async () => {
-        const { manager, log, identities } = createManager(
-            { correlationMode: 'none', name: 'HR' },
-            [{ name: 'HR', correlationMode: 'none' }]
-        )
+        const { manager, log, identities } = createManager({ correlationMode: 'none', name: 'HR' }, [
+            { name: 'HR', correlationMode: 'none' },
+        ])
         await manager.applyPerSourceCorrelationIfNeeded(createFusionAccount())
         expect(log.recordCorrelationSkipped).not.toHaveBeenCalled()
         expect(identities.correlateAccounts).not.toHaveBeenCalled()
@@ -122,13 +121,10 @@ describe('CorrelationManager aggregation correlation', () => {
     })
 
     it('records wrongMode skip when source correlationMode is not correlate', async () => {
-        const { manager, log, identities } = createManager(
-            { correlationMode: 'none', name: 'HR' },
-            [
-                { name: 'HR', correlationMode: 'none' },
-                { name: 'Payroll', correlationMode: 'correlate' },
-            ]
-        )
+        const { manager, log, identities } = createManager({ correlationMode: 'none', name: 'HR' }, [
+            { name: 'HR', correlationMode: 'none' },
+            { name: 'Payroll', correlationMode: 'correlate' },
+        ])
         await manager.applyPerSourceCorrelationIfNeeded(createFusionAccount())
         expect(log.recordCorrelationSkipped).toHaveBeenCalledWith('wrongMode')
         expect(identities.correlateAccounts).not.toHaveBeenCalled()

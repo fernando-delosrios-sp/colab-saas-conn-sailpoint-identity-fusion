@@ -38,11 +38,11 @@ Confirmed constraints from operator config:
 
 - **Choice:** Precompute at `DefinitionService` (or adjacent index) on startup:
 
-  ```
-  uniqueNames  = Set(uniqueAttributeDefinitions[].name)
-  mapTargets   = uniqueNames ∩ Set(attributeMaps[].newAttribute)
-  passthrough  = uniqueNames − mapTargets
-  ```
+    ```
+    uniqueNames  = Set(uniqueAttributeDefinitions[].name)
+    mapTargets   = uniqueNames ∩ Set(attributeMaps[].newAttribute)
+    passthrough  = uniqueNames − mapTargets
+    ```
 
 - **Reason:** O(config) intersection; no runtime Velocity parsing; matches confirmed value sources.
 - **Considered alternatives:** Static analysis of expressions—rejected (YAGNI).
@@ -50,10 +50,10 @@ Confirmed constraints from operator config:
 ### D3: Per-account lightweight pipeline
 
 - **Choice:** For each eligible managed account:
-  1. `FusionAccount.fromManagedAccount(account)`
-  2. `MappingService.mapAttributes(fusionAccount, run, { onlyTargets: plan.mapTargets })`
-  3. `DefinitionService.registerUniqueAttributes(fusionAccount)` (existing logic)
-  4. Remove from `managedAccountsById` / claim account
+    1. `FusionAccount.fromManagedAccount(account)`
+    2. `MappingService.mapAttributes(fusionAccount, run, { onlyTargets: plan.mapTargets })`
+    3. `DefinitionService.registerUniqueAttributes(fusionAccount)` (existing logic)
+    4. Remove from `managedAccountsById` / claim account
 
 - **Reason:** Reuses proven registration and map merge rules; skips normal define, reverse correlation, match assembly.
 - **Considered alternatives:** Raw attribute extraction without FusionAccount—rejected (map merge logic would be duplicated).

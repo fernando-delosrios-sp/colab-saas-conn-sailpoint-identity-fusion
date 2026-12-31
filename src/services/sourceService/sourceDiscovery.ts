@@ -146,12 +146,7 @@ export async function fetchAllSources(
         })
     }
 
-    resolveInternalRecordSources(
-        deps,
-        internalConfigs,
-        resolvedSources,
-        options?.requireInternalRecordsPackage ?? true
-    )
+    resolveInternalRecordSources(deps, internalConfigs, resolvedSources, options?.requireInternalRecordsPackage ?? true)
 
     const fusionSource = apiSources.find(
         (x) => (x.connectorAttributes as BaseConfig).spConnectorInstanceId === state.spConnectorInstanceId

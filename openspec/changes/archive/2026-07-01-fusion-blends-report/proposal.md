@@ -12,9 +12,11 @@ Currently, when managed accounts are aggregated and combined into a single Fusio
 ## Capabilities
 
 ### New Capabilities
+
 - `report-fusion-blends`: Defines the structure and generation of the new FUSION BLENDS section in the aggregation report.
 
 ### Modified Capabilities
+
 - `account-blending`: Updates the terminology and tracking mechanism for absorbing managed accounts.
 
 ## Impact

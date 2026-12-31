@@ -8,12 +8,12 @@
 
 ## Language terms
 
-| Term | Status |
-|------|--------|
-| **Phase** | promote — Refresh is Phase 3 of accountList |
-| **Operation heartbeat** | promote — STATUS lines continue during Refresh |
-| **Map** / **Define** | promote — sub-steps named `map` and `normalDefine` in metrics |
-| **Bulk ingest** | conflicts-with-canonical — Refresh is not bulk ingest; do not reuse `ingested` unit |
+| Term                    | Status                                                                              |
+| ----------------------- | ----------------------------------------------------------------------------------- |
+| **Phase**               | promote — Refresh is Phase 3 of accountList                                         |
+| **Operation heartbeat** | promote — STATUS lines continue during Refresh                                      |
+| **Map** / **Define**    | promote — sub-steps named `map` and `normalDefine` in metrics                       |
+| **Bulk ingest**         | conflicts-with-canonical — Refresh is not bulk ingest; do not reuse `ingested` unit |
 
 ## Decisions
 

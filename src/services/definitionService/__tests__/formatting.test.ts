@@ -861,8 +861,8 @@ describe('evaluateVelocityTemplate', () => {
             const context = {
                 NERMActiveAssignmentArray: JSON.stringify([
                     { start_date: '05/01/2026', end_date: '05/30/2026' },
-                    { start_date: '06/01/2026', end_date: '06/30/2026' }
-                ])
+                    { start_date: '06/01/2026', end_date: '06/30/2026' },
+                ]),
             }
             const expr = `
 #set( $assignments = $JSON.parse($NERMActiveAssignmentArray) )
@@ -879,7 +879,7 @@ describe('evaluateVelocityTemplate', () => {
 #end
 $latestAssignment.end_date
             `.trim()
-            
+
             expect(() => evaluateVelocityTemplate(expr, context)).not.toThrow()
         })
 
@@ -888,8 +888,8 @@ $latestAssignment.end_date
                 NERMActiveAssignmentArray: JSON.stringify([
                     { start_date: '05/01/2026', end_date: '05/30/2026' },
                     { start_date: '06/01/2026', end_date: '06/15/2026' },
-                    { start_date: '06/01/2026', end_date: '06/30/2026' }
-                ])
+                    { start_date: '06/01/2026', end_date: '06/30/2026' },
+                ]),
             }
             const expr = `
 #set( $assignments = $JSON.parse($NERMActiveAssignmentArray) )
@@ -906,7 +906,7 @@ $latestAssignment.end_date
 #end
 $latestAssignment.end_date
             `.trim()
-            
+
             const result = evaluateVelocityTemplate(expr, context)
             expect(result?.trim()).toBe('06/30/2026')
         })
@@ -916,8 +916,8 @@ $latestAssignment.end_date
                 NERMActiveAssignmentArray: JSON.stringify([
                     { start_date: '06/01/2026', end_date: '06/30/2026' },
                     { start_date: '05/01/2026', end_date: '05/30/2026' },
-                    { start_date: '05/15/2026', end_date: '05/20/2026' }
-                ])
+                    { start_date: '05/15/2026', end_date: '05/20/2026' },
+                ]),
             }
             const expr = `
 #set( $assignments = $JSON.parse($NERMActiveAssignmentArray) )
@@ -934,7 +934,7 @@ $latestAssignment.end_date
 #end
 $earliestAssignment.start_date
             `.trim()
-            
+
             const result = evaluateVelocityTemplate(expr, context)
             expect(result?.trim()).toBe('05/01/2026')
         })

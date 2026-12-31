@@ -5,18 +5,21 @@ The Jul 22 collaborator collapse left a hybrid: real logic lives on `FusionColle
 ## What Changes
 
 **Caller API surface**
+
 - From: Flat mutators/accessors on `FusionAccount` (`addStatus`, `addIdentityLayer`, …) that 1:1-delegate to collaborators
 - To: Callers use `fusionAccount.collections.*`, `fusionAccount.correlation.*`, `fusionAccount.layers.*`; flat 1:1 wrappers removed
 - Reason: One public API; thinner account class
 - Impact: Breaking for in-repo TypeScript callers only (connector host contract unchanged)
 
 **Factory / encapsulation**
+
 - From: Factories mutate collections via `_internal_*` and similar leaks
 - To: Proper collaborator APIs for construction/hydration; no cross-type `_internal_*` from `FusionAccount` factories
 - Reason: Collaborators own their state
 - Impact: Internal refactor; non-breaking externally
 
 **Living specs / glossary**
+
 - From: `fusion-service` requires `FusionAccountState` + rule modules; glossary references `state.name`
 - To: Specs describe collaborator architecture; ubiquitous language + glossary define structural terms and fix stale State wording; sync-to-bag requirement matches current (current bag only)
 - Reason: Close architectural drift from incomplete Jul 22 archive

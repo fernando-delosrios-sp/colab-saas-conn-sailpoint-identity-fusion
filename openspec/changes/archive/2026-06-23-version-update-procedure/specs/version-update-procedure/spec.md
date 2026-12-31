@@ -228,23 +228,23 @@ agent counts changed files per guide page and picks the page with the
 most hits, with lexicographic tie-breaking on the page path. The
 rationale for each entry is in `design.md` (Decision 3).
 
-| `src` glob (relative to repo root)              | Target guide page                              |
-| ----------------------------------------------- | ---------------------------------------------- |
-| `src/services/attributeService/**`             | `docs/guides/define.md`                        |
-| `src/services/fusionService/**`                | `docs/guides/map.md`                           |
-| `src/services/formService/**`                  | `docs/guides/match.md`                         |
-| `src/services/scoringService/**`               | `docs/guides/matching-algorithms.md`           |
-| `src/services/sourceService/**`                | `docs/guides/source-configuration.md`          |
-| `src/services/schemaService/**`                | `docs/guides/source-configuration.md`          |
-| `src/services/entitlementService.ts`           | `docs/guides/source-configuration.md`          |
-| `src/services/identityService.ts`              | `docs/guides/source-configuration.md`          |
-| `src/services/clientService/**`                | `docs/guides/advanced-connection-settings.md`  |
-| `src/services/lockService.ts`                  | `docs/guides/advanced-connection-settings.md`  |
-| `src/services/logService/**`                   | `docs/guides/advanced-connection-settings.md`  |
-| `src/services/messagingService/**`             | `docs/guides/advanced-connection-settings.md`  |
-| `src/services/proxyService.ts`                 | `docs/guides/proxy-mode.md`                    |
-| `src/services/recordingService.ts`             | `docs/guides/troubleshooting.md`               |
-| `src/services/reportService.ts`                | `docs/guides/troubleshooting.md`               |
-| `connector-spec.json`                          | `docs/guides/source-configuration.md`          |
-| `src/operations/**` (no direct guide)          | `docs/guides/troubleshooting.md` (fallback)    |
+| `src` glob (relative to repo root)             | Target guide page                                        |
+| ---------------------------------------------- | -------------------------------------------------------- |
+| `src/services/attributeService/**`             | `docs/guides/define.md`                                  |
+| `src/services/fusionService/**`                | `docs/guides/map.md`                                     |
+| `src/services/formService/**`                  | `docs/guides/match.md`                                   |
+| `src/services/scoringService/**`               | `docs/guides/matching-algorithms.md`                     |
+| `src/services/sourceService/**`                | `docs/guides/source-configuration.md`                    |
+| `src/services/schemaService/**`                | `docs/guides/source-configuration.md`                    |
+| `src/services/entitlementService.ts`           | `docs/guides/source-configuration.md`                    |
+| `src/services/identityService.ts`              | `docs/guides/source-configuration.md`                    |
+| `src/services/clientService/**`                | `docs/guides/advanced-connection-settings.md`            |
+| `src/services/lockService.ts`                  | `docs/guides/advanced-connection-settings.md`            |
+| `src/services/logService/**`                   | `docs/guides/advanced-connection-settings.md`            |
+| `src/services/messagingService/**`             | `docs/guides/advanced-connection-settings.md`            |
+| `src/services/proxyService.ts`                 | `docs/guides/proxy-mode.md`                              |
+| `src/services/recordingService.ts`             | `docs/guides/troubleshooting.md`                         |
+| `src/services/reportService.ts`                | `docs/guides/troubleshooting.md`                         |
+| `connector-spec.json`                          | `docs/guides/source-configuration.md`                    |
+| `src/operations/**` (no direct guide)          | `docs/guides/troubleshooting.md` (fallback)              |
 | `package.json`, `package-lock.json` (no guide) | `docs/guides/advanced-connection-settings.md` (fallback) |

@@ -44,6 +44,7 @@ All copies are byte-for-byte identical to the private versions already in `Accou
 ### Q5: What's the migration risk?
 
 **Assessment**:
+
 - 4 files touched, 6 call sites updated, 2 methods exposed
 - All changes are mechanical (replace `this.X()` with `this.deps.accountAssembly.X()`)
 - `npx tsc --noEmit` catches every missed call site
@@ -53,11 +54,11 @@ All copies are byte-for-byte identical to the private versions already in `Accou
 
 ## Trade-offs
 
-| Trade-off | Assessment |
-|---|---|
+| Trade-off                                                           | Assessment                                                                     |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | Public exposure of internal detail (`isAggregationAccountListMode`) | Already public in FusionService — just moves the surface to canonical location |
-| DecisionProcessor constructor signature change | `tsc` catches all broken callers |
-| Scope creep risk | Scope is narrow — 2 methods, 3 files. No temptation to extract more. |
+| DecisionProcessor constructor signature change                      | `tsc` catches all broken callers                                               |
+| Scope creep risk                                                    | Scope is narrow — 2 methods, 3 files. No temptation to extract more.           |
 
 ## Design Sections Approved
 

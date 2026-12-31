@@ -26,21 +26,21 @@
 
 ## 3. Delta Spec Sync State
 
-| Capability | Sync State | Notes |
-|---|---|---|
-| fusion-run | ✓ Synced | Inventory requirements + snapshot field + inventory owner scenarios applied to `openspec/specs/fusion-run/spec.md` |
-| source-service | ✓ Synced | `setManagedAccount` write path + `resolveIscAccountIdForManagedKey` scenario applied to `openspec/specs/source-service/spec.md` |
+| Capability     | Sync State | Notes                                                                                                                           |
+| -------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| fusion-run     | ✓ Synced   | Inventory requirements + snapshot field + inventory owner scenarios applied to `openspec/specs/fusion-run/spec.md`              |
+| source-service | ✓ Synced   | `setManagedAccount` write path + `resolveIscAccountIdForManagedKey` scenario applied to `openspec/specs/source-service/spec.md` |
 
 ---
 
 ## 4. Design / Specs Coherence Spot Check
 
-| Spot Check Item | design description | specs correspondence | Gap |
-|---|---|---|---|
-| Lightweight inventory vs full Account snapshot | `ManagedAccountInfo` metadata only | fusion-run ADDED requirements | None |
-| Single write path in `setManagedAccount` | No duplicate snapshot setter | source-service MODIFIED requirement | None |
-| Fusion layers use inventory keys, not work queue | Prune/preserve from inventory | Implemented in `fusionLayers.ts`; not a separate spec delta | None |
-| Legacy snapshot migration | Restore reads old `managedAccountsAllById` | Intentional code-only migration path | None |
+| Spot Check Item                                  | design description                         | specs correspondence                                        | Gap  |
+| ------------------------------------------------ | ------------------------------------------ | ----------------------------------------------------------- | ---- |
+| Lightweight inventory vs full Account snapshot   | `ManagedAccountInfo` metadata only         | fusion-run ADDED requirements                               | None |
+| Single write path in `setManagedAccount`         | No duplicate snapshot setter               | source-service MODIFIED requirement                         | None |
+| Fusion layers use inventory keys, not work queue | Prune/preserve from inventory              | Implemented in `fusionLayers.ts`; not a separate spec delta | None |
+| Legacy snapshot migration                        | Restore reads old `managedAccountsAllById` | Intentional code-only migration path                        | None |
 
 **Drift warnings** (non-blocking):
 
@@ -54,6 +54,7 @@
 - [ ] All relevant commits have been pushed — not verified
 
 **Implementation evidence**:
+
 - `src/model/fusionRun.ts`: `managedAccountInventory`, accessors, snapshot/restore
 - `src/services/sourceService/sourceService.ts`: single write path, `clearManagedAccountState`
 - `src/services/formService/formService.ts`: `hasManagedAccount`, queue-first inventory fallback
@@ -61,6 +62,7 @@
 - `src/model/fusionLayers.ts`: inventory-driven prune/preserve
 
 **Commands**:
+
 - `npm run typecheck` — pass
 - `npm test` — 999 passed, 2 skipped
 - `npm run lint` — fail on pre-existing knip findings (`@fission-ai/openspec`, `registerHandlebarsHelpers`, `RecordingConfig`); not introduced by this change
@@ -73,9 +75,9 @@
 
 **Leak list**:
 
-| File | Is content captured in change? | Recommended Action |
-|---|---|---|
-| `docs/superpowers/specs/2026-07-22-hydrate-correlated-identity-aliases-design.md` | Yes (archived change) | No action for this cycle |
+| File                                                                              | Is content captured in change? | Recommended Action       |
+| --------------------------------------------------------------------------------- | ------------------------------ | ------------------------ |
+| `docs/superpowers/specs/2026-07-22-hydrate-correlated-identity-aliases-design.md` | Yes (archived change)          | No action for this cycle |
 
 ---
 

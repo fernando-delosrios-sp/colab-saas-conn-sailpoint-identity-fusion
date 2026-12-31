@@ -21,20 +21,20 @@
 
 ## Scenario coverage
 
-| Scenario | Test | Covers? |
-| --- | --- | --- |
-| Deleted definitions are the last section | `reportService.test.ts` / Deleted definitions are the last section | yes |
-| Missing name shows the form definition id | `reportService.test.ts` / Missing name shows the form definition id | yes |
-| No deletions omits the section | `reportService.test.ts` / No deletions omits the section | yes |
-| Dry-run report without deletions omits the section | `reportService.test.ts` / Dry-run report without deletions omits the section | yes |
-| Localized heading keeps stored form names | `reportService.test.ts` / Localized heading keeps stored form names | yes |
-| Reset forms retains the deleted definition name | `formService.test.ts` / Reset forms retains the deleted definition name | yes |
-| Cleanup delete is retained | `formService.test.ts` / Cleanup delete is retained | yes |
-| Replace-before-recreate delete is retained | `formService.test.ts` / Replace-before-recreate delete is retained | yes |
-| The same definition is retained once | `fusionRun.test.ts` / The same definition is retained once | yes |
-| Failed delete is not retained | `formService.test.ts` / Failed delete is not retained | yes |
-| Cancelled instance is not a deletion | `formService.test.ts` / Cancelled instance is not a deletion | yes |
-| Glossary lists Fusion Review Deletions | `reportVocabulary.test.ts` / Glossary lists Fusion Review Deletions | yes |
+| Scenario                                           | Test                                                                         | Covers? |
+| -------------------------------------------------- | ---------------------------------------------------------------------------- | ------- |
+| Deleted definitions are the last section           | `reportService.test.ts` / Deleted definitions are the last section           | yes     |
+| Missing name shows the form definition id          | `reportService.test.ts` / Missing name shows the form definition id          | yes     |
+| No deletions omits the section                     | `reportService.test.ts` / No deletions omits the section                     | yes     |
+| Dry-run report without deletions omits the section | `reportService.test.ts` / Dry-run report without deletions omits the section | yes     |
+| Localized heading keeps stored form names          | `reportService.test.ts` / Localized heading keeps stored form names          | yes     |
+| Reset forms retains the deleted definition name    | `formService.test.ts` / Reset forms retains the deleted definition name      | yes     |
+| Cleanup delete is retained                         | `formService.test.ts` / Cleanup delete is retained                           | yes     |
+| Replace-before-recreate delete is retained         | `formService.test.ts` / Replace-before-recreate delete is retained           | yes     |
+| The same definition is retained once               | `fusionRun.test.ts` / The same definition is retained once                   | yes     |
+| Failed delete is not retained                      | `formService.test.ts` / Failed delete is not retained                        | yes     |
+| Cancelled instance is not a deletion               | `formService.test.ts` / Cancelled instance is not a deletion                 | yes     |
+| Glossary lists Fusion Review Deletions             | `reportVocabulary.test.ts` / Glossary lists Fusion Review Deletions          | yes     |
 
 ## CRITICAL
 

@@ -10,11 +10,11 @@
 
 ## Summary Scorecard
 
-| Dimension | Status |
-|-----------|--------|
+| Dimension    | Status                                                                               |
+| ------------ | ------------------------------------------------------------------------------------ |
 | Completeness | 34/34 tasks complete; 15 ADDED + 4 MODIFIED requirements implemented in docs/tooling |
-| Correctness | Mechanical checks pass; 2 spec scenarios deferred to archive / lack dedicated Vitest |
-| Coherence | Design decisions D1–D4 reflected in implementation |
+| Correctness  | Mechanical checks pass; 2 spec scenarios deferred to archive / lack dedicated Vitest |
+| Coherence    | Design decisions D1–D4 reflected in implementation                                   |
 
 ---
 
@@ -45,25 +45,25 @@ INFO-level notes only (long requirement text in unrelated specs); no failures.
 
 Docs-only change; scenarios map to automated CI gates or manual artifact inspection:
 
-| Scenario (spec / requirement) | Test / gate | Covers GIVEN/WHEN/THEN? |
-|---|---|---|
-| Maintainer runs docs prepare | `scripts/check-lean-ctx-docs.cjs` via `npm run docs:prepare`; `ci:docs-review` | ✓ |
-| Reader opens configuration guide with screenshots | Placeholder grep clean; mkdocs build renders images | ✓ (labels removed) |
-| New reader finds onboarding | `mkdocs.yml` Getting started nav; file existence | ✓ |
-| Reader unsure which guide to open | `docs/getting-started/which-guide.md` mermaid + outcome table | ✓ |
-| Troubleshooter maps config to logs | `docs/reference/config-to-phases.md` content review | ✓ |
-| Reader implements HR+AD dedup pattern | `match-tuning-cookbooks.md` Cookbook 1 section | ✓ |
-| Reader views entitlement list operation | `entitlement-list.md` Architecture diagram PNG embed | ✓ |
-| Operator derives scopes from config export | `scripts/recommend-pat-scopes.cjs` manual run | ✗ no Vitest |
-| Reader proposes doc fix from site | `mkdocs.yml` `content.action.edit` + `edit_uri` | ✓ (config) |
-| Reader opens documentation site nav | `mkdocs.yml` five top-level + Getting started subsection | ✓ |
-| Reader prepares first configuration | `getting-started/overview.md` umbrella/side-car + Source types links | ✓ |
-| Nav lists Configuration guides | `mkdocs.yml` cookbooks entry; `use-guides/index.md` | ✓ |
-| Reader finds entitlements from Configuration reference | Generated `docs/configuration/index.md` Related references | ✓ |
-| Agent introduces umbrella mode in documentation | `docs/glossary.md` terms present | ✓ glossary |
-| Agent introduces umbrella mode → main spec | `openspec/specs/ubiquitous-language/spec.md` | ✗ deferred to archive |
-| Reader distinguishes scope concepts | `docs/glossary.md` distinct sources/identity scope defs | ✓ |
-| Reader looks up umbrella mode in Glossary | `docs/glossary.md` + link to configuring-sources-and-scope | ✓ |
+| Scenario (spec / requirement)                          | Test / gate                                                                    | Covers GIVEN/WHEN/THEN? |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------ | ----------------------- |
+| Maintainer runs docs prepare                           | `scripts/check-lean-ctx-docs.cjs` via `npm run docs:prepare`; `ci:docs-review` | ✓                       |
+| Reader opens configuration guide with screenshots      | Placeholder grep clean; mkdocs build renders images                            | ✓ (labels removed)      |
+| New reader finds onboarding                            | `mkdocs.yml` Getting started nav; file existence                               | ✓                       |
+| Reader unsure which guide to open                      | `docs/getting-started/which-guide.md` mermaid + outcome table                  | ✓                       |
+| Troubleshooter maps config to logs                     | `docs/reference/config-to-phases.md` content review                            | ✓                       |
+| Reader implements HR+AD dedup pattern                  | `match-tuning-cookbooks.md` Cookbook 1 section                                 | ✓                       |
+| Reader views entitlement list operation                | `entitlement-list.md` Architecture diagram PNG embed                           | ✓                       |
+| Operator derives scopes from config export             | `scripts/recommend-pat-scopes.cjs` manual run                                  | ✗ no Vitest             |
+| Reader proposes doc fix from site                      | `mkdocs.yml` `content.action.edit` + `edit_uri`                                | ✓ (config)              |
+| Reader opens documentation site nav                    | `mkdocs.yml` five top-level + Getting started subsection                       | ✓                       |
+| Reader prepares first configuration                    | `getting-started/overview.md` umbrella/side-car + Source types links           | ✓                       |
+| Nav lists Configuration guides                         | `mkdocs.yml` cookbooks entry; `use-guides/index.md`                            | ✓                       |
+| Reader finds entitlements from Configuration reference | Generated `docs/configuration/index.md` Related references                     | ✓                       |
+| Agent introduces umbrella mode in documentation        | `docs/glossary.md` terms present                                               | ✓ glossary              |
+| Agent introduces umbrella mode → main spec             | `openspec/specs/ubiquitous-language/spec.md`                                   | ✗ deferred to archive   |
+| Reader distinguishes scope concepts                    | `docs/glossary.md` distinct sources/identity scope defs                        | ✓                       |
+| Reader looks up umbrella mode in Glossary              | `docs/glossary.md` + link to configuring-sources-and-scope                     | ✓                       |
 
 **Coverage gaps**:
 
@@ -74,12 +74,12 @@ Docs-only change; scenarios map to automated CI gates or manual artifact inspect
 
 ## 4. Design / Specs Coherence
 
-| Design decision | Corresponding requirement / scenario | Gap? |
-|---|---|---|
-| D1: Getting started under Use guides | MODIFIED nav requirement; `mkdocs.yml` | None |
+| Design decision                                      | Corresponding requirement / scenario                                    | Gap? |
+| ---------------------------------------------------- | ----------------------------------------------------------------------- | ---- |
+| D1: Getting started under Use guides                 | MODIFIED nav requirement; `mkdocs.yml`                                  | None |
 | D2: Drawio → PNG in `docs/assets/images/operations/` | Operation pages embed PNGs; `export-drawio-pngs.cjs` + `docs/README.md` | None |
-| D3: PAT recommender from exported JSON | `recommend-pat-scopes.cjs` + `pat-scopes.md` | None |
-| D4: Updated guide roster | cookbooks + getting-started pages in nav and index | None |
+| D3: PAT recommender from exported JSON               | `recommend-pat-scopes.cjs` + `pat-scopes.md`                            | None |
+| D4: Updated guide roster                             | cookbooks + getting-started pages in nav and index                      | None |
 
 **Material drift**: none
 
@@ -108,7 +108,7 @@ None.
    **Recommendation**: Add fixture-based tests for `scripts/recommend-pat-scopes.cjs` asserting conditional scopes for Match + delayed aggregation configs.
 
 3. **Use-guide screenshot assets are 1×1 PNG stubs**  
-   Placeholder *labels* removed per spec, but several `docs/assets/images/*.png` guide screenshots remain 1×1 pixel stubs (pre-existing). Operation drawio PNGs are full resolution.  
+   Placeholder _labels_ removed per spec, but several `docs/assets/images/*.png` guide screenshots remain 1×1 pixel stubs (pre-existing). Operation drawio PNGs are full resolution.  
    **Recommendation**: Replace guide screenshot PNGs with real ISC UI captures when available (out of scope for this change's CI gate).
 
 ### SUGGESTION
@@ -119,12 +119,12 @@ None.
 
 ## Mechanical Gates (apply step 1b)
 
-| Gate | Result |
-|------|--------|
-| `npm run docs:prepare` | exit 0 |
-| `npm test` | 1461 passed, 2 skipped |
-| `python3 -m mkdocs build` | exit 0 |
-| Placeholder grep (`docs/`) | no matches |
+| Gate                       | Result                 |
+| -------------------------- | ---------------------- |
+| `npm run docs:prepare`     | exit 0                 |
+| `npm test`                 | 1461 passed, 2 skipped |
+| `python3 -m mkdocs build`  | exit 0                 |
+| Placeholder grep (`docs/`) | no matches             |
 
 ---
 

@@ -7,6 +7,7 @@ Stakeholders: connector maintainers and AI agents navigating the model; no tenan
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Single public TypeScript API: collaborator paths on `FusionAccount`
 - Thin `FusionAccount` (identity, bag, factories, output; no 1:1 pass-through surface)
 - Collaborators encapsulate their fields (no factory `_internal_*` access)
@@ -14,6 +15,7 @@ Stakeholders: connector maintainers and AI agents navigating the model; no tenan
 - Behavior-preserving refactor (tests stay green without intentional semantic changes)
 
 **Non-Goals:**
+
 - Renaming `FusionCollections` / `FusionCorrelation` / `FusionLayers`
 - Changing ISC operation contracts or attribute wire format
 - Restoring `FusionAccountState` or rule modules
@@ -24,31 +26,37 @@ Stakeholders: connector maintainers and AI agents navigating the model; no tenan
 ## Decisions
 
 ### D1: Finish collaborator collapse (Path A), do not revive State
+
 - **Choice**: Migrate callers to `collections` / `correlation` / `layers`; delete flat 1:1 wrappers
 - **Reason**: Encapsulated behavior-rich objects; one narrative; matches Jul 22 approved direction
 - **Considered alternatives**: Spec-only hybrid docs (leaves dual API); Path B hide collaborators (rejected by product owner); restore State+rules (failed Jul 17 cleanliness goals)
 
 ### D2: Document structural terms without renaming
+
 - **Choice**: Add UL/glossary entries for the three collaborators and “Fusion account collaborators” as architecture vocabulary; keep existing type names
 - **Reason**: Docs close the clarity gap; rename expands blast radius without behavior value
 - **Considered alternatives**: Rename for friendlier domain words in same change (deferred)
 
 ### D3: Disambiguate “correlation”
+
 - **Choice**: UL MUST distinguish business **correlation** (ISC account↔identity linking) from **FusionCorrelation** (collaborator owning promises / mark-correlated helpers on a Fusion account)
 - **Reason**: Same English word, different scopes; docs must prevent conflation
 - **Considered alternatives**: Rename collaborator (out of scope)
 
 ### D4: What stays on FusionAccount
+
 - **Choice**: Keep identity/key/name/email/type, `attributeBag` accessors needed by Map/Define, static `configure` + factories, `toISCAccount`, and any true multi-collaborator orchestration that cannot live cleanly on one collaborator
 - **Reason**: Account remains the aggregate root; collaborators are parts, not orphan globals
 - **Considered alternatives**: Force all attribute bag access through a fourth collaborator (over-split)
 
 ### D5: Replace `_internal_*` with construction APIs
+
 - **Choice**: Add explicit methods on collaborators for hydrate-from-persisted-attributes / factory seeding; factories call those methods only
 - **Reason**: Encapsulation without leaking mutable sets across type boundaries
 - **Considered alternatives**: Keep `_internal_*` as permanent package API (undermines cleanliness)
 
 ### D6: Sync-to-bag contract
+
 - **Choice**: Spec requires sync into the **current** attribute bag (and related origin/identity fields as today); do not require writing collection mirrors into `previous`
 - **Reason**: Matches shipped code; no evidence previous-bag collection sync is required for correctness
 - **Considered alternatives**: Implement dual-bag write (behavior change; out of cleanliness scope)
@@ -66,6 +74,7 @@ Stakeholders: connector maintainers and AI agents navigating the model; no tenan
 N/A for tenant deployment — connector-internal TypeScript API.
 
 **Apply sequence:**
+
 1. Spec/UL/glossary deltas land with the change (planning already defines them)
 2. Add collaborator construction/hydrate APIs; switch factories off `_internal_*`
 3. Migrate callers/tests to collaborator API in batches

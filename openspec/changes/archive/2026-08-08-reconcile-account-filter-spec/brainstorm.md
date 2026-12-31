@@ -42,11 +42,11 @@ Exploration with the product owner clarified intent: the scenario refers exclusi
 
 ## Trade-offs
 
-| Trade-off | Decision |
-|-----------|----------|
-| Remove vs rewrite account-list filter scenario | Rewrite as cross-ref + scoped outcome (preserves traceability for auditors) |
-| Touch ubiquitous-language spec | Defer — glossary already defines Account filter vs JMESPath filter correctly |
-| Bundle dry-run terminal summary drift | Out of scope — separate change |
+| Trade-off                                      | Decision                                                                     |
+| ---------------------------------------------- | ---------------------------------------------------------------------------- |
+| Remove vs rewrite account-list filter scenario | Rewrite as cross-ref + scoped outcome (preserves traceability for auditors)  |
+| Touch ubiquitous-language spec                 | Defer — glossary already defines Account filter vs JMESPath filter correctly |
+| Bundle dry-run terminal summary drift          | Out of scope — separate change                                               |
 
 ## Agreed approach
 

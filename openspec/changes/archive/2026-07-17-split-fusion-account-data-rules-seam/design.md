@@ -7,6 +7,7 @@ The characterization tests from Plan 002 provide a safety net for mutation behav
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Separate state (data) from behavior (rules) so each can be reasoned about independently
 - Reduce `FusionAccount.ts` from ~1,700 lines to under ~400 lines
 - Keep each rule module focused on a single concern and under ~400 lines
@@ -14,6 +15,7 @@ The characterization tests from Plan 002 provide a safety net for mutation behav
 - Verify every step with typecheck, lint, and the full test suite
 
 **Non-Goals:**
+
 - Do NOT change the public API of `FusionAccount` (factory methods, accessors, mutators, method signatures)
 - Do NOT change behavior — if a characterization test from Plan 002 fails, the refactor is wrong
 - Do NOT modify callers outside `src/model`

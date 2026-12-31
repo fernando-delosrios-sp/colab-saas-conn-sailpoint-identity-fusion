@@ -54,9 +54,6 @@ describe('accountDiscoverSchema', () => {
 
         await accountDiscoverSchema(registry)
 
-        expect(registry.log.crash).toHaveBeenCalledWith(
-            'Failed to discover account schema',
-            expect.any(Error)
-        )
+        expect(registry.log.crash).toHaveBeenCalledWith('Failed to discover account schema', expect.any(Error))
     })
 })

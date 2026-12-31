@@ -5,17 +5,20 @@ Refresh phase re-blends managed source accounts onto persisted Fusion rows by wa
 ## What Changes
 
 **`processPreviousRunMatchedAccounts` lookup strategy**
+
 - From: Full scan `queue.entries()` with membership filter on previous/missing sets
 - To: Iterate union of `previousAccountIds` ∪ `missingAccountIds`; `queue.get(id)` for each key
 - Reason: Same outcomes when keys are composite managed account keys; eliminates O(queue) per fusion row
 - Impact: Large Refresh throughput improvement when queue is large and fusion rows carry historical keys
 
 **Queue scan metric (when instrumentation present)**
+
 - From: `onQueueScan` reports full queue size per fusion account
 - To: Reports count of keys examined (union size), not queue.size
 - Reason: Accurate before/after signal for this optimization
 
 **Unchanged**
+
 - `processIdentityMatchedAccounts` (identity index path)
 - `processDeclaredAccountIds` (declared ID list — separate optimization for snapshot scan)
 - Claim/prune/missing-account preservation logic

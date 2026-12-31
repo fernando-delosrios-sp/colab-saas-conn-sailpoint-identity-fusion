@@ -41,39 +41,39 @@ Commit chain (chronological):
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
-| Scoring gate | Added explicit `fusionEnableManualReview` toggle (default true) | User requested clearer decision tree vs implicit reviewer-only gate |
+| Plan task          | What changed                                                                     | Why                                                                      |
+| ------------------ | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Scoring gate       | Added explicit `fusionEnableManualReview` toggle (default true)                  | User requested clearer decision tree vs implicit reviewer-only gate      |
 | Post-score routing | `handleAuthoritativeNonMatch` as third branch after auto-merge and manual review | Aligns with "score when autoMerge OR (manualReview AND reviewers)" model |
 
 ## 4. Skill / workflow compliance
 
-| Skill                                            | Used |
-|--------------------------------------------------|------|
-| superpowers:brainstorming                        | ✓    |
-| superpowers:writing-plans                        | ✓    |
-| superpowers:using-git-worktrees                  | ✗    |
-| superpowers:subagent-driven-development          | ✗    |
-| (transitive) superpowers:test-driven-development | ✓    |
-| (transitive) superpowers:requesting-code-review  | ✗    |
+| Skill                                            | Used                          |
+| ------------------------------------------------ | ----------------------------- |
+| superpowers:brainstorming                        | ✓                             |
+| superpowers:writing-plans                        | ✓                             |
+| superpowers:using-git-worktrees                  | ✗                             |
+| superpowers:subagent-driven-development          | ✗                             |
+| (transitive) superpowers:test-driven-development | ✓                             |
+| (transitive) superpowers:requesting-code-review  | ✗                             |
 | superpowers:finishing-a-development-branch       | pending (archive in progress) |
 
 ### Deliberately Skipped Skills
 
 - **`superpowers:using-git-worktrees`**
-  - **What was skipped**: Isolated worktree setup
-  - **Why this cycle**: Change applied on existing branch with uncommitted delta; no parallel workstreams
-  - **How to prevent recurrence**: `scope-judgment rule` — use worktrees when apply runs concurrently with other feature work on same repo
+    - **What was skipped**: Isolated worktree setup
+    - **Why this cycle**: Change applied on existing branch with uncommitted delta; no parallel workstreams
+    - **How to prevent recurrence**: `scope-judgment rule` — use worktrees when apply runs concurrently with other feature work on same repo
 
 - **`superpowers:subagent-driven-development`**
-  - **What was skipped**: Parallel subagent task dispatch
-  - **Why this cycle**: Cohesive matching-service refactor; single agent maintained context across config + fusion + dispatcher
-  - **How to prevent recurrence**: `one-off — schema boundary case, no prevention possible` — small cohesive domain change does not benefit from task splitting
+    - **What was skipped**: Parallel subagent task dispatch
+    - **Why this cycle**: Cohesive matching-service refactor; single agent maintained context across config + fusion + dispatcher
+    - **How to prevent recurrence**: `one-off — schema boundary case, no prevention possible` — small cohesive domain change does not benefit from task splitting
 
 - **`superpowers:requesting-code-review`**
-  - **What was skipped**: Formal code-review subagent before archive
-  - **Why this cycle**: `/opsx-verify` PASS with spec alignment; PR review deferred to human reviewer
-  - **How to prevent recurrence**: `CLAUDE.md trigger` — run requesting-code-review before archive when change touches match outcome dispatch
+    - **What was skipped**: Formal code-review subagent before archive
+    - **Why this cycle**: `/opsx-verify` PASS with spec alignment; PR review deferred to human reviewer
+    - **How to prevent recurrence**: `CLAUDE.md trigger` — run requesting-code-review before archive when change touches match outcome dispatch
 
 ## 5. Surprises
 
@@ -82,9 +82,10 @@ Commit chain (chronological):
 ## 6. Promote candidates -> long-term learning
 
 - [ ] 🟡 **Sync plan/brainstorm when toggles change mid-apply** -> **Promote to apply verify checklist**
-  > **Why**: verify flagged stale plan/brainstorm after dual-toggle refinement
-  > **How to apply**: add verify step to diff plan.md against final config surface before PASS
+
+    > **Why**: verify flagged stale plan/brainstorm after dual-toggle refinement
+    > **How to apply**: add verify step to diff plan.md against final config surface before PASS
 
 - [ ] 📌 **Document handleAuthoritativeNonMatch placement in match-flow reference** -> **Promote to docs/reference/match-flow.md**
-  > **Why**: User asked why non-match handler sits outside exact-match path
-  > **How to apply**: add post-score tree subsection when next editing match-flow docs
+    > **Why**: User asked why non-match handler sits outside exact-match path
+    > **How to apply**: add post-score tree subsection when next editing match-flow docs

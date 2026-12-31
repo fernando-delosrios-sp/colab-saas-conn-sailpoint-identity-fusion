@@ -10,11 +10,11 @@
 
 ## Summary Scorecard
 
-| Dimension    | Status |
-|--------------|--------|
-| Completeness | 15/15 tasks ✓, 5 requirements in delta specs |
+| Dimension    | Status                                           |
+| ------------ | ------------------------------------------------ |
+| Completeness | 15/15 tasks ✓, 5 requirements in delta specs     |
 | Correctness  | 9/9 scenarios with automated or doc verification |
-| Coherence    | Design followed ✓ |
+| Coherence    | Design followed ✓                                |
 
 ---
 
@@ -36,17 +36,17 @@
 
 ## 3. Delta Spec Scenario Coverage
 
-| Scenario | Automated test | Status |
-|---|---|---|
-| Matching results written after account-list in record mode | `accountListPhases.test.ts` → `writes reports/matching-results.json when recording is active` | PASS |
-| Matching results omitted when not in record mode | `accountListPhases.test.ts` → `does not write matching-results when recording is inactive` | PASS |
-| Tracker populated during record-mode account-list | `fusionService.report.test.ts` → `populates deferredMatchReportData with score breakdowns via analysis recorder` | PASS |
-| Manifest declares matching results | `recordingService.test.ts` → `writeMatchingResults persists…` | PASS |
-| Scenario references matching results | `recordingService.test.ts` → `writeMatchingResults persists…` | PASS |
-| Local aggregation report artifact written | `accountListPhases.test.ts` → `writes reports/aggregation.json…` | PASS |
-| Matching results and aggregation report coexist | `accountListPhases.test.ts` → `writes both aggregation and matching-results…` | PASS |
-| README documents matching results artifact | `README.md:416-421` | PASS (doc) |
-| Testing guide documents artifact layout | `docs/guides/testing-process.md:58-82` | PASS (doc) |
+| Scenario                                                   | Automated test                                                                                                   | Status     |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------- |
+| Matching results written after account-list in record mode | `accountListPhases.test.ts` → `writes reports/matching-results.json when recording is active`                    | PASS       |
+| Matching results omitted when not in record mode           | `accountListPhases.test.ts` → `does not write matching-results when recording is inactive`                       | PASS       |
+| Tracker populated during record-mode account-list          | `fusionService.report.test.ts` → `populates deferredMatchReportData with score breakdowns via analysis recorder` | PASS       |
+| Manifest declares matching results                         | `recordingService.test.ts` → `writeMatchingResults persists…`                                                    | PASS       |
+| Scenario references matching results                       | `recordingService.test.ts` → `writeMatchingResults persists…`                                                    | PASS       |
+| Local aggregation report artifact written                  | `accountListPhases.test.ts` → `writes reports/aggregation.json…`                                                 | PASS       |
+| Matching results and aggregation report coexist            | `accountListPhases.test.ts` → `writes both aggregation and matching-results…`                                    | PASS       |
+| README documents matching results artifact                 | `README.md:416-421`                                                                                              | PASS (doc) |
+| Testing guide documents artifact layout                    | `docs/guides/testing-process.md:58-82`                                                                           | PASS (doc) |
 
 **Canonical test run**:
 
@@ -63,13 +63,13 @@ Exit code: **0** (20 tests passed)
 
 ## 4. Design / Specs Coherence Spot Check
 
-| Spot Check Item | Gap |
-|---|---|
+| Spot Check Item                             | Gap  |
+| ------------------------------------------- | ---- |
 | Artifact at `reports/matching-results.json` | None |
-| Payload uses `FusionReportAccount` rows | None |
-| Record mode enables capture | None |
-| Write via epilogue | None |
-| `matchingResultsPath` in manifest/scenario | None |
+| Payload uses `FusionReportAccount` rows     | None |
+| Record mode enables capture                 | None |
+| Write via epilogue                          | None |
+| `matchingResultsPath` in manifest/scenario  | None |
 
 **Drift warnings**: None
 
@@ -91,8 +91,8 @@ Exit code: **0** (20 tests passed)
 
 ## 7. Deferred Manual Dogfood vs Automated Test Equivalence
 
-| Deferred dogfood | Equivalent automated test | True gap? |
-|---|---|---|
+| Deferred dogfood                                | Equivalent automated test                                | True gap?                                                                               |
+| ----------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | Re-record `fernando` chain (plan Task 7 Step 3) | `fernandoRecordingReplay.test.ts` with artifact fallback | ✅ Follow-up — re-record to populate live artifact; replay fallback covers stale chains |
 
 ---

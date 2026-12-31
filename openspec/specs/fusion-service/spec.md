@@ -7,16 +7,20 @@ The fusion service (`src/services/fusionService/`) is the orchestrator for the F
 ## Requirements
 
 ### Requirement: Account Blending Terminology
+
 The system SHALL use the term "blending" to refer to the process of merging a managed account into a Fusion account.
 
 #### Scenario: Blended managed account history log
+
 - **WHEN** a managed account is absorbed into a Fusion account
 - **THEN** the Fusion account history SHALL log "Blended managed account [Account Name] ([Source Name])"
 
 ### Requirement: Report Tracking of Account Blends
+
 The system SHALL track blending events during processing to populate the aggregation report payload.
 
 #### Scenario: Recording a blending event
+
 - **WHEN** a managed account is successfully set/absorbed into a Fusion account
 - **AND** history recording is not skipped for that account key
 - **THEN** the system SHALL record a blending event containing the target Fusion identity name, identity link, and the blended account's name, source, and account link
@@ -26,12 +30,14 @@ The system SHALL track blending events during processing to populate the aggrega
 When a Fusion account is reconstructed from persisted platform attributes, the `missing-accounts` collection MUST be restored into the internal missing-account reference set. It MUST NOT be loaded from the correlated `accounts` collection.
 
 #### Scenario: persisted missing-accounts are restored as missing references
+
 - **GIVEN** a persisted Fusion account with `missing-accounts: ["src-a::user-1"]` and `accounts: ["src-a::user-2"]`
 - **WHEN** the account is initialized via `FusionAccount.fromFusionAccount`
 - **THEN** the missing-account reference set contains `"src-a::user-1"`
 - **AND** the missing-account reference set does not contain `"src-a::user-2"`
 
 #### Scenario: correlated accounts are not restored as missing references
+
 - **GIVEN** a persisted Fusion account with `accounts: ["src-a::user-2"]` and no `missing-accounts` attribute
 - **WHEN** the account is initialized via `FusionAccount.fromFusionAccount`
 - **THEN** the missing-account reference set is empty
@@ -45,6 +51,7 @@ Feature: Fusion account construction
 Rule: `FusionAccount` factory methods initialize core scalar state from their inputs.
 
 #### Scenario: fromIdentity initializes identity-origin core state
+
 - **GIVEN** an `IdentityDocument` with `id: 'id-1'`, `name: 'Jane Doe'`, `disabled: false`
 - **WHEN** `FusionAccount.fromIdentity(identity)` is called
 - **THEN** the resulting account has `type` of `'identity'`
@@ -54,6 +61,7 @@ Rule: `FusionAccount` factory methods initialize core scalar state from their in
 - **AND** `disabled` is `false`
 
 #### Scenario: fromManagedAccount initializes managed-origin core state
+
 - **GIVEN** an SDK `Account` with `sourceId: 'src-a'`, `nativeIdentity: 'nat-1'`, `sourceName: 'Source A'`, `id: 'isc-1'`
 - **WHEN** `FusionAccount.fromManagedAccount(account)` is called
 - **THEN** the resulting account has `type` of `'managed'`
@@ -69,11 +77,13 @@ Feature: Fusion account construction
 Rule: `fromFusionAccount` reconstructs internal collection and history state from persisted attributes.
 
 #### Scenario: persisted accounts restore the previous account reference set
+
 - **GIVEN** a persisted fusion account whose `attributes.accounts` contains `'src-a::correlated-1'`
 - **WHEN** `FusionAccount.fromFusionAccount(account)` is called
 - **THEN** `previousAccountIds` contains `'src-a::correlated-1'`
 
 #### Scenario: persisted history restores the internal history trail
+
 - **GIVEN** a persisted fusion account whose `attributes.history` contains `['[2026-01-01] event']`
 - **WHEN** `FusionAccount.fromFusionAccount(account)` is called
 - **THEN** `history` contains `'[2026-01-01] event'`
@@ -86,12 +96,14 @@ Feature: Fusion account construction
 Rule: Identity-origin fusion accounts always carry the `baseline` status marker and `Identities` source.
 
 #### Scenario: fromIdentity sets baseline status
+
 - **GIVEN** an `IdentityDocument` with `id: 'id-1'`
 - **WHEN** `FusionAccount.fromIdentity(identity)` is called
 - **THEN** `statuses` contains `'baseline'`
 - **AND** `sources` contains `'Identities'`
 
 #### Scenario: fromFusionAccount re-asserts missing baseline for identity-origin records
+
 - **GIVEN** a persisted identity-origin fusion account with `attributes.originSource: 'Identities'` and empty `attributes.statuses`
 - **WHEN** `FusionAccount.fromFusionAccount(account)` is called
 - **THEN** `statuses` contains `'baseline'`
@@ -105,6 +117,7 @@ Feature: Fusion account construction
 Rule: Managed-origin creation paths initialize uncorrelated state.
 
 #### Scenario: fromManagedAccount marks the account uncorrelated
+
 - **GIVEN** an SDK `Account` with `sourceId: 'src-a'`, `nativeIdentity: 'nat-1'`
 - **WHEN** `FusionAccount.fromManagedAccount(account)` is called
 - **THEN** `statuses` contains `'uncorrelated'`
@@ -112,6 +125,7 @@ Rule: Managed-origin creation paths initialize uncorrelated state.
 - **AND** `needsReset` is `true`
 
 #### Scenario: fromFusionDecision marks the account uncorrelated
+
 - **GIVEN** a `FusionDecision` whose account has `sourceId: 'src-b'`, `nativeIdentity: 'nat-2'`
 - **WHEN** `FusionAccount.fromFusionDecision(decision)` is called
 - **THEN** `statuses` contains `'uncorrelated'`
@@ -122,24 +136,28 @@ Rule: Managed-origin creation paths initialize uncorrelated state.
 `FusionAccount.fromIdentity`, `FusionAccount.fromManagedAccount`, and `FusionAccount.fromFusionDecision` SHALL add the `new` status entitlement. Those constructors create a Fusion account whose origin is not a previous Fusion account. Call sites MUST use `StatusEntitlement.New`. Identity reuse of an existing Fusion account (`findFusionAccountForIdentity`) SHALL NOT add `new` solely because the identity is being processed.
 
 #### Scenario: fromIdentity adds new
+
 - **GIVEN** an `IdentityDocument` with `id: 'id-1'`
 - **WHEN** `FusionAccount.fromIdentity(identity)` is called
 - **THEN** `statuses` SHALL contain `'new'`
 - **AND** `statuses` SHALL contain `'baseline'`
 
 #### Scenario: fromManagedAccount adds new
+
 - **GIVEN** an SDK `Account` with `sourceId: 'src-a'`, `nativeIdentity: 'nat-1'`
 - **WHEN** `FusionAccount.fromManagedAccount(account)` is called
 - **THEN** `statuses` SHALL contain `'new'`
 - **AND** `statuses` SHALL contain `'uncorrelated'`
 
 #### Scenario: fromFusionDecision adds new
+
 - **GIVEN** a `FusionDecision` whose account has `sourceId: 'src-b'`, `nativeIdentity: 'nat-2'`
 - **WHEN** `FusionAccount.fromFusionDecision(decision)` is called
 - **THEN** `statuses` SHALL contain `'new'`
 - **AND** `statuses` SHALL contain `'uncorrelated'`
 
 #### Scenario: Identity reuse does not add new
+
 - **GIVEN** an existing Fusion account already registered for the identity's managed accounts
 - **WHEN** `IdentityProcessor` reuses that account for a recreated identity
 - **THEN** the processor SHALL NOT add `'new'` solely because of reuse
@@ -150,11 +168,13 @@ Rule: Managed-origin creation paths initialize uncorrelated state.
 When a Fusion account is reconstructed from a previous Fusion account via `FusionAccount.fromFusionAccount`, the connector SHALL remove the `new` status entitlement even if the persisted `statuses` attribute still contains it. Reconstruction SHALL NOT add `new`.
 
 #### Scenario: Persisted new is stripped
+
 - **GIVEN** a persisted Fusion account whose `attributes.statuses` contains `'new'`
 - **WHEN** `FusionAccount.fromFusionAccount(account)` is called
 - **THEN** `statuses` SHALL NOT contain `'new'`
 
 #### Scenario: Reconstruction without new stays without new
+
 - **GIVEN** a persisted Fusion account whose `attributes.statuses` does not contain `'new'`
 - **WHEN** `FusionAccount.fromFusionAccount(account)` is called
 - **THEN** `statuses` SHALL NOT contain `'new'`
@@ -167,12 +187,14 @@ Feature: Fusion account construction
 Rule: Persisted `identityId` attribute restores the account's identity linkage.
 
 #### Scenario: identityId attribute restores identity linkage
+
 - **GIVEN** a persisted fusion account with no top-level `identityId` and `attributes.identityId: 'identity-1'`
 - **WHEN** `FusionAccount.fromFusionAccount(account)` is called
 - **THEN** `identityId` is `'identity-1'`
 - **AND** `identityIdAttribute` is `'identity-1'`
 
 #### Scenario: whitespace-only identityId attribute is ignored
+
 - **GIVEN** a persisted fusion account with `attributes.identityId: '   '`
 - **WHEN** `FusionAccount.fromFusionAccount(account)` is called
 - **THEN** `identityId` is undefined
@@ -307,44 +329,53 @@ FusionService SHALL NOT expose a public `tracker` getter. Internal code that req
 Services that receive FusionRun (ReportService, FormService, MatchOutcomeDispatcher, processors) SHALL read run state from `run` directly, not through FusionService getters.
 
 #### Scenario: FusionService reads fusion accounts from FusionRun
+
 - **WHEN** FusionService needs to iterate fusion accounts
 - **THEN** it SHALL read from run.fusionAccountMap, not this.fusionAccountMap
 
 #### Scenario: FusionService reads sources by name from FusionRun
+
 - **WHEN** FusionService needs to resolve a source by name
 - **THEN** it SHALL read from run.sourcesByName
 - **AND** there SHALL be no `sourcesByName` getter on FusionService delegating to `run`
 
 #### Scenario: FusionService delegates tracker to FusionRun
+
 - **WHEN** FusionService initializes aggregation tracking
 - **THEN** it SHALL call `run.setTracker(tracker)` rather than storing `this._tracker`
 - **AND** sub-components SHALL access the tracker via `run.getTracker()`
 
 #### Scenario: ReportService reads tracker from FusionRun
+
 - **WHEN** ReportService builds an aggregation or dry-run report
 - **THEN** it SHALL call `run.getTracker()` with local non-null enforcement
 - **AND** it SHALL NOT read tracker via a FusionService getter
 
 #### Scenario: Operation-facing identity lookup remains on FusionService
+
 - **WHEN** a provisioning operation needs the fusion identity for a processed identity
 - **THEN** it MAY call `fusion.getFusionIdentity(identityId)`
 - **AND** FusionService SHALL delegate to `run.getFusionIdentity(identityId)`
 
 #### Scenario: FusionService delegates processing phase state to FusionRun
+
 - **WHEN** FusionService manages the managed account processing lifecycle
 - **THEN** it SHALL call `run.startManagedAccountProcessing()` and `run.resetManagedAccountProcessing()`
 - **AND** there SHALL be no `_managedAccountProcessingState` field on FusionService
 
 ### Requirement: Match report slices are captured for dry-run and Fusion report
+
 `FusionService` SHALL populate managed-account Match report tracker slices when the operation run is in dry-run mode, when aggregation-on-owner reporting is enabled, or when record mode is active. Capture SHALL NOT depend solely on the command not being account-list.
 
 #### Scenario: Dry-run account-list captures slices
+
 - **GIVEN** account-list dry-run mode
 - **AND** `fusionReportOnAggregation` is false
 - **WHEN** a managed account completes Match analysis
 - **THEN** the aggregation tracker SHALL receive the corresponding match, deferred, or non-match report row
 
 #### Scenario: Fusion report nested pipeline captures slices
+
 - **GIVEN** the `report` action nested preview pipeline with dry-run mode active
 - **WHEN** a managed account completes Match analysis
 - **THEN** the aggregation tracker SHALL receive the corresponding report row
@@ -355,16 +386,19 @@ Services that receive FusionRun (ReportService, FormService, MatchOutcomeDispatc
 IdentityProcessor, DecisionProcessor, and CorrelationManager SHALL receive their dependencies explicitly rather than through a single FusionService reference, and SHALL delegate account assembly recipe steps to the `AccountAssembly` service.
 
 #### Scenario: IdentityProcessor reads state from FusionRun
+
 - **WHEN** IdentityProcessor needs to access fusionIdentityMap or fusionAccountMap
 - **THEN** it SHALL read from its own `run` parameter, not through fusionService getters
 - **AND** it SHALL use `AccountAssembly` for account assembly operations.
 
 #### Scenario: DecisionProcessor reads state from FusionRun
+
 - **WHEN** DecisionProcessor needs to iterate fusionAccountMap or fusionIdentityMap
 - **THEN** it SHALL read from its own `run` parameter, not through fusionService getters
 - **AND** it SHALL access sourcesByName through run and use `AccountAssembly` for account assembly.
 
 #### Scenario: CorrelationManager receives explicit service dependencies
+
 - **WHEN** CorrelationManager is constructed
 - **THEN** it SHALL receive IdentityService, SourceService, and an isAggregationMode callback
 - **AND** it SHALL NOT receive a FusionService reference
@@ -374,6 +408,7 @@ IdentityProcessor, DecisionProcessor, and CorrelationManager SHALL receive their
 FusionService SHALL retain responsibility for pipeline phase coordination (setup, fetch, refresh, process, output), reviewer management, identity processing delegation, ISC account output, and report generation.
 
 #### Scenario: Pipeline phases still orchestrated by FusionService
+
 - **WHEN** the aggregation pipeline runs
 - **THEN** phase transitions SHALL be coordinated by FusionService
 - **AND** MappingService, DefinitionService, and MatchingService SHALL be invoked at the appropriate phase boundaries
@@ -383,6 +418,7 @@ FusionService SHALL retain responsibility for pipeline phase coordination (setup
 FusionService SHALL NOT wrap outcome handler methods with single-line delegation methods. Internal references to outcome handlers SHALL directly access `this.outcomeHandler` to improve readability and maintainability.
 
 #### Scenario: Calling outcome handlers directly
+
 - **WHEN** FusionService evaluates match outcomes
 - **THEN** it calls methods directly on `this.outcomeHandler` (e.g. `this.outcomeHandler.handleIdentityMatch`) rather than proxying through `this.handleIdentityMatch`
 
@@ -431,6 +467,7 @@ The system SHALL NOT eagerly filter and output Fusion accounts prior to the fina
 `FusionService.processFusionAccount` SHALL compose the shared `AccountAssembly` steps (`addManagedAccountLayer`, `applyAttributeProcessing`) together with fusion-specific orchestration that callers of the thin `assembleAccount` recipe do not perform: reviewer layers, identity and merge-decision layers, unique-attribute registration, per-source correlation, and run registration. IdentityProcessor and DecisionProcessor SHALL continue to use `AccountAssembly.assembleAccount` for the thin path; Phase-2 refresh and single-account rebuild paths SHALL use `processFusionAccount`.
 
 #### Scenario: Phase-2 refresh uses extended recipe
+
 - **WHEN** `FusionService.processFusionAccounts` refreshes persisted fusion accounts during aggregation
 - **THEN** each account SHALL be built via `processFusionAccount`
 - **AND** the method SHALL invoke `AccountAssembly.addManagedAccountLayer` and `AccountAssembly.applyAttributeProcessing`
@@ -441,11 +478,13 @@ The system SHALL NOT eagerly filter and output Fusion accounts prior to the fina
 FusionService SHALL delegate aggregation-mode detection (`isAggregationAccountListMode`) and prune-delete gating (`shouldPruneDeletedManagedAccounts`) to the injected `AccountAssembly` collaborator. FusionService SHALL NOT own its own copies of these methods.
 
 #### Scenario: Aggregation mode checked via AccountAssembly
+
 - **WHEN** FusionService needs to determine if the current operation is an aggregation account-list run
 - **THEN** it SHALL call `this.accountAssembly.isAggregationAccountListMode()`
 - **AND** the method definition SHALL NOT exist on FusionService
 
 #### Scenario: Prune-delete gating checked via AccountAssembly
+
 - **WHEN** FusionService needs to determine whether to prune deleted managed accounts
 - **THEN** it SHALL call `this.accountAssembly.shouldPruneDeletedManagedAccounts()`
 - **AND** the method definition SHALL NOT exist on FusionService
@@ -455,6 +494,7 @@ FusionService SHALL delegate aggregation-mode detection (`isAggregationAccountLi
 DecisionProcessor SHALL delegate aggregation-mode detection to the injected `AccountAssembly` collaborator. DecisionProcessor SHALL NOT own its own copy of `isAggregationAccountListMode` nor store `commandType` and `operationContext` solely to power a local copy.
 
 #### Scenario: Aggregation mode checked via AccountAssembly
+
 - **WHEN** DecisionProcessor needs to determine if the current operation is an aggregation run
 - **THEN** it SHALL call `this.deps.accountAssembly.isAggregationAccountListMode()`
 - **AND** `commandType` and `operationContext` SHALL NOT be constructor parameters on DecisionProcessor if their sole purpose was powering a local `isAggregationAccountListMode` copy
@@ -1206,12 +1246,14 @@ FusionService SHALL process refreshed Fusion accounts directly from map iterable
 Fusion service SHALL preserve internal provenance from an Internal Record source through managed-account processing, Match Candidate Records, Fusion review decisions, and report projections. It SHALL retain Record source semantics and SHALL NOT assign a synthetic ISC account ID to an internal record.
 
 #### Scenario: Matched internal record retains provenance
+
 - **GIVEN** an Internal Record source record matches a Fusion account
 - **WHEN** the Match result and report projection are built
 - **THEN** the source reference SHALL retain Record type and internal provenance
 - **AND** its account identifier SHALL not be represented as an ISC account ID
 
 #### Scenario: Internal record is not contributing
+
 - **GIVEN** an Internal Record source record is attached to a Fusion account
 - **WHEN** Fusion service evaluates contributing accounts
 - **THEN** the internal record SHALL be treated as a Record source account
@@ -1222,6 +1264,7 @@ Fusion service SHALL preserve internal provenance from an Internal Record source
 `FusionService.processUncorrelatedManagedAccounts()` SHALL iterate `run.managedAccountsById.values()` in bounded chunks (default `4,096` accounts per chunk) and dispatch each chunk through `runMatchSweep()` with `{ progressOffset, progressTotal }` rather than materializing the entire remaining work queue into a single `Account[]` array in V8 heap.
 
 #### Scenario: Uncorrelated sweep processes multiple chunks without materializing a single full-population array
+
 - **GIVEN** a `FusionService` with `run.managedAccountsById` containing more uncorrelated accounts than the sweep chunk size
 - **WHEN** `processUncorrelatedManagedAccounts()` executes
 - **THEN** `dispatcher.runMatchSweep()` SHALL be invoked once per bounded chunk in iteration order
@@ -1233,17 +1276,20 @@ Fusion service SHALL preserve internal provenance from an Internal Record source
 `FusionService.processRecordUniqueRegistration()` SHALL return `{ registered: 0 }` without scanning `run.managedAccountsById` when no configured `SourceType.Record` source has Match scoring disabled, and SHALL otherwise process eligible accounts in bounded `4,096`-account chunks. `FusionService.processCorrelatedManagedAccounts()` SHALL likewise stream remaining `uncorrelated === false` accounts in bounded `4,096`-account chunks.
 
 #### Scenario: Record unique registration short-circuits without scanning the work queue when no Record source disables Match
+
 - **GIVEN** a `FusionService` where every configured `SourceType.Record` source has Match scoring enabled (or no Record sources exist)
 - **WHEN** `processRecordUniqueRegistration()` executes
 - **THEN** it SHALL return `{ registered: 0 }` immediately without iterating or decompressing `run.managedAccountsById.values()`
 
 #### Scenario: Record unique registration streams eligible accounts in bounded chunks
+
 - **GIVEN** a `FusionService` with a `SourceType.Record` source configured with `includeRecordAccountsForMatching: false` and more eligible accounts in `run.managedAccountsById` than the sweep chunk size
 - **WHEN** `processRecordUniqueRegistration()` executes
 - **THEN** unique values SHALL be registered and accounts claimed in bounded chunks
 - **AND** the returned `registered` count SHALL equal the total number of eligible Record accounts processed across all chunks
 
 #### Scenario: Correlated account sweep streams correlated accounts in bounded chunks
+
 - **GIVEN** a `FusionService` with more `uncorrelated === false` managed accounts in `run.managedAccountsById` than the sweep chunk size
 - **WHEN** `processCorrelatedManagedAccounts()` executes
 - **THEN** the correlated accounts SHALL be processed in bounded chunks without materializing a single full-population array

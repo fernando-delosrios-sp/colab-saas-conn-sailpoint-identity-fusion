@@ -15,16 +15,17 @@
 - Git commits require explicit user authorization per repo policy — if not authorized, skip all commit steps and leave changes staged.
 - Canonical terms per `openspec/specs/ubiquitous-language/spec.md`; the new term is **Epilogue**.
 - Interfaces this plan produces (referenced across tasks):
-  - `FusionService.setPersistentRun(isPersistent: boolean): void`
-  - `CorrelationManager` constructor gains 6th param `isPersistentRun: () => boolean`
-  - `PhaseOptions` gains `streamProgress?: { sent: number }`
-  - `reportPhase(serviceRegistry: ServiceRegistry, options: ReportPhaseOptions): Promise<unknown | undefined>` in `src/operations/helpers/accountListPhases.ts`
+    - `FusionService.setPersistentRun(isPersistent: boolean): void`
+    - `CorrelationManager` constructor gains 6th param `isPersistentRun: () => boolean`
+    - `PhaseOptions` gains `streamProgress?: { sent: number }`
+    - `reportPhase(serviceRegistry: ServiceRegistry, options: ReportPhaseOptions): Promise<unknown | undefined>` in `src/operations/helpers/accountListPhases.ts`
 
 ---
 
 ### Task 1: Dry-run write-side-effect elimination
 
 **Files:**
+
 - Modify: `src/services/correlationManager.ts` (constructor L9-15, `applyPerSourceCorrelationIfNeeded` L84-91)
 - Modify: `src/services/fusionService/fusionService.ts` (field near L111, CorrelationManager construction L127-133, setter near `setTracker`)
 - Modify: `src/operations/helpers/accountListPhases.ts` (`setupPhase` ~L95, `fetchPhase` L182-184)
@@ -32,6 +33,7 @@
 - Test: `src/operations/__tests__/accountList.test.ts`
 
 **Interfaces:**
+
 - Consumes: nothing from other tasks.
 - Produces: `setPersistentRun` (Task 2's `setupPhase` calls it); guarded `fetchPhase`.
 
@@ -46,7 +48,14 @@ function createManager(isPersistentRun: boolean) {
     const identities = { correlateAccounts: vi.fn().mockResolvedValue(undefined) } as any
     const sources = { getSourceConfig: vi.fn().mockReturnValue({ correlationMode: 'correlate' }) } as any
     const log = { debug: vi.fn(), info: vi.fn(), warn: vi.fn() } as any
-    const manager = new CorrelationManager({} as any, log, sources, identities, () => true, () => isPersistentRun)
+    const manager = new CorrelationManager(
+        {} as any,
+        log,
+        sources,
+        identities,
+        () => true,
+        () => isPersistentRun
+    )
     return { manager, identities }
 }
 
@@ -118,14 +127,14 @@ Expected: FAIL — constructor takes 5 args; TS error or `isPersistentRun` undef
 ```
 
 ```ts
-        this.correlationManager = new CorrelationManager(
-            config,
-            log,
-            this.sources,
-            this.identities,
-            () => this.accountAssembly.isAggregationAccountListMode(),
-            () => this._isPersistentRun
-        )
+this.correlationManager = new CorrelationManager(
+    config,
+    log,
+    this.sources,
+    this.identities,
+    () => this.accountAssembly.isAggregationAccountListMode(),
+    () => this._isPersistentRun
+)
 ```
 
 (Default `true` preserves behavior for all non-accountList constructors: actions, tests, reportAction.)
@@ -133,7 +142,7 @@ Expected: FAIL — constructor takes 5 args; TS error or `isPersistentRun` undef
 `src/operations/helpers/accountListPhases.ts` — in `setupPhase`, right after `if (tracker) fusion.setTracker(tracker)`:
 
 ```ts
-    fusion.setPersistentRun(isPersistent)
+fusion.setPersistentRun(isPersistent)
 ```
 
 - [ ] **Step 4: Run to verify pass**
@@ -146,18 +155,18 @@ Expected: PASS (2 tests).
 Append to the dry-run describe block in `src/operations/__tests__/accountList.test.ts`:
 
 ```ts
-    it('does not fetch the delayed-aggregation sender workflow in dry-run', async () => {
-        const { registry, sources } = createMockRegistry([{ name: 'fusion', correlationMode: 'none' }])
-        Object.defineProperty(sources, 'delayedAggregationSources', {
-            value: [{ id: 'source-1', name: 'AD', delayMinutes: 5 }],
-            configurable: true,
-        })
-        const input = { dryRun: { enabled: true }, schema: { attributes: [] } } as any
-
-        await accountList(registry, input)
-
-        expect(registry.workflows.fetchDelayedAggregationSender).not.toHaveBeenCalled()
+it('does not fetch the delayed-aggregation sender workflow in dry-run', async () => {
+    const { registry, sources } = createMockRegistry([{ name: 'fusion', correlationMode: 'none' }])
+    Object.defineProperty(sources, 'delayedAggregationSources', {
+        value: [{ id: 'source-1', name: 'AD', delayMinutes: 5 }],
+        configurable: true,
     })
+    const input = { dryRun: { enabled: true }, schema: { attributes: [] } } as any
+
+    await accountList(registry, input)
+
+    expect(registry.workflows.fetchDelayedAggregationSender).not.toHaveBeenCalled()
+})
 ```
 
 - [ ] **Step 6: Run to verify failure**
@@ -170,12 +179,13 @@ Expected: FAIL — `fetchDelayedAggregationSender` called once (unguarded in `fe
 `src/operations/helpers/accountListPhases.ts` L182-184:
 
 ```ts
-    if (isPersistent && sources.delayedAggregationSources?.length) {
-        fetchTasks.push(workflows.fetchDelayedAggregationSender())
-    }
+if (isPersistent && sources.delayedAggregationSources?.length) {
+    fetchTasks.push(workflows.fetchDelayedAggregationSender())
+}
 ```
 
 Harness mocks (required because `setupPhase` now calls `fusion.setPersistentRun`):
+
 - `src/operations/__tests__/harness/operationTestRegistry.ts` after `fusion.setTracker = vi.fn()` (L72): add `fusion.setPersistentRun = vi.fn()`
 - `src/operations/__tests__/chain/harness/ReplayAdapter.ts`: add the same mock wherever `fusion` methods are stubbed (~L497).
 
@@ -196,11 +206,13 @@ git commit -m "feat: suppress correlation writes and delayed-aggregation fetch i
 ### Task 2: Report epilogue — `reportPhase()`, stream progress, deferred rethrow
 
 **Files:**
+
 - Modify: `src/operations/helpers/accountListPhases.ts` (`PhaseOptions` L7-10, `outputPhase` send callback L288-291, new `reportPhase` + `ReportPhaseOptions`)
 - Modify: `src/operations/accountList.ts` (full restructure)
 - Test: `src/operations/__tests__/accountList.test.ts`
 
 **Interfaces:**
+
 - Consumes: `setPersistentRun` (Task 1, already called in `setupPhase`).
 - Produces: `reportPhase(registry, ReportPhaseOptions) => Promise<unknown | undefined>`; `ReportPhaseOptions = { isPersistent: boolean; dryRun?: DryRunInput; fetchResult?: FetchResult; outputCount?: number; timer: ReturnType<ServiceRegistry['log']['timer']>; runError?: unknown }`.
 
@@ -300,10 +312,10 @@ export interface PhaseOptions {
 In `outputPhase`, replace the send callback (L288-291):
 
 ```ts
-    const { sent, eligible } = await fusion.forEachISCAccount((account) => {
-        res.send(account)
-        if (options.streamProgress) options.streamProgress.sent++
-    }, isPersistent)
+const { sent, eligible } = await fusion.forEachISCAccount((account) => {
+    res.send(account)
+    if (options.streamProgress) options.streamProgress.sent++
+}, isPersistent)
 ```
 
 Add imports at top: `import { generateReport } from './generateReport'` and `import { buildTerminalSummary, DryRunInput } from './accountListHelpers'`. Append the epilogue helper:
@@ -507,11 +519,13 @@ git commit -m "feat: report epilogue with failure isolation and durable-first dr
 ### Task 3: Labels, ubiquitous language, doc comment
 
 **Files:**
+
 - Modify: `src/services/reportService.ts` (L432, L477)
 - Modify: `openspec/specs/ubiquitous-language/spec.md` ("Operations, phases, and sweeps" table ~L176-184)
 - Test: `src/operations/__tests__/accountList.test.ts` (label assertion)
 
 **Interfaces:**
+
 - Consumes: `reportPhase` (Task 2). Produces: nothing.
 
 - [ ] **Step 1: Write the failing label test**
@@ -519,17 +533,17 @@ git commit -m "feat: report epilogue with failure isolation and durable-first dr
 Append to the epilogue describe block in `src/operations/__tests__/accountList.test.ts`:
 
 ```ts
-    it('logs Epilogue labels and no numbered report phases', async () => {
-        const { registry } = createMockRegistry([{ name: 'fusion', correlationMode: 'none' }])
-        const log = registry.log as any
-        const phaseSpy = vi.spyOn(log, 'phase').mockReturnValue(undefined)
+it('logs Epilogue labels and no numbered report phases', async () => {
+    const { registry } = createMockRegistry([{ name: 'fusion', correlationMode: 'none' }])
+    const log = registry.log as any
+    const phaseSpy = vi.spyOn(log, 'phase').mockReturnValue(undefined)
 
-        await accountList(registry, { schema: { attributes: [] } } as any)
+    await accountList(registry, { schema: { attributes: [] } } as any)
 
-        const labels = phaseSpy.mock.calls.map((call) => String(call[0]))
-        expect(labels.some((l) => l.startsWith('Epilogue: report generation'))).toBe(true)
-        expect(labels.some((l) => /PHASE [67]/.test(l))).toBe(false)
-    })
+    const labels = phaseSpy.mock.calls.map((call) => String(call[0]))
+    expect(labels.some((l) => l.startsWith('Epilogue: report generation'))).toBe(true)
+    expect(labels.some((l) => /PHASE [67]/.test(l))).toBe(false)
+})
 ```
 
 (If `log.phase` cannot be spied because the timer closure captures it, assert via `log.info` calls instead — adjust to the harness's real timer implementation.)
@@ -570,6 +584,7 @@ git commit -m "refactor: rename report step to Epilogue in logs and glossary"
 ### Task 4: Documentation and full verification
 
 **Files:**
+
 - Modify: any docs referencing PHASE 6/7 or dry-run output behavior (search first: `grep -rn "PHASE [67]" docs/ README.md` and `grep -rln "1-to-1" docs/ README.md`)
 
 - [ ] **Step 1: Update user-facing docs to Epilogue terminology and file → email → summary ordering; note dry-run emits a terminal summary (no row streaming in current behavior)**

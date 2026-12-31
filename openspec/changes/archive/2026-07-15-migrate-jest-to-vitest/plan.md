@@ -21,9 +21,11 @@
 ## Task 1: Update `package.json` test scripts
 
 **Files:**
+
 - Modify: `package.json:29-31` (the `"scripts"` block)
 
 **Interfaces:**
+
 - Consumes: existing `"scripts.test"` = `"jest --passWithNoTests --maxWorkers=50%"`
 - Produces: new scripts for `test`, `test:watch`, `test:coverage`
 
@@ -69,9 +71,11 @@ git commit -m "chore: switch npm test script from jest to vitest"
 ## Task 2: Drop `jest.config.js` from `eslint.config.mjs` ignores
 
 **Files:**
+
 - Modify: `eslint.config.mjs:8` (the `ignores` array of the global flat config)
 
 **Interfaces:**
+
 - Consumes: existing ignore array `['dist/', 'site/', 'babel.config.cjs', 'jest.config.js']`
 - Produces: ignore array without `'jest.config.js'` (it was deleted in task 2.3 of `tasks.md`)
 
@@ -121,9 +125,11 @@ git commit -m "chore: drop jest.config.js from eslint ignores"
 ## Task 3: Fix the misleading `babel.config.cjs` comment
 
 **Files:**
+
 - Modify: `babel.config.cjs:1` (the leading `//` comment)
 
 **Interfaces:**
+
 - Consumes: current comment `// Used by Jest to transform ESM-only node_modules (e.g. double-metaphone) to CommonJS`
 - Produces: comment that correctly attributes the file to `ncc`'s production build, not Jest
 
@@ -169,10 +175,12 @@ git commit -m "docs: correct babel.config.cjs comment (ncc, not jest)"
 ## Task 4: Validate the test suite under Vitest
 
 **Files:**
+
 - Read only: `package.json` (the new `test` script), `vitest.config.ts`
 - Reference: `tasks.md` section 11.1 — baseline = 77 test files passing
 
 **Interfaces:**
+
 - Consumes: `npm test` now invokes `vitest run`
 - Produces: confirmation that all 77 test files pass and the count matches the pre-migration baseline (also 77 files / same number of tests)
 
@@ -210,10 +218,12 @@ Repeat Step 2. The suite must be green before this task is complete. Do not comm
 ## Task 5: Validate the production build is byte-stable
 
 **Files:**
+
 - Read only: `package.json` (`prebuild` script, which runs `sync-connector-spec-initial-values.cjs`)
 - Reference: `/tmp/dist-before.sha256` captured in task 1.2 of `tasks.md` (may need regenerating if lost)
 
 **Interfaces:**
+
 - Consumes: the unchanged source tree plus the new `package.json` scripts
 - Produces: a `dist/` tree whose SHA-256 manifest matches the pre-migration baseline, OR a list of files that differ with a one-line explanation per file
 
@@ -221,7 +231,7 @@ Repeat Step 2. The suite must be green before this task is complete. Do not comm
 
 Run: `ls -la /tmp/dist-before.sha256 2>&1`
 
-Expected: file exists and is non-empty. If the file is missing (reboot, /tmp cleanup), regenerate the *current* baseline as a one-time exception:
+Expected: file exists and is non-empty. If the file is missing (reboot, /tmp cleanup), regenerate the _current_ baseline as a one-time exception:
 
 ```bash
 npm run build
@@ -261,10 +271,12 @@ Append to the change's `verify.md` (next artifact) a line under "Build" that say
 ## Task 6: Lint, coverage, and memory-pressure validation
 
 **Files:**
+
 - Read only: `package.json` (`lint`, `test:coverage` scripts)
 - Reference: `dist-diff.txt` from Task 5
 
 **Interfaces:**
+
 - Consumes: green test suite from Task 4, byte-stable `dist/` from Task 5
 - Produces: lint clean, coverage report present, memory-pressure note
 
@@ -291,18 +303,19 @@ The pre-migration symptom was SSH drops during `npm test` caused by the Jest for
 
 - On Linux with systemd available:
 
-  ```bash
-  systemd-run --scope -p MemoryMax=2G npm test 2>&1 | tail -20
-  ```
+    ```bash
+    systemd-run --scope -p MemoryMax=2G npm test 2>&1 | tail -20
+    ```
 
-  Expected: tests complete under the 2 GB cap. Pre-migration this would OOM-kill the worker; post-migration with `pool: 'threads'`, the shared module graph fits.
+    Expected: tests complete under the 2 GB cap. Pre-migration this would OOM-kill the worker; post-migration with `pool: 'threads'`, the shared module graph fits.
+
 - On macOS or systems without systemd, use the `time` and `ps` fallback:
 
-  ```bash
-  /usr/bin/time -l npm test 2>&1 | grep -E 'maximum resident set size'
-  ```
+    ```bash
+    /usr/bin/time -l npm test 2>&1 | grep -E 'maximum resident set size'
+    ```
 
-  Expected: peak RSS is materially lower than the pre-migration figure. Record the number in the change's `verify.md`.
+    Expected: peak RSS is materially lower than the pre-migration figure. Record the number in the change's `verify.md`.
 
 - If neither measurement is feasible in the current environment, mark this step as "skipped — environment lacks the tooling" in the verify artifact and link to the manual-run instructions in `README.md` or `docs/`.
 
@@ -322,9 +335,11 @@ Skip this step if there is nothing to commit.
 ## Task 7: Write the `verify.md` artifact and final commit
 
 **Files:**
+
 - Create: `openspec/changes/migrate-jest-to-vitest/verify.md`
 
 **Interfaces:**
+
 - Consumes: all evidence from Tasks 4, 5, 6
 - Produces: a structured `verify.md` that the schema's verification gate can read
 
@@ -332,13 +347,13 @@ Skip this step if there is nothing to commit.
 
 For each of the three validation gates, capture one line with the command, the result, and any caveats:
 
-| Gate | Command | Result | Notes |
-|------|---------|--------|-------|
-| Tests | `npm test` | `N test files passed, M tests passed` | matches or exceeds pre-migration baseline |
-| Build | `npm run build` + sha256 diff | byte-identical / N files differ | one-line cause per differing file |
-| Lint | `npm run lint` | exit 0 / pre-existing warnings only | count of pre-existing warnings |
-| Coverage | `npm run test:coverage` | `coverage/index.html` present | skip if optional |
-| Memory | systemd-run / `/usr/bin/time -l` | peak RSS = X GB | skip if env lacks tooling |
+| Gate     | Command                          | Result                                | Notes                                     |
+| -------- | -------------------------------- | ------------------------------------- | ----------------------------------------- |
+| Tests    | `npm test`                       | `N test files passed, M tests passed` | matches or exceeds pre-migration baseline |
+| Build    | `npm run build` + sha256 diff    | byte-identical / N files differ       | one-line cause per differing file         |
+| Lint     | `npm run lint`                   | exit 0 / pre-existing warnings only   | count of pre-existing warnings            |
+| Coverage | `npm run test:coverage`          | `coverage/index.html` present         | skip if optional                          |
+| Memory   | systemd-run / `/usr/bin/time -l` | peak RSS = X GB                       | skip if env lacks tooling                 |
 
 - [ ] **Step 2: Write `verify.md`**
 
@@ -391,6 +406,7 @@ The interop fixes below resolve all four classes of regression.
 ### 8.1 — Break the `readConfig.ts` → assert → serviceRegistry cycle
 
 **Files:**
+
 - Modify: `src/data/config/readConfig.ts`
 - Modify: `src/utils/assert.ts`
 
@@ -414,6 +430,7 @@ if (!sourceConfig) {
 ```
 
 Verify with `git diff src/data/config/readConfig.ts` that the only changes are:
+
 1. The `import { assert } from '../../utils/assert'` line is gone.
 2. `assert(sourceConfig, …)` is replaced by the `if (!sourceConfig) throw …` block.
 
@@ -458,6 +475,7 @@ Expected: all 9 tests pass. If "vi.fn() not called" errors persist, double-check
 ### 8.2 — Break the `defaults.ts` → settings → assert → serviceRegistry cycle
 
 **Files:**
+
 - Create: `src/data/config/settings/assertLite.ts`
 - Modify: `src/data/config/settings/connectionSettings.ts`
 - Modify: `src/data/config/settings/developerSettings.ts`
@@ -495,10 +513,13 @@ export function softAssert(condition: unknown, message: string, level: 'warn' | 
 - [ ] **Step 2: Replace the import in all five settings files**
 
 For each of the five files, replace:
+
 ```typescript
 import { assert, softAssert } from '../../../utils/assert'
 ```
+
 or
+
 ```typescript
 import { assert } from '../../../utils/assert'
 ```
@@ -506,13 +527,14 @@ import { assert } from '../../../utils/assert'
 with the corresponding import from `'./assertLite'` (preserving which functions are imported).
 
 Files and their current import line:
-| File | Current import |
-|---|---|
-| `connectionSettings.ts` | `import { assert } from '../../../utils/assert'` |
-| `developerSettings.ts` | `import { assert } from '../../../utils/assert'` |
-| `matchingSettings.ts` | `import { assert, softAssert } from '../../../utils/assert'` |
-| `reviewSettings.ts` | `import { assert } from '../../../utils/assert'` |
-| `sourcesSettings.ts` | `import { assert, softAssert } from '../../../utils/assert'` |
+
+| File                    | Current import                                               |
+| ----------------------- | ------------------------------------------------------------ |
+| `connectionSettings.ts` | `import { assert } from '../../../utils/assert'`             |
+| `developerSettings.ts`  | `import { assert } from '../../../utils/assert'`             |
+| `matchingSettings.ts`   | `import { assert, softAssert } from '../../../utils/assert'` |
+| `reviewSettings.ts`     | `import { assert } from '../../../utils/assert'`             |
+| `sourcesSettings.ts`    | `import { assert, softAssert } from '../../../utils/assert'` |
 
 - [ ] **Step 3: Verify the fix**
 
@@ -525,11 +547,13 @@ Expected: `connectorDefaults.test.ts`, `matchingSettings.test.ts`, `advancedConn
 ### 8.3 — Fix `vi.mock` interop in test files
 
 **Files:**
+
 - Modify: `src/services/logService/__tests__/logService.test.ts`
 - Modify: `src/services/clientService/__tests__/helpers.test.ts`
 - Modify: `src/services/attributeService/__tests__/attributeService.test.ts`
 
 **Why:** Three test files have Vitest-specific issues that Jest tolerated:
+
 1. `logService.test.ts` — `vi.mock` factory references top-level `const mockLogger`, which is a TDZ violation after hoisting.
 2. `helpers.test.ts` — `vi.mock('axios-retry')` factory has `default: {}`, but the consumer does `import axiosRetry from 'axios-retry'` which in Vitest correctly resolves to `default` (empty). The test then reads `axiosRetry.isNetworkError` → `undefined`.
 3. `attributeService.test.ts` — an empty `describe('AttributeService incremental counter seeding')` block has no `it()` calls. Jest skips it silently; Vitest treats it as an error.
@@ -604,8 +628,12 @@ Find the block (around line 301):
 
 ```typescript
 describe('AttributeService incremental counter seeding', () => {
-    const createService = () => { /* ... 40 lines of helpers ... */ }
-    const createFusionAccount = (attrs: Record<string, any>) => { /* ... 30 lines ... */ }
+    const createService = () => {
+        /* ... 40 lines of helpers ... */
+    }
+    const createFusionAccount = (attrs: Record<string, any>) => {
+        /* ... 30 lines ... */
+    }
     // no it() or test() calls
 })
 ```

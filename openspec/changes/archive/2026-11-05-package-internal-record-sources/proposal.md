@@ -5,21 +5,25 @@ Internal Record accounts are identified from Source Settings at runtime, and a s
 ## What Changes
 
 **Internal Record configuration**
+
 - From: A Source Settings entry names an internal-record file, forces Record type, and the dump must already contain a `nativeIdentity` column.
 - To: Packaging `records/*.csv` saves the source name, Internal Record schema, Include record accounts in Match, and Accounts JMESPath filter. The connector reads that package and does not look up an Identity Security Cloud source for it.
 - Reason: Those choices have to be settled before the package reaches Identity Security Cloud.
 - Impact: Breaking for customizers that rely on `values/*.csv` hash indexes or on the Source Settings internal-record file field.
 
 **Reserved unique values**
+
 - From: Single-column files in `values/` compile to sorted hash indexes, and unique generation rejects candidates found there.
 - To: `values/` and the Customizer Value Store are removed. A value is reserved when an Internal Record account carries it on a unique attribute and record registration runs.
 - Reason: Internal Record sources supersede the reserved-value list.
 - Impact: Breaking. A bare list of usernames no longer reserves those usernames.
 
 **Schema and CSV**
+
 - Packaging infers one field per header. A field starts multi-valued when any value contains an unquoted semicolon. The operator may flip that flag or edit the CSV and re-scan. The connector splits on unquoted semicolons only where the saved schema says the field is multi-valued. Commas and quotes follow RFC 4180.
 
 **Name collision**
+
 - Packaging fails when two dumps share a source name. Connector setup fails when an Internal Record source name equals a configured source name.
 
 ## Capabilities

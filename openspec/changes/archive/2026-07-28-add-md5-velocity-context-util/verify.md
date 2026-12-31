@@ -21,8 +21,8 @@
 If there are failed items, list their id + issues:
 
 | Item | Type | Issues |
-|---|---|---|
-| — | — | — |
+| ---- | ---- | ------ |
+| —    | —    | —      |
 
 ---
 
@@ -33,8 +33,8 @@ If there are failed items, list their id + issues:
 **Uncompleted tasks** (if any):
 
 | Task | Reason for not completing | Blocks archive? |
-|---|---|---|
-| — | — | — |
+| ---- | ------------------------- | --------------- |
+| —    | —                         | —               |
 
 ---
 
@@ -42,21 +42,21 @@ If there are failed items, list their id + issues:
 
 For each capability directory under `openspec/changes/<name>/specs/`, compare with `openspec/specs/<capability>/spec.md`:
 
-| Capability | Sync State | Notes |
-|---|---|---|
+| Capability           | Sync State   | Notes                                                                                                                                                                          |
+| -------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `definition-service` | ✗ Needs sync | Main spec at `openspec/specs/definition-service/spec.md` lacks MD5 requirement and still lists helpers without MD5. Expected — sync happens at archive via `openspec archive`. |
 
 ---
 
 ## 4. Design / Specs Coherence Spot Check
 
-| Spot Check Item | design description | specs correspondence | Gap |
-|---|---|---|---|
-| D1: Direct `$MD5(input)` call | Export function in `contextHelpers` | ADDED requirement + scenarios use `$MD5($email)` | None |
-| D2: Native `crypto.createHash('md5')` | No new dependency | ADDED requirement mandates native crypto | None |
-| D3: Empty-input → `''` | null/undefined/non-string/whitespace | ADDED scenario + implementation in `md5.ts:8-11` | None |
-| D4: Lowercase hex output | `digest('hex')` | ADDED scenario asserts known digest | None |
-| Security note in docs | Mitigate misuse risk | Task 3.1 + `define.md` §$MD5 | None |
+| Spot Check Item                       | design description                   | specs correspondence                             | Gap  |
+| ------------------------------------- | ------------------------------------ | ------------------------------------------------ | ---- |
+| D1: Direct `$MD5(input)` call         | Export function in `contextHelpers`  | ADDED requirement + scenarios use `$MD5($email)` | None |
+| D2: Native `crypto.createHash('md5')` | No new dependency                    | ADDED requirement mandates native crypto         | None |
+| D3: Empty-input → `''`                | null/undefined/non-string/whitespace | ADDED scenario + implementation in `md5.ts:8-11` | None |
+| D4: Lowercase hex output              | `digest('hex')`                      | ADDED scenario asserts known digest              | None |
+| Security note in docs                 | Mitigate misuse risk                 | Task 3.1 + `define.md` §$MD5                     | None |
 
 **Drift warnings** (non-blocking):
 
@@ -73,13 +73,13 @@ For each capability directory under `openspec/changes/<name>/specs/`, compare wi
 
 **MD5-related unstaged files:**
 
-| File | Status |
-|---|---|
-| `src/services/definitionService/contextHelpers/md5.ts` | untracked (new) |
-| `src/services/definitionService/contextHelpers/index.ts` | modified |
-| `src/services/definitionService/__tests__/formatting.test.ts` | modified |
-| `docs/guides/define.md` | modified |
-| `openspec/changes/add-md5-velocity-context-util/` | untracked (change artifacts) |
+| File                                                          | Status                       |
+| ------------------------------------------------------------- | ---------------------------- |
+| `src/services/definitionService/contextHelpers/md5.ts`        | untracked (new)              |
+| `src/services/definitionService/contextHelpers/index.ts`      | modified                     |
+| `src/services/definitionService/__tests__/formatting.test.ts` | modified                     |
+| `docs/guides/define.md`                                       | modified                     |
+| `openspec/changes/add-md5-velocity-context-util/`             | untracked (change artifacts) |
 
 **Note:** Worktree also contains unrelated modified files (e.g. `matchOutcomeDispatcher.ts`, `fusionRun.ts`) outside this change scope.
 
@@ -96,8 +96,8 @@ ls docs/superpowers/specs/*.md 2>/dev/null
 **Leak list** (if any):
 
 | File | Is content captured in change? | Recommended Action |
-|---|---|---|
-| — | — | — |
+| ---- | ------------------------------ | ------------------ |
+| —    | —                              | —                  |
 
 ---
 
@@ -106,23 +106,23 @@ ls docs/superpowers/specs/*.md 2>/dev/null
 No `[~]` deferred tasks in `plan.md`. Section N/A.
 
 | Deferred dogfood (plan §) | Equivalent automated test | Coverage assessment | True gap? |
-|---|---|---|---|
-| — | — | — | — |
+| ------------------------- | ------------------------- | ------------------- | --------- |
+| —                         | —                         | —                   | —         |
 
 ---
 
 ## Correctness Summary (manual spot-check)
 
-| Requirement / Scenario | Evidence | Status |
-|---|---|---|
-| MD5 callable function | `md5.ts:7-13`, `index.ts:7` | ✓ |
-| Known digest | `formatting.test.ts:876-880` | ✓ |
-| Missing input → empty | `formatting.test.ts:882-885` | ✓ |
-| Non-string → empty | `formatting.test.ts:887-891` | ✓ |
-| Whitespace-only → empty | `formatting.test.ts:893-897` | ✓ |
-| MD5 in render context | `index.ts:7` merged via existing `formatting.ts` | ✓ |
-| Documentation | `docs/guides/define.md:289-303` | ✓ |
-| Tests pass | 135/135 in `formatting.test.ts` (prior run) | ✓ |
+| Requirement / Scenario  | Evidence                                         | Status |
+| ----------------------- | ------------------------------------------------ | ------ |
+| MD5 callable function   | `md5.ts:7-13`, `index.ts:7`                      | ✓      |
+| Known digest            | `formatting.test.ts:876-880`                     | ✓      |
+| Missing input → empty   | `formatting.test.ts:882-885`                     | ✓      |
+| Non-string → empty      | `formatting.test.ts:887-891`                     | ✓      |
+| Whitespace-only → empty | `formatting.test.ts:893-897`                     | ✓      |
+| MD5 in render context   | `index.ts:7` merged via existing `formatting.ts` | ✓      |
+| Documentation           | `docs/guides/define.md:289-303`                  | ✓      |
+| Tests pass              | 135/135 in `formatting.test.ts` (prior run)      | ✓      |
 
 ---
 

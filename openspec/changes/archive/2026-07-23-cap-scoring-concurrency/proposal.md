@@ -5,12 +5,14 @@ Managed-account identity scoring currently runs up to 100 concurrent comparison 
 ## What Changes
 
 **Scoring concurrency**
+
 - From: `scoreManagedAccounts` uses uncapped `Promise.all` — effective concurrency equals `managedAccountsBatchSize` (default 100)
 - To: Identity-phase and deferred-phase scoring use `promiseAllBatched` with a configurable cap (default 12)
 - Reason: Align scoring resource profile with other pipeline phases; reduce memory spikes
 - Impact: Non-breaking; default behavior becomes more conservative on concurrency only
 
 **Developer configuration**
+
 - From: No scoring-specific concurrency setting
 - To: New `scoringMaxConcurrency` developer setting (default 12, clamped 1–50)
 - Reason: Independent throughput knob without changing batch grouping semantics

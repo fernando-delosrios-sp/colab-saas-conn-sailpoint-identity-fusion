@@ -7,7 +7,7 @@ The `hydrate-correlated-identity-aliases` change added `hydrateCorrelatedManaged
 Two problems surfaced in review:
 
 1. **Wrong timing** — At fetch time `_fusionAccountMap` is empty; fusion accounts are built in `refreshPhase` (`processFusionAccounts`). The apply loop is effectively a no-op.
-2. **Wrong scope** — Hydration runs for *all* correlated managed accounts, including those already linked to existing Fusion rows. Those accounts do not need out-of-scope identity hydration for the display-attribute override: existing Fusion accounts are guarded by `isExistingFusionAccount` and keep their persisted display value unless `needsReset`.
+2. **Wrong scope** — Hydration runs for _all_ correlated managed accounts, including those already linked to existing Fusion rows. Those accounts do not need out-of-scope identity hydration for the display-attribute override: existing Fusion accounts are guarded by `isExistingFusionAccount` and keep their persisted display value unless `needsReset`.
 
 ## Purpose (narrowed)
 
@@ -66,11 +66,11 @@ Existing fusion rows refreshed in `processFusionAccounts`, and managed accounts 
 
 ## Approaches considered
 
-| Approach | Pros | Cons |
-|----------|------|------|
-| **A. Pre-sweep hydrate + apply in dispatcher** (recommended) | Minimal API surface; correct scope and timing | Two touch points (phase + dispatcher) |
-| B. Inline hydrate in dispatcher per account | Simplest call graph | N+1 batching unless deduped; duplicates chunk logic |
-| C. Extend `assembleManagedAccount` to always layer identity | One assembly seam | Couples assembly to identity cache; runs for non-orphan paths too |
+| Approach                                                     | Pros                                          | Cons                                                              |
+| ------------------------------------------------------------ | --------------------------------------------- | ----------------------------------------------------------------- |
+| **A. Pre-sweep hydrate + apply in dispatcher** (recommended) | Minimal API surface; correct scope and timing | Two touch points (phase + dispatcher)                             |
+| B. Inline hydrate in dispatcher per account                  | Simplest call graph                           | N+1 batching unless deduped; duplicates chunk logic               |
+| C. Extend `assembleManagedAccount` to always layer identity  | One assembly seam                             | Couples assembly to identity cache; runs for non-orphan paths too |
 
 **Recommendation:** Approach A.
 

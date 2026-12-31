@@ -7,12 +7,14 @@ Record mode is dev-only (`config.recording.mode === 'record'`). The existing `re
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Persist matching results to `reports/matching-results.json` at account-list operation end in record mode
 - Auto-enable managed-account report capture during record-mode account-list
 - Reference the artifact from `manifest.json` and `scenario.json`
 - Document artifact layout, capture timing, and JSON schema in README and testing-process guide
 
 **Non-Goals:**
+
 - Golden comparison of matching results in `npm run test-recording` (v1)
 - Embedding tracker state in `FusionRun.snapshot()` / `steps.ndjson`
 - Changing replay mode or production account-list behavior
@@ -21,39 +23,44 @@ Record mode is dev-only (`config.recording.mode === 'record'`). The existing `re
 ## Decisions
 
 ### D1: Artifact location and format
+
 - **Choice:** `reports/matching-results.json` — single JSON file per account-list operation (last write wins if multiple sweeps in one process; append keyed by step if needed later)
 - **Reason:** Mirrors `reports/aggregation.json`; easy to load in tests and docs
 - **Considered alternatives:** NDJSON stream (overkill for one snapshot per operation); embedding in steps (bloats state snapshots)
 
 ### D2: Payload shape
+
 - **Choice:**
-  ```typescript
-  {
-    version: '1.0.0',
-    recordedAt: string,
-    operation: 'accountList',
-    stepId?: string,
-    sweepSummary?: { processed, exact, partial, deferred, nonMatch },
-    identityMatches: FusionReportAccount[],
-    deferredMatches: FusionReportAccount[],
-    nonMatches: FusionReportAccount[],
-    failedMatches: FusionReportAccount[]
-  }
-  ```
+    ```typescript
+    {
+      version: '1.0.0',
+      recordedAt: string,
+      operation: 'accountList',
+      stepId?: string,
+      sweepSummary?: { processed, exact, partial, deferred, nonMatch },
+      identityMatches: FusionReportAccount[],
+      deferredMatches: FusionReportAccount[],
+      nonMatches: FusionReportAccount[],
+      failedMatches: FusionReportAccount[]
+    }
+    ```
 - **Reason:** Reuses `FusionReportAccount` report vocabulary; includes sweep counters for quick sanity checks
 - **Considered alternatives:** Raw `FusionAccount` serialization (inconsistent with report consumers); full `FusionReport` (includes stats already in aggregation.json)
 
 ### D3: Capture enablement
+
 - **Choice:** Treat record mode as an implicit "capture report data" signal for account-list — extend `shouldCaptureManagedAccountReportData()` to return true when `run.isRecordMode` (or pass record flag into FusionService)
 - **Reason:** No new config knob; dev recordings always get scores
 - **Considered alternatives:** New `recording.captureMatchingResults` config (unnecessary for v1); require `fusionReportOnAggregation` (current pain point)
 
 ### D4: Write timing and API
+
 - **Choice:** Add `RecordingService.writeMatchingResults(payload)` called from account-list epilogue (near existing `writeAggregationReport`)
 - **Reason:** Keeps persistence in RecordingService; fusion layer supplies tracker snapshot via existing `getTracker()` / report builder helpers
 - **Considered alternatives:** RecordingStore.append collection (matching results are one snapshot, not a stream)
 
 ### D5: Manifest/scenario references
+
 - **Choice:** Add optional `matchingResultsPath` to `RecordingManifest`, `scenario.json`, and `artifactPaths` array on finalize
 - **Reason:** Consistent discovery pattern with `apiLogPath`, `reportsPath`
 

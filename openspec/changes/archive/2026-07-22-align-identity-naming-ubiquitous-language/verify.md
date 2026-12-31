@@ -2,10 +2,10 @@
 
 ### Summary
 
-| Dimension    | Status                                |
-|--------------|---------------------------------------|
-| Completeness | 10/11 tasks complete (4.2 pending)    |
-| Correctness  | 5/5 delta requirements now in source spec |
+| Dimension    | Status                                         |
+| ------------ | ---------------------------------------------- |
+| Completeness | 10/11 tasks complete (4.2 pending)             |
+| Correctness  | 5/5 delta requirements now in source spec      |
 | Coherence    | Source spec aligns with delta spec; lint clean |
 
 ### Issues by Priority
@@ -14,7 +14,7 @@
 
 1. ~~Delta spec defines 4 ADDED Requirements that are missing from the source spec's Requirements section.~~ **RESOLVED.** Added 4 Requirements to `openspec/specs/ubiquitous-language/spec.md`: `Identity reference terms are defined precisely` (L127), `Fusion display attribute override uses the identity alias` (L148), `User-facing identity references use the identity name` (L158), `Velocity identity context exposes alias, name, and id` (L168).
 
-2. ~~MODIFIED `Retired terms are not reintroduced` requirement text is incomplete in source spec.~~ **RESOLVED.** Updated the introductory sentence to include `, and \`identity display name\`` and added the new scenario `Code or docs use the retired term "identity display name"`.
+2. ~~MODIFIED `Retired terms are not reintroduced` requirement text is incomplete in source spec.~~ **RESOLVED.** Updated the introductory sentence to include `, and \`identity display name\``and added the new scenario`Code or docs use the retired term "identity display name"`.
 
 #### WARNING (Should fix)
 

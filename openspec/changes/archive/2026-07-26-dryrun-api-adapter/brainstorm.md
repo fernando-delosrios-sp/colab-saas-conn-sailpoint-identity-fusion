@@ -7,6 +7,7 @@ Dry-run mode (`std:account:list` with `{ dryRun: { enabled: true } }`) was conso
 Additionally, dry-run uses `isPersistentRun()` gates scattered across Match, Correlation, and phase helpers to **skip business logic** (auto-assign, review forms, correlation PATCH, orphan disable). This produces different in-memory FusionAccount state than a persistent aggregation, so even fixing output streaming would not achieve output parity.
 
 The connector already has a record/replay API adapter stack in `ServiceRegistry`:
+
 - **record**: `RecordingApiAdapter` wraps `SdkApiAdapter`, logs all calls
 - **replay**: `ReplayApiAdapter` serves reads from log, returns recorded write responses without real calls
 
@@ -17,6 +18,7 @@ No. User confirmed dry-run does not need to be shorter or more performant than r
 
 **Q2: How do we inhibit tenant writes without skipping business logic?**
 Introduce a **DryRunApiAdapter** at the client boundary (aligned with record/replay):
+
 - Reads pass through to real ISC APIs
 - Writes are inhibited (no inner call) and return synthetic responses so downstream code continues
 
@@ -35,14 +37,17 @@ Test the adapter boundary (reads delegate, writes suppressed), not dual full-pip
 ## Approaches considered
 
 ### A. Keep isPersistentRun gates + fix output phase only
+
 - Pros: Smallest diff
 - Cons: Does not achieve full parity; maintains two behavioral pipelines
 
 ### B. DryRunApiAdapter + unified pipeline (chosen)
+
 - Pros: One code path; write suppression centralized; mirrors existing record/replay pattern; business logic runs identically
 - Cons: Requires credible synthetic responses for form/correlation/patch APIs
 
 ### C. Run persistent pipeline against replay log only
+
 - Pros: Deterministic tests
 - Cons: Dry-run against live tenant still needs live reads; replay is for test harness not production dry-run
 

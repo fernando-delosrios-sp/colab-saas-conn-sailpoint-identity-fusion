@@ -6,12 +6,15 @@ OpenSpec validates structure; scenarios use Gherkin steps inside the Markdown wr
 ## ADDED Requirements
 
 ### Requirement: <!-- requirement name -->
+
 <!-- MUST contain SHALL or MUST -->
 
 #### Scenario: <!-- scenario name -->
+
 - **GIVEN** <!-- starting context / preconditions -->
 - **WHEN** <!-- action or trigger -->
 - **THEN** <!-- observable outcome -->
+
 <!-- **AND** for additional steps in the same clause -->
 
 ---
@@ -27,6 +30,7 @@ Header must match exactly (whitespace-insensitive).
 ### Requirement: <!-- exact header from canonical spec -->
 
 #### Scenario: <!-- scenario name -->
+
 - **GIVEN**
 - **WHEN**
 - **THEN**

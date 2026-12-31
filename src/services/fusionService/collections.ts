@@ -7,7 +7,6 @@ import { runtimeDefaults } from '../../data/config'
 import type { LogService } from '../logService'
 import { yieldToEventLoop } from '../../utils/yieldToEventLoop'
 
-
 // ============================================================================
 // Type Guards
 // ============================================================================
@@ -153,5 +152,3 @@ export function getScoringMaxConcurrency(config: FusionConfig): number {
 export function getManagedAccountEventLoopYieldEvery(config: FusionConfig): number {
     return Math.max(1, Math.min(getManagedAccountsBatchSize(config), 25))
 }
-
-

@@ -5,6 +5,7 @@ The current architecture mitigates Out-of-Memory (OOM) risks during aggregation 
 ## What Changes
 
 **Output Stream Unification**
+
 - From: `uniqueAttributesPhase` eagerly streams eligible accounts to the platform via `streamAndClearEligibleAccounts`, then processes unique attributes for the leftovers.
 - To: `uniqueAttributesPhase` is removed entirely. The output phase streams all accounts and evaluates unique attributes Just-In-Time exactly before serialization.
 - Reason: Simplifies pipeline sequence and establishes true uniform streaming.
@@ -13,9 +14,11 @@ The current architecture mitigates Out-of-Memory (OOM) risks during aggregation 
 ## Capabilities
 
 ### New Capabilities
+
 None
 
 ### Modified Capabilities
+
 - `fusion-service`: Output streaming architecture is unified and unique attribute generation becomes a JIT process during serialization, eliminating the early-send `streamAndClearEligibleAccounts` method.
 
 ## Impact

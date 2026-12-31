@@ -15,6 +15,7 @@ The project's ubiquitous language already defines Map → Define → Match as th
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Extract FusionRun as a centralized state container (single source of truth, snapshot/restore)
 - Split AttributeService into MapService (stateless merge) + DefineService (stateful evaluation)
 - Rename ScoringService → MatchService, expand to include match outcome dispatch
@@ -23,6 +24,7 @@ The project's ubiquitous language already defines Map → Define → Match as th
 - Zero behavioral changes — all tests pass with the same expectations
 
 **Non-Goals:**
+
 - Changing the config schema or connector API
 - Changing the Velocity template engine or attribute evaluation logic
 - Adding new matching algorithms
@@ -36,6 +38,7 @@ The project's ubiquitous language already defines Map → Define → Match as th
 All mutable run-scoped state lives in a single `FusionRun` instance created at the start of each operation. Services become stateless — they receive `FusionRun` in method parameters (or hold a reference passed in constructor).
 
 FusionRun fields:
+
 ```
 Managed accounts      → managedAccountsById: Map<string, Account>
                       → managedAccountsByIdentityId: Map<string, Account[]>
@@ -55,6 +58,7 @@ Recording             → snapshot(): RunStateSnapshot
 **Rationale:** Breaks circular dependency between FusionService and MatchService. Both reference FusionRun without owning it. Debugging: one object to inspect. Recording: one snapshot call. Replay: restore exact state.
 
 **Alternatives considered:**
+
 - Keep state in individual services: Already the current state, tightly couples services, prevents deterministic replay.
 - Pass individual maps as constructor params to MatchService: 8+ params, brittle, harder to maintain.
 
@@ -63,6 +67,7 @@ Recording             → snapshot(): RunStateSnapshot
 MatchService owns: scoring, outcome dispatch, runner orchestration, candidate management, and analyzer.
 
 MatchService dependencies:
+
 ```
 FusionRun                  (shared state, read/write)
 FormService                (create review forms on partial match)
@@ -73,6 +78,7 @@ ManagedAccountMatchingRunner (two-sweep orchestration)
 ```
 
 Outcome handlers moved from FusionService:
+
 - `handleExactMatch()` — auto-assign to identity
 - `handleIdentityMatch()` — dispatch exact or partial
 - `handlePartialMatch()` — create review form
@@ -126,6 +132,7 @@ src/services/
 ### D5: ServiceRegistry changes
 
 Current (simplified):
+
 ```
 this.scoring = new ScoringService(config, log)
 this.attributes = new AttributeService(config, schemas, sources, log, locks)
@@ -133,6 +140,7 @@ this.fusion = new FusionService(config, log, identities, sources, forms, attribu
 ```
 
 Proposed:
+
 ```
 this.fusionRun = new FusionRun()                           // created first
 this.mapService = new MapService(config, log)              // stateless, no deps
@@ -144,12 +152,14 @@ this.fusion = new FusionService(config, log, identities, sources, forms, this.ma
 ### D6: RecordingService simplification
 
 Before:
+
 ```typescript
 startOperation(operation, input, res, sources, identities, forms)
-snapshotState(sources, identities, forms)  // digs into 3 internals
+snapshotState(sources, identities, forms) // digs into 3 internals
 ```
 
 After:
+
 ```typescript
 startOperation(operation, input, res, run: FusionRun)
 snapshotState(run)  // run.snapshot() — single call
@@ -170,6 +180,7 @@ snapshotState(run)  // run.snapshot() — single call
 ## Migration Plan
 
 ### Phase 1: FusionRun (state extraction)
+
 1. Create `src/model/fusionRun.ts` with FusionRun class
 2. Move managedAccountsById from SourceService → FusionRun
 3. Move identityMap from IdentityService → FusionRun
@@ -178,6 +189,7 @@ snapshotState(run)  // run.snapshot() — single call
 6. All tests pass (behavior unchanged)
 
 ### Phase 2: MapService + DefineService
+
 1. Create `src/services/mapService/` from AttributeService map-related code
 2. Create `src/services/defineService/` from AttributeService define-related code
 3. Update ServiceRegistry to instantiate MapService and DefineService
@@ -186,6 +198,7 @@ snapshotState(run)  // run.snapshot() — single call
 6. All tests pass
 
 ### Phase 3: MatchService
+
 1. Create `src/services/matchService/` from ScoringService + FusionService match handlers
 2. Move ManagedAccountMatchingRunner, ManagedAccountAnalyzer, CandidateRegistry to matchService/
 3. Expand match-service spec
@@ -195,6 +208,7 @@ snapshotState(run)  // run.snapshot() — single call
 7. All tests pass
 
 ### Phase 4: Recording & Replay
+
 1. FusionRun.snapshot() at each phase boundary
 2. RecordingService simplified
 3. Deterministic replay from checkpoint

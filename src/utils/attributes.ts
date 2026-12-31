@@ -381,4 +381,3 @@ export function getAccountStringAttribute(account: Account, name: string): strin
     const value = getAccountAttribute(account, name)
     return typeof value === 'string' ? value : undefined
 }
-

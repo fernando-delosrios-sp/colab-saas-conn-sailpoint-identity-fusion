@@ -95,4 +95,3 @@ Stakeholders: integrators configuring Fusion in ISC, operators running aggregati
 ## Open Questions
 
 - None blocking implementation. Optional future: MkDocs redirects plugin vs hand-written stub pages for old URLs.
-

@@ -22,10 +22,7 @@ export interface AutoMergeCallbacks {
 }
 
 export interface DeferredMatchResolutionCallbacks extends AutoMergeCallbacks {
-    tryAutoMergeIntoDeferredAnchor(
-        fusionAccount: FusionAccount,
-        account: Account
-    ): Promise<FusionAccount | undefined>
+    tryAutoMergeIntoDeferredAnchor(fusionAccount: FusionAccount, account: Account): Promise<FusionAccount | undefined>
     handleDeferredMatch(
         fusionAccount: FusionAccount,
         account: Account,
@@ -89,11 +86,7 @@ export async function resolveLiveDeferredMatchOutcome(
         )
     ) {
         return {
-            resolved: await callbacks.handleAuthoritativeNonMatch(
-                fusionAccount,
-                account,
-                outcomeContext.sourceInfo
-            ),
+            resolved: await callbacks.handleAuthoritativeNonMatch(fusionAccount, account, outcomeContext.sourceInfo),
             promotedNonMatches: 0,
         }
     }

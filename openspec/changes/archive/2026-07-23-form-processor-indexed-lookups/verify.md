@@ -30,19 +30,19 @@ ALL_VALID — no items with "valid": false
 
 ## 3. Delta Spec Sync State
 
-| Capability | Sync State | Notes |
-|---|---|---|
-| `form-service` | ✓ Synced | Requirement merged into `openspec/specs/form-service/spec.md` |
+| Capability     | Sync State | Notes                                                         |
+| -------------- | ---------- | ------------------------------------------------------------- |
+| `form-service` | ✓ Synced   | Requirement merged into `openspec/specs/form-service/spec.md` |
 
 ---
 
 ## 4. Design / Specs Coherence Spot Check
 
-| Spot Check Item | design description | specs correspondence | Gap |
-|---|---|---|---|
-| D1 Direct key + fallback | `dict[fieldId]` then `for...in` | Requirement + tests | None |
-| D2 Fallback predicate | Same id + value/description checks | Scenarios covered | None |
-| D3 Scope | Three extractors only | Requirement names all three | None |
+| Spot Check Item          | design description                 | specs correspondence        | Gap  |
+| ------------------------ | ---------------------------------- | --------------------------- | ---- |
+| D1 Direct key + fallback | `dict[fieldId]` then `for...in`    | Requirement + tests         | None |
+| D2 Fallback predicate    | Same id + value/description checks | Scenarios covered           | None |
+| D3 Scope                 | Three extractors only              | Requirement names all three | None |
 
 **Drift warnings**: None
 

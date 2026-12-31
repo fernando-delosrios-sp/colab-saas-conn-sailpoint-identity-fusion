@@ -9,6 +9,7 @@ The codebase uses TypeScript, Vitest, and a service-registry dependency-injectio
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Deepen the Match step into one module, `MatchOutcomeDispatcher`, with a single public interface (`runMatchSweep`).
 - Remove circular imports between `matchingService`, `fusionService`, and `formService`.
 - Replace the duplicated resolution switches and closure-based dependencies with real collaborators behind explicit seams.
@@ -17,6 +18,7 @@ The codebase uses TypeScript, Vitest, and a service-registry dependency-injectio
 - Add the domain term **Match outcome dispatch** to the ubiquitous-language spec.
 
 **Non-Goals:**
+
 - Rewriting the scoring engine (`MatchingService`) — it stays a separate, well-tested module.
 - Broad `FusionRun` consolidation beyond what the Match module needs (form counters, trigram index, full inventory absorption) — those remain for a follow-up change.
 - Changing connector configuration, schema, or external behavior visible to ISC administrators.
@@ -25,46 +27,55 @@ The codebase uses TypeScript, Vitest, and a service-registry dependency-injectio
 ## Decisions
 
 ### D1 — Outcome dispatch lives inside the Match module
+
 - **Choice:** `MatchOutcomeDispatcher` owns scoring, resolution dispatch, and outcome application (`handleExactMatch`, `handlePartialMatch`, `handleDeferredMatch`, `handleNonMatch`).
 - **Rationale:** Dispatch logic is Match-domain behavior; keeping it in `fusionService` leaves the duplicated switch in the hottest file and prevents the module from being deep.
 - **Alternatives considered:** Returning typed outcomes to `FusionService` for dispatch — rejected because it preserves the duplicated switch and the wide plumbing interface.
 
 ### D2 — Extract the account-assembly recipe first
+
 - **Choice:** Collapse the duplicated `preProcessManagedAccount` recipe (mode gates, `addManagedAccountLayer`, Map/Define, registration) into a single collaborator before building the dispatcher.
 - **Rationale:** The recipe is needed by three processors and the Match module. Extracting it first deletes ~15 duplicated blocks and gives the dispatcher a real input seam rather than a `FusionService` closure.
 - **Alternatives considered:** Injecting the recipe as a one-method interface now — rejected because it leaves the duplication in place and requires a second wiring pass.
 
 ### D3 — One-way dependency direction
+
 - **Choice:** `fusionService → matchingService → model`; `formService` only consumes matching types.
 - **Rationale:** Eliminates the `matchingService ⇄ fusionService` and `matchingService ⇄ formService` cycles. Match predicates belong with MatchingService; shared types belong in `model/`.
 - **Alternatives considered:** Moving match predicates into `fusionService` — rejected because it would invert the correct domain ownership.
 
 ### D4 — `createAutomaticAssignmentDecision` stays in `formService`
+
 - **Choice:** The synthetic `FusionDecision` factory remains a review-domain helper; `MatchOutcomeDispatcher` calls it through `FormService`.
 - **Rationale:** The function builds a `FusionDecision` for symmetry with manual review decisions. Keeping it in `formService` keeps Match outcome dispatch focused on routing, not decision value construction.
 - **Alternatives considered:** Moving it into `MatchOutcomeDispatcher` — rejected after user noted the intentional symmetry with manual review.
 
 ### D5 — `FusionRun` is the state seam for the Match module
+
 - **Choice:** The dispatcher depends directly on `FusionRun` and uses run-level verbs (`queueDisableOperation`, `removeMatchAccount`, `trackFailed`).
 - **Rationale:** The ubiquitous-language spec already names `FusionRun` as the single source of truth. Depending on a narrower fabricated interface would signal distrust in that seam.
 - **Alternatives considered:** A dedicated `MatchRunState` interface — rejected because it duplicates `FusionRun`'s contract and conflicts with the spec.
 
 ### D6 — Public interface is `runMatchSweep(accounts, batchSize): MatchSweepResult`
+
 - **Choice:** One verb per sweep; returns a value object with processed count, scoring time, resolution counts, and a `ResolvedMatch[]` list.
 - **Rationale:** Gives tests a clear surface and lets `FusionService` feed the recorder in one pass. Per-account or void interfaces would re-introduce loop logic in `FusionService` or lose observability.
 - **Alternatives considered:** `matchManagedAccount` per-account verb; `processManagedAccounts` fire-and-forget — both rejected.
 
 ### D7 — Clean `FusionRun` as a prerequisite commit
+
 - **Choice:** Before creating the dispatcher, delete dead fields, dedupe `sourcesByName`, and move tracker/recorder access behind run verbs.
 - **Rationale:** Building the dispatcher on a clean run seam avoids tacking on ad-hoc methods that later have to be re-consolidated.
 - **Alternatives considered:** Minimal `FusionRun` additions only — rejected because it leaves tracker/recorder split as follow-up work that would re-touch the same code.
 
 ### D8 — Module location and name
+
 - **Choice:** `MatchOutcomeDispatcher` inside `src/services/matchingService/`.
 - **Rationale:** The spec assigns the Match step to MatchingService; keeping the dispatcher in the same package maintains domain locality. `Dispatcher` was preferred over `Step` by the user for explicitness.
 - **Alternatives considered:** `ManagedAccountMatchStep` — renamed to `MatchOutcomeDispatcher` to emphasize the dispatch responsibility.
 
 ### D9 — Test strategy
+
 - **Choice:** Characterization-first: pin current behavior via existing `fusionService.test.ts` before moving, then add unit tests for `MatchOutcomeDispatcher` through `runMatchSweep` using real `MatchingService` and mocked collaborators.
 - **Rationale:** Prevents regressions during the refactor and validates the new seam. The wide surface of `fusionService.test.ts` shrinks as Match coverage moves.
 - **Alternatives considered:** Rewriting tests after the move — rejected due to regression risk.

@@ -46,11 +46,7 @@ describe('DefinitionService record unique registration', () => {
         const mappingService = new MappingService(config, mockLog)
         const run = new FusionRun()
 
-        await definitionService.registerUniqueValuesFromRecordManagedAccount(
-            managedAccount(),
-            mappingService,
-            run
-        )
+        await definitionService.registerUniqueValuesFromRecordManagedAccount(managedAccount(), mappingService, run)
 
         expect((definitionService as any).getUniqueValues('employeeId').has('E123')).toBe(true)
         expect((definitionService as any).getUniqueValues('email').has('user@example.com')).toBe(true)
@@ -187,4 +183,3 @@ describe('DefinitionService record unique registration', () => {
         expect(registered.size).toBe(2)
     })
 })
-

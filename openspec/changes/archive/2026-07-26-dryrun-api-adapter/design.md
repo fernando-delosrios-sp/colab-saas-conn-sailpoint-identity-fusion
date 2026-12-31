@@ -3,6 +3,7 @@
 Dry-run mode runs on `std:account:list` via `{ dryRun: { enabled: true } }` for out-of-platform analysis. OpenSpec requires 1-to-1 `StdAccountListOutput` streaming, but [`accountListPhases.ts`](../../../src/operations/helpers/accountListPhases.ts) exits output early when `!isPersistent`, and [`matchOutcomeDispatcher.ts`](../../../src/services/matchingService/matchOutcomeDispatcher.ts) / [`correlationManager.ts`](../../../src/services/correlationManager.ts) skip business logic when `!isPersistentRun()`.
 
 The connector already wraps the SDK client in [`ServiceRegistry`](../../../src/services/serviceRegistry.ts):
+
 - `RecordingApiAdapter` — logs all API calls during record mode
 - `ReplayApiAdapter` — serves reads from log, returns recorded write responses without real calls
 
@@ -11,6 +12,7 @@ All ISC mutations flow through `ClientService` → `SourceService.patchSourceCon
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Dry-run produces the same `res.send(account)` stream as persistent aggregation for the same ISC input state
 - JIT unique attributes processed during output (`forEachISCAccount` with `refreshUniqueAttributes: true`)
 - Zero tenant mutations: all write API calls inhibited at adapter boundary
@@ -18,6 +20,7 @@ All ISC mutations flow through `ClientService` → `SourceService.patchSourceCon
 - Reject `dryRun.enabled` combined with record or replay mode
 
 **Non-Goals:**
+
 - Making dry-run faster or skipping phases
 - Supporting dry-run + record mode simultaneously
 - Guaranteeing parity when `aggregationMode: 'before'` would refresh managed sources mid-run (different input snapshots)

@@ -7,6 +7,7 @@ The `IscApiAdapter` interface already provides the adapter seam; both `SdkApiAda
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Single public entry point `call(fn, policy)` for all ISC API invocations
 - Pagination strategy expressed as a policy discriminator (`paginate.mode`)
 - Consistent failure semantics across all pagination modes (throw, never swallow)
@@ -14,6 +15,7 @@ The `IscApiAdapter` interface already provides the adapter seam; both `SdkApiAda
 - Incremental migration: `call()` coexists with existing API during transition
 
 **Non-Goals:**
+
 - Changing the queue internals (`ApiQueue`, retry logic, throttling) — those stay as-is
 - Auto-unwrapping SDK response shapes (`.data` extraction) — caller controls this in the callback
 - Adding new pagination modes beyond sequential / parallel / searchAfter

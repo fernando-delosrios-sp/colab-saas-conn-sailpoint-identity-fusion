@@ -29,53 +29,65 @@ The Report module MUST provide a consolidated interface for creating report payl
 - **AND** the title SHALL remain distinct from the aggregation report title and the Fusion report title
 
 ### Requirement: Report titles distinguish dry-run, Fusion, and aggregation reports
+
 Rendered HTML and email subjects MUST use distinct titles for the **dry-run report**, **Fusion report**, and **aggregation report**. All three MUST use the same Handlebars template family and `FusionReportEmailData` shape. When localization is disabled, the dry-run report title MUST be `'Identity Fusion Dry Run Report'`, the Fusion report title MUST be `'Identity Fusion Report'`, and the aggregation report title MUST be `'Identity Fusion Aggregation Report'`. When localization is enabled, each title MUST use its own translation key.
 
 #### Scenario: Aggregation report title is not the Fusion report title
+
 - **GIVEN** localization is disabled
 - **WHEN** an aggregation report email is delivered
 - **THEN** the rendered title MUST be `'Identity Fusion Aggregation Report'`
 - **AND** MUST NOT be `'Identity Fusion Report'`
 
 #### Scenario: Fusion report title is Identity Fusion Report
+
 - **GIVEN** localization is disabled
 - **WHEN** a Fusion report email is delivered after the `report` action
 - **THEN** the rendered title MUST be `'Identity Fusion Report'`
 
 ### Requirement: Fusion report is the same Match preview as the dry-run report
+
 A Fusion report MUST use `includeNonMatches: false` (consolidated non-match counters) and MUST include the same Match preview slices as a dry-run report for the same in-memory tracker (identity matches, deferred matches, failed matching entries). Recipients MUST be global owners. The Fusion report MUST NOT persist Fusion outcomes.
 
 #### Scenario: Fusion report and dry-run report share Match cards
+
 - **GIVEN** the same Match tracker slices from a non-persistent preview run
 - **WHEN** a Fusion report is rendered
 - **THEN** potential-match account cards SHALL match a dry-run report built from that tracker
 - **AND** non-matched accounts SHALL appear as consolidated counters, not per-account rows
 
 ### Requirement: Resolve report account ID from a FusionAccount
+
 The `resolveReportAccountId` function SHALL return the ISC account ID to use in report links for a given `FusionAccount`, preferring the stored ISC id and falling back to resolving the managed account key via `SourceService`.
 
 #### Scenario: FusionAccount has a stored ISC account id
+
 - **WHEN** `fusionAccount.iscAccountId` is set
 - **THEN** `resolveReportAccountId` MUST return that value without calling `SourceService`
 
 #### Scenario: FusionAccount has no ISC account id but has a managed account key
+
 - **WHEN** `fusionAccount.iscAccountId` is missing and `fusionAccount.managedAccountId` is present
 - **THEN** `resolveReportAccountId` MUST call `SourceService.resolveIscAccountIdForManagedKey` with the managed key and return the resolved id
 
 #### Scenario: FusionAccount has neither id
+
 - **WHEN** both `fusionAccount.iscAccountId` and `fusionAccount.managedAccountId` are missing
 - **THEN** `resolveReportAccountId` MUST return `undefined`
 
 ---
 
 ### Requirement: Resolve report account ID from a managed account key
+
 The `resolveReportAccountIdValue` function SHALL resolve an arbitrary account id value to an ISC account id using `SourceService`, returning `undefined` for empty inputs.
 
 #### Scenario: Raw value is a managed account key
+
 - **WHEN** the input value is a non-empty managed account key
 - **THEN** `resolveReportAccountIdValue` MUST call `SourceService.resolveIscAccountIdForManagedKey` and return the resolved id
 
 #### Scenario: Raw value is empty
+
 - **WHEN** the input value is `undefined` or empty
 - **THEN** `resolveReportAccountIdValue` MUST return `undefined` without calling `SourceService`
 
@@ -128,6 +140,7 @@ The aggregation report SHALL NOT include a **Fusion Review Deletions** section f
 Fusion reports, aggregation reports, dry-run reports, and Fusion review decision views SHALL display an `INTERNAL` badge wherever they display a source reference whose provenance is an Internal Record source. The badge SHALL accompany, rather than replace, the Record source-type label. Internal records SHALL NOT render an ISC account link.
 
 #### Scenario: Internal source is marked in an account reference
+
 - **GIVEN** a report row references an account from an Internal Record source
 - **WHEN** the report HTML is rendered
 - **THEN** the row SHALL display the Record source-type label
@@ -135,6 +148,7 @@ Fusion reports, aggregation reports, dry-run reports, and Fusion review decision
 - **AND** it SHALL not contain an ISC account link for that record
 
 #### Scenario: Configured Record source has no INTERNAL badge
+
 - **GIVEN** a report row references an account from a configured ISC Record source
 - **WHEN** the report HTML is rendered
 - **THEN** the row SHALL display the Record source-type label

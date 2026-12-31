@@ -15,35 +15,40 @@ Currently `chain.replay.test.ts` auto-discovers any `recordings/*/scenario.json`
 ## Decision chain
 
 **Q1: Should `npm run replay` change?**
+
 - **Decision:** No. Keep as-is for AI agents and interactive debugging.
 - **Reason:** User explicitly wants replay unchanged.
 
 **Q2: Where should manual recording verification live?**
+
 - **Decision:** New `npm run test-recording -- <chainName>` CLI, outside the Vitest suite.
 - **Alternatives considered:**
-  - Run vitest with env var — awkward UX, still couples to test file.
-  - Duplicate logic in CJS only — diverges from harness.
+    - Run vitest with env var — awkward UX, still couples to test file.
+    - Duplicate logic in CJS only — diverges from harness.
 - **Chosen:** Shared TS module + thin CLI scripts (mirrors `record-chain.js` / `replay-chain.js` pattern).
 
 **Q3: What should `npm test` do for chain replay?**
+
 - **Decision:** Test harness mechanics only, using a minimal temp fixture — never scan `recordings/`.
 - **Reason:** Local recordings are dev artifacts; regression gate is opt-in via `test-recording`.
 
 **Q4: Script name?**
+
 - **Decision:** `test-recording` (user choice over `verify-recording` / `verify-chain`).
 
 **Q5: Fix config clobbering?**
+
 - **Decision:** Yes — `finalize-chain-artifacts.cjs` must preserve existing scenario `config` when re-finalizing.
 - **Reason:** Without this, re-recorded chains lack sources/config needed for replay verification.
 
 ## Design trade-offs
 
-| Trade-off | Acceptance |
-|-----------|------------|
-| Shared verify module lives under `__tests__/chain/harness/` | Acceptable — imported by CLI via tsx and by unit tests |
-| `test-recording` uses `npx tsx` (not a devDependency) | Matches ad-hoc script pattern; no package.json dep needed |
-| Existing local recordings may still fail until re-recorded | Expected — script surfaces drift; not a blocker for `npm test` fix |
-| ReplayAdapter still manual mocks (not ReplayApiAdapter) | Out of scope — verify uses existing harness |
+| Trade-off                                                   | Acceptance                                                         |
+| ----------------------------------------------------------- | ------------------------------------------------------------------ |
+| Shared verify module lives under `__tests__/chain/harness/` | Acceptable — imported by CLI via tsx and by unit tests             |
+| `test-recording` uses `npx tsx` (not a devDependency)       | Matches ad-hoc script pattern; no package.json dep needed          |
+| Existing local recordings may still fail until re-recorded  | Expected — script surfaces drift; not a blocker for `npm test` fix |
+| ReplayAdapter still manual mocks (not ReplayApiAdapter)     | Out of scope — verify uses existing harness                        |
 
 ## Agreed approach
 

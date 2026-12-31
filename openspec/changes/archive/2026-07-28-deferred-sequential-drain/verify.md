@@ -19,8 +19,8 @@ Totals: 37 passed, 0 failed (37 items)
 If there are failed items, list their id + issues:
 
 | Item | Type | Issues |
-|---|---|---|
-| — | — | — |
+| ---- | ---- | ------ |
+| —    | —    | —      |
 
 ---
 
@@ -30,30 +30,30 @@ If there are failed items, list their id + issues:
 
 **Uncompleted tasks** (if any):
 
-| Task | Reason for not completing | Blocks archive? |
-|---|---|---|
+| Task                                                        | Reason for not completing                                             | Blocks archive?                                         |
+| ----------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------- |
 | 4.2 Re-run local dry-run scenario (36 accounts, two passes) | Manual operator scenario; requires local dataset and two-pass dry-run | No — automated tests cover clique and two-run semantics |
 
 ---
 
 ## 3. Delta Spec Sync State
 
-| Capability | Sync State | Notes |
-|---|---|---|
-| `matching-service` | ✓ Synced | MODIFIED: deferred matching, two-sweep runner, CandidateRegistry, MatchOutcomeDispatcher four outcomes, deferred drain concurrency |
-| `ubiquitous-language` | ✓ Synced | ADDED: Deferred drain, Anchor deferred candidate |
+| Capability            | Sync State | Notes                                                                                                                              |
+| --------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `matching-service`    | ✓ Synced   | MODIFIED: deferred matching, two-sweep runner, CandidateRegistry, MatchOutcomeDispatcher four outcomes, deferred drain concurrency |
+| `ubiquitous-language` | ✓ Synced   | ADDED: Deferred drain, Anchor deferred candidate                                                                                   |
 
 ---
 
 ## 4. Design / Specs Coherence Spot Check
 
-| Spot Check Item | design description | specs correspondence | Gap |
-|---|---|---|---|
-| D1 Sequential drain per source | Replace frozen parallel Pass 2 | `runDeferredDrain`, `scoreIdentityPhase` in matching-service spec | None |
-| D2 Materialize matched pending | All matched pending on deferred match | `materializeMatchedPendingCandidates` | No dedicated test (see §7) |
-| D3 Persisted never re-materialized | Skip persisted/finalized in materialization | Tier guard in `materializeMatchedPendingCandidates:717-718` | None |
-| D4 originAccount keying | Registry keys prefer originAccount | `candidateRegistry.candidateKey` | Covered in `candidateRegistry.test.ts` |
-| D5 Parallelism split | Identity parallel, drain sequential | Spec + `maxDeferredConcurrent <= 1` test | Cross-source parallel not implemented (spec MAY, not MUST) |
+| Spot Check Item                    | design description                          | specs correspondence                                              | Gap                                                        |
+| ---------------------------------- | ------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------- |
+| D1 Sequential drain per source     | Replace frozen parallel Pass 2              | `runDeferredDrain`, `scoreIdentityPhase` in matching-service spec | None                                                       |
+| D2 Materialize matched pending     | All matched pending on deferred match       | `materializeMatchedPendingCandidates`                             | No dedicated test (see §7)                                 |
+| D3 Persisted never re-materialized | Skip persisted/finalized in materialization | Tier guard in `materializeMatchedPendingCandidates:717-718`       | None                                                       |
+| D4 originAccount keying            | Registry keys prefer originAccount          | `candidateRegistry.candidateKey`                                  | Covered in `candidateRegistry.test.ts`                     |
+| D5 Parallelism split               | Identity parallel, drain sequential         | Spec + `maxDeferredConcurrent <= 1` test                          | Cross-source parallel not implemented (spec MAY, not MUST) |
 
 **Drift warnings** (non-blocking):
 
@@ -86,8 +86,8 @@ If there are failed items, list their id + issues:
 **Leak list** (if any):
 
 | File | Is content captured in change? | Recommended Action |
-|---|---|---|
-| — | — | — |
+| ---- | ------------------------------ | ------------------ |
+| —    | —                              | —                  |
 
 ---
 
@@ -95,17 +95,17 @@ If there are failed items, list their id + issues:
 
 plan.md has no `[~]` rows. Task 4.2 is unchecked manual verification:
 
-| Deferred dogfood (tasks §4.2) | Equivalent automated test | Coverage assessment | True gap? |
-|---|---|---|---|
-| 36-account two-pass dry-run | `deferredEndToEnd.test.ts` — clique (3→1+2), persisted anchor + peer cluster | Sequential drain, anchor materialization, persisted seed | ❌ Equivalently covered for core assertions; 36-account scale not reproduced |
+| Deferred dogfood (tasks §4.2) | Equivalent automated test                                                    | Coverage assessment                                      | True gap?                                                                    |
+| ----------------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| 36-account two-pass dry-run   | `deferredEndToEnd.test.ts` — clique (3→1+2), persisted anchor + peer cluster | Sequential drain, anchor materialization, persisted seed | ❌ Equivalently covered for core assertions; 36-account scale not reproduced |
 
-| Spec scenario | Automated test | Covered? |
-|---|---|---|
-| Clique → 1 non-match + (N−1) deferred | `deferredEndToEnd` clique test | ✓ |
-| Persisted anchor + peer cluster | `deferredEndToEnd` two-run test | ✓ |
-| Same-sweep pair (anchor then defer) | `matchOutcomeDispatcher.test.ts` | ✓ |
-| Deferred match materializes pending B | `matchOutcomeDispatcher` materializes pending peer test | ✓ |
-| Cross-source parallel drain | `matchOutcomeDispatcher` parallel-across-sources test | ✓ |
+| Spec scenario                         | Automated test                                          | Covered? |
+| ------------------------------------- | ------------------------------------------------------- | -------- |
+| Clique → 1 non-match + (N−1) deferred | `deferredEndToEnd` clique test                          | ✓        |
+| Persisted anchor + peer cluster       | `deferredEndToEnd` two-run test                         | ✓        |
+| Same-sweep pair (anchor then defer)   | `matchOutcomeDispatcher.test.ts`                        | ✓        |
+| Deferred match materializes pending B | `matchOutcomeDispatcher` materializes pending peer test | ✓        |
+| Cross-source parallel drain           | `matchOutcomeDispatcher` parallel-across-sources test   | ✓        |
 
 ---
 
@@ -120,4 +120,3 @@ plan.md has no `[~]` rows. Task 4.2 is unchecked manual verification:
 1. Commit implementation changes.
 2. Optionally run task 4.2 manual dry-run or mark `[~]` deferred with documented equivalence (already in §7).
 3. Proceed to `/opsx:archive` to sync delta specs and move change folder.
-

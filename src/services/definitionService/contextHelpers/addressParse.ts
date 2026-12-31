@@ -50,7 +50,9 @@ const ensureUsCitiesCached = (): void => {
 const getCityState = (city: string): string | undefined => {
     if (!city) return undefined
 
-    logger.warn(`getCityState called for city: ${city}. City-only state lookups are deprecated due to potential collisions.`)
+    logger.warn(
+        `getCityState called for city: ${city}. City-only state lookups are deprecated due to potential collisions.`
+    )
 
     ensureUsCitiesCached()
 
@@ -68,7 +70,9 @@ const getCityState = (city: string): string | undefined => {
 const getCityStateCode = (city: string): string | undefined => {
     if (!city) return undefined
 
-    logger.warn(`getCityStateCode called for city: ${city}. City-only state lookups are deprecated due to potential collisions.`)
+    logger.warn(
+        `getCityStateCode called for city: ${city}. City-only state lookups are deprecated due to potential collisions.`
+    )
 
     ensureUsCitiesCached()
 

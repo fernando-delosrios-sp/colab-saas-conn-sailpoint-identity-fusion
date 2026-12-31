@@ -33,7 +33,10 @@ async function refreshMatchingResults(scenarioRef: string, dir: string): Promise
 
     const priorRaw = fs.existsSync(matchingPath) ? JSON.parse(fs.readFileSync(matchingPath, 'utf8')) : {}
     const existing = loadMatchingResultsRecording(priorRaw)
-    const legacyFlat = !Array.isArray(priorRaw.runs) && priorRaw.version === '1.0.0' ? (priorRaw as MatchingResultsSnapshot) : undefined
+    const legacyFlat =
+        !Array.isArray(priorRaw.runs) && priorRaw.version === '1.0.0'
+            ? (priorRaw as MatchingResultsSnapshot)
+            : undefined
 
     const runs: MatchingResultsSnapshot[] = existing.runs.filter((run) => Boolean(run.stepId))
 

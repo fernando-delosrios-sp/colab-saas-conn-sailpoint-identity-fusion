@@ -12,15 +12,15 @@ This guide describes how to migrate from an earlier Identity Fusion connector to
 
 ## Overview
 
-| Phase | Goal |
-| --- | --- |
-| **1. Add Identity Fusion NG with old source only** | New Fusion source uses the old Fusion as the **only** managed source; **no** identity scope, attribute definitions, reviewers, automatic reports, or Attribute Matching Settings. |
-| **2. Discover schema and aggregate once** | Run **Discover Schema**, select id/name attributes, aggregate once; validate new Fusion accounts. |
-| **3. Replace old source with originals; add attribute definitions** | Remove old Fusion from the source list; add original managed sources; configure Attribute Definitions; aggregate and verify. |
-| **4. Attribute parity (Track 1 gate)** | Confirm Fusion accounts and attributes match what the new Fusion profile will need before profile cutover. |
-| **5. Profile cutover with per-identity refresh** | Shadow Fusion profile above the legacy Fusion profile; pilots via **per-identity refresh**; waves — **no** organization-wide refresh until pilots pass. See [Profile cutover](existing-identities-production-rollout.md#profile-cutover-track-2). |
-| **6. Finish Attribute Matching Settings** | Configure Match and Review; optional authoritative Fusion; identity scope or reports only if required. |
-| **7. Decommission** | Retire the old Fusion identity profile and old Fusion source after verification. |
+| Phase                                                               | Goal                                                                                                                                                                                                                                              |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1. Add Identity Fusion NG with old source only**                  | New Fusion source uses the old Fusion as the **only** managed source; **no** identity scope, attribute definitions, reviewers, automatic reports, or Attribute Matching Settings.                                                                 |
+| **2. Discover schema and aggregate once**                           | Run **Discover Schema**, select id/name attributes, aggregate once; validate new Fusion accounts.                                                                                                                                                 |
+| **3. Replace old source with originals; add attribute definitions** | Remove old Fusion from the source list; add original managed sources; configure Attribute Definitions; aggregate and verify.                                                                                                                      |
+| **4. Attribute parity (Track 1 gate)**                              | Confirm Fusion accounts and attributes match what the new Fusion profile will need before profile cutover.                                                                                                                                        |
+| **5. Profile cutover with per-identity refresh**                    | Shadow Fusion profile above the legacy Fusion profile; pilots via **per-identity refresh**; waves — **no** organization-wide refresh until pilots pass. See [Profile cutover](existing-identities-production-rollout.md#profile-cutover-track-2). |
+| **6. Finish Attribute Matching Settings**                           | Configure Match and Review; optional authoritative Fusion; identity scope or reports only if required.                                                                                                                                            |
+| **7. Decommission**                                                 | Retire the old Fusion identity profile and old Fusion source after verification.                                                                                                                                                                  |
 
 ---
 
@@ -132,15 +132,15 @@ With profile cutover complete for the migrate cohort:
 
 ## Summary
 
-| Step | Action |
-| --- | --- |
-| 1 | Add Identity Fusion NG; old Fusion as **only** managed source; **no** definitions, Match, reviewers, or reports; **no** identity scope. |
-| 2 | **Discover Schema**; aggregate once; validate Fusion accounts. |
-| 3 | Replace old Fusion with **original** sources; **Attribute Definitions**; aggregate and verify. |
-| 4 | **Attribute parity** gate before profile work. |
-| 5 | Shadow Fusion profile; **per-identity refresh** pilots and waves — not org-wide refresh until safe. |
-| 6 | Finish **Attribute Matching Settings** and authoritative flag if needed. |
-| 7 | Decommission legacy Fusion profile and source. |
+| Step | Action                                                                                                                                  |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Add Identity Fusion NG; old Fusion as **only** managed source; **no** definitions, Match, reviewers, or reports; **no** identity scope. |
+| 2    | **Discover Schema**; aggregate once; validate Fusion accounts.                                                                          |
+| 3    | Replace old Fusion with **original** sources; **Attribute Definitions**; aggregate and verify.                                          |
+| 4    | **Attribute parity** gate before profile work.                                                                                          |
+| 5    | Shadow Fusion profile; **per-identity refresh** pilots and waves — not org-wide refresh until safe.                                     |
+| 6    | Finish **Attribute Matching Settings** and authoritative flag if needed.                                                                |
+| 7    | Decommission legacy Fusion profile and source.                                                                                          |
 
 **Next steps:**
 

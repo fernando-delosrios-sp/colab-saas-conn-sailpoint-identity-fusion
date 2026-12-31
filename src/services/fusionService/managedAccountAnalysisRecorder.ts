@@ -5,10 +5,7 @@ import { SourceInfo, SourceService } from '../sourceService'
 import { UrlContext } from '../../utils/url'
 import { AggregationTracker } from '../../model/aggregationTracker'
 import { FusionRun } from '../../model/fusionRun'
-import {
-    buildMinimalFusionReportAccount,
-    buildDeferredMatchReportRows,
-} from './helpers'
+import { buildMinimalFusionReportAccount, buildDeferredMatchReportRows } from './helpers'
 import {
     identityMatchesForReview,
     isDeferredMatchingEnabledForSource,
@@ -106,7 +103,8 @@ export class ManagedAccountAnalysisRecorder implements ManagedAccountAnalysisRec
     }
 
     trackFailed(fusionAccount: FusionAccount, error: string): void {
-        const { log, tracker, urlContext, reportAttributes, sourcesByName, sources, shouldCaptureReportData } = this.deps
+        const { log, tracker, urlContext, reportAttributes, sourcesByName, sources, shouldCaptureReportData } =
+            this.deps
         const trackerInstance = tracker()
         log.error(`Failed matching for account ${fusionAccount.name} [${fusionAccount.sourceName}]: ${error}`)
         if (!shouldCaptureReportData()) return
@@ -124,9 +122,3 @@ export class ManagedAccountAnalysisRecorder implements ManagedAccountAnalysisRec
         })
     }
 }
-
-
-
-
-
-

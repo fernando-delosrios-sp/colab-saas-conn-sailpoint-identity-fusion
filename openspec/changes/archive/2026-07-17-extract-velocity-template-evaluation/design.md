@@ -5,6 +5,7 @@
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Extract Velocity template evaluation into a pure, testable function.
 - Extract the post-render transform pipeline into a pure, testable function.
 - Remove the corresponding private methods from `attributeService.ts`.
@@ -12,6 +13,7 @@
 - Update existing tests and add focused unit tests for the new helper.
 
 **Non-Goals:**
+
 - Redesign the attribute service public API.
 - Change the `truncateResultToMaxLength` algorithm or move it out of `formatting.ts`.
 - Reintroduce the unresolved-variable heuristic.
@@ -20,21 +22,25 @@
 ## Decisions
 
 ### D1: Keep the evaluator as a pure function, not a class
+
 - **Choice:** Export `evaluateAttributeTemplate(...)` and `applyOutputTransforms(...)` as pure utility functions.
 - **Reason:** Neither helper needs shared mutable state or lifecycle methods. Functions are simpler to import, tree-shake, and unit test.
 - **Alternatives considered:** A class-based evaluator. Rejected because it would add boilerplate without improving cohesion.
 
 ### D2: Return a structured result object from the evaluator
+
 - **Choice:** `evaluateAttributeTemplate` returns `{ value, error? }`.
 - **Reason:** The helper should not log directly. Callers decide how to surface errors, keeping the helper side-effect free.
 - **Alternatives considered:** Throwing exceptions. Rejected because the service currently logs and continues; a structured error preserves that control flow.
 
 ### D3: Transform helper receives the full definition and expression
+
 - **Choice:** `applyOutputTransforms(raw, definition, expression, context)`.
 - **Reason:** Counter-aware truncation needs the definition's `maxLength` and the expression string; passing the full `AnyDefinition` and expression avoids leaking a narrower subset of fields.
 - **Alternatives considered:** A narrower `applyOutputTransforms(raw, maxLength)`. Rejected because the unique-value transform also needs context and definition metadata.
 
 ### D4: Do not restore the unresolved-variable heuristic
+
 - **Choice:** Standard Velocity semantics remain: `$var` renders literally when undefined; `$!var` suppresses output.
 - **Reason:** The heuristic was non-standard and its removal is intentional. The correct fix is to update tests, not code.
 - **Alternatives considered:** Restoring the heuristic. Rejected by explicit decision.
@@ -48,6 +54,7 @@
 ## Migration Plan
 
 N/A — this change is a pure TypeScript refactor with no deployment, database, or endpoint changes. Verification is local:
+
 1. `npm test -- --run src/services/attributeService`
 2. `npm run typecheck`
 3. `npm run lint`

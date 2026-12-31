@@ -24,9 +24,9 @@ _(None — this change optimizes internal storage behind existing `FusionRun`, `
 ## Impact
 
 - **Affected code**:
-  - `src/model/compactManagedAccountMap.ts` (replaced by `src/model/compressedBlockMap.ts`)
-  - `src/model/fusionRun.ts` (`managedAccountsById`, `claimedAccountRetention`, `managedAccountInventory`, `managedAccountsByIdentityId`, `identityMapValue`)
-  - `src/services/sourceService/sourceService.ts` (`fusionAccountsByNativeIdentity`)
-  - Unit tests under `src/model/__tests__/` and `src/services/sourceService/__tests__/`
+    - `src/model/compactManagedAccountMap.ts` (replaced by `src/model/compressedBlockMap.ts`)
+    - `src/model/fusionRun.ts` (`managedAccountsById`, `claimedAccountRetention`, `managedAccountInventory`, `managedAccountsByIdentityId`, `identityMapValue`)
+    - `src/services/sourceService/sourceService.ts` (`fusionAccountsByNativeIdentity`)
+    - Unit tests under `src/model/__tests__/` and `src/services/sourceService/__tests__/`
 - **Dependencies**: Node.js built-in `node:zlib` only (zero new npm packages).
 - **Compatibility**: External `Map` contracts (`instanceof Map`, `.get/.set/.has/.delete/.clear/.size/.keys/.values/.entries/forEach`), `FusionRun.snapshot()`/`restore()`, and `CHANGELOG.md` remain backward-compatible.

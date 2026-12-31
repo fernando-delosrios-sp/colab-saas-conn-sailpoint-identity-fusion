@@ -5,11 +5,13 @@ The codebase contains unreferenced exports, private methods, and constants, lead
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Eradicate existing dead code.
 - Prevent future dead code via CI checks.
 - Enforce stricter TypeScript/ESLint rules for typing and case declarations without entirely blocking progressive migrations.
 
 **Non-Goals:**
+
 - Completely rewriting all `any` usages immediately. We will only `warn` on `any` for now and fix what we can.
 - Introducing a major structural architecture change beyond static analysis tooling.
 

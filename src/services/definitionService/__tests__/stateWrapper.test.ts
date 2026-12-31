@@ -66,14 +66,18 @@ describe('StateWrapper', () => {
 
             const wrapper = new StateWrapper(invalidState)
 
-            expect(bootstrapLog.error).toHaveBeenCalledWith(expect.stringContaining('Failed to convert state object to Map'))
+            expect(bootstrapLog.error).toHaveBeenCalledWith(
+                expect.stringContaining('Failed to convert state object to Map')
+            )
             expect((wrapper as any).state).toBeInstanceOf(Map)
             expect((wrapper as any).state.size).toBe(0)
         })
 
         it('should initialize with an empty Map when no state is provided', () => {
             const wrapper = new StateWrapper()
-            expect(bootstrapLog.debug).toHaveBeenCalledWith('Initializing with empty state (no previous counter values)')
+            expect(bootstrapLog.debug).toHaveBeenCalledWith(
+                'Initializing with empty state (no previous counter values)'
+            )
             expect((wrapper as any).state).toBeInstanceOf(Map)
             expect((wrapper as any).state.size).toBe(0)
         })

@@ -7,6 +7,7 @@ Three managed-account matching components (`ManagedAccountAnalyzer`, `CandidateR
 ## What Changes
 
 Move 3 files from `fusionService/` to `matchingService/`:
+
 - `managedAccountAnalyzer.ts`
 - `candidateRegistry.ts`
 - `managedAccountMatchingRunner.ts`

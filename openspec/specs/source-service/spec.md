@@ -371,6 +371,7 @@ Internal Record sources SHALL honor `includeRecordAccountsForMatching` and other
 SourceService SHALL apply the Accounts JMESPath filter saved for an Internal Record source while streaming its accounts. An empty filter SHALL accept every account. An invalid expression SHALL fail packaging, before a zip is produced.
 
 #### Scenario: Saved filter drops non-matching rows
+
 - **GIVEN** an Internal Record source whose saved filter keeps only `department` equal to `Engineering`
 - **WHEN** the connector streams that source
 - **THEN** rows outside Engineering SHALL NOT be registered
@@ -381,6 +382,7 @@ SourceService SHALL apply the Accounts JMESPath filter saved for an Internal Rec
 `listSourceSchemas` SHALL return the saved Internal Record schema for an Internal Record source and SHALL NOT call Identity Security Cloud `getSourceSchemas` for that source. The returned account schema SHALL use the saved Account ID field as `identityAttribute`, the saved Account Name field as `displayAttribute`, and one attribute per saved schema field. A field saved as multi-valued SHALL be marked multi.
 
 #### Scenario: Internal Record schema is served without an API call
+
 - **GIVEN** an Internal Record source whose saved schema includes single-valued `department` and multi-valued `AFFILS`
 - **WHEN** `listSourceSchemas` is called with that source id
 - **THEN** the account schema SHALL list `department` as single-valued and `AFFILS` as multi-valued
@@ -391,25 +393,30 @@ SourceService SHALL apply the Accounts JMESPath filter saved for an Internal Rec
 ### Requirement: Managed source account fetch SHALL conditionally sort accounts by created time when batch aggregation is configured
 
 When fetching accounts from a managed source via ISC `listAccounts`, `SourceService` SHALL determine `sorters` based on whether the source has `accountLimit` configured:
+
 - When `accountLimit` is defined (batch mode): `sorters = 'created,id'`.
 - When `accountLimit` is undefined or not finite (full aggregation mode): `sorters = 'id'`.
 
 #### Scenario: Accounts generator requests created,id sort order when accountLimit is configured
+
 - **GIVEN** a managed source with an `accountLimit` configured
 - **WHEN** `fetchAccountsBySourceIdGenerator` is called
 - **THEN** the request parameters passed to `AccountsApiListAccountsRequest` SHALL specify `sorters = 'created,id'`
 
 #### Scenario: Accounts generator requests id sort order when accountLimit is not configured
+
 - **GIVEN** a managed source without an `accountLimit` configured
 - **WHEN** `fetchAccountsBySourceIdGenerator` is called
 - **THEN** the request parameters passed to `AccountsApiListAccountsRequest` SHALL specify `sorters = 'id'`
 
 #### Scenario: Non-generator account fetch requests created,id sort order when accountLimit is configured
+
 - **GIVEN** a managed source with an `accountLimit` configured
 - **WHEN** `fetchAccountsBySourceId` is called
 - **THEN** the request parameters passed to `AccountsApiListAccountsRequest` SHALL specify `sorters = 'created,id'`
 
 #### Scenario: Non-generator account fetch requests id sort order when accountLimit is not configured
+
 - **GIVEN** a managed source without an `accountLimit` configured
 - **WHEN** `fetchAccountsBySourceId` is called
 - **THEN** the request parameters passed to `AccountsApiListAccountsRequest` SHALL specify `sorters = 'id'`
@@ -419,12 +426,14 @@ When fetching accounts from a managed source via ISC `listAccounts`, `SourceServ
 When a managed source has an `accountLimit` configured, `batchCumulativeCount` for that source SHALL be updated monotonically after fetch completion such that it never decreases below its previously persisted value.
 
 #### Scenario: Run collects fewer accounts than previously recorded high-water mark
+
 - **GIVEN** a managed source with an `accountLimit` and an existing `batchCumulativeCount` of 100
 - **WHEN** an aggregation run completes collecting only 80 accounts due to an upstream change or transient omission
 - **THEN** `batchCumulativeCount` for that source SHALL remain 100
 - **AND** the effective limit on the subsequent run SHALL be at least 100 plus `accountLimit`
 
 #### Scenario: Run collects more accounts than previously recorded high-water mark
+
 - **GIVEN** a managed source with an `accountLimit` and an existing `batchCumulativeCount` of 100
 - **WHEN** an aggregation run completes collecting 150 accounts
 - **THEN** `batchCumulativeCount` for that source SHALL be updated to 150
@@ -434,6 +443,7 @@ When a managed source has an `accountLimit` configured, `batchCumulativeCount` f
 When an aggregation run completes for a source with `accountLimit`, the connector SHALL record the latest account creation timestamp (`created`) observed in that run's collected accounts.
 
 #### Scenario: Creation watermark timestamp is persisted
+
 - **GIVEN** a managed source with `accountLimit` that successfully collects accounts
 - **WHEN** the batch cumulative state is saved during the Output phase
 - **THEN** `batchWatermarkTimestamp` for that source SHALL store the ISO creation timestamp of the newest collected account
@@ -443,6 +453,7 @@ When an aggregation run completes for a source with `accountLimit`, the connecto
 `SourceService.fetchFusionAccounts()` SHALL store fetched Fusion accounts in `fusionAccountsByNativeIdentity` backed by `CompressedBlockMap<Account>` so large Fusion account populations are compressed in memory during `Fetch` and `Refresh` while preserving the `Map<string, Account>` contract (`get`, `has`, `delete`, `values`, `size`, `clear`). Calling `clearFusionAccounts()` SHALL release all compressed blocks and LRU caches immediately.
 
 #### Scenario: Fetched Fusion accounts are stored in compressed blocks and released on clear
+
 - **GIVEN** `SourceService.fetchFusionAccounts()` ingests Fusion accounts beyond the in-heap threshold
 - **WHEN** `Refresh` iterates `fusionAccountValues()` and looks up accounts by `nativeIdentity`
 - **THEN** all fetched Fusion accounts SHALL be returned with intact attributes and metadata

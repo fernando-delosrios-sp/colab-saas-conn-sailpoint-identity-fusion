@@ -7,12 +7,14 @@ Advanced Connection Settings already converts second-based UI fields (e.g. `proc
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Expose **Heartbeat interval (seconds)** in Advanced Connection Settings
 - Default to **10 seconds** (10_000 ms runtime)
 - Preserve existing `statsLoggingIntervalMs` field on `FusionConfig` for consumers (`ServiceRegistry.getHeartbeatSnapshot`, `OperationHeartbeat`)
 - Update specs, tests, and CHANGELOG
 
 **Non-Goals:**
+
 - Changing heartbeat line format or stall-detection algorithm
 - Adding heartbeat to other operations (`accountRead`, etc.) — separate change
 - Renaming `statsLoggingIntervalMs` across the codebase
@@ -20,26 +22,31 @@ Advanced Connection Settings already converts second-based UI fields (e.g. `proc
 ## Decisions
 
 ### D1: Setting key and placement
+
 - **Choice:** `heartbeatInterval` in Advanced Connection Settings section of `connector-spec.json`
 - **Reason:** Operational tuning alongside `processingWait`; not developer-only
 - **Considered alternatives:** Developer Settings (rejected — too hidden); env var override (rejected — inconsistent with connector config model)
 
 ### D2: Runtime field name
+
 - **Choice:** Keep `statsLoggingIntervalMs` on `FusionConfig`; populate from `heartbeatInterval` via `readSettings`
 - **Reason:** Minimal churn — `ServiceRegistry` and tests already reference this field
 - **Considered alternatives:** Rename to `heartbeatIntervalMs` (rejected — unnecessary refactor)
 
 ### D3: Default and bounds
+
 - **Choice:** Default 10 seconds; UI min 5 seconds; no max (reasonable upper bound optional in help text)
 - **Reason:** User request for 10s default; min 5s prevents log flooding
 - **Considered alternatives:** Min 10s (rejected — would block user request); keep 30s default (rejected — explicit user requirement)
 
 ### D4: Internal config removal
+
 - **Choice:** Remove `statsLoggingIntervalMs` from `getInternalConfigFlat()` merge; define fallback in `advancedConnectionSettings.runtimeDefaults` only
 - **Reason:** Prevents internal constant from overriding the advanced-settings default after merge order changes
 - **Considered alternatives:** Leave internal constant and override in readSettings (rejected — two sources of truth)
 
 ### D5: Unit conversion
+
 - **Choice:** Same as `processingWait`: UI stores seconds; `readSettings` multiplies by 1000 when present; falls back to `runtimeDefaults.statsLoggingIntervalMs`
 - **Reason:** Established connector-spec convention for time intervals in Advanced Connection Settings
 

@@ -13,7 +13,9 @@ async function main() {
     const { flags, scenarioRef } = parsed
     if (!scenarioRef) {
         console.error('ERROR: scenario reference is required (tenant/scenario)')
-        console.error('Usage: node scripts/scenario-replay-orchestrator.cjs <tenant/scenario> [--no-verify] [--step <id>] [--pause-on-fail]')
+        console.error(
+            'Usage: node scripts/scenario-replay-orchestrator.cjs <tenant/scenario> [--no-verify] [--step <id>] [--pause-on-fail]'
+        )
         process.exit(1)
     }
 

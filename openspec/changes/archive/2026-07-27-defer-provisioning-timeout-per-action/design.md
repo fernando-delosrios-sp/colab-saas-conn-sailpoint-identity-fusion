@@ -9,6 +9,7 @@ Stakeholders: operators monitoring Epilogue STATUS during aggregation; accounts 
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Start provisioning timeout when HTTP execution begins, not at enqueue
 - Fresh timeout budget per queue execution attempt (including retries)
 - Preserve caller `abortSignal` behavior while queued
@@ -16,6 +17,7 @@ Stakeholders: operators monitoring Epilogue STATUS during aggregation; accounts 
 - Include rate-limiter wait count in STATUS `q` segment
 
 **Non-Goals:**
+
 - Awaiting correlation drain before Epilogue ends
 - Per-label tracking for rate-limiter wait in `queue-pending=`
 - New connector-spec configuration fields

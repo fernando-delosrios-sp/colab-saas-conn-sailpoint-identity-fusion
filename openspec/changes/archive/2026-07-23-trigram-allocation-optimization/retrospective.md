@@ -34,28 +34,28 @@
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
-| — | None | Plan executed as written |
+| Plan task | What changed | Why                      |
+| --------- | ------------ | ------------------------ |
+| —         | None         | Plan executed as written |
 
 ## 4. Skill / workflow compliance
 
-| Skill | Used |
-|-------|------|
-| superpowers:brainstorming | ✓ (advisor plan → brainstorm.md) |
-| superpowers:writing-plans | ✓ (plan.md) |
-| superpowers:using-git-worktrees | ✗ |
-| superpowers:subagent-driven-development | ✗ |
-| (transitive) superpowers:test-driven-development | ✗ |
-| (transitive) superpowers:requesting-code-review | ✗ |
-| superpowers:finishing-a-development-branch | ✗ |
+| Skill                                            | Used                             |
+| ------------------------------------------------ | -------------------------------- |
+| superpowers:brainstorming                        | ✓ (advisor plan → brainstorm.md) |
+| superpowers:writing-plans                        | ✓ (plan.md)                      |
+| superpowers:using-git-worktrees                  | ✗                                |
+| superpowers:subagent-driven-development          | ✗                                |
+| (transitive) superpowers:test-driven-development | ✗                                |
+| (transitive) superpowers:requesting-code-review  | ✗                                |
+| superpowers:finishing-a-development-branch       | ✗                                |
 
 ### Deliberately Skipped Skills
 
 - **`superpowers:subagent-driven-development`**
-  - **What was skipped**: Fresh subagent per plan micro-task
-  - **Why this cycle**: Two-line perf optimization with full trigram test coverage
-  - **How to prevent recurrence**: Single-file allocation tweaks with unchanged tests may use direct apply
+    - **What was skipped**: Fresh subagent per plan micro-task
+    - **Why this cycle**: Two-line perf optimization with full trigram test coverage
+    - **How to prevent recurrence**: Single-file allocation tweaks with unchanged tests may use direct apply
 
 ## 5. Surprises
 
@@ -64,5 +64,5 @@
 ## 6. Promote candidates → long-term learning
 
 - [ ] 📌 **Use `Record<string, …>` for dictionary-shaped form inputs, not SDK element types** → **Promote to memory** (type: feedback)
-  > **Why**: `FormDefinitionInputV2025` describes a single input element, not the keyed instance payload
-  > **How to apply**: When parsing dictionary-path form inputs, define a local `FormInputDictionary` type
+    > **Why**: `FormDefinitionInputV2025` describes a single input element, not the keyed instance payload
+    > **How to apply**: When parsing dictionary-path form inputs, define a local `FormInputDictionary` type

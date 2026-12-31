@@ -5,12 +5,14 @@ In live `1.35M`-account aggregations, `CompressedBlockMap` keeps `Fetch` at `mem
 ## What Changes
 
 **Uncorrelated sweep execution (`processUncorrelatedManagedAccounts` / `runMatchSweep`)**
+
 - From: Materializes all remaining `managedAccountsById.values()` into one `queuedAccounts` array and runs a single `runMatchSweep()` call over the entire population.
 - To: Streams `managedAccountsById.values()` in bounded chunks (default `4,096` accounts per chunk) into `runMatchSweep()` with a shared `{ offset, total }` progress window, allowing each chunk's decompressed `Account` objects and scoring results to be garbage-collected before the next chunk is read.
 - Reason: Keeps V8 heap bounded to one chunk (~5–15 MB) instead of `3.6 GB+` on million-account runs while preserving cross-chunk Fusion account and blocking index updates.
 - Impact: Non-breaking internal execution change; `MatchSweepResult` totals and `FusionService` return contract remain identical.
 
 **Step progress reset (`LogService.stepStart`)**
+
 - From: Updating `runContext.step` leaves `runContext.progress` carrying the previous step's `done/total` counters.
 - To: `stepStart()` clears stale `runContext.progress` (and `uncorrelated-sweep` initializes `0/<total> analyzed`) before processing begins.
 - Reason: Prevents `STATUS` heartbeats from reporting misleading stale counts (e.g. `130/130` from `correlated-sweep`) while a new step is running.
@@ -31,9 +33,9 @@ _(None — optimizes internal sweep streaming and step progress reporting behind
 ## Impact
 
 - **Affected code**:
-  - `src/services/fusionService/fusionService.ts` (`processUncorrelatedManagedAccounts`, `runUncorrelatedManagedAccountSweep`)
-  - `src/services/matchingService/matchOutcomeDispatcher.ts` (`runMatchSweep`, `MatchSweepOptions`)
-  - `src/services/logService/logService.ts` (`stepStart`)
-  - Unit tests under `src/services/fusionService/__tests__/`, `src/services/matchingService/__tests__/`, and `src/services/logService/__tests__/`
+    - `src/services/fusionService/fusionService.ts` (`processUncorrelatedManagedAccounts`, `runUncorrelatedManagedAccountSweep`)
+    - `src/services/matchingService/matchOutcomeDispatcher.ts` (`runMatchSweep`, `MatchSweepOptions`)
+    - `src/services/logService/logService.ts` (`stepStart`)
+    - Unit tests under `src/services/fusionService/__tests__/`, `src/services/matchingService/__tests__/`, and `src/services/logService/__tests__/`
 - **Dependencies**: None.
 - **Compatibility**: Preserves `FusionService.processUncorrelatedManagedAccounts()` return type, `MatchOutcomeDispatcher.runMatchSweep()` default behavior for existing callers, and `LogService` step/status formats.

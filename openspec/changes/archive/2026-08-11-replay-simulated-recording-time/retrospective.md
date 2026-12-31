@@ -30,20 +30,20 @@ Commit chain: single implementation commit pending at archive time.
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
-| 5.3 | Updated local fernando goldens (`Unknown reviewer` → `fernando.delosrios`) | Prior bug caused wrong golden; not in git |
+| Plan task | What changed                                                               | Why                                       |
+| --------- | -------------------------------------------------------------------------- | ----------------------------------------- |
+| 5.3       | Updated local fernando goldens (`Unknown reviewer` → `fernando.delosrios`) | Prior bug caused wrong golden; not in git |
 
 ## 4. Skill / workflow compliance
 
-| Skill | Used |
-|-------|------|
-| superpowers:brainstorming | ✓ (change artifacts) |
-| superpowers:writing-plans | ✓ |
-| superpowers:using-git-worktrees | ✗ (same branch) |
-| superpowers:subagent-driven-development | ✗ (direct apply in session) |
-| superpowers:test-driven-development | ✓ |
-| superpowers:finishing-a-development-branch | pending |
+| Skill                                      | Used                        |
+| ------------------------------------------ | --------------------------- |
+| superpowers:brainstorming                  | ✓ (change artifacts)        |
+| superpowers:writing-plans                  | ✓                           |
+| superpowers:using-git-worktrees            | ✗ (same branch)             |
+| superpowers:subagent-driven-development    | ✗ (direct apply in session) |
+| superpowers:test-driven-development        | ✓                           |
+| superpowers:finishing-a-development-branch | pending                     |
 
 ### Deliberately Skipped Skills
 
@@ -56,5 +56,5 @@ Commit chain: single implementation commit pending at archive time.
 ## 6. Promote candidates
 
 - [ ] 🟡 **Re-run full `npm test` before verify PASS** -> **Promote to project AGENTS.md**
-  > **Why**: Targeted tests passed while `operationHandler.test.ts` failed on unguarded `clearSimulatedTime`.
-  > **How to apply**: Apply completion gate always runs plan canonical command (`npm test`), not subset only.
+    > **Why**: Targeted tests passed while `operationHandler.test.ts` failed on unguarded `clearSimulatedTime`.
+    > **How to apply**: Apply completion gate always runs plan canonical command (`npm test`), not subset only.

@@ -13,9 +13,11 @@
 ## Task 1: Add new state fields and methods to FusionRun
 
 **Files:**
+
 - Modify: `src/model/fusionRun.ts`
 
 **Interfaces:**
+
 - Consumes: `AggregationTracker` (from `../services/fusionService/aggregationTracker`)
 - Produces: `setTracker()`, `getTracker()`, `startManagedAccountProcessing()`, `resetManagedAccountProcessing()`, `managedAccountProcessingState` getter, `trigramIndexByAttribute`, `normalizedCache`, `nameNormalizedCache`, `indexedMandatoryAttributes`, `trigramIndexBuilt`, form counter fields + increment methods, delete queue fields + methods, `resetFormState()`, `managedAccountsAllById` (non-optional), expanded `snapshot()` / `restore()`
 
@@ -211,11 +213,13 @@ Add reconstruction for new fields from snapshot data.
 ## Task 2: Migrate FusionService state to FusionRun
 
 **Files:**
+
 - Modify: `src/services/fusionService/fusionService.ts`
 
 - [ ] **Step 2.1: Replace `this._tracker` with `this.run.*`**
 
 Search for all `this._tracker` references. Replace:
+
 - `this._tracker = tracker` → `this.run.setTracker(tracker)`
 - `this._tracker` reads → `this.run.getTracker()`
 - Update all `{ getTracker: () => this._tracker }` closures to `{ getTracker: () => this.run.getTracker() }`
@@ -241,6 +245,7 @@ Check these callers: formService.ts, fusionService.ts internal references, and a
 ## Task 3: Migrate MatchingService state to FusionRun
 
 **Files:**
+
 - Modify: `src/services/matchingService/matchingService.ts`
 - Modify: any files calling `buildTrigramIndex` or normalization methods
 
@@ -265,11 +270,13 @@ Delete: `normalizedCache`, `nameNormalizedCache`, `trigramIndexByAttribute`, `in
 ## Task 4: Migrate FormService state to FusionRun
 
 **Files:**
+
 - Modify: `src/services/formService/formService.ts`
 
 - [ ] **Step 4.1: Delete dead fossil fields**
 
 Delete four field declarations:
+
 - `_fusionIdentityDecisions` (line ~50)
 - `_pendingReviewUrlsByReviewerId` (line ~53)
 - `_pendingCandidateIdentityIds` (line ~60)
@@ -292,6 +299,7 @@ Replace reset logic to call: `this.run.clearDecisions()`, `this.run.clearReviewU
 ## Task 5: Migrate SourceService state to FusionRun
 
 **Files:**
+
 - Modify: `src/services/sourceService/sourceService.ts`
 
 - [ ] **Step 5.1: Delete dead field `managedAccountsByIdentityId`**
@@ -317,6 +325,7 @@ Remove the `managedAccountsAllById` declaration (line ~67).
 - [ ] **Step 6.1: Add FusionRun tests**
 
 In `src/model/__tests__/fusionRun.test.ts`, add tests for:
+
 - Tracker set/get lifecycle
 - Processing phase state transitions
 - Form counter increments
@@ -328,6 +337,7 @@ In `src/model/__tests__/fusionRun.test.ts`, add tests for:
 - [ ] **Step 6.2: Update FusionService tests**
 
 Update `src/services/fusionService/__tests__/` tests:
+
 - Tracker initialized via `run.setTracker()` not `this._tracker`
 - Processing phase state via `run.*` methods
 - No references to deleted pass-through getters
@@ -335,6 +345,7 @@ Update `src/services/fusionService/__tests__/` tests:
 - [ ] **Step 6.3: Update MatchingService tests**
 
 Update `src/services/matchingService/__tests__/` tests:
+
 - Trigram index built on `run` not `this`
 - Normalization cache on `run` not `this`
 - Update `buildTrigramIndex` calls to pass `run`
@@ -342,6 +353,7 @@ Update `src/services/matchingService/__tests__/` tests:
 - [ ] **Step 6.4: Update FormService tests**
 
 Update `src/services/formService/__tests__/` tests:
+
 - Counter access via `run` not `this._*`
 - Delete queue via `run` methods
 - No references to deleted dead fields
@@ -350,6 +362,7 @@ Update `src/services/formService/__tests__/` tests:
 - [ ] **Step 6.5: Update SourceService tests**
 
 Update `src/services/sourceService/__tests__/` tests:
+
 - `managedAccountsAllById` on `run` not `this`
 - No reference to deleted `managedAccountsByIdentityId`
 

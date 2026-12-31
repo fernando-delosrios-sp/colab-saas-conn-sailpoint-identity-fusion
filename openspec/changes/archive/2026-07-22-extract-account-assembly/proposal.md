@@ -5,6 +5,7 @@ The identity fusion connector previously duplicated account assembly glue (~15 c
 ## What Changes
 
 **Account Assembly Recipe Consolidation**
+
 - From: Duplicated account assembly logic (`isAggregationAccountListMode`, `shouldPruneDeletedManagedAccounts`, `applyAttributeProcessing`, and layer registration) scattered across `FusionService`, `IdentityProcessor`, `DecisionProcessor`, and `ManagedAccountOutcomeHandler`.
 - To: A single `AccountAssembly` collaborator residing in `src/services/accountAssembly/` that encapsulates the complete account assembly recipe. Processors invoke `AccountAssembly` and supply only processor-specific variation.
 - Reason: Simplifies processor maintenance, prevents logic drift, and ensures high test coverage for core assembly rules.
@@ -13,9 +14,11 @@ The identity fusion connector previously duplicated account assembly glue (~15 c
 ## Capabilities
 
 ### New Capabilities
+
 - `account-assembly`: Centralized account assembly recipe owning mode gates, layer application, attribute processing, and registration for fusion accounts.
 
 ### Modified Capabilities
+
 - `fusion-service`: Delegates account assembly steps to the `AccountAssembly` collaborator.
 
 ## Impact

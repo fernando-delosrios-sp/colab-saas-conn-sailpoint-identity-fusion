@@ -108,7 +108,11 @@ export class ProxyService {
     }
 
     private async performFetch(input: any): Promise<globalThis.Response> {
-        if (!this.config.externalProcessingEnabled || !this.config.externalProxyEnabled || !this.config.externalTargetUrl) {
+        if (
+            !this.config.externalProcessingEnabled ||
+            !this.config.externalProxyEnabled ||
+            !this.config.externalTargetUrl
+        ) {
             throw new ConnectorError('Proxy mode is not enabled or external target URL is missing')
         }
         const { externalTargetUrl: proxyUrl } = this.config
@@ -260,5 +264,3 @@ export class ProxyService {
         this.log.info(`Proxy sent ${validObjectCount} valid objects to ISC`)
     }
 }
-
-

@@ -42,35 +42,35 @@ Commit chain (chronological):
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
-| Task 6 suggested commit checkpoints | Single batch instead of 6 commits | Agent session applied all tasks in one pass |
-| Extend heartbeat to other operations | Deferred explicitly | Design non-goal for v1 |
-| Barrel exports for new types | Trimmed from `index.ts` | Knip unused-export hygiene |
+| Plan task                            | What changed                      | Why                                         |
+| ------------------------------------ | --------------------------------- | ------------------------------------------- |
+| Task 6 suggested commit checkpoints  | Single batch instead of 6 commits | Agent session applied all tasks in one pass |
+| Extend heartbeat to other operations | Deferred explicitly               | Design non-goal for v1                      |
+| Barrel exports for new types         | Trimmed from `index.ts`           | Knip unused-export hygiene                  |
 
 ## 4. Skill / workflow compliance
 
-| Skill | Used |
-|-------|------|
-| superpowers:brainstorming | ✓ |
-| superpowers:writing-plans | ✓ |
-| superpowers:using-git-worktrees | ✗ |
-| superpowers:subagent-driven-development | ✗ |
+| Skill                                            | Used    |
+| ------------------------------------------------ | ------- |
+| superpowers:brainstorming                        | ✓       |
+| superpowers:writing-plans                        | ✓       |
+| superpowers:using-git-worktrees                  | ✗       |
+| superpowers:subagent-driven-development          | ✗       |
 | (transitive) superpowers:test-driven-development | partial |
-| (transitive) superpowers:requesting-code-review | ✗ |
-| superpowers:finishing-a-development-branch | pending |
+| (transitive) superpowers:requesting-code-review  | ✗       |
+| superpowers:finishing-a-development-branch       | pending |
 
 ### Deliberately Skipped Skills
 
 - **`using-git-worktrees`**
-  - **What was skipped**: Isolated worktree for the change
-  - **Why this cycle**: Single active change on existing feature branch with uncommitted work already in place
-  - **How to prevent recurrence**: scope-judgment rule — use worktrees when starting from clean `main`, not mid-session apply
+    - **What was skipped**: Isolated worktree for the change
+    - **Why this cycle**: Single active change on existing feature branch with uncommitted work already in place
+    - **How to prevent recurrence**: scope-judgment rule — use worktrees when starting from clean `main`, not mid-session apply
 
 - **`subagent-driven-development`**
-  - **What was skipped**: Per-task subagent dispatch from `plan.md`
-  - **Why this cycle**: Sequential apply in one agent session completed 21 tasks without blocking
-  - **How to prevent recurrence**: one-off — schema boundary case for small cohesive changes with tight file locality
+    - **What was skipped**: Per-task subagent dispatch from `plan.md`
+    - **Why this cycle**: Sequential apply in one agent session completed 21 tasks without blocking
+    - **How to prevent recurrence**: one-off — schema boundary case for small cohesive changes with tight file locality
 
 ## 5. Surprises
 
@@ -80,13 +80,15 @@ Commit chain (chronological):
 ## 6. Promote candidates → long-term learning
 
 - [ ] 🟡 **Sync operator docs when adding log line kinds** → **Promote to project CLAUDE.md** (under logging / verify checklist)
-  > **Why**: Task 6.2 was marked done with CHANGELOG only until verify follow-up added `advanced-connection-settings.md`.
-  > **How to apply**: When a change introduces new grep prefixes, update CHANGELOG + operator docs in the same commit.
+
+    > **Why**: Task 6.2 was marked done with CHANGELOG only until verify follow-up added `advanced-connection-settings.md`.
+    > **How to apply**: When a change introduces new grep prefixes, update CHANGELOG + operator docs in the same commit.
 
 - [ ] 📌 **Extend heartbeat to accountRead in follow-up change** → **One-off** (tracked in design open questions)
-  > **Why**: v1 scope intentionally limited to `accountList`.
-  > **How to apply**: Open separate change when other long-running operations need situational logs.
+
+    > **Why**: v1 scope intentionally limited to `accountList`.
+    > **How to apply**: Open separate change when other long-running operations need situational logs.
 
 - [ ] 📌 **Commit before archive** → **Promote to memory** (type: feedback)
-  > **Why**: Verify PASS WITH WARNINGS due to uncommitted worktree at archive time.
-  > **How to apply**: Run commit step between `/opsx:verify` and `/opsx:archive` on future changes.
+    > **Why**: Verify PASS WITH WARNINGS due to uncommitted worktree at archive time.
+    > **How to apply**: Run commit step between `/opsx:verify` and `/opsx:archive` on future changes.

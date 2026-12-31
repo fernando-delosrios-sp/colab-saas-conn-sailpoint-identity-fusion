@@ -98,9 +98,11 @@ After the pipeline completes (and after any dry-run report artifacts are written
 - **AND** `rowsSent` in the summary SHALL equal the number of Fusion accounts sent via `res.send`
 
 ### Requirement: Dry-run report captures Match slices without aggregation-on-owner
+
 When account-list runs in dry-run mode, the connector SHALL populate Match report tracker slices (identity matches, deferred matches, analyzed non-matches, failed matching) even when **Send report to owner on aggregation?** is disabled. Capture SHALL NOT require the retired `custom:dryrun` operation context.
 
 #### Scenario: Dry-run Match cards without aggregation report setting
+
 - **GIVEN** dry-run mode with `saveFile` or `sendEmail` enabled
 - **AND** `fusionReportOnAggregation` is false
 - **WHEN** Process completes
@@ -108,29 +110,35 @@ When account-list runs in dry-run mode, the connector SHALL populate Match repor
 - **AND** SHALL NOT persist Fusion review forms or correlation writes
 
 ### Requirement: Dry-run report aligns with aggregation report
+
 The dry-run report SHALL use `includeNonMatches: false` (consolidated counters only, no per-account non-matched rows) and SHALL render through the same Handlebars template and email delivery path as the aggregation report. The report title SHALL use the `'Identity Fusion Dry Run Report'` constant to distinguish analysis from the aggregation report and from the Fusion report.
 
 #### Scenario: Dry-run report email matches aggregation report structure
+
 - **WHEN** a dry-run report email is delivered
 - **THEN** the email SHALL use the same subject format, Handlebars template, and section layout as the aggregation report
 - **AND** the title SHALL be `'Identity Fusion Dry Run Report'`
 
 ### Requirement: Report epilogue emits reports regardless of pipeline outcome
+
 The account-list operation SHALL execute a report epilogue after the processing pipeline completes, whether the pipeline succeeded or failed. The epilogue SHALL emit the configured reports (the aggregation report for persistent runs; the HTML file and/or email report for dry-run) even when the pipeline failed partway, including when `res.send` throws mid-stream. Each epilogue step SHALL be isolated so that one failing step does not prevent the remaining steps from running. After the epilogue completes, the operation SHALL rethrow any captured pipeline error so that failed runs are still marked failed.
 
 #### Scenario: Aggregation report emitted despite stream failure
+
 - **GIVEN** a persistent aggregation with the fusion report enabled
 - **WHEN** `res.send` throws while accounts are being streamed to the platform
 - **THEN** the aggregation report SHALL still be generated and delivered
 - **AND** the operation SHALL rethrow the original error after the epilogue completes
 
 #### Scenario: Epilogue step failure does not mask pipeline error
+
 - **GIVEN** a pipeline that failed with an original error
 - **WHEN** an epilogue report step also fails
 - **THEN** the epilogue failure SHALL be logged as a warning
 - **AND** the original pipeline error SHALL be the error propagated to the platform
 
 #### Scenario: Successful run emits reports without error
+
 - **WHEN** the pipeline completes successfully
 - **THEN** the epilogue SHALL emit the configured reports
 - **AND** the operation SHALL complete normally
@@ -172,33 +180,40 @@ In dry-run mode, the account-list operation SHALL NOT mutate the ISC tenant. All
 - **THEN** the delayed-aggregation sender workflow SHALL NOT be fetched
 
 ### Requirement: Dry-run emits report artifacts before the console run summary
+
 In dry-run mode with `saveFile` and/or `sendEmail` requested, the operation SHALL write the HTML report file and/or deliver the report email BEFORE logging the run summary to `console.log` (most-durable-first ordering).
 
 #### Scenario: Report file written before console summary
+
 - **GIVEN** a dry-run invocation with `{ dryRun: { enabled: true, saveFile: true } }`
 - **WHEN** the pipeline completes
 - **THEN** the HTML report file SHALL be written before the run summary is logged to `console.log`
 
 #### Scenario: Report email delivered before console summary
+
 - **GIVEN** a dry-run invocation with `{ dryRun: { enabled: true, sendEmail: "reviewer@example.com" } }`
 - **WHEN** the pipeline completes
 - **THEN** the report email SHALL be delivered before the run summary is logged to `console.log`
 
 #### Scenario: Report artifacts preserved when account streaming fails
+
 - **GIVEN** a dry-run invocation with `saveFile` requested
 - **WHEN** the pipeline fails during account streaming but the epilogue runs
 - **THEN** the HTML report file SHALL still be attempted on disk
 
 ### Requirement: Failed aggregations persist no state
+
 State persistence is all-or-nothing: when the account-list pipeline fails for any reason, including a mid-stream `res.send` failure, the operation SHALL NOT persist attribute state or batch cumulative counts.
 
 #### Scenario: Stream failure skips state persistence
+
 - **WHEN** `res.send` throws while accounts are being streamed during a persistent aggregation
 - **THEN** attribute state SHALL NOT be saved
 - **AND** batch cumulative counts SHALL NOT be saved
 - **AND** form cleanup and other Output sub-steps after `send-accounts` SHALL NOT run
 
 #### Scenario: Successful run persists state
+
 - **WHEN** a persistent aggregation completes successfully
 - **THEN** attribute state and batch cumulative counts SHALL be saved as before
 
@@ -633,16 +648,19 @@ When Refresh records attribute-processing time, Map (`MappingService.mapAttribut
 When managed-account processing completes, the account list process phase SHALL log a summary when identity-phase Match observability counters on FusionRun are non-zero, including `mandatoryMissingBlockCount` when accounts were blocked with zero candidates due to missing indexed mandatory attributes, `fullScanFallbackCount` when getCandidates returned undefined and the full identity baseline was scored, `identityComparisonCount` for identity-phase comparisons, and `identityCandidateSetSizeSum` for the sum of identity pool sizes scored.
 
 #### Scenario: Mandatory missing block summary
+
 - **GIVEN** `run.mandatoryMissingBlockCount` is greater than zero after managed-account matching
 - **WHEN** the process phase epilogue runs
 - **THEN** a log line SHALL report the mandatory missing block count and explain that those accounts scored zero identity candidates
 
 #### Scenario: Full-scan fallback summary
+
 - **GIVEN** `run.fullScanFallbackCount` is greater than zero after managed-account matching
 - **WHEN** the process phase epilogue runs
 - **THEN** a log line SHALL report the full-scan fallback count and explain that those accounts scored the Fusion identity baseline
 
 #### Scenario: Identity comparison summary
+
 - **GIVEN** `run.identityComparisonCount` is greater than zero after managed-account matching
 - **WHEN** the process phase epilogue runs
 - **THEN** a log line SHALL report `identityComparisonCount` and `identityCandidateSetSizeSum`

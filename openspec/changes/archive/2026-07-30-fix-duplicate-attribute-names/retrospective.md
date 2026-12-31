@@ -32,26 +32,26 @@
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
-| 2.1 | Refactored again post-verify to call shared helper | Verify SUGGESTION for DRY adherence |
+| Plan task | What changed                                       | Why                                 |
+| --------- | -------------------------------------------------- | ----------------------------------- |
+| 2.1       | Refactored again post-verify to call shared helper | Verify SUGGESTION for DRY adherence |
 
 ## 4. Skill / workflow compliance
 
-| Skill | Used |
-|-------|------|
-| superpowers:brainstorming | ✓ (via opsx-propose) |
-| superpowers:writing-plans | ✓ (plan.md) |
-| superpowers:subagent-driven-development | ✗ |
-| test-driven-development | ✓ (tests before/alongside implementation) |
-| finishing-a-development-branch | ✗ (not reached) |
+| Skill                                   | Used                                      |
+| --------------------------------------- | ----------------------------------------- |
+| superpowers:brainstorming               | ✓ (via opsx-propose)                      |
+| superpowers:writing-plans               | ✓ (plan.md)                               |
+| superpowers:subagent-driven-development | ✗                                         |
+| test-driven-development                 | ✓ (tests before/alongside implementation) |
+| finishing-a-development-branch          | ✗ (not reached)                           |
 
 ### Deliberately Skipped Skills
 
 - **subagent-driven-development**
-  - **What was skipped**: Per-task subagent dispatch
-  - **Why this cycle**: Single focused bugfix with clear plan; direct apply in one session
-  - **How to prevent recurrence**: Use subagents when change spans 3+ independent modules or >20 tasks
+    - **What was skipped**: Per-task subagent dispatch
+    - **Why this cycle**: Single focused bugfix with clear plan; direct apply in one session
+    - **How to prevent recurrence**: Use subagents when change spans 3+ independent modules or >20 tasks
 
 ## 5. Surprises
 
@@ -61,5 +61,5 @@
 ## 6. Promote candidates → long-term learning
 
 - [ ] 🟡 **Collect-then-dedupe for ordered merges** → **Promote to memory**
-  > **Why**: Inline Map dedup during merge duplicates helper logic and drifts from design
-  > **How to apply**: When merging ordered lists with first-wins dedup, append to array then call shared dedupe function
+    > **Why**: Inline Map dedup during merge duplicates helper logic and drifts from design
+    > **How to apply**: When merging ordered lists with first-wins dedup, append to array then call shared dedupe function

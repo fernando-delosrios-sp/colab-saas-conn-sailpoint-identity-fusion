@@ -19,9 +19,9 @@
 INFO-level notes only (long requirement text) on unrelated specs — no failures.
 ```
 
-| Item | Type | Issues |
-|---|---|---|
-| — | — | None blocking |
+| Item | Type | Issues        |
+| ---- | ---- | ------------- |
+| —    | —    | None blocking |
 
 ---
 
@@ -32,17 +32,17 @@ INFO-level notes only (long requirement text) on unrelated specs — no failures
 **Uncompleted tasks** (if any):
 
 | Task | Reason for not completing | Blocks archive? |
-|---|---|---|
-| — | — | — |
+| ---- | ------------------------- | --------------- |
+| —    | —                         | —               |
 
 ---
 
 ## 3. Delta Spec Sync State
 
-| Capability | Sync State | Notes |
-|---|---|---|
+| Capability       | Sync State     | Notes                                                                                                                            |
+| ---------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | `client-service` | ✗ To be synced | Delta adds deferred timeout, abort reason propagation, `rateLimitWaitCount` — not yet in `openspec/specs/client-service/spec.md` |
-| `log-service` | ✗ To be synced | Delta adds combined `q` (`queueLength + rateLimitWaitCount`) — not yet in `openspec/specs/log-service/spec.md` |
+| `log-service`    | ✗ To be synced | Delta adds combined `q` (`queueLength + rateLimitWaitCount`) — not yet in `openspec/specs/log-service/spec.md`                   |
 
 > Expected: sync happens during `/opsx:archive`.
 
@@ -50,12 +50,12 @@ INFO-level notes only (long requirement text) on unrelated specs — no failures
 
 ## 4. Design / Specs Coherence Spot Check
 
-| Spot Check Item | design description | specs correspondence | Gap |
-|---|---|---|---|
-| D1: Lazy timeout in queue `fn()` | Timeout starts at HTTP execution | client-service MODIFIED requirement + scenarios | None |
-| D2: Caller abort only on enqueue | Pass caller `abortSignal`, merge timeout inside `fn()` | client-service scenario + implementation | None |
-| D3: Combined `q` via `rateLimitWaitCount` | Counter around `waitForSlot()`, sum in heartbeat | log-service MODIFIED requirement + scenario | None |
-| D4: Abort reason propagation | `signal.reason ?? new Error('Aborted')` | client-service ADDED requirement + scenario | None |
+| Spot Check Item                           | design description                                     | specs correspondence                            | Gap  |
+| ----------------------------------------- | ------------------------------------------------------ | ----------------------------------------------- | ---- |
+| D1: Lazy timeout in queue `fn()`          | Timeout starts at HTTP execution                       | client-service MODIFIED requirement + scenarios | None |
+| D2: Caller abort only on enqueue          | Pass caller `abortSignal`, merge timeout inside `fn()` | client-service scenario + implementation        | None |
+| D3: Combined `q` via `rateLimitWaitCount` | Counter around `waitForSlot()`, sum in heartbeat       | log-service MODIFIED requirement + scenario     | None |
+| D4: Abort reason propagation              | `signal.reason ?? new Error('Aborted')`                | client-service ADDED requirement + scenario     | None |
 
 **Drift warnings** (non-blocking):
 
@@ -97,8 +97,8 @@ ls docs/superpowers/specs/*.md 2>/dev/null
 **Leak list** (if any):
 
 | File | Is content captured in change? | Recommended Action |
-|---|---|---|
-| — | — | — |
+| ---- | ------------------------------ | ------------------ |
+| —    | —                              | —                  |
 
 ---
 
@@ -112,21 +112,21 @@ N/A — `plan.md` contains no `[~]` deferred rows.
 
 ### Completeness
 
-| Check | Status |
-|---|---|
-| Tasks | 17/17 complete |
-| Spec requirements (client-service) | 3 requirements — all implemented |
-| Spec requirements (log-service) | 1 requirement modified — implemented |
+| Check                              | Status                               |
+| ---------------------------------- | ------------------------------------ |
+| Tasks                              | 17/17 complete                       |
+| Spec requirements (client-service) | 3 requirements — all implemented     |
+| Spec requirements (log-service)    | 1 requirement modified — implemented |
 
 ### Correctness
 
-| Requirement / Scenario | Implementation | Tests |
-|---|---|---|
-| Deferred provisioning timeout | `clientService.ts` lazy `fn()` with per-attempt timer | `does not timeout while queued…`, `aborts slow HTTP…`, `gets fresh timeout budget…` |
-| Abort reason propagation | `queue.ts` pre-flight, while-queued, post-wait handlers | `9c. propagates custom abort reason while queued` |
-| `rateLimitWaitCount` | `types.ts`, `queue.ts`, `clientService.getQueueStats()` fallback | `5d. rateLimitWaitCount tracks waiters…` |
-| Combined STATUS `q` | `operationHeartbeat.ts` `pendingQueueCount()` | `formatApiQueueSegment includes rateLimitWaitCount in q when FIFO is empty` |
-| Stall detection uses combined pending | `operationHeartbeat.ts` tick stall check | Covered indirectly via heartbeat tests |
+| Requirement / Scenario                | Implementation                                                   | Tests                                                                               |
+| ------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Deferred provisioning timeout         | `clientService.ts` lazy `fn()` with per-attempt timer            | `does not timeout while queued…`, `aborts slow HTTP…`, `gets fresh timeout budget…` |
+| Abort reason propagation              | `queue.ts` pre-flight, while-queued, post-wait handlers          | `9c. propagates custom abort reason while queued`                                   |
+| `rateLimitWaitCount`                  | `types.ts`, `queue.ts`, `clientService.getQueueStats()` fallback | `5d. rateLimitWaitCount tracks waiters…`                                            |
+| Combined STATUS `q`                   | `operationHeartbeat.ts` `pendingQueueCount()`                    | `formatApiQueueSegment includes rateLimitWaitCount in q when FIFO is empty`         |
+| Stall detection uses combined pending | `operationHeartbeat.ts` tick stall check                         | Covered indirectly via heartbeat tests                                              |
 
 ### Coherence
 
@@ -143,18 +143,18 @@ None — all requirements implemented and tested.
 ### WARNING
 
 1. **Uncommitted implementation** — Working tree has unstaged code and change artifacts. Commit before archive/PR.
-   - Recommendation: Stage and commit implementation + change artifacts, then re-run verify.
+    - Recommendation: Stage and commit implementation + change artifacts, then re-run verify.
 
 2. **Delta specs not synced** — Expected until archive; `client-service` and `log-service` main specs lack new requirements.
-   - Recommendation: Run `/opsx:archive` to sync deltas into `openspec/specs/`.
+    - Recommendation: Run `/opsx:archive` to sync deltas into `openspec/specs/`.
 
 3. **Lint knip pre-existing warning** — `rankFusionMatchesForReview` unused export (unrelated to this change).
-   - Recommendation: Address separately or ignore for this change scope.
+    - Recommendation: Address separately or ignore for this change scope.
 
 ### SUGGESTION
 
 1. **HTTP cancellation observable test** — Timeout scenario asserts rejection message but does not assert underlying HTTP abort hook/mock.
-   - Recommendation: Optional follow-up; `invokeAbortable` path is exercised by existing abort tests.
+    - Recommendation: Optional follow-up; `invokeAbortable` path is exercised by existing abort tests.
 
 ---
 

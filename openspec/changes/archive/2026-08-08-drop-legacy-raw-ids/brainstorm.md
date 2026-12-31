@@ -12,12 +12,12 @@ Documentation in `docs/reference/standard-account-schema.md` states that **legac
 
 Production code partially tolerates legacy values:
 
-| Location | Current behavior |
-|---|---|
-| `FusionLayers.addManagedAccountLayer` | Silently drops non-composite keys when normalizing `accounts` / `missing-accounts` / `previousAccountIds` sets |
-| `rebuildFusionAccount.parseManagedAccountKeys` | Logs warning and skips non-composite keys during account-read rebuild |
-| `FusionAccount.applyOriginMetadata` | Preserves raw `originAccount` when normalization fails (`normalized ?? trimmed`) |
-| `candidateRegistry`, `correlationManager`, `formInstanceAnalyzer`, `formService` | Fall back to raw value via `normalizeCompositeManagedAccountKey(x) ?? x` |
+| Location                                                                         | Current behavior                                                                                               |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `FusionLayers.addManagedAccountLayer`                                            | Silently drops non-composite keys when normalizing `accounts` / `missing-accounts` / `previousAccountIds` sets |
+| `rebuildFusionAccount.parseManagedAccountKeys`                                   | Logs warning and skips non-composite keys during account-read rebuild                                          |
+| `FusionAccount.applyOriginMetadata`                                              | Preserves raw `originAccount` when normalization fails (`normalized ?? trimmed`)                               |
+| `candidateRegistry`, `correlationManager`, `formInstanceAnalyzer`, `formService` | Fall back to raw value via `normalizeCompositeManagedAccountKey(x) ?? x`                                       |
 
 The canonical contract (ubiquitous language + most factory paths) already requires composite keys. Legacy tolerance creates drift: docs advertise support, some code paths accept raw IDs, and operators cannot tell whether persisted rows are valid.
 

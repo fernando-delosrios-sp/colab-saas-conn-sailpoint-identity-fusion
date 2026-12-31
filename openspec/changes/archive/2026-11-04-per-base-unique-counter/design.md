@@ -65,10 +65,10 @@ expression + padded $counter
 ### D4: Failures are ConnectorError
 
 - **Choice**: End the operation with `ConnectorError` in four cases.
-  1. At counter initialization, an incremental expression does not contain `$counter`, `${counter}`, `$!counter`, or `$!{counter}`. `$UUID` does not count. This check runs for every incremental definition.
-  2. At counter initialization, the saved value is a number while per-base counting is on, or an object while it is off.
-  3. During per-base generation, `maxLength` is set and the decimal form of the next number is longer than `digits`. Also at initialization when `maxLength` is set and `maxLength <= digits`.
-  4. During per-base generation, the rendered value is already in the attribute registry or the customizer store. Do not increment again and do not loop to **Maximum attempts**.
+    1. At counter initialization, an incremental expression does not contain `$counter`, `${counter}`, `$!counter`, or `$!{counter}`. `$UUID` does not count. This check runs for every incremental definition.
+    2. At counter initialization, the saved value is a number while per-base counting is on, or an object while it is off.
+    3. During per-base generation, `maxLength` is set and the decimal form of the next number is longer than `digits`. Also at initialization when `maxLength` is set and `maxLength <= digits`.
+    4. During per-base generation, the rendered value is already in the attribute registry or the customizer store. Do not increment again and do not loop to **Maximum attempts**.
 - **Reason**: Each case means the next number would not be a new value. The registered-value message stays short and names the expression, lost or reset state, a managed-source or customizer value, and truncation.
 - **Considered alternatives**: Retry, as the single attribute counter does. Rejected for per-base counting. The single attribute counter still retries, and it still raises itself from a kept value's trailing digits.
 

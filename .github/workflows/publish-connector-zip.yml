@@ -52,6 +52,3 @@ jobs:
                   name: ${{ steps.pkg.outputs.name }} v${{ steps.pkg.outputs.version }}
                   generate_release_notes: true
                   files: dist/*.zip
-
-
-

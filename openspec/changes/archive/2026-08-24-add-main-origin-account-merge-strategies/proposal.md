@@ -5,12 +5,14 @@ Operators who want Fusion attributes to follow one account currently misuse **So
 ## What Changes
 
 **Main account and Origin account merge strategies**
+
 - From: Global default is First found (`first`). Per-attribute radios are First found, list, concatenate, Source name. Account-level pin requires Source name + `$originSource`.
 - To: Add **Main account** (`mainAccount`) and **Origin account** (`originAccount`) on both radios. Main account is first and the new-install default. Main account merge reads the `mainAccount` snapshot when found, otherwise the origin snapshot. Origin account merge reads the origin snapshot only. Neither walks other sources or sibling accounts when the snapshot is missing or has no value.
 - Reason: Account-level pin matching `$account` / `mainAccount`, usable as a global default without a source text field.
 - Impact: **Non-breaking** for existing sources (stored `attributeMerge` left as-is). **Behavior change for new installs** (default becomes Main account instead of First found).
 
 **Unchanged**
+
 - First found still checks `mainAccount` first then source order.
 - List, concatenate, and Source name (including `$originSource` token) unchanged.
 - Identity-type accounts still skip mapping.

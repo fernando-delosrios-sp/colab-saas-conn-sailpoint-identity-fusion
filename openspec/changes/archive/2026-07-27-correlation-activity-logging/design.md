@@ -4,11 +4,11 @@
 
 The account-list pipeline performs identity linking through three related mechanisms:
 
-| Mechanism | Code path | Current logging |
-|-----------|-----------|-----------------|
+| Mechanism                         | Code path                                                                                                             | Current logging                                                 |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | Correlation-on-aggregation (link) | `processFusionAccount` → `CorrelationManager.applyPerSourceCorrelationIfNeeded` → `IdentityService.correlateAccounts` | `recordEvent('correlation')` → EVENT_SUMMARY; debug per-account |
-| Merge-driven correlation (merge) | `DecisionProcessor.processFusionIdentityDecision` (authorized + auto-merge) → same correlation path | Same generic counter; `autoMerged` counted separately |
-| Correlated-action entitlement | `FusionCorrelation.updateStatus()` when all missing accounts cleared | None |
+| Merge-driven correlation (merge)  | `DecisionProcessor.processFusionIdentityDecision` (authorized + auto-merge) → same correlation path                   | Same generic counter; `autoMerged` counted separately           |
+| Correlated-action entitlement     | `FusionCorrelation.updateStatus()` when all missing accounts cleared                                                  | None                                                            |
 
 Refresh phase (Phase 3) processes all fusion accounts and is the primary link-correlation window, but `PHASE 3 Refresh END` emits no activity totals. Operators reported zero correlation log lines while observing partial missing-account cleanup (identity-index blend, not PATCH).
 
@@ -17,6 +17,7 @@ Existing heartbeat infrastructure (`OperationRunContext`, `OperationHeartbeat`, 
 ## Goals / Non-Goals
 
 **Goals:**
+
 - INFO-level visibility for correlation activity via aggregation (EVENT_SUMMARY, PHASE END, Process DETAIL).
 - Distinguish **link** vs **merge** PATCH subtypes and **correlated-action** entitlement grants.
 - Aggregate skip reasons when correlation PATCH is not attempted.
@@ -24,6 +25,7 @@ Existing heartbeat infrastructure (`OperationRunContext`, `OperationHeartbeat`, 
 - Optional Refresh STATUS segment for mid-phase visibility.
 
 **Non-Goals:**
+
 - Per-account INFO lines at default log level.
 - Logging reverse-correlation attribute writes.
 - Changing correlation business logic or dry-run write inhibition.
@@ -40,10 +42,10 @@ Existing heartbeat infrastructure (`OperationRunContext`, `OperationHeartbeat`, 
 ### D2: Correlation activity API on LogService
 
 - **Choice**: New helpers:
-  - `recordCorrelationActivity({ kind: 'link' | 'merge', accounts: number })`
-  - `recordCorrelatedActionGranted()`
-  - `recordCorrelationSkipped(reason)`
-  - `flushPhaseCorrelationSummary()` / `resetPhaseCorrelationCounters()`
+    - `recordCorrelationActivity({ kind: 'link' | 'merge', accounts: number })`
+    - `recordCorrelatedActionGranted()`
+    - `recordCorrelationSkipped(reason)`
+    - `flushPhaseCorrelationSummary()` / `resetPhaseCorrelationCounters()`
 - **Reason**: typed API prevents miscategorized events; centralizes counter logic.
 - **Alternatives**: extend `recordEvent('correlation', { kind })` only — less type-safe, harder to enforce phase vs tick semantics.
 

@@ -22,18 +22,18 @@ flowchart LR
 
 ### Quick reference
 
-| Access | What it is | Example |
-| --- | --- | --- |
-| `$firstname`, `$email` | Mapped attributes (or raw source attrs if Map is not used) | `$firstname $lastname` |
-| `$identity.*` | ISC identity fields when identities are in scope | `$identity.name` |
-| `$accounts[n]` | Ordered list of managed account snapshots | `$accounts[0].schema.id` |
-| `$sources.SourceName` | Snapshots grouped by source name | `$sources.Workday[0].department` |
-| `$account` | Origin snapshot only | `$account.schema.name` |
-| `$originAccount` | Origin key string | `sourceId::nativeIdentity` or identity id |
-| `$originSource` | Origin source name | `Identities`, `Workday` |
-| `$previous.*` | Prior Fusion account state | `$previous.username` |
-| `$statuses`, `$actions`, `$reviews` | Live collection state for this run | `$statuses.includes("reviewer")` |
-| `$counter`, `$UUID`, `$isUnique()` | Unique-definition helpers | See [Unique-only variables](#unique-only-variables) |
+| Access                              | What it is                                                 | Example                                             |
+| ----------------------------------- | ---------------------------------------------------------- | --------------------------------------------------- |
+| `$firstname`, `$email`              | Mapped attributes (or raw source attrs if Map is not used) | `$firstname $lastname`                              |
+| `$identity.*`                       | ISC identity fields when identities are in scope           | `$identity.name`                                    |
+| `$accounts[n]`                      | Ordered list of managed account snapshots                  | `$accounts[0].schema.id`                            |
+| `$sources.SourceName`               | Snapshots grouped by source name                           | `$sources.Workday[0].department`                    |
+| `$account`                          | Origin snapshot only                                       | `$account.schema.name`                              |
+| `$originAccount`                    | Origin key string                                          | `sourceId::nativeIdentity` or identity id           |
+| `$originSource`                     | Origin source name                                         | `Identities`, `Workday`                             |
+| `$previous.*`                       | Prior Fusion account state                                 | `$previous.username`                                |
+| `$statuses`, `$actions`, `$reviews` | Live collection state for this run                         | `$statuses.includes("reviewer")`                    |
+| `$counter`, `$UUID`, `$isUnique()`  | Unique-definition helpers                                  | See [Unique-only variables](#unique-only-variables) |
 
 ### Mapped and source attributes
 
@@ -51,11 +51,11 @@ When Attribute Mapping is not configured, use raw source attribute names (`$firs
 
 Available when **Include identities in the scope** is enabled.
 
-| Variable | Meaning |
-| --- | --- |
-| `$identity.name` | Root identity name |
-| `$identity.<attr>` | Any identity attribute by name |
-| `$name` | Falls back to identity name for identity-origin Fusion accounts when no mapped attribute named `name` exists |
+| Variable           | Meaning                                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `$identity.name`   | Root identity name                                                                                           |
+| `$identity.<attr>` | Any identity attribute by name                                                                               |
+| `$name`            | Falls back to identity name for identity-origin Fusion accounts when no mapped attribute named `name` exists |
 
 ```velocity
 $identity.name
@@ -66,12 +66,12 @@ $identity.employeeNumber
 
 Each list entry is a snapshot containing:
 
-| Part | Fields | Notes |
-| --- | --- | --- |
-| Attributes | All managed account attributes | Same names as on the source |
-| `source` | `id`, `name` | `id` is absent for Identities snapshots |
-| `schema` | `id`, `name` | Native identity and display name |
-| Flags | `IIQDisabled` | Present when the source exposes it |
+| Part       | Fields                         | Notes                                   |
+| ---------- | ------------------------------ | --------------------------------------- |
+| Attributes | All managed account attributes | Same names as on the source             |
+| `source`   | `id`, `name`                   | `id` is absent for Identities snapshots |
+| `schema`   | `id`, `name`                   | Native identity and display name        |
+| Flags      | `IIQDisabled`                  | Present when the source exposes it      |
 
 **Ordering rules:**
 
@@ -81,7 +81,7 @@ Each list entry is a snapshot containing:
 4. When `mainAccount` is valid, that account moves to index `0`
 
 !!! tip "$accounts[0] vs $account"
-    `$accounts[0]` follows **configured source order**. `$account` is always the **origin** snapshot. When `mainAccount` points elsewhere, these two differ — use `$account` for origin-specific logic.
+`$accounts[0]` follows **configured source order**. `$account` is always the **origin** snapshot. When `mainAccount` points elsewhere, these two differ — use `$account` for origin-specific logic.
 
 ```velocity
 $accounts[0].source.name
@@ -103,9 +103,9 @@ $sources.ActiveDirectory.size()
 
 ### Origin helpers
 
-| Variable | Type | Description |
-| --- | --- | --- |
-| `$originSource` | String | Source that originally created the Fusion account |
+| Variable         | Type   | Description                                                             |
+| ---------------- | ------ | ----------------------------------------------------------------------- |
+| `$originSource`  | String | Source that originally created the Fusion account                       |
 | `$originAccount` | String | Origin key — managed: `sourceId::nativeIdentity`; identity: identity id |
 
 ### `$account` — origin snapshot
@@ -156,15 +156,15 @@ $previous.statuses.size()
 ```
 
 !!! warning "Array methods in this Velocity engine"
-    `contains()` always renders false on these arrays, and `isEmpty()` renders the unresolved literal. Use `includes()`, `indexOf() >= 0`, `size()`, or `#foreach`. Do not write `$statuses.contains("reviewer")`.
+`contains()` always renders false on these arrays, and `isEmpty()` renders the unresolved literal. Use `includes()`, `indexOf() >= 0`, `size()`, or `#foreach`. Do not write `$statuses.contains("reviewer")`.
 
 ### Unique-only variables
 
-| Variable | Applies to | Behavior |
-| --- | --- | --- |
-| `$counter` | Unique definitions | Empty on first attempt; padded suffix on collision. Auto-appended unless the expression contains Velocity directives (`#if`, `#set`, `#end`, …) |
-| `$UUID` | Unique definitions | Fresh v4 UUID per attempt when referenced; on collision a new UUID is generated instead of appending `$counter` |
-| `$isUnique(value)` | Unique definitions | Returns `true` when the value is not already registered (after the same case / trim / spaces / normalize / maxLength transforms) |
+| Variable           | Applies to         | Behavior                                                                                                                                        |
+| ------------------ | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `$counter`         | Unique definitions | Empty on first attempt; padded suffix on collision. Auto-appended unless the expression contains Velocity directives (`#if`, `#set`, `#end`, …) |
+| `$UUID`            | Unique definitions | Fresh v4 UUID per attempt when referenced; on collision a new UUID is generated instead of appending `$counter`                                 |
+| `$isUnique(value)` | Unique definitions | Returns `true` when the value is not already registered (after the same case / trim / spaces / normalize / maxLength transforms)                |
 
 ```velocity
 ## Collision-aware username
@@ -188,13 +188,13 @@ Use `$!variable` (quiet reference) when you need missing context variables to re
 
 JavaScript `Math` object — standard numeric operations.
 
-| Method | Purpose |
-| --- | --- |
-| `$Math.round(x)` | Nearest integer |
-| `$Math.floor(x)` | Round down |
-| `$Math.ceil(x)` | Round up |
+| Method                                | Purpose                |
+| ------------------------------------- | ---------------------- |
+| `$Math.round(x)`                      | Nearest integer        |
+| `$Math.floor(x)`                      | Round down             |
+| `$Math.ceil(x)`                       | Round up               |
 | `$Math.max(a, b)` / `$Math.min(a, b)` | Larger / smaller value |
-| `$Math.abs(x)` | Absolute value |
+| `$Math.abs(x)`                        | Absolute value         |
 
 ```velocity
 $Math.floor($Datefns.differenceInDays($Datefns.now(), $hireDate) / 365)
@@ -204,15 +204,15 @@ $Math.floor($Datefns.differenceInDays($Datefns.now(), $hireDate) / 365)
 
 [date-fns](https://date-fns.org/) helpers for formatting and date math.
 
-| Method | Purpose |
-| --- | --- |
-| `$Datefns.format(date, pattern)` | Format a date |
-| `$Datefns.parse(date, pattern)` | Parse a string to date |
-| `$Datefns.parseISO(iso)` | Parse ISO-8601 |
-| `$Datefns.addDays` / `addMonths` / `addYears` | Add interval |
-| `$Datefns.subDays` / `subMonths` / `subYears` | Subtract interval |
-| `$Datefns.differenceInDays(a, b)` | Day difference |
-| `$Datefns.isBefore` / `isAfter` / `isEqual` | Comparisons |
+| Method                                                 | Purpose                   |
+| ------------------------------------------------------ | ------------------------- |
+| `$Datefns.format(date, pattern)`                       | Format a date             |
+| `$Datefns.parse(date, pattern)`                        | Parse a string to date    |
+| `$Datefns.parseISO(iso)`                               | Parse ISO-8601            |
+| `$Datefns.addDays` / `addMonths` / `addYears`          | Add interval              |
+| `$Datefns.subDays` / `subMonths` / `subYears`          | Subtract interval         |
+| `$Datefns.differenceInDays(a, b)`                      | Day difference            |
+| `$Datefns.isBefore` / `isAfter` / `isEqual`            | Comparisons               |
 | `$Datefns.startOfDay` / `endOfDay` / `now` / `isValid` | Boundaries and validation |
 
 ```velocity
@@ -223,14 +223,14 @@ $Datefns.format($hireDate, 'MMMM dd, yyyy')
 
 Parse addresses and resolve state/region codes.
 
-| Method | Purpose |
-| --- | --- |
-| `$AddressParse.parse(address)` | Parse a US address |
+| Method                                      | Purpose                                    |
+| ------------------------------------------- | ------------------------------------------ |
+| `$AddressParse.parse(address)`              | Parse a US address                         |
 | `$AddressParse.getStateName(code, country)` | Code → full region name (`US`, `GB`, `UK`) |
-| `$AddressParse.getStateCode(name, country)` | Name → ISO code (case-insensitive) |
+| `$AddressParse.getStateCode(name, country)` | Name → ISO code (case-insensitive)         |
 
 !!! warning "Deprecated"
-    `$AddressParse.getCityState` and `$AddressParse.getCityStateCode` are deprecated — city-only lookups are ambiguous (many cities share names across states).
+`$AddressParse.getCityState` and `$AddressParse.getCityStateCode` are deprecated — city-only lookups are ambiguous (many cities share names across states).
 
 ```velocity
 $AddressParse.getStateName("NY", "US")       ## "New York"
@@ -244,15 +244,15 @@ Standardize phones, dates, names, addresses, and ASCII transliteration.
 
 #### Core methods
 
-| Method | Purpose |
-| --- | --- |
-| `$Normalize.phone(phone, defaultCountry?)` | E.164-style normalization; optional default country (e.g. `"GB"`) |
-| `$Normalize.date(date, ambiguousPriority?)` | Parse dates; optional priority like `"MM-dd-yyyy,dd-MM-yyyy"` |
-| `$Normalize.name(name)` | Proper-case a personal name |
-| `$Normalize.fullName(first, last)` | Format a full name |
-| `$Normalize.ssn(ssn)` | Normalize SSN format |
-| `$Normalize.address(address, country?)` | Normalize state/region in an address (`US`, `GB`, `UK`; default `US`) |
-| `$Normalize.ascii(input, language?)` | Transliterate to ASCII; optional `de`, `no`, `da`, `sv` digraph rules |
+| Method                                      | Purpose                                                               |
+| ------------------------------------------- | --------------------------------------------------------------------- |
+| `$Normalize.phone(phone, defaultCountry?)`  | E.164-style normalization; optional default country (e.g. `"GB"`)     |
+| `$Normalize.date(date, ambiguousPriority?)` | Parse dates; optional priority like `"MM-dd-yyyy,dd-MM-yyyy"`         |
+| `$Normalize.name(name)`                     | Proper-case a personal name                                           |
+| `$Normalize.fullName(first, last)`          | Format a full name                                                    |
+| `$Normalize.ssn(ssn)`                       | Normalize SSN format                                                  |
+| `$Normalize.address(address, country?)`     | Normalize state/region in an address (`US`, `GB`, `UK`; default `US`) |
+| `$Normalize.ascii(input, language?)`        | Transliterate to ASCII; optional `de`, `no`, `da`, `sv` digraph rules |
 
 #### Address examples
 
@@ -274,10 +274,10 @@ $Normalize.name($Normalize.ascii("MÜLLER", "de"))  ## "Mueller"
 
 ### $JSON
 
-| Method | Behavior |
-| --- | --- |
-| `$JSON.stringify(obj)` | Serialize to JSON; empty string on failure |
-| `$JSON.parse(str)` | Parse JSON; empty output for null / empty / invalid input |
+| Method                 | Behavior                                                  |
+| ---------------------- | --------------------------------------------------------- |
+| `$JSON.stringify(obj)` | Serialize to JSON; empty string on failure                |
+| `$JSON.parse(str)`     | Parse JSON; empty output for null / empty / invalid input |
 
 ### $MD5
 
@@ -286,7 +286,7 @@ Compute a lowercase hex MD5 digest: `$MD5($email)`.
 Returns empty string for null, non-string, or whitespace-only input.
 
 !!! warning "Not for secrets"
-    Use `$MD5` for **deterministic identifiers** compatible with downstream systems — not for password or secret hashing.
+Use `$MD5` for **deterministic identifiers** compatible with downstream systems — not for password or secret hashing.
 
 ```velocity
 $MD5($email)

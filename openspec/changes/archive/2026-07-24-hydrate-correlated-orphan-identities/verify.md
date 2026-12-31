@@ -20,9 +20,9 @@
 
 ## 3. Delta Spec Sync State
 
-| Capability | Sync State | Notes |
-|---|---|---|
-| `fusion-run` | ✗ Needs sync | At `/opsx:archive` |
+| Capability               | Sync State   | Notes              |
+| ------------------------ | ------------ | ------------------ |
+| `fusion-run`             | ✗ Needs sync | At `/opsx:archive` |
 | `account-list-operation` | ✗ Needs sync | At `/opsx:archive` |
 
 ---
@@ -57,16 +57,16 @@ N/A — no `[~]` rows in plan.md
 
 ## Scenario Coverage (updated)
 
-| Scenario | Code | Test |
-|---|---|---|
-| Orphan correlated + out-of-scope identity | ✓ | ✓ dispatcher orphan test |
-| Linked correlated account excluded | ✓ queue + linked index | ✓ `drops linked correlated accounts...` |
-| Multiple orphans share identity | ✓ | ✓ `applies identity layer to each correlated orphan sharing...` |
-| Protected identity skipped | ✓ | ✓ |
-| No orphan correlated accounts | ✓ | ✓ |
-| 50-id chunking | ✓ IdentityService | existing service tests |
-| Hydration in process not fetch | ✓ | code inspection |
-| Orphan hydration step logged | ✓ | code inspection |
+| Scenario                                  | Code                   | Test                                                            |
+| ----------------------------------------- | ---------------------- | --------------------------------------------------------------- |
+| Orphan correlated + out-of-scope identity | ✓                      | ✓ dispatcher orphan test                                        |
+| Linked correlated account excluded        | ✓ queue + linked index | ✓ `drops linked correlated accounts...`                         |
+| Multiple orphans share identity           | ✓                      | ✓ `applies identity layer to each correlated orphan sharing...` |
+| Protected identity skipped                | ✓                      | ✓                                                               |
+| No orphan correlated accounts             | ✓                      | ✓                                                               |
+| 50-id chunking                            | ✓ IdentityService      | existing service tests                                          |
+| Hydration in process not fetch            | ✓                      | code inspection                                                 |
+| Orphan hydration step logged              | ✓                      | code inspection                                                 |
 
 ---
 

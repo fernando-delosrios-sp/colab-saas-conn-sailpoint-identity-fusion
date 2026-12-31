@@ -5,12 +5,14 @@ Normal attribute definitions currently preserve previously stored values when a 
 ## What Changes
 
 **Normal definition falsy/error output clears stored value**
+
 - From: When `evaluateAttributeTemplate` returns `undefined`/`null` or an error, `processNormalDefinition` leaves the existing attribute unchanged (only applies safe defaults for core schema attrs)
 - To: When evaluation runs and returns falsy or error, remove the attribute from `fusionAccount.attributes` and the Velocity context unless `fusionAttributeSafeDefault` applies for `fusionIdentityAttribute` or `fusionDisplayAttribute`
 - Reason: Stale computed values must not persist after a definition can no longer produce output
 - Impact: **Breaking** for deployments relying on preserve-on-empty; use `$previous` or Static definitions for explicit retention
 
 **Unchanged guard paths**
+
 - Static definitions on existing accounts with a valid value still skip evaluation
 - Immutable identity/display attributes on existing fusion rows still skip overwrite
 - Unique attribute generation behavior unchanged (already clears on failed output)

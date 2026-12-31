@@ -1,4 +1,8 @@
-import { createFusionServiceTestContext, seedRunInventory, type FusionServiceTestContext } from './fusionService.testFixtures'
+import {
+    createFusionServiceTestContext,
+    seedRunInventory,
+    type FusionServiceTestContext,
+} from './fusionService.testFixtures'
 import { FusionAccount } from '../../../model/account'
 import { OrphanProcessingMode, SourceType } from '../../../model/config'
 import { StatusEntitlement } from '../../../model/statusEntitlement'
@@ -20,7 +24,10 @@ describe('FusionService — decisions', () => {
                 attributes: {},
             } as unknown as IdentityDocument
             const existingFusionAccount = FusionAccount.fromIdentity(existingIdentity)
-            existingFusionAccount.collections.statuses.setNonMatched(existingFusionAccount.name, existingFusionAccount.sourceName)
+            existingFusionAccount.collections.statuses.setNonMatched(
+                existingFusionAccount.name,
+                existingFusionAccount.sourceName
+            )
             ctx.fusionService.setFusionAccount(existingFusionAccount)
 
             const managedAccount = {
@@ -72,7 +79,11 @@ describe('FusionService — decisions', () => {
             expect(result?.statuses).not.toContain('nonMatched')
             expect(result?.history.some((h) => h.includes('into Existing Identity by Reviewer'))).toBe(true)
             expect(result?.history.some((h) => h.includes('Associated managed account LH2 User [LH2]'))).toBe(false)
-            expect(ctx.mockIdentities.correlateAccounts).toHaveBeenCalledWith(existingFusionAccount, [managedKey], 'merge')
+            expect(ctx.mockIdentities.correlateAccounts).toHaveBeenCalledWith(
+                existingFusionAccount,
+                [managedKey],
+                'merge'
+            )
             expect(ctx.fusionService.getFusionIdentity('identity-1')).toBe(existingFusionAccount)
         })
 
@@ -136,9 +147,9 @@ describe('FusionService — decisions', () => {
             expect(output?.attributes.statuses).not.toContain('authorized')
             expect(output?.attributes['missing-accounts']).toContain(managedKeyAuto)
             expect(output?.attributes.actions).not.toContain('correlated')
-            expect(result?.history.some((h) => h.includes('Auto-merged LH2 User [LH2] into Existing Identity Two'))).toBe(
-                true
-            )
+            expect(
+                result?.history.some((h) => h.includes('Auto-merged LH2 User [LH2] into Existing Identity Two'))
+            ).toBe(true)
             expect(result?.history.some((h) => h.includes('Associated managed account LH2 User [LH2]'))).toBe(false)
             expect(ctx.mockIdentities.correlateAccounts).not.toHaveBeenCalled()
         })
@@ -371,7 +382,9 @@ describe('FusionService — decisions', () => {
                 config: { disableNonMatchingAccounts: true },
             })
 
-            const queueDisableSpy = vi.spyOn(ctx.fusionService.run, 'queueDisableOperation').mockImplementation(() => {})
+            const queueDisableSpy = vi
+                .spyOn(ctx.fusionService.run, 'queueDisableOperation')
+                .mockImplementation(() => {})
             const decision = {
                 submitter: { id: 'reviewer-1', email: 'reviewer@example.com', name: 'Reviewer' },
                 account: {
@@ -453,7 +466,12 @@ describe('FusionService — decisions', () => {
                 attributes: {},
             } as Account)
 
-            fusionAccount.collections.historyOps.importFromArray(['   ', 'first-entry', 'first-entry', '  second-entry  '])
+            fusionAccount.collections.historyOps.importFromArray([
+                '   ',
+                'first-entry',
+                'first-entry',
+                '  second-entry  ',
+            ])
 
             expect(fusionAccount.history).toEqual(['first-entry', 'second-entry'])
         })
@@ -529,9 +547,7 @@ describe('FusionService — decisions', () => {
 
             expect(
                 result?.history.some((h) =>
-                    h.includes(
-                        'Merged Sergei Vladimir [Umbrella Corporation] into Albert Wesker by Chris Redfield'
-                    )
+                    h.includes('Merged Sergei Vladimir [Umbrella Corporation] into Albert Wesker by Chris Redfield')
                 )
             ).toBe(true)
             expect(result?.history.some((h) => h.includes(targetIdentityId))).toBe(false)
@@ -695,7 +711,10 @@ describe('FusionService — decisions', () => {
                 orphanProcessingMode: OrphanProcessingMode.Assignment,
             } as any)
             const managedKey = 'src-o::human-1'
-            seedRunInventory(ctx.run, new Map([[managedKey, { id: 'acct-h', nativeIdentity: 'human-1', sourceId: 'src-o' } as Account]]))
+            seedRunInventory(
+                ctx.run,
+                new Map([[managedKey, { id: 'acct-h', nativeIdentity: 'human-1', sourceId: 'src-o' } as Account]])
+            )
             ctx.mockMappingService.mapAttributes.mockImplementation((account) => account)
             ctx.mockDefinitionService.refreshNormalAttributes.mockResolvedValue()
 
@@ -731,7 +750,9 @@ describe('FusionService — decisions', () => {
                 sourceName: 'Machines',
             } as Account)
 
-            const result = await ctx.fusionService.processFusionIdentityDecision(ownershipDecision({ newIdentity: true, identityId: undefined }))
+            const result = await ctx.fusionService.processFusionIdentityDecision(
+                ownershipDecision({ newIdentity: true, identityId: undefined })
+            )
 
             expect(result).toBeUndefined()
             expect(setOwner).not.toHaveBeenCalled()
@@ -750,14 +771,13 @@ describe('FusionService — decisions', () => {
             } as Account
             seedManagedAccount(account)
 
-            const result = await ctx.fusionService.processFusionIdentityDecision(ownershipDecision({ newIdentity: true, identityId: undefined }))
+            const result = await ctx.fusionService.processFusionIdentityDecision(
+                ownershipDecision({ newIdentity: true, identityId: undefined })
+            )
 
             expect(result).toBeUndefined()
             expect(setOwner).not.toHaveBeenCalled()
             expect(disableSpy).toHaveBeenCalledWith(account)
         })
     })
-
 })
-
-

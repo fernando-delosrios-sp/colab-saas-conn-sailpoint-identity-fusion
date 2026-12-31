@@ -7,12 +7,14 @@ Stakeholder decisions (2026-07-26): full rename, no backwards-compatible aliases
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Establish **Merge**, **Manual merge**, and **Automatic merge** as canonical Match-outcome terms in spec, glossary, code, config, UI, reports, and logs
 - Rename all assign/link/automatic-assignment identifiers and user-facing strings in the Match-outcome path
 - Distinguish merge (decision) from blend (structural absorption) and correlation (ISC API) in ubiquitous language
 - Keep status entitlement wire values `authorized` and `auto` unchanged
 
 **Non-Goals:**
+
 - Renaming blend, attribute merge, score blend, or correlation vocabulary
 - Renaming reviewer/report entitlement **assignment**
 - Changing Match scoring algorithms or thresholds behavior

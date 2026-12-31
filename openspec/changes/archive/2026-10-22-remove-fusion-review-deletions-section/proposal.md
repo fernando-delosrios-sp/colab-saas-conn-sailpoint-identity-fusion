@@ -5,6 +5,7 @@ The aggregation report ends with a **Fusion Review Deletions** section listing t
 ## What Changes
 
 **Fusion Review Deletions section**
+
 - From: The aggregation report’s last section lists the Fusion review form definitions deleted on that run (form name, id fallback). Run state, the report payload, ten locale strings, docs, and spec requirements support it.
 - To: The section, its data path, locale strings, docs, and spec requirements are removed. Form deletion behavior is unchanged.
 - Reason: The section reports internal cleanup owners cannot act on, at the cost of run state, snapshot fields, delete-path plumbing, and locale strings.

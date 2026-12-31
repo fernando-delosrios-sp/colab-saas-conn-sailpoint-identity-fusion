@@ -5,18 +5,21 @@ Record-type sources with **Include record accounts in Match** disabled exist onl
 ## What Changes
 
 **Record unique registration path**
+
 - From: Record accounts with match disabled flow through `assembleManagedAccount` (full map/define) and the uncorrelated match sweep before `registerUniqueAttributes`.
 - To: A dedicated bulk **record unique registration** phase runs after the correlated sweep, processes eligible accounts with selective map + register only, and removes them from the work queue before match scoring begins.
 - Reason: Performance at scale (thousands of accounts); values come only from passthrough or coincident attribute maps, never from calculated defines.
 - Impact: Non-breaking for operators; faster aggregations; clearer process-phase logging.
 
 **UniqueRegistrationPlan (config index)**
+
 - From: All attribute maps and normal definitions run for every managed account assembly.
 - To: At startup, compute the intersection of unique definition names and attribute map targets; record-only path maps and registers only those names (plus passthrough when source attribute name matches).
 - Reason: Avoid O(accounts × all maps × all normal defs) when only a small subset matters.
 - Impact: Non-breaking; same registered values when map/passthrough preconditions hold.
 
 **Process phase logging**
+
 - From: Record-only CPU work appears under `uncorrelated-sweep` / `analyzed` progress, conflated with API queue stall detection.
 - To: New step `record-unique-registration` with `progress=N/M registered` and optional event summary counter.
 - Reason: Operators can see what phase is running and distinguish CPU registration from API queue idle.

@@ -15,25 +15,25 @@ The user request: when **Enable automatic merge** is on and a managed source has
 ## Decision Chain
 
 - **Q1:** When does the relaxed gate apply?
-  - **A1:** Only when connector config **`fusionEnableAutoMerge`** is true **and** the managed source has zero reviewers at run time. If automatic merge is disabled, behavior stays unchanged (skip scoring → non-match).
+    - **A1:** Only when connector config **`fusionEnableAutoMerge`** is true **and** the managed source has zero reviewers at run time. If automatic merge is disabled, behavior stays unchanged (skip scoring → non-match).
 
 - **Q2:** What happens to partial matches (score ≥ manual review threshold, below automatic merge threshold)?
-  - **A2:** Treat as **non-match** — no review form, no `formsQueued` event, no `claimAccount` for review. Log at debug/info that manual review was skipped because no reviewers are configured.
+    - **A2:** Treat as **non-match** — no review form, no `formsQueued` event, no `claimAccount` for review. Log at debug/info that manual review was skipped because no reviewers are configured.
 
 - **Q3:** What happens to identity-match resolution when auto-merge attempt fails?
-  - **A3:** Same as partial — **non-match**, not `partial-match` resolution. Do not call `handlePartialMatch` / `createFusionForm`.
+    - **A3:** Same as partial — **non-match**, not `partial-match` resolution. Do not call `handlePartialMatch` / `createFusionForm`.
 
 - **Q4:** What about deferred matching on sources without reviewers?
-  - **A4:** Deferred drain still runs when scoring is enqueued. Outcomes that would auto-merge (combined score ≥ `fusionAutoMergeScore`) proceed as today. Outcomes that would defer for manual review or create partial forms become **non-match** instead.
+    - **A4:** Deferred drain still runs when scoring is enqueued. Outcomes that would auto-merge (combined score ≥ `fusionAutoMergeScore`) proceed as today. Outcomes that would defer for manual review or create partial forms become **non-match** instead.
 
 - **Q5:** Should `sourcesWithoutReviewers` still be populated when auto-merge is enabled?
-  - **A5:** **No** for scoring skip purposes — do not add the source to `sourcesWithoutReviewers` when `fusionEnableAutoMerge` is true. Keep tracking reviewer absence via `reviewersBySourceId` empty check inside outcome dispatch. Log a **warning** (not error) once per source: auto-merge-only mode active, partial matches will register as non-match.
+    - **A5:** **No** for scoring skip purposes — do not add the source to `sourcesWithoutReviewers` when `fusionEnableAutoMerge` is true. Keep tracking reviewer absence via `reviewersBySourceId` empty check inside outcome dispatch. Log a **warning** (not error) once per source: auto-merge-only mode active, partial matches will register as non-match.
 
 - **Q6:** Dry-run behavior?
-  - **A6:** Same as persistent run — scoring and auto-merge decision simulation run; no review forms created.
+    - **A6:** Same as persistent run — scoring and auto-merge decision simulation run; no review forms created.
 
 - **Q7:** Is this breaking?
-  - **A7:** **Yes, behavior change** for deployments that currently rely on "no reviewers → all non-match" while automatic merge is enabled. Those tenants will begin seeing auto-merges after upgrade. Document in changelog and matching/reviewer guides.
+    - **A7:** **Yes, behavior change** for deployments that currently rely on "no reviewers → all non-match" while automatic merge is enabled. Those tenants will begin seeing auto-merges after upgrade. Document in changelog and matching/reviewer guides.
 
 ## Agreed Approach
 
@@ -46,11 +46,11 @@ The user request: when **Enable automatic merge** is on and a managed source has
 
 **Alternatives considered:**
 
-| Approach | Pros | Cons |
-|---|---|---|
-| A. Conditional gate + dispatch guard (chosen) | Minimal surface; reuses existing reviewer map; clear split: gate for "can we score at all?" vs dispatch for "can we review?" | Two places to maintain reviewer checks |
-| B. New config flag "auto-merge without reviewers" | Explicit opt-in | YAGNI — tied to existing Enable automatic merge |
-| C. Always score, block only form creation | Simple dispatch change only | Wastes scoring when auto-merge off and no reviewers; contradicts current intentional skip |
+| Approach                                          | Pros                                                                                                                         | Cons                                                                                      |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| A. Conditional gate + dispatch guard (chosen)     | Minimal surface; reuses existing reviewer map; clear split: gate for "can we score at all?" vs dispatch for "can we review?" | Two places to maintain reviewer checks                                                    |
+| B. New config flag "auto-merge without reviewers" | Explicit opt-in                                                                                                              | YAGNI — tied to existing Enable automatic merge                                           |
+| C. Always score, block only form creation         | Simple dispatch change only                                                                                                  | Wastes scoring when auto-merge off and no reviewers; contradicts current intentional skip |
 
 ## Design Trade-offs
 
@@ -69,10 +69,10 @@ None — user request is explicit.
 
 During implementation review, the team restored **`fusionEnableManualReview`** as a first-class config toggle (default **true**) so the Match outcome tree matches operator expectations:
 
-| Phase | Rule |
-|---|---|
-| **Scoring eligibility** | `fusionEnableAutoMerge` **OR** (`fusionEnableManualReview` **AND** reviewers configured) |
-| **After scoring** | (1) automatic merge if enabled and threshold met → (2) manual review if toggle on **and** reviewers → (3) non-match |
+| Phase                   | Rule                                                                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **Scoring eligibility** | `fusionEnableAutoMerge` **OR** (`fusionEnableManualReview` **AND** reviewers configured)                            |
+| **After scoring**       | (1) automatic merge if enabled and threshold met → (2) manual review if toggle on **and** reviewers → (3) non-match |
 
 This supersedes the earlier auto-merge-only special case (`autoMerge && !reviewers → non-match`) with a unified **`sourceManualReviewPathAvailable`** check. Pre-score gate structure (via `sourcesWithoutReviewers`) is unchanged; population logic uses the scoring eligibility formula above.
 

@@ -7,6 +7,7 @@ Drift check: `git rev-parse --short HEAD` → `25acd10` at package authoring tim
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Index only mandatory rules with `(fusionScore ?? 0) > 0`.
 - Return empty `Set` when account lacks all indexed mandatory values (use `missing()` same as scorer).
 - Add `mandatoryMissingBlockCount` on FusionRun; wire epilogue in `accountListPhases.ts`.
@@ -14,6 +15,7 @@ Drift check: `git rev-parse --short HEAD` → `25acd10` at package authoring tim
 - Regression: threshold-0 mandatory attribute not indexed; identity without that attr still reachable.
 
 **Non-Goals:**
+
 - Skip-on-missing for mandatory rules.
 - Per-attribute operator config changes.
 
@@ -22,9 +24,7 @@ Drift check: `git rev-parse --short HEAD` → `25acd10` at package authoring tim
 ### D1: Index eligibility
 
 ```typescript
-const indexableMandatory = matchingConfigs.filter(
-    (c) => c.mandatory === true && (c.fusionScore ?? 0) > 0
-)
+const indexableMandatory = matchingConfigs.filter((c) => c.mandatory === true && (c.fusionScore ?? 0) > 0)
 ```
 
 If empty, `indexedMandatoryAttributes` is empty and `getCandidates` returns `undefined` (legacy full-scan when no blocking).

@@ -20,6 +20,7 @@
 ## Task 1: Add failing tests for getFusionAttributeSubset
 
 **Files:**
+
 - Modify: `src/services/schemaService/__tests__/schemaService.test.ts`
 - Reference: `openspec/changes/omit-null-isc-account-attributes/specs/schema-service/spec.md`
 
@@ -34,6 +35,7 @@
 ## Task 2: Implement nullish omission in getFusionAttributeSubset
 
 **Files:**
+
 - Modify: `src/services/schemaService/schemaService.ts`
 
 - [ ] **Step 1:** In the loop, replace unconditional assign with:
@@ -53,6 +55,7 @@ fusionAttributes[attribute] = casted
 ## Task 3: Align downstream tests
 
 **Files:**
+
 - Check: `src/services/fusionService/__tests__/fusionService.test.ts`
 - Check: `src/operations/__tests__/chain/harness/ReplayAdapter.ts`
 

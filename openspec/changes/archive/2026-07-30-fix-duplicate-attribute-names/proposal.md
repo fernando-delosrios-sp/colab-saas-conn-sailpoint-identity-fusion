@@ -5,18 +5,21 @@ ISC treats account schema attribute names as case-insensitive. When the connecto
 ## What Changes
 
 **Schema attribute deduplication**
+
 - From: On case-insensitive name collision, the later attribute's metadata overwrites the first (only casing is preserved from the first).
 - To: On collision, the first attribute encountered in merge order is kept entirely; later variants are dropped.
 - Reason: ISC accepts only one variant per logical attribute name.
 - Impact: Non-breaking for correctly deduped schemas; fixes API rejection for affected tenants.
 
 **Schema ingestion hardening**
+
 - From: `setFusionAccountSchema` builds internal lookup maps with case-sensitive keys, allowing duplicate casings from an input schema to propagate.
 - To: Input schema attributes are deduplicated case-insensitively (first wins) before building internal maps.
 - Reason: Prevents duplicate keys in platform account output when ISC passes a schema with existing collisions.
 - Impact: Non-breaking; defensive fix for runtime paths.
 
 **Observability**
+
 - From: Duplicate attribute collisions are silent.
 - To: Skipped duplicates are logged at debug level with both casings.
 

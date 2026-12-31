@@ -64,24 +64,28 @@ export class WorkflowService {
             return
         }
 
-        await this.runLogPhase('Fetch Workflow Sender', async () => {
-            let workflow = await this.findWorkflowByName(workflowName)
+        await this.runLogPhase(
+            'Fetch Workflow Sender',
+            async () => {
+                let workflow = await this.findWorkflowByName(workflowName)
 
-            if (!workflow) {
-                this.log.info(`Workflow "${workflowName}" not found. Creating workflow...`)
-                const workflowTemplate = new EmailWorkflow(workflowName, {
-                    id: ownerIdentityId!,
-                    type: 'IDENTITY',
-                })
-                workflow = await this.createWorkflow(workflowTemplate as CreateWorkflowRequestV2025)
-                this.log.detail({ action: 'workflow create', name: workflowName, id: workflow.id })
-            } else {
-                this.log.detail({ action: 'workflow existing', name: workflowName, id: workflow.id })
-            }
+                if (!workflow) {
+                    this.log.info(`Workflow "${workflowName}" not found. Creating workflow...`)
+                    const workflowTemplate = new EmailWorkflow(workflowName, {
+                        id: ownerIdentityId!,
+                        type: 'IDENTITY',
+                    })
+                    workflow = await this.createWorkflow(workflowTemplate as CreateWorkflowRequestV2025)
+                    this.log.detail({ action: 'workflow create', name: workflowName, id: workflow.id })
+                } else {
+                    this.log.detail({ action: 'workflow existing', name: workflowName, id: workflow.id })
+                }
 
-            this.emailWorkflow = workflow
-            assert(this.emailWorkflow.id, `Workflow ID is required for "${workflowName}"`)
-        }, `Workflow preparation failed. Unable to fetch or create email workflow "${workflowName}"`)
+                this.emailWorkflow = workflow
+                assert(this.emailWorkflow.id, `Workflow ID is required for "${workflowName}"`)
+            },
+            `Workflow preparation failed. Unable to fetch or create email workflow "${workflowName}"`
+        )
     }
 
     /**
@@ -105,25 +109,29 @@ export class WorkflowService {
             return
         }
 
-        await this.runLogPhase('Fetch Delayed Aggregation Workflow Sender', async () => {
-            let workflow = await this.findWorkflowByName(workflowName)
+        await this.runLogPhase(
+            'Fetch Delayed Aggregation Workflow Sender',
+            async () => {
+                let workflow = await this.findWorkflowByName(workflowName)
 
-            if (!workflow) {
-                this.log.info(`Delayed aggregation workflow "${workflowName}" not found. Creating workflow...`)
-                const workflowTemplate = new DelayedAggregationWorkflow(
-                    workflowName,
-                    { id: ownerIdentityId!, type: 'IDENTITY' },
-                    this.config.baseurl
-                )
-                workflow = await this.createWorkflow(workflowTemplate as CreateWorkflowRequestV2025)
-                this.log.info(`Created delayed aggregation workflow: ${workflowName} (ID: ${workflow.id})`)
-            } else {
-                this.log.info(`Using existing delayed aggregation workflow: ${workflowName} (ID: ${workflow.id})`)
-            }
+                if (!workflow) {
+                    this.log.info(`Delayed aggregation workflow "${workflowName}" not found. Creating workflow...`)
+                    const workflowTemplate = new DelayedAggregationWorkflow(
+                        workflowName,
+                        { id: ownerIdentityId!, type: 'IDENTITY' },
+                        this.config.baseurl
+                    )
+                    workflow = await this.createWorkflow(workflowTemplate as CreateWorkflowRequestV2025)
+                    this.log.info(`Created delayed aggregation workflow: ${workflowName} (ID: ${workflow.id})`)
+                } else {
+                    this.log.info(`Using existing delayed aggregation workflow: ${workflowName} (ID: ${workflow.id})`)
+                }
 
-            this.delayedAggregationWorkflow = workflow
-            assert(this.delayedAggregationWorkflow.id, `Workflow ID is required for "${workflowName}"`)
-        }, `Workflow preparation failed. Unable to create delayed aggregation workflow "${workflowName}"`)
+                this.delayedAggregationWorkflow = workflow
+                assert(this.delayedAggregationWorkflow.id, `Workflow ID is required for "${workflowName}"`)
+            },
+            `Workflow preparation failed. Unable to create delayed aggregation workflow "${workflowName}"`
+        )
     }
 
     /**
@@ -230,8 +238,7 @@ export class WorkflowService {
      * Resolve the current bearer token used by the API client.
      */
     public async resolveAccessToken(): Promise<string> {
-        const accessToken =
-            this.client?.accessToken ?? (this.client as any)?.config?.accessToken ?? 'mock-token'
+        const accessToken = this.client?.accessToken ?? (this.client as any)?.config?.accessToken ?? 'mock-token'
         assert(accessToken, 'Client access token provider is required')
 
         const normalize = (value: unknown): string => {
@@ -289,7 +296,9 @@ export class WorkflowService {
                 if (typeof api.workflows?.createWorkflow === 'function') {
                     const res = api.workflows.createWorkflow({ createWorkflowRequestV2025 })
                     if (res && typeof res.then === 'function') {
-                        return res.then((r: any) => r?.data ?? r ?? { id: 'wf-created-1', name: createWorkflowRequestV2025.name })
+                        return res.then(
+                            (r: any) => r?.data ?? r ?? { id: 'wf-created-1', name: createWorkflowRequestV2025.name }
+                        )
                     }
                     return res ?? { id: 'wf-created-1', name: createWorkflowRequestV2025.name }
                 }
@@ -330,4 +339,3 @@ export class WorkflowService {
         return response
     }
 }
-

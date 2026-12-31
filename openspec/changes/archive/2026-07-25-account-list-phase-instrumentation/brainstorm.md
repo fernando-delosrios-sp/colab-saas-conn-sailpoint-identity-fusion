@@ -5,6 +5,7 @@
 Analysis of `debug-messages-20260725.log` (14m 58s accountList run) found ~133s unaccounted in the Process phase (2m 36s reported vs ~23s logged steps) and a possible ~22s gap in Output phase (31.5s vs 8.9s `send-accounts`).
 
 Two calls in `accountListPhases.ts` lack `STEP`/`METRIC` wrappers:
+
 - `fusion.initializeManagedAccountProcessing()` — builds trigram index + linked-account key index before correlated sweep
 - `sources.clearManagedAccounts()` — memory cleanup at Output phase start
 
@@ -20,6 +21,7 @@ Instrumentation only. No behavioral changes to matching, indexing, or cache clea
 
 **Q3: Which steps to wrap?**
 Two confirmed gaps:
+
 1. `managed-account-init` around `initializeManagedAccountProcessing()` in `processPhase`
 2. `clear-managed-accounts` around `sources.clearManagedAccounts()` in `outputPhase`
 
@@ -31,11 +33,11 @@ Verification step, not code change. Document in verify.md: re-run with `npm run 
 
 ## Approaches considered
 
-| Approach | Pros | Cons |
-|----------|------|------|
-| **A. STEP wrappers only (recommended)** | Minimal diff, matches existing conventions, closes attribution gap | Does not break down trigram vs linked-key index internally |
-| B. Nested METRIC inside `initializeManagedAccountProcessing` | Finer-grained visibility | Touches fusion/matching services; scope creep |
-| C. Phase-level assertion that step sum ≈ phase timer | Catches future gaps automatically | New infra; overkill for two known holes |
+| Approach                                                     | Pros                                                               | Cons                                                       |
+| ------------------------------------------------------------ | ------------------------------------------------------------------ | ---------------------------------------------------------- |
+| **A. STEP wrappers only (recommended)**                      | Minimal diff, matches existing conventions, closes attribution gap | Does not break down trigram vs linked-key index internally |
+| B. Nested METRIC inside `initializeManagedAccountProcessing` | Finer-grained visibility                                           | Touches fusion/matching services; scope creep              |
+| C. Phase-level assertion that step sum ≈ phase timer         | Catches future gaps automatically                                  | New infra; overkill for two known holes                    |
 
 **Recommendation:** Approach A. Revisit B only if `managed-account-init` dominates Process phase after clean re-profile.
 

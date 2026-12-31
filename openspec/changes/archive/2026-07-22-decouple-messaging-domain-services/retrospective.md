@@ -36,15 +36,15 @@ None.
 
 ## 4. Skill / workflow compliance
 
-| Skill | Used |
-|---|---|
-| superpowers:brainstorming | ✓ |
-| superpowers:writing-plans | ✓ |
-| superpowers:using-git-worktrees | ✓ |
-| superpowers:subagent-driven-development | ✓ |
-| (transitive) superpowers:test-driven-development | ✓ |
-| (transitive) superpowers:requesting-code-review | ✓ |
-| superpowers:finishing-a-development-branch | ✓ |
+| Skill                                            | Used |
+| ------------------------------------------------ | ---- |
+| superpowers:brainstorming                        | ✓    |
+| superpowers:writing-plans                        | ✓    |
+| superpowers:using-git-worktrees                  | ✓    |
+| superpowers:subagent-driven-development          | ✓    |
+| (transitive) superpowers:test-driven-development | ✓    |
+| (transitive) superpowers:requesting-code-review  | ✓    |
+| superpowers:finishing-a-development-branch       | ✓    |
 
 ### Deliberately Skipped Skills
 
@@ -57,5 +57,5 @@ None.
 ## 6. Promote candidates -> long-term learning
 
 - [ ] 📌 **Clean Service-Oriented Domain Decoupling** -> **One-off** (just record, do not promote)
-  > **Why**: Direct domain service separation simplifies dependency injection and testing.
-  > **How to apply**: Avoid intermediary facade classes when refactoring legacy modules; update dependency injection containers directly.
+    > **Why**: Direct domain service separation simplifies dependency injection and testing.
+    > **How to apply**: Avoid intermediary facade classes when refactoring legacy modules; update dependency injection containers directly.

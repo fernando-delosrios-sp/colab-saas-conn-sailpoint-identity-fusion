@@ -92,9 +92,7 @@ describe('accountUpdate', () => {
     it('fails when removing correlated action entitlement', async () => {
         const registry = createRegistry()
         mockCrashThrows(registry)
-        const { executeActions: realExecuteActions } = await vi.importActual<typeof import('../actions')>(
-            '../actions'
-        )
+        const { executeActions: realExecuteActions } = await vi.importActual<typeof import('../actions')>('../actions')
         vi.mocked(executeActions).mockImplementation(realExecuteActions)
         ;(rebuildFusionAccount as Mock).mockResolvedValue({ managedKey: 'fusion-1', name: 'Fusion User' })
 
@@ -112,9 +110,7 @@ describe('accountUpdate', () => {
     it('fails when removing correlate action token', async () => {
         const registry = createRegistry()
         mockCrashThrows(registry)
-        const { executeActions: realExecuteActions } = await vi.importActual<typeof import('../actions')>(
-            '../actions'
-        )
+        const { executeActions: realExecuteActions } = await vi.importActual<typeof import('../actions')>('../actions')
         vi.mocked(executeActions).mockImplementation(realExecuteActions)
         ;(rebuildFusionAccount as Mock).mockResolvedValue({ managedKey: 'fusion-1', name: 'Fusion User' })
 
@@ -269,9 +265,7 @@ describe('accountUpdate', () => {
     it('fails with observable message for unsupported action', async () => {
         const registry = createRegistry()
         mockCrashThrows(registry)
-        const { executeActions: realExecuteActions } = await vi.importActual<typeof import('../actions')>(
-            '../actions'
-        )
+        const { executeActions: realExecuteActions } = await vi.importActual<typeof import('../actions')>('../actions')
         vi.mocked(executeActions).mockImplementation(realExecuteActions)
         ;(rebuildFusionAccount as Mock).mockResolvedValue({ managedKey: 'fusion-1', name: 'Fusion User' })
 
@@ -304,9 +298,7 @@ describe('accountUpdate', () => {
 
     it('dispatches Fusion report pipeline on report Add without streaming extra StdAccountListOutput objects', async () => {
         const registry = createRegistry()
-        const { executeActions: realExecuteActions } = await vi.importActual<typeof import('../actions')>(
-            '../actions'
-        )
+        const { executeActions: realExecuteActions } = await vi.importActual<typeof import('../actions')>('../actions')
         vi.mocked(executeActions).mockImplementation(realExecuteActions)
         vi.mocked(runReportPipeline).mockResolvedValue(undefined)
         ;(rebuildFusionAccount as Mock).mockResolvedValue({ managedKey: 'fusion-1', name: 'Fusion User' })
@@ -323,7 +315,3 @@ describe('accountUpdate', () => {
         expect(registry.fusion.forEachISCAccount).not.toHaveBeenCalled()
     })
 })
-
-
-
-

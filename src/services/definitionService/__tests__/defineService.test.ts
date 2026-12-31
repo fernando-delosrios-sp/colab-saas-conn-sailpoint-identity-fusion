@@ -10,7 +10,13 @@ import * as formatting from '../formatting'
 import * as velocityCallerContext from '../velocityCallerContext'
 
 describe('DefinitionService', () => {
-    const mockLog = { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn(), getLogLevel: vi.fn(() => 'info') } as any
+    const mockLog = {
+        debug: vi.fn(),
+        info: vi.fn(),
+        warn: vi.fn(),
+        error: vi.fn(),
+        getLogLevel: vi.fn(() => 'info'),
+    } as any
     const mockLocks = { withLock: vi.fn((_key: string, fn: () => Promise<any>) => fn()) } as any
     const mockSchemas = { fusionIdentityAttribute: 'id', fusionDisplayAttribute: 'name' } as any
     const config = {
@@ -26,7 +32,13 @@ describe('DefinitionService', () => {
 })
 
 describe('DefinitionService.saveState', () => {
-    const mockLog = { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn(), getLogLevel: vi.fn(() => 'info') } as any
+    const mockLog = {
+        debug: vi.fn(),
+        info: vi.fn(),
+        warn: vi.fn(),
+        error: vi.fn(),
+        getLogLevel: vi.fn(() => 'info'),
+    } as any
     const mockLocks = { withLock: vi.fn((_key: string, fn: () => Promise<any>) => fn()) } as any
     const mockSchemas = { fusionIdentityAttribute: 'id', fusionDisplayAttribute: 'name' } as any
     const config = {
@@ -60,7 +72,13 @@ describe('DefinitionService.saveState', () => {
 })
 
 describe('DefinitionService.applyDisplayAttributeOverride', () => {
-    const mockLog = { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn(), getLogLevel: vi.fn(() => 'info') } as any
+    const mockLog = {
+        debug: vi.fn(),
+        info: vi.fn(),
+        warn: vi.fn(),
+        error: vi.fn(),
+        getLogLevel: vi.fn(() => 'info'),
+    } as any
     const mockLocks = { withLock: vi.fn((_key: string, fn: () => Promise<any>) => fn()) } as any
     const mockSchemas = { fusionIdentityAttribute: 'id', fusionDisplayAttribute: 'name' } as any
     const config = {
@@ -298,12 +316,16 @@ describe('DefinitionService.applyDisplayAttributeOverride', () => {
         service.applyDisplayAttributeOverride(acc)
         expect(acc.attributeBag.current['name']).toBe('Persisted Display Name')
     })
-
 })
 
-
 describe('DefinitionService.refreshUniqueAttributes preservation', () => {
-    const mockLog = { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn(), getLogLevel: vi.fn(() => 'info') } as any
+    const mockLog = {
+        debug: vi.fn(),
+        info: vi.fn(),
+        warn: vi.fn(),
+        error: vi.fn(),
+        getLogLevel: vi.fn(() => 'info'),
+    } as any
     const mockLocks = { withLock: vi.fn((_key: string, fn: () => Promise<any>) => fn()) } as any
     const mockSchemas = { fusionIdentityAttribute: 'id', fusionDisplayAttribute: 'name' } as any
 
@@ -527,7 +549,13 @@ describe('DefinitionService.refreshUniqueAttributes preservation', () => {
 })
 
 describe('DefinitionService.refreshNormalAttributes clearing', () => {
-    const mockLog = { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn(), getLogLevel: vi.fn(() => 'info') } as any
+    const mockLog = {
+        debug: vi.fn(),
+        info: vi.fn(),
+        warn: vi.fn(),
+        error: vi.fn(),
+        getLogLevel: vi.fn(() => 'info'),
+    } as any
     const mockLocks = { withLock: vi.fn((_key: string, fn: () => Promise<any>) => fn()) } as any
     const mockSchemas = { fusionIdentityAttribute: 'id', fusionDisplayAttribute: 'name' } as any
 
@@ -635,15 +663,11 @@ describe('DefinitionService.refreshNormalAttributes clearing', () => {
 
         await service.refreshNormalAttributes(acc)
 
-        expect(acc.attributeBag.current.id).toMatch(
-            /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-        )
+        expect(acc.attributeBag.current.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)
     })
 
     it('static definition with existing value skips evaluation on existing Fusion accounts', async () => {
-        const service = createService([
-            { name: 'department', expression: 'New Value', static: true },
-        ])
+        const service = createService([{ name: 'department', expression: 'New Value', static: true }])
         const acc = FusionAccount.fromFusionAccount({
             nativeIdentity: 'fusion-native-1',
             name: 'Persisted Name',
@@ -691,10 +715,9 @@ describe('DefinitionService.refreshNormalAttributes clearing', () => {
     })
 
     it('Normal definition cannot read identity attributes when identity scope is disabled', async () => {
-        const service = createService(
-            [{ name: 'identityDepartment', expression: '$!identity.department' }],
-            { includeIdentities: false }
-        )
+        const service = createService([{ name: 'identityDepartment', expression: '$!identity.department' }], {
+            includeIdentities: false,
+        })
         const acc = createRefreshableAccount()
         acc.addIdentityLayer({
             id: 'identity-jane',
@@ -970,9 +993,7 @@ describe('refresh flag semantics', () => {
 
     it('refresh false skips unchanged account', async () => {
         const evaluateSpy = vi.spyOn(templateEvaluator, 'evaluateAttributeTemplate')
-        const service = createService([
-            { name: 'department', expression: 'should-not-run', refresh: false },
-        ])
+        const service = createService([{ name: 'department', expression: 'should-not-run', refresh: false }])
         const acc = createPersistedAccount({ department: 'Engineering' })
 
         await service.refreshNormalAttributes(acc)
@@ -981,37 +1002,29 @@ describe('refresh flag semantics', () => {
         expect(acc.attributeBag.current.department).toBe('Engineering')
     })
 
-        it('refresh true runs every aggregation', async () => {
-            const evaluateSpy = vi.spyOn(templateEvaluator, 'evaluateAttributeTemplate')
-            const service = createService([
-                { name: 'department', expression: 'refreshed-value', refresh: true },
-            ])
-            const acc = createPersistedAccount({ department: 'Engineering' })
+    it('refresh true runs every aggregation', async () => {
+        const evaluateSpy = vi.spyOn(templateEvaluator, 'evaluateAttributeTemplate')
+        const service = createService([{ name: 'department', expression: 'refreshed-value', refresh: true }])
+        const acc = createPersistedAccount({ department: 'Engineering' })
 
-            await service.refreshNormalAttributes(acc)
+        await service.refreshNormalAttributes(acc)
 
-            expect(evaluateSpy).toHaveBeenCalled()
-            expect(acc.attributeBag.current.department).toBe('refreshed-value')
-        })
+        expect(evaluateSpy).toHaveBeenCalled()
+        expect(acc.attributeBag.current.department).toBe('refreshed-value')
+    })
 
-        it('hasEligibleAlwaysRecalculate matches Always recalculate eligibility', () => {
-            const refreshService = createService([
-                { name: 'department', expression: 'refreshed-value', refresh: true },
-            ])
-            const skipService = createService([
-                { name: 'department', expression: 'should-not-run', refresh: false },
-            ])
-            const acc = createPersistedAccount({ department: 'Engineering' })
+    it('hasEligibleAlwaysRecalculate matches Always recalculate eligibility', () => {
+        const refreshService = createService([{ name: 'department', expression: 'refreshed-value', refresh: true }])
+        const skipService = createService([{ name: 'department', expression: 'should-not-run', refresh: false }])
+        const acc = createPersistedAccount({ department: 'Engineering' })
 
-            expect(refreshService.hasEligibleAlwaysRecalculate(acc)).toBe(true)
-            expect(skipService.hasEligibleAlwaysRecalculate(acc)).toBe(false)
-        })
+        expect(refreshService.hasEligibleAlwaysRecalculate(acc)).toBe(true)
+        expect(skipService.hasEligibleAlwaysRecalculate(acc)).toBe(false)
+    })
 
     it('needsRefresh triggers refresh false definitions', async () => {
         const evaluateSpy = vi.spyOn(templateEvaluator, 'evaluateAttributeTemplate')
-        const service = createService([
-            { name: 'department', expression: 'recalculated', refresh: false },
-        ])
+        const service = createService([{ name: 'department', expression: 'recalculated', refresh: false }])
         const acc = createPersistedAccount({ department: 'Engineering' })
         acc.setNeedsRefresh(true)
 
@@ -1023,10 +1036,9 @@ describe('refresh flag semantics', () => {
 
     it('force attribute refresh triggers refresh false definitions', async () => {
         const evaluateSpy = vi.spyOn(templateEvaluator, 'evaluateAttributeTemplate')
-        const service = createService(
-            [{ name: 'department', expression: 'forced', refresh: false }],
-            { forceAttributeRefresh: true }
-        )
+        const service = createService([{ name: 'department', expression: 'forced', refresh: false }], {
+            forceAttributeRefresh: true,
+        })
         const acc = createPersistedAccount({ department: 'Engineering' })
 
         await service.refreshNormalAttributes(acc)
@@ -1432,7 +1444,13 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 const REVIEWER_GATED_ID = '#if($statuses.includes("reviewer"))$UUID#end'
 
 describe('DefinitionService live collection state in Velocity context', () => {
-    const mockLog = { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn(), getLogLevel: vi.fn(() => 'info') } as any
+    const mockLog = {
+        debug: vi.fn(),
+        info: vi.fn(),
+        warn: vi.fn(),
+        error: vi.fn(),
+        getLogLevel: vi.fn(() => 'info'),
+    } as any
     const mockLocks = { withLock: vi.fn((_key: string, fn: () => Promise<any>) => fn()) } as any
     const mockSchemas = { fusionIdentityAttribute: 'id', fusionDisplayAttribute: 'name' } as any
 

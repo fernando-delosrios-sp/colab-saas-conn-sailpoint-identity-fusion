@@ -7,11 +7,13 @@ No architectural changes. Single-file documentation addition.
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Add build & dev commands section (`npm run build`, `npm test`, `npm run lint`, etc.)
 - Add project structure section (`src/` tree with module descriptions)
 - Add code conventions section (TypeScript, Prettier, naming, error handling, testing)
 
 **Non-Goals:**
+
 - Modifying existing AGENTS.md content (test rules, workflow routing)
 - Creating new config files or changing tool configurations
 - Adding CI/CD or automation changes

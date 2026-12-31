@@ -110,8 +110,7 @@ function fusionReportDeferredMatchCandidateFields(
     const id = trimStr(match.identityId) ?? ''
     return {
         accountId: id || undefined,
-        accountName:
-            trimStr(match.identityName) || trimStr(match.attributes?.displayName) || id || undefined,
+        accountName: trimStr(match.identityName) || trimStr(match.attributes?.displayName) || id || undefined,
     }
 }
 
@@ -142,8 +141,7 @@ export function buildDeferredMatchReportRows(
     return anchorDeferredMatchesForReview(fusionAccount, run, maxCandidates).map((match) => {
         const fields = fusionReportDeferredMatchCandidateFields(match)
         const identityId = trimStr(match.fusionIdentity?.identityId) ?? undefined
-        const identityName =
-            fields.accountName || trimStr(match.identityName) || identityId || 'Unknown'
+        const identityName = fields.accountName || trimStr(match.identityName) || identityId || 'Unknown'
 
         return {
             ...fields,

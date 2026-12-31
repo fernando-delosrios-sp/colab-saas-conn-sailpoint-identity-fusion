@@ -11,9 +11,11 @@ The `.agents/AGENTS.md` file existed but was missing essential information that 
 ## Capabilities
 
 ### New Capabilities
+
 - `agent-onboarding`: Provide AI agents with the build commands, project structure, and code conventions needed to contribute to this project effectively
 
 ### Modified Capabilities
+
 <!-- No existing capabilities modified -->
 
 ## Impact

@@ -5,12 +5,14 @@ Operators cannot search Fusion accounts that first appeared in the current aggre
 ## What Changes
 
 **New status entitlement**
+
 - From: Eleven status entitlements; no marker for first-time Fusion account creation.
 - To: Twelfth status `new` (`StatusEntitlement.New`). First-time factories (`fromIdentity`, `fromManagedAccount`, `fromFusionDecision`) add it. `fromFusionAccount` removes it even if the persisted statuses still contain it.
 - Reason: Operators need a one-aggregation-cycle search signal for accounts created this run.
 - Impact: Non-breaking additive catalog member. Existing Fusion accounts never keep `new` after reconstruction.
 
 **Identity reuse**
+
 - From: Recreated identities may reuse an existing Fusion account (`findFusionAccountForIdentity`).
 - To: Reuse does not add `new`. Same-run first-time accounts keep `new` until a later run reconstructs them from the previous Fusion account.
 - Reason: Reuse is not first-time creation.

@@ -17,7 +17,11 @@ describe('RecordingService', () => {
     it('records operation steps via startOperation/endOperation', async () => {
         const log = new LogService({ spConnDebugLoggingEnabled: false })
         const uniqueConfig = {
-            recording: { mode: 'record' as const, chainName: `unit-test-chain-${Date.now()}`, store: 'ndjson' as const },
+            recording: {
+                mode: 'record' as const,
+                chainName: `unit-test-chain-${Date.now()}`,
+                store: 'ndjson' as const,
+            },
         } as FusionConfig
         const service = new RecordingService(log, uniqueConfig)
         const run = new FusionRun()
@@ -279,33 +283,34 @@ describe('NdjsonRecordingStore', () => {
             timestamp: '2026-01-01T00:00:00.000Z',
         })
 
-        return store.flush().then(() => {
-            const loaded = store.loadApiLog()
-            expect(loaded).toHaveLength(1)
-            expect(loaded[0].api).toBe('search')
-            expect(loaded[0].getter).toBe('search')
-            expect(store.getApiLogEntryCount()).toBe(1)
+        return store
+            .flush()
+            .then(() => {
+                const loaded = store.loadApiLog()
+                expect(loaded).toHaveLength(1)
+                expect(loaded[0].api).toBe('search')
+                expect(loaded[0].getter).toBe('search')
+                expect(store.getApiLogEntryCount()).toBe(1)
 
-            store.writeManifest({
-                version: '1.0.0',
-                store: 'ndjson',
-                chainName,
-                recordedAt: new Date().toISOString(),
-                apiLogPath: 'api-log.ndjson',
-                apiLogEntryCount: 1,
-                stepsPath: 'steps.ndjson',
-                stepCount: 0,
-                phaseCount: 0,
-                scenarioPath: 'scenario.json',
-                artifactPaths: [],
+                store.writeManifest({
+                    version: '1.0.0',
+                    store: 'ndjson',
+                    chainName,
+                    recordedAt: new Date().toISOString(),
+                    apiLogPath: 'api-log.ndjson',
+                    apiLogEntryCount: 1,
+                    stepsPath: 'steps.ndjson',
+                    stepCount: 0,
+                    phaseCount: 0,
+                    scenarioPath: 'scenario.json',
+                    artifactPaths: [],
+                })
+
+                return store.flush()
             })
-
-            return store.flush()
-        }).then(() => {
-            expect(fs.existsSync(path.join(store.getRecordingDir(), 'manifest.json'))).toBe(true)
-            fs.rmSync(store.getRecordingDir(), { recursive: true, force: true })
-        })
+            .then(() => {
+                expect(fs.existsSync(path.join(store.getRecordingDir(), 'manifest.json'))).toBe(true)
+                fs.rmSync(store.getRecordingDir(), { recursive: true, force: true })
+            })
     })
 })
-
-

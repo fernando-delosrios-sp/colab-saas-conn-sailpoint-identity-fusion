@@ -2,7 +2,9 @@ import { EmailService } from '../emailService'
 import { compileEmailTemplates, renderFusionReviewEmail } from '../helpers'
 import { registerHandlebarsHelpers } from '../messagingHandlebarsRegistration'
 
-const createEmailService = (overrides: Partial<{ config: Record<string, unknown>; identities: Record<string, unknown> }> = {}) => {
+const createEmailService = (
+    overrides: Partial<{ config: Record<string, unknown>; identities: Record<string, unknown> }> = {}
+) => {
     const workflowsApi = {
         listWorkflows: vi.fn().mockResolvedValue({
             data: [{ id: 'wf-email-1', name: 'Fusion Email Sender (Test Tenant)', enabled: false }],
@@ -17,7 +19,14 @@ const createEmailService = (overrides: Partial<{ config: Record<string, unknown>
         workflowsApi,
         call: vi.fn(async (fn: (api: any) => Promise<any>) => fn({ workflows: workflowsApi })),
     } as any
-    const log = { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn(), detail: vi.fn(), recordEvent: vi.fn() } as any
+    const log = {
+        debug: vi.fn(),
+        info: vi.fn(),
+        warn: vi.fn(),
+        error: vi.fn(),
+        detail: vi.fn(),
+        recordEvent: vi.fn(),
+    } as any
     const config = {
         workflowName: 'Fusion Email Sender',
         delayedAggregationWorkflowName: 'Fusion Delayed Aggregation',
@@ -44,7 +53,7 @@ const createEmailService = (overrides: Partial<{ config: Record<string, unknown>
 }
 
 describe('EmailService.sendFusionEmail', () => {
-        it('maps candidate scores to the same shape as dry-run reports', async () => {
+    it('maps candidate scores to the same shape as dry-run reports', async () => {
         const { service, workflowsApi } = createEmailService()
         const formInstance = {
             id: 'form-1',
@@ -175,8 +184,3 @@ describe('EmailService.sendFusionEmail', () => {
         expect(html).not.toContain('combined_score_attribute')
     })
 })
-
-
-
-
-

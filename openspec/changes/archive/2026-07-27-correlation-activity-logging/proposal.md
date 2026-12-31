@@ -7,24 +7,28 @@ Correlation-on-aggregation, merge-driven correlation PATCHes, and correlated-act
 ## What Changes
 
 **Correlation activity taxonomy at INFO**
+
 - From: single `correlationTriggers` / `correlationAccounts` counters; no link vs merge attribution; no correlated-action counter.
 - To: `link` and `merge` PATCH subtypes, `correlated-action` grant counter, aggregated skip-reason buckets.
 - Reason: operators need unified correlation vocabulary aligned with domain terms.
 - Impact: non-breaking; EVENT_SUMMARY string format evolves.
 
 **Phase END includes correlation totals**
+
 - From: `PHASE N Name END elapsed=` only.
 - To: Refresh and Process `PHASE END` lines include cumulative correlation detail when non-zero (e.g. `correlations link=42/56 merge=0 correlated-action=38`).
 - Reason: phase summaries must reflect identity-linking work, especially Refresh.
 - Impact: additive INFO detail on phase boundaries.
 
 **Instrumentation at correlation call sites**
+
 - From: `IdentityService.correlateAccounts` records generic correlation; `updateStatus` grants entitlement silently; `CorrelationManager` skips silently at INFO.
 - To: typed recording at PATCH, entitlement transition, and skip aggregation.
 - Reason: counters only reflect what is instrumented.
 - Impact: internal code only.
 
 **Per-account correlation remains debug-only**
+
 - From: already debug-only per 2026-07-24 heartbeat change.
 - To: unchanged — INFO via aggregation only.
 - Reason: scale (18k+ accounts).

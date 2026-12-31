@@ -12,11 +12,11 @@
 
 ### Summary
 
-| Dimension    | Status                          |
-|--------------|---------------------------------|
-| Completeness | 9/9 tasks, 1/1 requirements     |
+| Dimension    | Status                                                |
+| ------------ | ----------------------------------------------------- |
+| Completeness | 9/9 tasks, 1/1 requirements                           |
 | Correctness  | 1/1 reqs implemented, 2/3 scenarios tested explicitly |
-| Coherence    | Design followed                 |
+| Coherence    | Design followed                                       |
 
 ---
 
@@ -42,19 +42,19 @@
 
 ## 3. Delta Spec Sync State
 
-| Capability | Sync State | Notes |
-|---|---|---|
+| Capability           | Sync State     | Notes                                                                                                     |
+| -------------------- | -------------- | --------------------------------------------------------------------------------------------------------- |
 | `definition-service` | ✗ To be synced | ADDED requirement not yet in `openspec/specs/definition-service/spec.md` — expected until `/opsx:archive` |
 
 ---
 
 ## 4. Design / Specs Coherence Spot Check
 
-| Spot Check Item | design description | specs correspondence | Gap |
-|---|---|---|---|
-| Single Object.assign (D1) | Eliminate intermediate spread | ADDED requirement: single null-prototype object | None |
-| Helper precedence (D2) | `context, contextHelpers` order | Scenario: helper keys override context | None |
-| Null prototype security (D1) | `Object.create(null)` target | Scenario: null prototype + `$constructor` blocked | None |
+| Spot Check Item              | design description              | specs correspondence                              | Gap  |
+| ---------------------------- | ------------------------------- | ------------------------------------------------- | ---- |
+| Single Object.assign (D1)    | Eliminate intermediate spread   | ADDED requirement: single null-prototype object   | None |
+| Helper precedence (D2)       | `context, contextHelpers` order | Scenario: helper keys override context            | None |
+| Null prototype security (D1) | `Object.create(null)` target    | Scenario: null prototype + `$constructor` blocked | None |
 
 **Drift warnings**: None
 
@@ -74,17 +74,17 @@ const renderContext = Object.assign(Object.create(null), context, contextHelpers
 
 **Requirement mapping**:
 
-| Requirement | Implementation | Tests |
-|---|---|---|
+| Requirement                                                    | Implementation     | Tests                                                           |
+| -------------------------------------------------------------- | ------------------ | --------------------------------------------------------------- |
 | Velocity render context uses null prototype and merged helpers | `formatting.ts:60` | `formatting.test.ts` (131 tests incl. SSTI/$constructor guards) |
 
 **Scenario coverage**:
 
-| Scenario | Covered? | Evidence |
-|---|---|---|
-| Helpers accessible in template evaluation | ✓ | `$Normalize`, `$Math`, `$Datefns`, `$JSON`, `$AddressParse` sections in `formatting.test.ts` |
-| Render context has null prototype | ✓ | `$constructor` / Date.constructor SSTI tests (`formatting.test.ts:31-44`) |
-| Helper keys override context keys on collision | ⚠ implicit | Correct assign order in code; no dedicated collision test |
+| Scenario                                       | Covered?   | Evidence                                                                                     |
+| ---------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------- |
+| Helpers accessible in template evaluation      | ✓          | `$Normalize`, `$Math`, `$Datefns`, `$JSON`, `$AddressParse` sections in `formatting.test.ts` |
+| Render context has null prototype              | ✓          | `$constructor` / Date.constructor SSTI tests (`formatting.test.ts:31-44`)                    |
+| Helper keys override context keys on collision | ⚠ implicit | Correct assign order in code; no dedicated collision test                                    |
 
 ---
 
@@ -111,13 +111,13 @@ None.
 ### WARNING
 
 1. **Uncommitted implementation** — `formatting.ts` and `openspec/changes/velocity-context-optimization/` are not committed.  
-   *Recommendation:* Commit before archive/PR.
+   _Recommendation:_ Commit before archive/PR.
 
 2. **Delta spec not synced** — ADDED requirement pending archive merge into `openspec/specs/definition-service/spec.md`.  
-   *Recommendation:* Run `/opsx:archive` after commit.
+   _Recommendation:_ Run `/opsx:archive` after commit.
 
 3. **Scenario not explicitly tested: helper key collision** — Implementation uses correct `context, contextHelpers` order (D2), but no unit test asserts a context property named e.g. `Math` is shadowed by the helper.  
-   *Recommendation:* Optional follow-up test; non-blocking given assign-order guarantee and 131 regression tests.
+   _Recommendation:_ Optional follow-up test; non-blocking given assign-order guarantee and 131 regression tests.
 
 ### SUGGESTION
 

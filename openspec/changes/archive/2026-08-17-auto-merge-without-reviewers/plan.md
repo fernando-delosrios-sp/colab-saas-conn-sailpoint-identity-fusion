@@ -14,10 +14,10 @@
 - Scoring eligibility: `fusionEnableAutoMerge || (fusionEnableManualReview && hasReviewers)`.
 - Post-score: auto merge threshold → manual review path (toggle + reviewers) → authoritative non-match.
 - Canonical test commands:
-  - `npm test -- src/services/matchingService/__tests__/matchOutcomeDispatcher.test.ts`
-  - `npm test -- src/services/matchingService/__tests__/reviewerAvailability.test.ts`
-  - `npm test -- src/data/config/settings/__tests__/matchingSettings.test.ts`
-  - `npm test -- src/services/fusionService/__tests__/fusionService.aggregation.test.ts -t "automatic merge|non-scorable|global reviewer|Match scoring|manual review"`
+    - `npm test -- src/services/matchingService/__tests__/matchOutcomeDispatcher.test.ts`
+    - `npm test -- src/services/matchingService/__tests__/reviewerAvailability.test.ts`
+    - `npm test -- src/data/config/settings/__tests__/matchingSettings.test.ts`
+    - `npm test -- src/services/fusionService/__tests__/fusionService.aggregation.test.ts -t "automatic merge|non-scorable|global reviewer|Match scoring|manual review"`
 - Spec deltas: `openspec/changes/auto-merge-without-reviewers/specs/`
 
 ---
@@ -71,17 +71,17 @@
 
 ## Spec scenario coverage map
 
-| Scenario | Implementation / test |
-|---|---|
-| Manual review enabled without reviewers, auto merge disabled skips scoring | `fusionService.aggregation.test.ts` |
-| Automatic merge enabled without reviewers allows scoring | `fusionService.aggregation.test.ts` |
-| Manual review enabled with reviewers allows scoring | `fusionService.aggregation.test.ts` (global owner reviewer tests) |
-| Both toggles disabled skips scoring | `fusionService.aggregation.test.ts` |
-| No-reviewer source with auto merge enabled is scored | `matchOutcomeDispatcher.test.ts` |
-| Manual review enabled without reviewers, auto merge disabled skips scoring (dispatch) | `matchOutcomeDispatcher.test.ts` |
-| Partial match without manual review path → non-match | `matchOutcomeDispatcher.test.ts` |
-| Partial match with manual review path → review form | `matchOutcomeDispatcher.test.ts` |
-| Automatic merge without reviewers still merges | `matchOutcomeDispatcher.test.ts` |
-| Deferred outcome without manual review path → non-match | `matchOutcomeDispatcher.test.ts` |
+| Scenario                                                                              | Implementation / test                                             |
+| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Manual review enabled without reviewers, auto merge disabled skips scoring            | `fusionService.aggregation.test.ts`                               |
+| Automatic merge enabled without reviewers allows scoring                              | `fusionService.aggregation.test.ts`                               |
+| Manual review enabled with reviewers allows scoring                                   | `fusionService.aggregation.test.ts` (global owner reviewer tests) |
+| Both toggles disabled skips scoring                                                   | `fusionService.aggregation.test.ts`                               |
+| No-reviewer source with auto merge enabled is scored                                  | `matchOutcomeDispatcher.test.ts`                                  |
+| Manual review enabled without reviewers, auto merge disabled skips scoring (dispatch) | `matchOutcomeDispatcher.test.ts`                                  |
+| Partial match without manual review path → non-match                                  | `matchOutcomeDispatcher.test.ts`                                  |
+| Partial match with manual review path → review form                                   | `matchOutcomeDispatcher.test.ts`                                  |
+| Automatic merge without reviewers still merges                                        | `matchOutcomeDispatcher.test.ts`                                  |
+| Deferred outcome without manual review path → non-match                               | `matchOutcomeDispatcher.test.ts`                                  |
 
 **Commit suggestion:** `feat(matching): add manual review toggle and dual-path Match scoring`

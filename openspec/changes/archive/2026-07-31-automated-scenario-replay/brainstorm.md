@@ -18,6 +18,7 @@ The connector has a mature recording/replay infrastructure at the ISC API adapte
 ### Q1: What execution mode for automated replay?
 
 **Options considered:**
+
 - Replay mode (`ReplayApiAdapter`) — deterministic, serves recorded API responses, no live tenant calls
 - Dry-run mode (`DryRunApiAdapter`) — live reads, inhibited writes
 - Both modes via flag
@@ -27,6 +28,7 @@ The connector has a mature recording/replay infrastructure at the ISC API adapte
 ### Q2: How should the connector be spawned and fed?
 
 **Options considered:**
+
 - spcx stdin feeding (undocumented, unreliable)
 - In-process only (existing test-recording path)
 - proxy-server HTTP POST per step
@@ -59,13 +61,13 @@ The connector has a mature recording/replay infrastructure at the ISC API adapte
 
 ## Design Trade-offs
 
-| Trade-off | Choice | Rationale |
-|---|---|---|
-| Fidelity vs speed | Spawned proxy (slower) over in-process only | Real operationHandler + module load path matches production debugging |
-| Manual vs auto replay | Auto-feed default | User intent is replay captured sequence, not manual re-entry |
-| Record CLI vs ISC config | Deprecate record CLI | Single canonical capture path; reduces env-var run modes |
-| Terminology migration scope | Full rename with deprecated aliases | Eliminates confusion; one release transition |
-| Finalize CLI | Keep as optional recovery | Ctrl+C auto-finalizes; finalize covers crash/kill -9 edge cases |
+| Trade-off                   | Choice                                      | Rationale                                                             |
+| --------------------------- | ------------------------------------------- | --------------------------------------------------------------------- |
+| Fidelity vs speed           | Spawned proxy (slower) over in-process only | Real operationHandler + module load path matches production debugging |
+| Manual vs auto replay       | Auto-feed default                           | User intent is replay captured sequence, not manual re-entry          |
+| Record CLI vs ISC config    | Deprecate record CLI                        | Single canonical capture path; reduces env-var run modes              |
+| Terminology migration scope | Full rename with deprecated aliases         | Eliminates confusion; one release transition                          |
+| Finalize CLI                | Keep as optional recovery                   | Ctrl+C auto-finalizes; finalize covers crash/kill -9 edge cases       |
 
 ---
 

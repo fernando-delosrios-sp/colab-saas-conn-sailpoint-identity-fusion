@@ -27,17 +27,20 @@ The ubiquitous-language glossary SHALL define **unmapped snapshot key** and **Id
 The ubiquitous-language glossary SHALL define **Main account merge**, **Origin account merge**, and **origin snapshot** as Map-step terms. Documentation and configuration labels SHALL use these names, not “Origin source” as a merge radio.
 
 #### Scenario: Main account merge entry
+
 - **GIVEN** a reader consults the ubiquitous-language glossary
 - **WHEN** they look up the Map strategy that follows `mainAccount`
 - **THEN** a **Main account merge** entry SHALL define it as the strategy that reads mapped values from the `mainAccount` snapshot when that key is found this run, otherwise from the origin snapshot, with stored config value `mainAccount`
 - **AND** it SHALL NOT describe the strategy as First found with a preferred source
 
 #### Scenario: Origin account merge entry
+
 - **GIVEN** a reader consults the glossary
 - **WHEN** they look up the Map strategy that follows creation provenance
 - **THEN** an **Origin account merge** entry SHALL define it as the strategy that reads mapped values from the origin snapshot only, ignoring `mainAccount`, with stored config value `originAccount`
 
 #### Scenario: Origin snapshot entry
+
 - **GIVEN** a reader consults the glossary
 - **WHEN** they look up the object those strategies read
 - **THEN** an **origin snapshot** entry SHALL define it as the snapshot whose key equals `originAccount` in the snapshot-key index, including the Identities snapshot when that key is the identity id

@@ -59,4 +59,3 @@ export function loadAggregationReportRecording(raw: unknown): AggregationReportR
     }
     return { version: '1.1.0', runs: [] }
 }
-

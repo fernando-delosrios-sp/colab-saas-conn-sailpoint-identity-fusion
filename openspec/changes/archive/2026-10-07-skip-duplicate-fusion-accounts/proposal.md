@@ -5,12 +5,14 @@ When two managed source accounts correlate to the same Fusion identity, `FusionR
 ## What Changes
 
 **Duplicate Fusion account handling in `registerFusionAccount`**
+
 - From: when a Fusion identity already has a registered Fusion account with a different account key, the incoming account overwrites the existing one (last-wins) and a conflict warning is logged.
 - To: this behavior becomes conditional on a new Developer Setting. When the setting is enabled, the first registered account is kept and later duplicates are skipped (never returned); when disabled (default), the existing last-wins overwrite is preserved. A same-key registration remains an in-place update in both states.
 - Reason: make keep-first/skip-later an explicit, non-breaking opt-in instead of an unconditional behavior change.
 - Impact: non-breaking; default behavior unchanged. Affected code: `FusionRun.registerFusionAccount`, `FusionRun.trackConflictingFusionIdentity`.
 
 **New Developer Setting: Skip Fusion accounts with duplicate names**
+
 - Adds a boolean toggle `skipDuplicateFusionAccounts` (default `false`) under Advanced Settings → Developer Settings, wired through `connector-spec.json`, `DeveloperSettingsSection`, and `developerSettings.ts` read settings.
 
 ## Capabilities

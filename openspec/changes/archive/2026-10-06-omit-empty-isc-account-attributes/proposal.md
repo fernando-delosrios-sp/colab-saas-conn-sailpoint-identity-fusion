@@ -5,6 +5,7 @@ ISC account output already drops null and missing schema attributes, but it stil
 ## What Changes
 
 **Platform attribute subset**
+
 - From: `getFusionAttributeSubset` omits `null` and `undefined`, and still emits `""`, whitespace-only strings, and `[]` (including multi-valued arrays whose only elements are blank strings).
 - To: After schema cast, omit a schema attribute whose emitted value is a blank string or an empty array. Drop blank string elements from a multi-valued value first; omit the attribute when nothing remains. Always emit `id` and `name` when their emitted value is a blank string. Keep boolean `false` and numeric `0`. Leave the input attribute bag unchanged.
 - Reason: Empty schema attributes should not be sent back to ISC. `id` and `name` stay so the account remains identifiable.

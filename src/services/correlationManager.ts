@@ -128,9 +128,7 @@ export class CorrelationManager {
         }
         const hasMissing = fusionAccount.missingAccountIdsSet.size > 0
         const hasAuthorizedMerge =
-            mergeDecision != null &&
-            !mergeDecision.newIdentity &&
-            Boolean(trimStr(mergeDecision.account.id))
+            mergeDecision != null && !mergeDecision.newIdentity && Boolean(trimStr(mergeDecision.account.id))
         if (!hasMissing && !hasAuthorizedMerge) return
         await this.correlatePerSource(fusionAccount, mergeDecision, false, kind)
     }
@@ -145,7 +143,3 @@ export class CorrelationManager {
         fusionAccount.updateCorrelationStatus()
     }
 }
-
-
-
-

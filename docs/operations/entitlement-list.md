@@ -17,7 +17,6 @@ flowchart TD
     Static --> Out
 ```
 
-
 ## Architecture diagram
 
 ![Entitlement List architecture diagram](../assets/images/operations/entitlementList.png)
@@ -62,5 +61,3 @@ flowchart TD
 
 4.  **Output**:
     - Returns the list of entitlements.
-
-

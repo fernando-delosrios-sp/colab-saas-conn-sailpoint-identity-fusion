@@ -53,8 +53,7 @@ Two further smells compound the issue:
 The blend record is built in `FusionService.buildFusionBlend(fa, account)` (pure, returns `FusionReportBlend`). The processor's `onBlend` callback is now:
 
 ```ts
-onBlend: (account) =>
-    this.run.recordFusionBlend(this.deps.buildFusionBlend(fa, account), this.deps.getTracker())
+onBlend: (account) => this.run.recordFusionBlend(this.deps.buildFusionBlend(fa, account), this.deps.getTracker())
 ```
 
 This satisfies the user-stated constraint "processor free of view-layer dependencies": the processor never touches `urlContext`. The `buildFusionBlend` closure in `Deps` is a value-returning function, not a side-effecting forwarder.

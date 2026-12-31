@@ -1953,7 +1953,9 @@ describe('FusionService — aggregation', () => {
             await ctx.fusionService.processManagedAccount(mockManagedAccount)
 
             expect(ctx.mockMatchingService.scoreFusionAccount).toHaveBeenCalled()
-            expect(ctx.run.allFusionAccounts.filter((account) => account.sourceName === 'Internal Records.csv')).toEqual([])
+            expect(
+                ctx.run.allFusionAccounts.filter((account) => account.sourceName === 'Internal Records.csv')
+            ).toEqual([])
         })
 
         it('Saved Match flag skips scoring', async () => {
@@ -1965,7 +1967,9 @@ describe('FusionService — aggregation', () => {
                 attributes: { externalId: 'EXT-1' },
                 uncorrelated: true,
             } as unknown as Account
-            const managedMap = new Map<string, Account>([['internal-record:Internal%20Records.csv::internal-skip-1', recordAccount]])
+            const managedMap = new Map<string, Account>([
+                ['internal-record:Internal%20Records.csv::internal-skip-1', recordAccount],
+            ])
             vi.spyOn(ctx.mockSources, 'managedAccountsById', 'get').mockReturnValue(managedMap)
             ;(ctx.fusionService as any).run.sourcesByName.set('Internal Records.csv', {
                 id: 'internal-record:Internal%20Records.csv',

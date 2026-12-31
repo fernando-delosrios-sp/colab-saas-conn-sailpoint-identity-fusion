@@ -43,10 +43,10 @@
 **Files:** `src/services/fusionService/fusionService.ts`, `src/services/fusionService/decisionProcessor.ts`
 
 - [ ] **Step 1:** In `processFusionAccount`, pass `undefined` callback when `this.isAggregationMode`:
-  ```typescript
-  const onGrant = this.isAggregationMode ? undefined : () => this.log.recordCorrelatedActionGranted()
-  fusionAccount.updateCorrelationStatus(onGrant)
-  ```
+    ```typescript
+    const onGrant = this.isAggregationMode ? undefined : () => this.log.recordCorrelatedActionGranted()
+    fusionAccount.updateCorrelationStatus(onGrant)
+    ```
 - [ ] **Step 2:** Same pattern in `getISCAccount` when building output during aggregation
 - [ ] **Step 3:** Same pattern in `decisionProcessor.processFusionIdentityDecision`
 - [ ] **Step 4:** Add/update fusionService test asserting no `recordCorrelatedActionGranted` when `isAggregationMode: true`
@@ -72,9 +72,9 @@
 - [ ] **Step 1:** CHANGELOG entry — remove correlated-action from accountList; add completed/pending drain format
 - [ ] **Step 2:** Update advanced-connection-settings correlation format section and grep examples
 - [ ] **Step 3:** Run targeted test suite:
-  ```bash
-  npm test -- src/services/logService/__tests__/operationRunContext.test.ts src/services/logService/__tests__/operationHeartbeat.test.ts src/services/__tests__/identityService.test.ts
-  ```
+    ```bash
+    npm test -- src/services/logService/__tests__/operationRunContext.test.ts src/services/logService/__tests__/operationHeartbeat.test.ts src/services/__tests__/identityService.test.ts
+    ```
 - [ ] **Step 4:** Run `npm run lint`
 
 ---

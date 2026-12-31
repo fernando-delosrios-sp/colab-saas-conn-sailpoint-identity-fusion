@@ -6,14 +6,14 @@
 
 ## Checks
 
-| Check | Result |
-| --- | --- |
-| All `tasks.md` items `[x]` | PASS |
-| `fusionLayers.refreshLookup.test.ts` covers large-queue no `entries()`, missing key skip, previous+missing union | PASS |
-| Aggregation + account-assembly regression suites | PASS |
-| `openspec validate --all --json` | PASS |
-| Design D1–D2: union iteration + `onQueueScan(candidateIds.size)` | PASS |
-| Changelog 2026-08-25 Improvements | PASS |
+| Check                                                                                                            | Result |
+| ---------------------------------------------------------------------------------------------------------------- | ------ |
+| All `tasks.md` items `[x]`                                                                                       | PASS   |
+| `fusionLayers.refreshLookup.test.ts` covers large-queue no `entries()`, missing key skip, previous+missing union | PASS   |
+| Aggregation + account-assembly regression suites                                                                 | PASS   |
+| `openspec validate --all --json`                                                                                 | PASS   |
+| Design D1–D2: union iteration + `onQueueScan(candidateIds.size)`                                                 | PASS   |
+| Changelog 2026-08-25 Improvements                                                                                | PASS   |
 
 ## Spec vs code
 

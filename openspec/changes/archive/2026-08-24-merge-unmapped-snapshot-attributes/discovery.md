@@ -55,7 +55,7 @@ None. Assumed denylist for implicit keys: Fusion control attributes (`FusionAttr
 - New-install default Main account refreshes unmapped keys from main, else origin
 - Existing stored First found / List starts merging those keys (behavior change)
 - Identity-origin Fusion row with linked managed accounts: Identities is in the snapshot set; main/origin may point at identity or managed
-- Managed-origin row with identity bag present: Identities is indexed so main/origin *can* resolve to the identity id
+- Managed-origin row with identity bag present: Identities is indexed so main/origin _can_ resolve to the identity id
 - `onlyTargets` does not implicit-merge extra snapshot keys
 - `FusionAccountKind.Identity` still skips Map (unchanged)
 - Merge decision / auto-merge: one Map after blend; no second refresh

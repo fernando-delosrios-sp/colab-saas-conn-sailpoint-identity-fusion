@@ -56,6 +56,7 @@ Identity-matched path already uses targeted lookup:
 ### Expected behavior equivalence
 
 For each `[id, account]` pair where `previousAccountIds.has(id) || missingAccountIds.has(id)`, the new loop must:
+
 1. Run the same status/uncorrelated/correlated-action mutations
 2. Call `setManagedAccount` with same args
 3. Call `onBlend` when blended
@@ -90,10 +91,7 @@ Keys in queue but **not** in previous/missing: today skipped — must remain ski
 ### D1: Iterate union of sets
 
 ```typescript
-const candidateIds = new Set([
-    ...this.collections.previousAccountIds,
-    ...this.collections.missingAccountIds,
-])
+const candidateIds = new Set([...this.collections.previousAccountIds, ...this.collections.missingAccountIds])
 for (const id of candidateIds) {
     const account = queue.get(id)
     if (!account) continue
@@ -110,6 +108,7 @@ If `options.onQueueScan` exists (from instrumentation package), call with `candi
 ### D3: Test strategy
 
 Create `src/model/__tests__/fusionLayers.refreshLookup.test.ts`:
+
 - Build mock `FusionRun` with Map of 10_000 dummy queue entries
 - Fusion account with 2 previous keys pointing at real entries
 - Spy: `queue.entries` should not be called when processing previous-run matches

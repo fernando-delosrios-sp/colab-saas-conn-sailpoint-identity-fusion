@@ -41,34 +41,34 @@ Commit chain (chronological):
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
-| 3.3 exit handlers | Skip registration when `VITEST` set | Prevent unhandled async finalize during test suite |
-| 7.2 JSDoc | `ApiLogReader` kept file-private | knip unused-export gate; interface still used internally |
+| Plan task         | What changed                        | Why                                                      |
+| ----------------- | ----------------------------------- | -------------------------------------------------------- |
+| 3.3 exit handlers | Skip registration when `VITEST` set | Prevent unhandled async finalize during test suite       |
+| 7.2 JSDoc         | `ApiLogReader` kept file-private    | knip unused-export gate; interface still used internally |
 
 ## 4. Skill / workflow compliance
 
-| Skill | Used |
-|-------|------|
-| superpowers:brainstorming | ✓ (artifact exists) |
-| superpowers:writing-plans | ✓ (plan.md) |
-| superpowers:using-git-worktrees | ✗ |
-| superpowers:subagent-driven-development | ✗ |
-| (transitive) test-driven-development | ✓ (tests before/alongside impl) |
-| (transitive) requesting-code-review | ✗ |
-| superpowers:finishing-a-development-branch | ✗ (pending post-archive) |
+| Skill                                      | Used                            |
+| ------------------------------------------ | ------------------------------- |
+| superpowers:brainstorming                  | ✓ (artifact exists)             |
+| superpowers:writing-plans                  | ✓ (plan.md)                     |
+| superpowers:using-git-worktrees            | ✗                               |
+| superpowers:subagent-driven-development    | ✗                               |
+| (transitive) test-driven-development       | ✓ (tests before/alongside impl) |
+| (transitive) requesting-code-review        | ✗                               |
+| superpowers:finishing-a-development-branch | ✗ (pending post-archive)        |
 
 ### Deliberately Skipped Skills
 
 - **`superpowers:using-git-worktrees`**
-  - **What was skipped**: Isolated worktree setup
-  - **Why this cycle**: Single active change on existing branch; no concurrent branch work
-  - **How to prevent recurrence**: scope-judgment rule — use worktrees when parallel feature branches share the repo
+    - **What was skipped**: Isolated worktree setup
+    - **Why this cycle**: Single active change on existing branch; no concurrent branch work
+    - **How to prevent recurrence**: scope-judgment rule — use worktrees when parallel feature branches share the repo
 
 - **`superpowers:subagent-driven-development`**
-  - **What was skipped**: Per-task implementer/reviewer subagents
-  - **Why this cycle**: Parent agent executed plan directly in one session with verify loop
-  - **How to prevent recurrence**: one-off — acceptable for focused bugfix with complete plan artifacts
+    - **What was skipped**: Per-task implementer/reviewer subagents
+    - **Why this cycle**: Parent agent executed plan directly in one session with verify loop
+    - **How to prevent recurrence**: one-off — acceptable for focused bugfix with complete plan artifacts
 
 ## 5. Surprises
 
@@ -78,14 +78,16 @@ Commit chain (chronological):
 
 ## 6. Promote candidates → long-term learning
 
-- [ ] 🟡 **Always wire recording through `resolveRecordingConfig()` — never read RECORD_* env in consumers** → **Promote to memory**
-  > **Why**: Split-brain between FusionRun and ServiceRegistry produced connector.log-only recordings
-  > **How to apply**: Any new recording flag or mode check — grep for `process.env.RECORD` outside `resolveRecordingConfig.ts`
+- [ ] 🟡 _*Always wire recording through `resolveRecordingConfig()` — never read RECORD_* env in consumers_* → **Promote to memory**
+
+    > **Why**: Split-brain between FusionRun and ServiceRegistry produced connector.log-only recordings
+    > **How to apply**: Any new recording flag or mode check — grep for `process.env.RECORD` outside `resolveRecordingConfig.ts`
 
 - [ ] 📌 **Disable process exit handlers under Vitest for recording services** → **Promote to project testing notes**
-  > **Why**: `beforeExit` finalize caused unhandled rejections in unrelated tests
-  > **How to apply**: Any new global process handler — gate on `process.env.VITEST`
+
+    > **Why**: `beforeExit` finalize caused unhandled rejections in unrelated tests
+    > **How to apply**: Any new global process handler — gate on `process.env.VITEST`
 
 - [ ] 📌 **MODIFIED delta specs must REMOVED dropped scenarios explicitly** → **Promote to OpenSpec workflow**
-  > **Why**: Archive blocked until REMOVED block added for retired env-read scenario
-  > **How to apply**: When MODIFIED requirement replaces scenarios, add matching REMOVED section before archive
+    > **Why**: Archive blocked until REMOVED block added for retired env-read scenario
+    > **How to apply**: When MODIFIED requirement replaces scenarios, add matching REMOVED section before archive

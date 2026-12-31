@@ -45,10 +45,7 @@ function loadFernandoScenarioConfig(): FusionConfig {
 }
 
 function loadManagedAccounts(recordingDir: string): Account[] {
-    const apiLines = fs
-        .readFileSync(path.join(recordingDir, 'api-log.ndjson'), 'utf8')
-        .trim()
-        .split('\n')
+    const apiLines = fs.readFileSync(path.join(recordingDir, 'api-log.ndjson'), 'utf8').trim().split('\n')
     for (const line of apiLines) {
         const entry = JSON.parse(line)
         if (entry.method === 'listAccounts' && entry.response?.data?.length === 36) {
@@ -59,10 +56,7 @@ function loadManagedAccounts(recordingDir: string): Account[] {
 }
 
 function loadIdentity(recordingDir: string) {
-    const steps = fs
-        .readFileSync(path.join(recordingDir, 'steps.ndjson'), 'utf8')
-        .trim()
-        .split('\n')
+    const steps = fs.readFileSync(path.join(recordingDir, 'steps.ndjson'), 'utf8').trim().split('\n')
     return JSON.parse(steps[0]).stateAfter.identities[0]
 }
 
@@ -197,4 +191,3 @@ export async function buildFernandoStep10MatchingSnapshot(): Promise<MatchingRes
         }
     )
 }
-

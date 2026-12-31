@@ -33,9 +33,7 @@ export type AdvancedConnectionSettingsReadResult = AdvancedConnectionSettingsSec
 
 export function readSettings(raw: Record<string, unknown>): AdvancedConnectionSettingsReadResult {
     const requestedProcessingWaitMs =
-        raw.processingWait !== undefined
-            ? (raw.processingWait as number) * 1000
-            : runtimeDefaults.processingWait
+        raw.processingWait !== undefined ? (raw.processingWait as number) * 1000 : runtimeDefaults.processingWait
     // ISC keep-alive cannot exceed 180s; default equals that cap.
     const processingWaitMs = Math.min(requestedProcessingWaitMs, runtimeDefaults.processingWait)
 
@@ -47,7 +45,8 @@ export function readSettings(raw: Record<string, unknown>): AdvancedConnectionSe
     return {
         maxRetries: (raw.maxRetries as number | undefined) ?? runtimeDefaults.maxRetries,
         requestsPerSecond: (raw.requestsPerSecond as number | undefined) ?? runtimeDefaults.requestsPerSecond,
-        maxConcurrentRequests: (raw.maxConcurrentRequests as number | undefined) ?? runtimeDefaults.maxConcurrentRequests,
+        maxConcurrentRequests:
+            (raw.maxConcurrentRequests as number | undefined) ?? runtimeDefaults.maxConcurrentRequests,
         parallelBatchSize: (raw.parallelBatchSize as number | undefined) ?? runtimeDefaults.parallelBatchSize,
         enablePriority: extractBoolean(raw, 'enablePriority') ?? runtimeDefaults.enablePriority,
         processingWait: processingWaitMs,
@@ -55,4 +54,3 @@ export function readSettings(raw: Record<string, unknown>): AdvancedConnectionSe
         statsLoggingIntervalMs,
     }
 }
-

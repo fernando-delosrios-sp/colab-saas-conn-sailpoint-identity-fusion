@@ -7,6 +7,7 @@ Drift check: `git rev-parse --short HEAD` → `25acd10` at package authoring tim
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Numeric scorers for all algorithms on identity fast path.
 - Reconstruct stored `FusionMatch.scores` from numeric tuples without second scoring pass.
 - Remove `captureBreakdown`, `configureScoring`, `ScoringOptions`.
@@ -14,6 +15,7 @@ Drift check: `git rev-parse --short HEAD` → `25acd10` at package authoring tim
 - Non-matches allocate no per-rule `ScoreReport`.
 
 **Non-Goals:**
+
 - Changing combined score math or mandatory/skip semantics.
 - Lazy capture of non-match breakdowns for reports (never stored today).
 - Trigram or name-matcher cache work (other changes).

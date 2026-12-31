@@ -43,4 +43,3 @@ describe('reviewSettings readSettings', () => {
         expect(result.identityLanguageAttribute).toBe('preferredLanguage')
     })
 })
-

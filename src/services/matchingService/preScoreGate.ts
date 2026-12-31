@@ -55,12 +55,7 @@ export async function resolveAccountBeforeScoring(
 
     if (account.sourceName && run.sourcesWithoutReviewers.has(account.sourceName)) {
         const fusionAccount = await accountAssembly.assembleManagedAccount(account)
-        const nonMatchAccount = await callbacks.handleNoReviewerAccount(
-            fusionAccount,
-            sourceType,
-            sourceInfo,
-            account
-        )
+        const nonMatchAccount = await callbacks.handleNoReviewerAccount(fusionAccount, sourceType, sourceInfo, account)
         return {
             action: 'non-match',
             resolved: {

@@ -312,4 +312,3 @@ export class ChainState {
         fs.writeFileSync(filePath, JSON.stringify(this.state, null, 2) + '\n')
     }
 }
-

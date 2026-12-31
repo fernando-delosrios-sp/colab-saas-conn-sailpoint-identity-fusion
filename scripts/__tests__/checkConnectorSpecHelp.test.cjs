@@ -38,9 +38,7 @@ describe('connector-spec-help-lib', () => {
         }
 
         expect(collectViolations(spec)).toEqual([])
-        expect(plainTextLength(spec.sourceConfig[0].items[0].items[0].helpKey)).toBeLessThanOrEqual(
-            HELP_KEY_MAX
-        )
+        expect(plainTextLength(spec.sourceConfig[0].items[0].items[0].helpKey)).toBeLessThanOrEqual(HELP_KEY_MAX)
     })
 
     it('reports verbose helpKey and sectionHelpMessage violations', () => {
@@ -53,8 +51,7 @@ describe('connector-spec-help-lib', () => {
                         {
                             type: 'section',
                             sectionTitle: 'Sources',
-                            sectionHelpMessage:
-                                '<strong>Long section.</strong><ul><li>bullet</li></ul>'.repeat(20),
+                            sectionHelpMessage: '<strong>Long section.</strong><ul><li>bullet</li></ul>'.repeat(20),
                             items: [
                                 {
                                     key: 'name',
@@ -69,15 +66,9 @@ describe('connector-spec-help-lib', () => {
         }
 
         const violations = collectViolations(spec)
-        expect(violations.some((v) => v.kind === 'helpKey' && v.message.includes('exceeds'))).toBe(
-            true
-        )
-        expect(
-            violations.some((v) => v.kind === 'sectionHelpMessage' && v.message.includes('bullet'))
-        ).toBe(true)
-        expect(violations.some((v) => v.kind === 'section' && v.message.includes('docLink'))).toBe(
-            true
-        )
+        expect(violations.some((v) => v.kind === 'helpKey' && v.message.includes('exceeds'))).toBe(true)
+        expect(violations.some((v) => v.kind === 'sectionHelpMessage' && v.message.includes('bullet'))).toBe(true)
+        expect(violations.some((v) => v.kind === 'section' && v.message.includes('docLink'))).toBe(true)
     })
 
     it('reports markdown links in help strings', () => {
@@ -90,8 +81,7 @@ describe('connector-spec-help-lib', () => {
                         {
                             type: 'section',
                             sectionTitle: 'Connection Settings',
-                            sectionHelpMessage:
-                                'Overview. See [Docs](configuration/connection.md).',
+                            sectionHelpMessage: 'Overview. See [Docs](configuration/connection.md).',
                             docLinkLabel: 'Reference',
                             docLink: `${DOCS_BASE_URL}configuration/connection/`,
                             items: [
@@ -108,9 +98,7 @@ describe('connector-spec-help-lib', () => {
         }
 
         const violations = collectViolations(spec)
-        expect(violations.some((v) => v.kind === 'sectionHelpMessage' && v.message.includes('markdown'))).toBe(
-            true
-        )
+        expect(violations.some((v) => v.kind === 'sectionHelpMessage' && v.message.includes('markdown'))).toBe(true)
         expect(violations.some((v) => v.kind === 'helpKey' && v.message.includes('markdown'))).toBe(true)
     })
 
@@ -140,11 +128,7 @@ describe('connector-spec-help-lib', () => {
             ],
         }
 
-        expect(
-            collectViolations(spec).some(
-                (v) => v.kind === 'helpKey' && v.message.includes('3 sentence')
-            )
-        ).toBe(true)
+        expect(collectViolations(spec).some((v) => v.kind === 'helpKey' && v.message.includes('3 sentence'))).toBe(true)
     })
 
     it('reports See also links that duplicate the section docLink', () => {
@@ -170,10 +154,7 @@ describe('connector-spec-help-lib', () => {
 
         expect(
             collectViolations(spec).some(
-                (v) =>
-                    v.kind === 'sectionHelpMessage' &&
-                    v.id === 'Scope' &&
-                    v.message.includes('duplicate doc link')
+                (v) => v.kind === 'sectionHelpMessage' && v.id === 'Scope' && v.message.includes('duplicate doc link')
             )
         ).toBe(true)
     })

@@ -18,19 +18,19 @@
 
 ```json
 {
-  "id": "add-string-to-velocity-context",
-  "type": "change",
-  "valid": true,
-  "issues": [],
-  "durationMs": 4
+    "id": "add-string-to-velocity-context",
+    "type": "change",
+    "valid": true,
+    "issues": [],
+    "durationMs": 4
 }
 ```
 
 若有失敗項目，列出 id + issues：
 
 | Item | Type | Issues |
-|---|---|---|
-| — | — | — |
+| ---- | ---- | ------ |
+| —    | —    | —      |
 
 ---
 
@@ -41,8 +41,8 @@
 **未完成任務**（若有）：
 
 | Task | 未完成原因 | 是否阻塞 archive |
-|---|---|---|
-| — | — | — |
+| ---- | ---------- | ---------------- |
+| —    | —          | —                |
 
 ---
 
@@ -51,9 +51,9 @@
 對每個 `openspec/changes/<name>/specs/` 下的 capability 目錄，與
 `openspec/specs/<capability>/spec.md` 比對：
 
-| Capability | Sync 狀態 | 備註 |
-|---|---|---|
-| attributeService | ✗ 待 sync | — |
+| Capability       | Sync 狀態 | 備註 |
+| ---------------- | --------- | ---- |
+| attributeService | ✗ 待 sync | —    |
 
 ---
 
@@ -62,8 +62,8 @@
 抽樣比對 `design.md` 的決策是否反映在 `specs/*.md` 的 Requirements 與
 Scenarios 中：
 
-| 抽樣項 | design 描述 | specs 對應 | 差距 |
-|---|---|---|---|
+| 抽樣項                | design 描述                         | specs 對應                     | 差距 |
+| --------------------- | ----------------------------------- | ------------------------------ | ---- |
 | Native String support | Expose `String` in `contextHelpers` | `$String(123)` returns `"123"` | None |
 
 **漂移警告**（非阻塞）：
@@ -94,8 +94,8 @@ ls docs/superpowers/specs/*.md 2>/dev/null
 **洩漏清單**（若有）：
 
 | 檔案 | 內容是否已 captured 進 change | 建議動作 |
-|---|---|---|
-| — | — | — |
+| ---- | ----------------------------- | -------- |
+| —    | —                             | —        |
 
 ---
 
@@ -106,8 +106,8 @@ ls docs/superpowers/specs/*.md 2>/dev/null
 而非合理 deferral,建議在 retrospective Misses 中記錄。
 
 | Deferred dogfood (plan §) | Equivalent automated test | Coverage assessment | 真正 gap? |
-|---|---|---|---|
-| — | — | — | — |
+| ------------------------- | ------------------------- | ------------------- | --------- |
+| —                         | —                         | —                   | —         |
 
 ---
 

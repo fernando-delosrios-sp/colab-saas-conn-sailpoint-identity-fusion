@@ -22,6 +22,7 @@ FusionService (pipeline phases)
 ### Q1: Reconcile by changing code or specs?
 
 **Options:**
+
 - A — Spec-only: document the three-layer model (FusionService → MatchOutcomeDispatcher → MatchingService)
 - B — Move dispatcher ownership into MatchingService (medium refactor)
 - C — Full original vision: MatchingService owns all matching (large refactor)
@@ -31,6 +32,7 @@ FusionService (pipeline phases)
 ### Q2: Where does correlated account sweep live?
 
 **Options:**
+
 - Keep on FusionService (pipeline/correlation domain)
 - Move to MatchingService
 
@@ -39,6 +41,7 @@ FusionService (pipeline phases)
 ### Q3: Should init calls (`buildTrigramIndex`, `configureScoring`) move behind a facade?
 
 **Options:**
+
 - Keep direct calls; narrow spec language to allow "scoring-prep" methods
 - Add `matchingService.prepareForSweep()` facade (Option B territory)
 
@@ -54,10 +57,10 @@ FusionService (pipeline phases)
 
 ## Trade-offs
 
-| Choice | Upside | Downside |
-|---|---|---|
-| Spec-only (A) | Zero behavioral risk; closes drift quickly | FusionService still holds dispatcher reference (documented) |
-| Code refactor (B/C) | Literal match to old fusion-service spec | High churn, no user-visible benefit |
+| Choice              | Upside                                     | Downside                                                    |
+| ------------------- | ------------------------------------------ | ----------------------------------------------------------- |
+| Spec-only (A)       | Zero behavioral risk; closes drift quickly | FusionService still holds dispatcher reference (documented) |
+| Code refactor (B/C) | Literal match to old fusion-service spec   | High churn, no user-visible benefit                         |
 
 ## Success Criteria
 

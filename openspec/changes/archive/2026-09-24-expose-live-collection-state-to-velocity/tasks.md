@@ -27,7 +27,7 @@
 - [x] 4.1 Confirm canonical test command: `npm test` (global Vitest suite); scenario suite is `npm run test:scenario`
 - [x] 4.2 Run `npm run lint` clean (ESLint, connector-spec help check, knip)
 - [x] 4.3 All delta spec scenarios covered by named automated tests (coverage evidence for `/opsx:verify`)
-- [ ] 4.4 Tenant acceptance (manual, outside the suite): with a reviewer-gated `id` expression on *Orphan Account Management*, aggregate and confirm Fusion accounts appear for the reviewer identities and for no one else — the existing `recordings/company24509-poc/orphan` chain has no `scenario.json`, so record a fresh chain if a replayable artifact is wanted. Suite covers the expression; tenant aggregate still needed.
+- [ ] 4.4 Tenant acceptance (manual, outside the suite): with a reviewer-gated `id` expression on _Orphan Account Management_, aggregate and confirm Fusion accounts appear for the reviewer identities and for no one else — the existing `recordings/company24509-poc/orphan` chain has no `scenario.json`, so record a fresh chain if a replayable artifact is wanted. Suite covers the expression; tenant aggregate still needed.
 
 ## 5. Documentation
 

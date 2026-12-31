@@ -5,11 +5,13 @@ Account-list Fetch runs identities, managed accounts, Fusion accounts, and forms
 ## Goals / Non-Goals
 
 **Goals:**
+
 - One Fetch STATUS line can show Fusion, managed, and (when running) identity load at once.
 - Per-segment interval deltas without last-writer unit flipping.
 - Refresh/Process/Output keep the existing `progress=` slot.
 
 **Non-Goals:**
+
 - Per-source managed STATUS tokens (queue-pending stays).
 - `fetched`/`ingested` as Fetch STATUS units.
 - Forms/workflow as population counters.

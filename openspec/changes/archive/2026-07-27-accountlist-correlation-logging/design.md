@@ -4,24 +4,26 @@
 
 Account-list correlation uses optimistic linking: `IdentityService.correlateSingleAccount` marks accounts correlated in memory and enqueues `accounts.updateAccount` PATCH at LOW priority. Output calls `getISCAccount(account, false)` — it does not await PATCH completion. The prior logging change added `correlated-action` when `updateCorrelationStatus` transitions to fully correlated, which fires for every output row during Phase 5 even when PATCHes are still queued.
 
-| Phase | Correlation work | What logs showed |
-|-------|------------------|------------------|
-| Refresh | Link PATCH for existing fusion rows | link counts (0 on first run) |
-| Process | Bulk link/merge PATCH enqueue | link=2000/2000 |
-| Output | Status recompute only (no PATCH) | correlated-action=2000 in 225ms |
-| Epilogue | Background queue drain | queue-pending×1853 |
+| Phase    | Correlation work                    | What logs showed                |
+| -------- | ----------------------------------- | ------------------------------- |
+| Refresh  | Link PATCH for existing fusion rows | link counts (0 on first run)    |
+| Process  | Bulk link/merge PATCH enqueue       | link=2000/2000                  |
+| Output   | Status recompute only (no PATCH)    | correlated-action=2000 in 225ms |
+| Epilogue | Background queue drain              | queue-pending×1853              |
 
 Stakeholders: operators monitoring aggregation logs, log grep/monitor maintainers.
 
 ## Goals / Non-Goals
 
 **Goals:**
+
 - accountList correlation logs show `link=` and `merge=` only (plus skipped, completed, pending).
 - Suppress misleading `correlated-action` during aggregation.
 - Live drain visibility: completed PATCH count and pending queue count in STATUS/EVENT_SUMMARY.
 - Preserve existing link/merge enqueue counters and skip buckets.
 
 **Non-Goals:**
+
 - Awaiting correlation PATCHes before accountList returns (optimistic behavior unchanged).
 - Per-account INFO correlation lines.
 - Instrumenting accountUpdate correlateAction in this change (correlated-action counter remains available for future non-aggregation use).
@@ -50,9 +52,9 @@ Stakeholders: operators monitoring aggregation logs, log grep/monitor maintainer
 ### D4: Format segments
 
 - **Choice**:
-  - Enqueue (unchanged): `link=triggers/accounts`, `merge=triggers/accounts`
-  - Drain: `completed=N` cumulative on PHASE END / Refresh STATUS; `completed=+N/interval` on EVENT_SUMMARY
-  - Queue: `pending=N` on STATUS only when N > 0
+    - Enqueue (unchanged): `link=triggers/accounts`, `merge=triggers/accounts`
+    - Drain: `completed=N` cumulative on PHASE END / Refresh STATUS; `completed=+N/interval` on EVENT_SUMMARY
+    - Queue: `pending=N` on STATUS only when N > 0
 - **Reason**: matches operator-requested `link=x merge=y completed=z pending=w` without overloading link fraction semantics.
 - **Alternatives**: `link=2000/2000/147` (triggers/accounts/completed) — breaks existing parsers.
 
@@ -71,6 +73,7 @@ Stakeholders: operators monitoring aggregation logs, log grep/monitor maintainer
 ## Migration Plan
 
 N/A — log format only. Rollback = revert change. Update grep patterns:
+
 - Remove: `grep 'correlated-action=' connector.log` for accountList monitoring
 - Add: `grep 'correlations.*completed=' connector.log`, `grep 'pending=' connector.log`
 

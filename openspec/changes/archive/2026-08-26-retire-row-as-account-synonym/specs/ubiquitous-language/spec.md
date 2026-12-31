@@ -111,23 +111,23 @@ Code, configuration, and documentation SHALL use the account taxonomy defined in
 
 Replace glossary table cells as follows when this change is archived:
 
-| Term | Definition |
-|------|------------|
-| **Records** | Managed source accounts that run **Map** and **Define** and may register unique attributes, but do not create Fusion accounts when they do not match. |
-| **Orphan accounts** | Managed source accounts whose non-matched accounts are dropped; optionally, stale orphan accounts can be disabled. |
-| **$account** | The origin account snapshot available in Velocity templates — the managed source account that triggered creation, or the identity-origin Fusion account’s origin snapshot when the origin is the Identities source. |
-| **StdAccountListOutput object** | One Fusion account payload streamed via `res.send` during account-list (including dry-run). The summary field `rowsSent` counts these objects. |
+| Term                            | Definition                                                                                                                                                                                                          |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Records**                     | Managed source accounts that run **Map** and **Define** and may register unique attributes, but do not create Fusion accounts when they do not match.                                                               |
+| **Orphan accounts**             | Managed source accounts whose non-matched accounts are dropped; optionally, stale orphan accounts can be disabled.                                                                                                  |
+| **$account**                    | The origin account snapshot available in Velocity templates — the managed source account that triggered creation, or the identity-origin Fusion account’s origin snapshot when the origin is the Identities source. |
+| **StdAccountListOutput object** | One Fusion account payload streamed via `res.send` during account-list (including dry-run). The summary field `rowsSent` counts these objects.                                                                      |
 
 ## Retired Terms (delta)
 
 Add to the retired-terms table:
 
-| Retired Term | Canonical Replacement |
-|--------------|----------------------|
-| `Fusion row` / `Fusion account row` / `persisted fusion row` | Fusion account |
-| `identity-origin row` / `Identities row` (entity) | identity-origin Fusion account or Identities snapshot |
-| `managed row` / `directory row` / `AD row` (entity) | managed source account |
-| `non-matched row` (entity) | non-matched managed source account |
-| `account row` (entity) | Fusion account or `StdAccountListOutput` object |
-| `origin row` | origin snapshot / `$account` |
-| `this row` (FusionLayers / Fusion account) | this Fusion account |
+| Retired Term                                                 | Canonical Replacement                                 |
+| ------------------------------------------------------------ | ----------------------------------------------------- |
+| `Fusion row` / `Fusion account row` / `persisted fusion row` | Fusion account                                        |
+| `identity-origin row` / `Identities row` (entity)            | identity-origin Fusion account or Identities snapshot |
+| `managed row` / `directory row` / `AD row` (entity)          | managed source account                                |
+| `non-matched row` (entity)                                   | non-matched managed source account                    |
+| `account row` (entity)                                       | Fusion account or `StdAccountListOutput` object       |
+| `origin row`                                                 | origin snapshot / `$account`                          |
+| `this row` (FusionLayers / Fusion account)                   | this Fusion account                                   |

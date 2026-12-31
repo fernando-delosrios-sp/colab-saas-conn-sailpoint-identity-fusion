@@ -291,4 +291,3 @@ describe('ProxyService.processProxyResponse', () => {
         expect(sent).toEqual([{ id: 'acct-1', name: 'X' }])
     })
 })
-

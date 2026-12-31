@@ -16,11 +16,11 @@ _Avoid_: bulk cache flushing, post-phase cache purge.
 
 - **Context**: During Phase 3 (Refresh), the connector processes refreshed Fusion accounts by allocating a 100k array from `fusionAccountsByNativeIdentity.values()`, accumulating another 100k result array in `batchProcess`, retaining all raw `Account` objects until the phase ends, and cloning attribute bags 4x per account.
 - **Q1**: How should Phase 3 batch processing consume items?
-  - *Chosen*: Introduce an iterable-based `forEachBatched(iterable, fn, batchSize)` helper that yields batches from an iterator and tracks completion count without allocating `T[]` or accumulating `R[]`.
+    - _Chosen_: Introduce an iterable-based `forEachBatched(iterable, fn, batchSize)` helper that yields batches from an iterator and tracks completion count without allocating `T[]` or accumulating `R[]`.
 - **Q2**: When should raw fusion accounts be freed?
-  - *Chosen*: Delete each raw `Account` from `sources.fusionAccountsByNativeIdentity` inside `processFusionAccount` as soon as its `FusionAccount` is registered in `FusionRun`.
+    - _Chosen_: Delete each raw `Account` from `sources.fusionAccountsByNativeIdentity` inside `processFusionAccount` as soon as its `FusionAccount` is registered in `FusionRun`.
 - **Q3**: How can per-account factory allocation churn be reduced?
-  - *Chosen*: Precompute `managedSourceNames: ReadonlySet<string>` statically in `FusionAccount.configure(config)` to share across all instances, and eliminate redundant `omitNullishAttributeKeys` passes in `applyFactorySeed`.
+    - _Chosen_: Precompute `managedSourceNames: ReadonlySet<string>` statically in `FusionAccount.configure(config)` to share across all instances, and eliminate redundant `omitNullishAttributeKeys` passes in `applyFactorySeed`.
 
 ## Open questions
 

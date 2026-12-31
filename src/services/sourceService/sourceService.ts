@@ -689,7 +689,10 @@ export class SourceService {
         try {
             const resolvedId = await this.findMachineAccountIdByNativeIdentity(account)
             if (!resolvedId || resolvedId === fetchedId) {
-                this.logOwnerIdentityWriteFailure(account, new Error(`Machine account id not found for "${account.id}"`))
+                this.logOwnerIdentityWriteFailure(
+                    account,
+                    new Error(`Machine account id not found for "${account.id}"`)
+                )
                 return
             }
             await this.patchMachineAccountOwnerIdentity(resolvedId, ownerIdentity)
@@ -698,10 +701,7 @@ export class SourceService {
         }
     }
 
-    private resolveFetchedMachineAccountId(account: {
-        id: string
-        iscAccountId?: string
-    }): string | undefined {
+    private resolveFetchedMachineAccountId(account: { id: string; iscAccountId?: string }): string | undefined {
         return trimStr(account.iscAccountId) ?? this.resolveIscAccountIdForManagedKey(account.id)
     }
 
@@ -749,10 +749,7 @@ export class SourceService {
         return trimStr(accounts?.[0]?.id)
     }
 
-    private logOwnerIdentityWriteFailure(
-        account: { id: string; nativeIdentity?: string },
-        error: unknown
-    ): void {
+    private logOwnerIdentityWriteFailure(account: { id: string; nativeIdentity?: string }, error: unknown): void {
         const detail = error instanceof Error ? error.message : String(error)
         this.log.error(
             `Failed to set owner identity for machine account "${account.nativeIdentity ?? account.id}": ${detail}`

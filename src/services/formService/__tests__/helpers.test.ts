@@ -349,12 +349,7 @@ describe('formService helpers', () => {
         } as any
 
         it('sets sourceType on the synthetic decision', () => {
-            const decision = createAutomaticMergeDecision(
-                fusionAccount,
-                account,
-                'identity-9',
-                SourceType.Orphan
-            )
+            const decision = createAutomaticMergeDecision(fusionAccount, account, 'identity-9', SourceType.Orphan)
 
             expect(decision.sourceType).toBe(SourceType.Orphan)
             expect(decision.automaticMerge).toBe(true)
@@ -362,5 +357,3 @@ describe('formService helpers', () => {
         })
     })
 })
-
-

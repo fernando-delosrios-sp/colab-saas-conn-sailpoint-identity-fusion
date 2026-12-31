@@ -16,9 +16,11 @@ Identity Fusion NG's matching algorithms are all similarity-based (Jaro-Winkler,
 ## Capabilities
 
 ### New Capabilities
+
 - `binary-matching-algorithm`: A strict exact-match scoring algorithm that returns 100 for identical string values and 0 otherwise, usable in per-attribute matching rules.
 
 ### Modified Capabilities
+
 <!-- No existing capability requirements are changing; this is a pure addition. -->
 
 ## Impact

@@ -1,4 +1,9 @@
-import { Search, SearchApiSearchPostRequest, SourcesV2025ApiImportAccountsRequest, TaskManagementV2025ApiGetTaskStatusRequest } from 'sailpoint-api-client'
+import {
+    Search,
+    SearchApiSearchPostRequest,
+    SourcesV2025ApiImportAccountsRequest,
+    TaskManagementV2025ApiGetTaskStatusRequest,
+} from 'sailpoint-api-client'
 import { assert } from '../../utils/assert'
 import { getDateFromISOString } from '../../utils/date'
 import { coerceBoolean } from '../../utils/safeRead'
@@ -141,7 +146,8 @@ export async function aggregateDelayedSources(
                 })
             } catch (err) {
                 log.error(
-                    `Failed to schedule delayed aggregation for source ${source.name}: ${err instanceof Error ? err.message : String(err)
+                    `Failed to schedule delayed aggregation for source ${source.name}: ${
+                        err instanceof Error ? err.message : String(err)
                     }`
                 )
             }
@@ -222,12 +228,12 @@ export async function aggregateManagedSource(
     if (!completed) {
         const lastStatusSummary = lastTaskStatus
             ? JSON.stringify({
-                completed: lastTaskStatus.completed,
-                completionStatus: lastTaskStatus.completionStatus,
-                type: lastTaskStatus.type,
-                description: lastTaskStatus.description,
-                messages: lastTaskStatus.messages,
-            })
+                  completed: lastTaskStatus.completed,
+                  completionStatus: lastTaskStatus.completionStatus,
+                  type: lastTaskStatus.type,
+                  description: lastTaskStatus.description,
+                  messages: lastTaskStatus.messages,
+              })
             : 'none'
         log.warn(
             `Failed to aggregate managed accounts for source ${sourceName} (${id}). taskId=${taskId ?? 'unknown'}, timeoutMinutes=${timeoutMinutes}, pollIntervalMs=${pollIntervalMs}, pollsExecuted=${pollsExecuted}, lastTaskStatus=${lastStatusSummary}`

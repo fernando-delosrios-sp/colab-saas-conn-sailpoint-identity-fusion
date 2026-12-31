@@ -15,29 +15,30 @@
 ## Task 1: Configure bounded HTTPS agent
 
 **Files:**
+
 - Modify: `src/services/clientService/sdkApiAdapter.ts`
 
 - [ ] **Step 1:** Open `SdkApiAdapter` constructor (~line 40)
 - [ ] **Step 2:** Replace:
-  ```typescript
-  // Inject https agent with keepAlive: true to reuse TCP connections
-  const agent = new https.Agent({ keepAlive: true })
-  ```
-  With:
-  ```typescript
-  // Inject https agent with keepAlive and connection pool bounds
-  const agent = new https.Agent({
-      keepAlive: true,
-      keepAliveMsecs: 30000,
-      maxSockets: 50,
-      maxFreeSockets: 10,
-      timeout: 60000,
-  })
-  ```
+    ```typescript
+    // Inject https agent with keepAlive: true to reuse TCP connections
+    const agent = new https.Agent({ keepAlive: true })
+    ```
+    With:
+    ```typescript
+    // Inject https agent with keepAlive and connection pool bounds
+    const agent = new https.Agent({
+        keepAlive: true,
+        keepAliveMsecs: 30000,
+        maxSockets: 50,
+        maxFreeSockets: 10,
+        timeout: 60000,
+    })
+    ```
 - [ ] **Step 3:** Confirm `Configuration` wiring unchanged:
-  ```typescript
-  this.config = new Configuration({ ...fusionConfig, tokenUrl, baseOptions: { httpsAgent: agent } } as any)
-  ```
+    ```typescript
+    this.config = new Configuration({ ...fusionConfig, tokenUrl, baseOptions: { httpsAgent: agent } } as any)
+    ```
 - [ ] **Step 4:** Run `npx tsc --noEmit`
 
 ---
@@ -45,12 +46,13 @@
 ## Task 2: Client service regression tests
 
 **Files:**
+
 - Test: `src/services/clientService/__tests__/clientService.test.ts`
 
 - [ ] **Step 1:** Run client service tests:
-  ```bash
-  npm test -- src/services/clientService/__tests__/clientService.test.ts
-  ```
+    ```bash
+    npm test -- src/services/clientService/__tests__/clientService.test.ts
+    ```
 - [ ] **Step 2:** Verify no connection or network errors in test output
 
 ---
@@ -65,16 +67,16 @@
 
 ## Reference: Current vs target
 
-| Aspect | Current | Target |
-|--------|---------|--------|
-| `keepAlive` | `true` | `true` (unchanged) |
-| `keepAliveMsecs` | default | `30000` |
-| `maxSockets` | default (unlimited) | `50` |
-| `maxFreeSockets` | default | `10` |
-| `timeout` | default | `60000` |
-| Agent sharing | single via `baseOptions.httpsAgent` | unchanged |
-| ApiQueue / retries | unchanged | unchanged |
-| Files touched | — | `sdkApiAdapter.ts` only |
+| Aspect             | Current                             | Target                  |
+| ------------------ | ----------------------------------- | ----------------------- |
+| `keepAlive`        | `true`                              | `true` (unchanged)      |
+| `keepAliveMsecs`   | default                             | `30000`                 |
+| `maxSockets`       | default (unlimited)                 | `50`                    |
+| `maxFreeSockets`   | default                             | `10`                    |
+| `timeout`          | default                             | `60000`                 |
+| Agent sharing      | single via `baseOptions.httpsAgent` | unchanged               |
+| ApiQueue / retries | unchanged                           | unchanged               |
+| Files touched      | —                                   | `sdkApiAdapter.ts` only |
 
 ## Out of scope
 

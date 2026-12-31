@@ -5,13 +5,16 @@ Identity Fusion NG skips Match scoring when neither automatic merge nor manual r
 ## What Changes
 
 **Configuration**
+
 - Add **`fusionEnableManualReview`** toggle (default **true**) to Matching Settings alongside **Enable automatic merge** and manual review score.
 
 **Scoring eligibility (pre-score)**
+
 - Score when: `fusionEnableAutoMerge` **OR** (`fusionEnableManualReview` **AND** reviewers configured).
 - Otherwise: add source to `sourcesWithoutReviewers`, skip scoring → non-match.
 
 **Post-score outcomes**
+
 1. Automatic merge when enabled and score ≥ `fusionAutoMergeScore`
 2. Manual review when `fusionEnableManualReview` and reviewers and score ≥ `fusionManualReviewScore` (below auto threshold)
 3. Non-match otherwise

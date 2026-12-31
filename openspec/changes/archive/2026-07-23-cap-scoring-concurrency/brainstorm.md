@@ -25,16 +25,16 @@ User question during exploration: "Wouldn't capping save resources but take long
 **Options considered:**
 
 1. **Reuse `promiseAllBatched` with `getScoringMaxConcurrency`** (recommended)
-   - Already used elsewhere; yields between waves; proven pattern
-   - Aligns with fusion phase cap philosophy
+    - Already used elsewhere; yields between waves; proven pattern
+    - Aligns with fusion phase cap philosophy
 
 2. **Reuse `getFusionParallelBatchSize` directly for scoring**
-   - Simpler (no new config)
-   - Rejected: couples scoring to fusion output batching; operators may want different values later
+    - Simpler (no new config)
+    - Rejected: couples scoring to fusion output batching; operators may want different values later
 
 3. **Worker threads for true CPU parallelism**
-   - Could improve wall-clock on multi-core
-   - Rejected: large scope, new dependencies, not needed for this fix
+    - Could improve wall-clock on multi-core
+    - Rejected: large scope, new dependencies, not needed for this fix
 
 **Chosen:** Option 1 — new `scoringMaxConcurrency` config + `getScoringMaxConcurrency()` helper + `promiseAllBatched` in both identity and deferred scoring loops.
 
@@ -45,11 +45,13 @@ User question during exploration: "Wouldn't capping save resources but take long
 ### Q5: Scope of change?
 
 **In scope:**
+
 - `developerSettings.ts`, `config.ts`, `connector-spec.json`
 - `collections.ts` — `getScoringMaxConcurrency`
 - `matchOutcomeDispatcher.ts` — identity + deferred loops
 
 **Out of scope:**
+
 - Cheap non-match path (advisor plan 002)
 - Changing `managedAccountsBatchSize` default
 - Worker threads / algorithm changes
@@ -60,11 +62,11 @@ Introduce developer setting `scoringMaxConcurrency` (default 12). Apply capped c
 
 ## Design Trade-offs
 
-| Trade-off | Acceptance |
-|-----------|------------|
+| Trade-off                                                                                | Acceptance                                                    |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | Wall-clock may be neutral or slightly slower on hypothetical multi-core parallel scoring | Node scoring is CPU-bound on one thread; total work unchanged |
-| New config surface for operators | Enables tuning without conflating batch size |
-| Upper bound 50 is arbitrary safety cap | Can raise after benchmarks |
+| New config surface for operators                                                         | Enables tuning without conflating batch size                  |
+| Upper bound 50 is arbitrary safety cap                                                   | Can raise after benchmarks                                    |
 
 ## Success Criteria
 

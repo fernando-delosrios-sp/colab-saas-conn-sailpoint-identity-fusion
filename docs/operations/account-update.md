@@ -20,7 +20,6 @@ flowchart TD
     Recompute --> Done
 ```
 
-
 ## Architecture diagram
 
 ![Account Update architecture diagram](../assets/images/operations/accountUpdate.png)
@@ -57,16 +56,15 @@ flowchart TD
 
 ## Action entitlements reference
 
-| Action | Add (create or update) | Remove (create or update) |
-|--------|------------------------|---------------------------|
-| `report` | Runs the non-persistent **Fusion report** pipeline (dry-run Match preview, email to global owners, no account-list stream) | No-op |
-| `fusion` | Adds the `fusion` action entitlement | Removes the `fusion` action entitlement |
+| Action                     | Add (create or update)                                                                                                                                 | Remove (create or update)                                                                                          |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `report`                   | Runs the non-persistent **Fusion report** pipeline (dry-run Match preview, email to global owners, no account-list stream)                             | No-op                                                                                                              |
+| `fusion`                   | Adds the `fusion` action entitlement                                                                                                                   | Removes the `fusion` action entitlement                                                                            |
 | `correlate` / `correlated` | Runs the **correlate action**: direct ISC PATCH for missing managed source accounts on provisioning paths. No reverse-correlation writes on this path. | On **update only**: skips correlation-status recompute on output. Does **not** undo established correlation links. |
-| `reviewer:<sourceId>` | Records the source as a reviewer scope on the Fusion account | Clears the reviewer scope for that source |
+| `reviewer:<sourceId>`      | Records the source as a reviewer scope on the Fusion account                                                                                           | Clears the reviewer scope for that source                                                                          |
 
 The **`correlated` entitlement id** listed by entitlement-list is the catalog entry ISC can request. On output, the connector also evaluates **correlated entitlement** as a build outcome: it appears when `missing-accounts` is empty after build, and is absent when any managed source account remains missing.
 
 ## Behavior Notes
 
 - **No attribute refresh on update**: The account is rebuilt with `ATTR_OPS_NONE` (`refreshMapping: false`, `refreshDefinition: false`), preserving all existing attribute values including `nativeIdentity` and account `name`. The update operation only processes entitlement changes (actions) and does not regenerate attributes.
-

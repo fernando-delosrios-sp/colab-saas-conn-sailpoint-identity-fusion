@@ -4,12 +4,12 @@
 
 Test infrastructure for connector operations currently uses four overlapping mock seams, creating a fragile harness that pins the implementation instead of verifying behavior:
 
-| Seam | Location | Issue |
-|------|----------|-------|
-| Context overrides (15 branches) | `serviceRegistry.ts` constructor | Every test can substitute any service; too many knobs |
-| `mockRegistry.ts` | `src/operations/__tests__/harness/` | 164 lines of `vi.fn()`-backed mock services |
-| `registryMocking.ts` | `src/operations/__tests__/harness/` | ~80% overlap with `mockRegistry.ts`, both cast `as any` |
-| `ReplayAdapter.ts` | `src/operations/__tests__/chain/harness/` | 758 lines re-implementing the 438-line real pipeline |
+| Seam                            | Location                                  | Issue                                                   |
+| ------------------------------- | ----------------------------------------- | ------------------------------------------------------- |
+| Context overrides (15 branches) | `serviceRegistry.ts` constructor          | Every test can substitute any service; too many knobs   |
+| `mockRegistry.ts`               | `src/operations/__tests__/harness/`       | 164 lines of `vi.fn()`-backed mock services             |
+| `registryMocking.ts`            | `src/operations/__tests__/harness/`       | ~80% overlap with `mockRegistry.ts`, both cast `as any` |
+| `ReplayAdapter.ts`              | `src/operations/__tests__/chain/harness/` | 758 lines re-implementing the 438-line real pipeline    |
 
 ## Problem analysis
 
@@ -38,13 +38,15 @@ operation → real ServiceRegistry
 ```
 
 **What changes:**
+
 1. Delete `mockRegistry.ts` (164 lines)
-2. Delete `registryMocking.ts` (~80 lines)  
+2. Delete `registryMocking.ts` (~80 lines)
 3. Refactor `ReplayAdapter` to run the real pipeline instead of re-implementing it
 4. Make all operation tests drive through `ServiceRegistry.run()` with `FakeApiAdapter` as the only substituted dependency
 5. Tests that currently cast `as any` switch to type-checked mocks against the real adapter interface
 
 **What stays:**
+
 - `FakeApiAdapter` — becomes the canonical test double (already implements `IscApiAdapter`)
 - `ServiceRegistry` context-override constructor — used as designed
 - All existing test assertions — ported to the new harness

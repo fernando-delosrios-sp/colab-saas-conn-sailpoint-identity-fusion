@@ -9,6 +9,7 @@ The codebase uses TypeScript, Vitest, and the existing extraction pattern. The c
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Extract pass orchestration into `ManagedAccountPassRunner` with structured result output
 - Redesign from two-phase deferred (sequential Phase B) to two-pass (parallel Pass 2)
 - Fix double-recording of unmatched deferred accounts
@@ -17,6 +18,7 @@ The codebase uses TypeScript, Vitest, and the existing extraction pattern. The c
 - Keep all existing tests passing without modification where possible
 
 **Non-Goals:**
+
 - Change scoring service, identity processor, or decision processor
 - Change matching behavior, candidate visibility, or report generation
 - Cross-source candidate pooling (candidates remain per-source)
@@ -48,11 +50,11 @@ Current (two-phase per source):             Proposed (two-pass global):
 
 Source A:                                   Pass 1 (all accounts, parallel batches):
   [Phase A: A1,A2,A3 parallel]               [A1,A2,A3,B1,C1,C2] → identity score
-  [Phase B: A2→A3 sequential]               
+  [Phase B: A2→A3 sequential]
                                              matched → 'identity-match'
 Source B:                                    unmatched+deferred → register candidate, 'deferred-pending'
   [Phase A: B1 parallel]                     unmatched+non-deferred → 'non-match'
-  [Phase B: B1 sequential]                   
+  [Phase B: B1 sequential]
                                              ─── barrier (candidates frozen) ───
 Source C:
   [Phase A: C1,C2 parallel]                  Pass 2 (deferred-pending, parallel batches):
@@ -134,17 +136,17 @@ FusionService
 
 ## What Goes Away
 
-| Removed | Replaced by |
-|---|---|
-| `runUncorrelatedManagedAccountPass` (92L) | `runner.execute()` + result loop |
-| `completeManagedAccountFromAnalysis` (28L) | Flat switch on result resolution |
-| `analyzeManagedAccount` (17L) | Runner in single-account mode |
-| `registerCurrentRunUnmatchedCandidate` (9L) | `CandidateRegistry.register()` |
-| `currentRunUnmatchedCandidatesForSource` (2L) | `CandidateRegistry.queryForSource()` |
-| `_currentRunUnmatchedCandidatesIterableForSource` (8L) | Moved to `CandidateRegistry` |
-| `deferredMatchingSourceKey` (3L) | Moved to `CandidateRegistry` |
-| `deferredPhaseExecuted` flag | Eliminated |
-| Double `recordAnalysis` call | Fixed (one call per result) |
+| Removed                                                | Replaced by                          |
+| ------------------------------------------------------ | ------------------------------------ |
+| `runUncorrelatedManagedAccountPass` (92L)              | `runner.execute()` + result loop     |
+| `completeManagedAccountFromAnalysis` (28L)             | Flat switch on result resolution     |
+| `analyzeManagedAccount` (17L)                          | Runner in single-account mode        |
+| `registerCurrentRunUnmatchedCandidate` (9L)            | `CandidateRegistry.register()`       |
+| `currentRunUnmatchedCandidatesForSource` (2L)          | `CandidateRegistry.queryForSource()` |
+| `_currentRunUnmatchedCandidatesIterableForSource` (8L) | Moved to `CandidateRegistry`         |
+| `deferredMatchingSourceKey` (3L)                       | Moved to `CandidateRegistry`         |
+| `deferredPhaseExecuted` flag                           | Eliminated                           |
+| Double `recordAnalysis` call                           | Fixed (one call per result)          |
 
 ## Risks / Trade-offs
 

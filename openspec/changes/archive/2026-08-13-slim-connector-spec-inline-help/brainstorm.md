@@ -10,12 +10,12 @@ Identity Fusion NG stores ISC in-app configuration help in `connector-spec.json`
 
 **Current state (Aug 2026):**
 
-| Surface | Count / size | Issue |
-| --- | --- | --- |
-| `helpKey` | ~90 fields | Most follow slim pattern (`Short summary. See [Label](configuration/slug.md#anchor).`); ~15 still exceed 200 chars |
-| `sectionHelpMessage` | 12 sections | Two sections are ~4k chars (Normal/Unique Attribute Definitions); others 280–670 chars with bullet lists |
-| `openspec/specs/documentation-site/spec.md` | — | Missing archived requirement that helpKey strings be concise with doc links |
-| Doc generator | `SECTION_INTRO_OVERRIDES` | Already overrides Normal/Unique section intros — generated docs do **not** depend on verbose sectionHelpMessage for those sections |
+| Surface                                     | Count / size              | Issue                                                                                                                              |
+| ------------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `helpKey`                                   | ~90 fields                | Most follow slim pattern (`Short summary. See [Label](configuration/slug.md#anchor).`); ~15 still exceed 200 chars                 |
+| `sectionHelpMessage`                        | 12 sections               | Two sections are ~4k chars (Normal/Unique Attribute Definitions); others 280–670 chars with bullet lists                           |
+| `openspec/specs/documentation-site/spec.md` | —                         | Missing archived requirement that helpKey strings be concise with doc links                                                        |
+| Doc generator                               | `SECTION_INTRO_OVERRIDES` | Already overrides Normal/Unique section intros — generated docs do **not** depend on verbose sectionHelpMessage for those sections |
 
 **User request:** Slim down `connector-spec.json` inline help; reference docs carry the detail.
 
@@ -50,10 +50,10 @@ Identity Fusion NG stores ISC in-app configuration help in `connector-spec.json`
 
 **Decision:**
 
-| Field | Max plain-text length | Structure |
-| --- | --- | --- |
-| `helpKey` | 220 characters | ≤1 short sentence + `See [Label](configuration/<slug>.md#<anchor>).` |
-| `sectionHelpMessage` | 320 characters | ≤2 sentences + link to primary Use guide or Configuration reference section |
+| Field                | Max plain-text length | Structure                                                                   |
+| -------------------- | --------------------- | --------------------------------------------------------------------------- |
+| `helpKey`            | 220 characters        | ≤1 short sentence + `See [Label](configuration/<slug>.md#<anchor>).`        |
+| `sectionHelpMessage` | 320 characters        | ≤2 sentences + link to primary Use guide or Configuration reference section |
 
 HTML allowed in `sectionHelpMessage` (`<strong>`, `<code>`, single `<br>`); no bullet lists inline.
 

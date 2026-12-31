@@ -21,12 +21,14 @@ This change is **spec-only** — no production code edits.
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Document the dual-index pattern as intentional architecture
 - Specify managed-only `sourcesByName` after reviewer initialization
 - Clarify name-only snapshot contract for source metadata
 - Close medium-severity drift item from `.scratch/spec-drift-report.md`
 
 **Non-Goals:**
+
 - Removing `sourcesById` or consolidating `_allSources` (optional future simplification)
 - Adding `sourcesById` to `RunStateSnapshot`
 - Moving all source metadata ownership to FusionRun
@@ -41,6 +43,7 @@ This change is **spec-only** — no production code edits.
 **Rationale:** Maps are co-populated at discovery; no observed sync bugs. Spec alignment has zero deployment risk.
 
 **Alternatives rejected:**
+
 - Remove `sourcesById` — small code churn, not required to close drift
 - FusionRun owns all indexes — large refactor, no user benefit
 
@@ -51,6 +54,7 @@ This change is **spec-only** — no production code edits.
 **Rationale:** Matching, deferred-matching flags, record-source rules, and reviewer registration operate on managed sources. Fusion source access continues via SourceService id paths and `fusionSourceId`.
 
 **Alternatives rejected:**
+
 - Keep fusion in map — requires FusionService code change and explicit non-managed guards in matching helpers
 
 ### D3: Name-only snapshots
@@ -60,6 +64,7 @@ This change is **spec-only** — no production code edits.
 **Rationale:** Recording captures run state for debug; consumers resolve sources by name. Id-keyed operations after restore require `fetchAllSources` to rebuild SourceService indexes.
 
 **Alternatives rejected:**
+
 - Extend snapshot schema — migration cost with no current production restore path
 
 ### D4: Narrow drift scope
@@ -70,11 +75,11 @@ This change is **spec-only** — no production code edits.
 
 ## Risks / Trade-offs
 
-| Risk | Mitigation |
-|---|---|
+| Risk                                                               | Mitigation                                                                                |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
 | Future code assumes fusion in `sourcesByName` after identity phase | Spec scenario documents managed-only state; prefer `getFusionSource()` / `fusionSourceId` |
-| Spec readers expect code refactor | Proposal and design state explicitly: spec-only |
-| Snapshot readers misread post-identity map as full discovery | Snapshot scenario notes phase-dependent contents |
+| Spec readers expect code refactor                                  | Proposal and design state explicitly: spec-only                                           |
+| Snapshot readers misread post-identity map as full discovery       | Snapshot scenario notes phase-dependent contents                                          |
 
 ## Migration Plan
 

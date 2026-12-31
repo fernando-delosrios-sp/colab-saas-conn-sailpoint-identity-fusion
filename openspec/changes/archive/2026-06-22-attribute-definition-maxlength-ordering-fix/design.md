@@ -11,6 +11,7 @@ Currently `maxLength` truncation is applied **inside** `evaluateVelocityTemplate
 A second sub-problem exists for Unique attributes: when a `$counter` suffix is present, the `truncateResultToMaxLength` helper already attempts to preserve the counter inside `maxLength`. However, because this logic lives inside the renderer rather than the final post-processing step, it is bypassed if the counter is added to the expression by the collision-disambiguation auto-append (`$counter` auto-suffix) and the template is evaluated at the Velocity level with no counter in context on the first attempt.
 
 Affected code paths:
+
 - `src/services/attributeService/formatting.ts` – `evaluateVelocityTemplate` / `truncateResultToMaxLength`
 - `src/services/attributeService/attributeService.ts` – `evaluateTemplate` and `applyUniqueValueOutputTransforms`
 - `openspec/specs/attribute-definition-documentation/spec.md` – requirement on `maxLength` behaviour
@@ -18,12 +19,14 @@ Affected code paths:
 ## Goals / Non-Goals
 
 **Goals:**
+
 - `maxLength` is enforced after the full post-processing pipeline so the final value length is exactly `≤ maxLength`, never shorter due to whitespace trimming.
 - The counter-aware truncation (`truncateResultToMaxLength`) is relocated to the post-processing step; counter length is reserved from the `maxLength` budget before any prefix/suffix trimming.
 - The `$isUnique` helper path (`applyUniqueValueOutputTransforms`) matches the production path: same ordering of transforms, same `maxLength`-last guarantee.
 - Existing tests are updated; regression tests are added.
 
 **Non-Goals:**
+
 - Changes to any other definition options (e.g. `removeSpaces`, `normalize` ordering relative to each other).
 - Changes to how `$counter` value is computed or padded.
 - UI/connector-spec changes (no user-facing option names change).

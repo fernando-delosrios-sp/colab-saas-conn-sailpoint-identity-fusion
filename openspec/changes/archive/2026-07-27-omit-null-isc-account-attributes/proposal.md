@@ -5,6 +5,7 @@ ISC account output currently emits explicit `"attributeName": null` for every sc
 ## What Changes
 
 **ISC account attribute serialization**
+
 - From: `getFusionAttributeSubset` assigns every schema attribute, including keys whose cast value is `null`
 - To: Schema subset omits keys when the cast output is `null` or `undefined`; non-null values unchanged
 - Reason: Smaller platform payloads; align output with documented mapping intent

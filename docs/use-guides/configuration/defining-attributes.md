@@ -23,8 +23,8 @@ This page explains **how and when** to configure settings with examples. For fie
 
 ## Global settings
 
-| Field                                      | Purpose                                     | Recommended value                                                                |
-| ------------------------------------------ | ------------------------------------------- | -------------------------------------------------------------------------------- |
+| Field                                                     | Purpose                                                                                | Recommended value                                                                |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | **Maximum attempts for unique definition disambiguation** | Cap on collision-based disambiguation retries when **Use incremental counter?** is off | 20 (default); increase for large datasets with high collision risk (e.g. 50–200) |
 
 **Why this matters:** For **Unique** attributes with **Use incremental counter?** off, if the generated value already exists, the connector appends a counter and retries up to this limit. It does not apply to incremental counter generation. The setting prevents infinite loops if the expression always produces the same value.
@@ -35,11 +35,11 @@ This page explains **how and when** to configure settings with examples. For fie
 
 Add each attribute under **Normal Attribute Definitions** or **Unique Attribute Definitions**. Look up field keys, types, and defaults in the [Configuration reference](../../configuration/definition.md).
 
-| You configure                                  | Start here                                                                          |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Name, Velocity expression, static, refresh     | [Normal definitions — Attribute Definition](../../configuration/definition.md#name) |
-| Case, normalize, spaces, trim, max length      | [Transformations](../../configuration/definition.md#case)                           |
-| Unique IDs, counter, UUID, incremental counter | [Unique definitions](../../configuration/definition.md#maxattempts)                 |
+| You configure                                  | Start here                                                                                             |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Name, Velocity expression, static, refresh     | [Normal definitions — Attribute Definition](../../configuration/definition.md#name)                    |
+| Case, normalize, spaces, trim, max length      | [Transformations](../../configuration/definition.md#case)                                              |
+| Unique IDs, counter, UUID, incremental counter | [Unique definitions](../../configuration/definition.md#maxattempts)                                    |
 | Collision disambiguation retry cap             | [Maximum attempts for unique definition disambiguation](../../configuration/definition.md#maxattempts) |
 
 **Common patterns:**
@@ -243,16 +243,16 @@ flowchart LR
 
 #### Quick reference
 
-| Access                 | Use it for                                     | Example                        |
-| ---------------------- | ---------------------------------------------- | ------------------------------ |
-| `$firstname`, `$email` | Mapped (or raw source) attributes              | `$firstname $lastname`         |
-| `$identity.*`          | Identity fields when scope includes identities | `$identity.name`               |
-| `$accounts[n]`         | Managed accounts in source order               | `$accounts[0].schema.id`       |
-| `$sources.SourceName`  | Accounts grouped by source                     | `$sources.Workday[0].jobTitle` |
-| `$account`             | The **origin** snapshot only                   | `$account.schema.name`         |
-| `$originAccount`       | Origin key string                              | Managed: `sourceId::nativeId`  |
-| `$previous.*`          | Last generated Fusion state                    | `$previous.username`           |
-| `$statuses`, `$actions`, `$reviews` | Live collection state for this run     | `$statuses.includes("reviewer")` |
+| Access                              | Use it for                                     | Example                          |
+| ----------------------------------- | ---------------------------------------------- | -------------------------------- |
+| `$firstname`, `$email`              | Mapped (or raw source) attributes              | `$firstname $lastname`           |
+| `$identity.*`                       | Identity fields when scope includes identities | `$identity.name`                 |
+| `$accounts[n]`                      | Managed accounts in source order               | `$accounts[0].schema.id`         |
+| `$sources.SourceName`               | Accounts grouped by source                     | `$sources.Workday[0].jobTitle`   |
+| `$account`                          | The **origin** snapshot only                   | `$account.schema.name`           |
+| `$originAccount`                    | Origin key string                              | Managed: `sourceId::nativeId`    |
+| `$previous.*`                       | Last generated Fusion state                    | `$previous.username`             |
+| `$statuses`, `$actions`, `$reviews` | Live collection state for this run             | `$statuses.includes("reviewer")` |
 
 #### Mapped attributes
 
@@ -310,11 +310,11 @@ Prior Fusion account values — useful for one-time assignments or change detect
 
 #### Unique-only helpers
 
-| Variable           | Behavior                                                                                         |
-| ------------------ | ------------------------------------------------------------------------------------------------ |
+| Variable           | Behavior                                                                                                                                                                                           |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `$counter`         | Collision mode renders it empty on the first attempt, then a padded suffix. Incremental mode renders the next padded number. A conditional may omit it when it equals zero (`#if($counter == 0)`). |
-| `$UUID`            | Fresh v4 UUID per attempt                                                                        |
-| `$isUnique(value)` | Test whether a candidate value is already taken                                                  |
+| `$UUID`            | Fresh v4 UUID per attempt                                                                                                                                                                          |
+| `$isUnique(value)` | Test whether a candidate value is already taken                                                                                                                                                    |
 
 See [Unique type](#unique-type) above for collision and `$isUnique` examples.
 

@@ -7,6 +7,7 @@ A Fusion account created from an ISC identity MUST be considered orphan when it 
 Feature: Identity-origin orphan detection
 
 #### Scenario: Identity-origin account with origin identity in scope and no managed accounts remains active
+
 - **GIVEN** a Fusion account was created from identity `idn-1`
 - **AND** `idn-1` is present in the configured identity scope
 - **AND** the Fusion account has no managed source accounts
@@ -15,6 +16,7 @@ Feature: Identity-origin orphan detection
 - **AND** the account is emitted in the output
 
 #### Scenario: Identity-origin account with origin identity removed from scope becomes orphan
+
 - **GIVEN** a Fusion account was created from identity `idn-1`
 - **AND** `idn-1` is not present in the configured identity scope
 - **AND** the Fusion account has no managed source accounts
@@ -23,6 +25,7 @@ Feature: Identity-origin orphan detection
 - **AND** the account retains the `baseline` status
 
 #### Scenario: Identity-origin account with managed accounts is not orphan even when origin identity is out of scope
+
 - **GIVEN** a Fusion account was created from identity `idn-1`
 - **AND** `idn-1` is not present in the configured identity scope
 - **AND** the Fusion account still has managed source accounts
@@ -30,12 +33,14 @@ Feature: Identity-origin orphan detection
 - **THEN** the account is not marked `orphan`
 
 #### Scenario: Managed-origin account without managed accounts still becomes orphan
+
 - **GIVEN** a Fusion account was created from a managed source account
 - **AND** the account has no managed source accounts left
 - **WHEN** the aggregation processes the account
 - **THEN** the account is marked `orphan`
 
 #### Scenario: Single-account read detects out-of-scope origin identity
+
 - **GIVEN** a Fusion account was created from identity `idn-1`
 - **AND** `idn-1` is not present in the configured identity scope
 - **AND** the account has no managed source accounts
@@ -44,6 +49,7 @@ Feature: Identity-origin orphan detection
 - **AND** the returned account is omitted when `deleteEmpty` is enabled
 
 #### Scenario: deleteEmpty filters identity-origin orphans from aggregation output
+
 - **GIVEN** a Fusion account was created from identity `idn-1`
 - **AND** `idn-1` is not present in the configured identity scope
 - **AND** the account has no managed source accounts

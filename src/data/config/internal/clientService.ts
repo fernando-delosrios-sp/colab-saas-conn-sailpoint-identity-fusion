@@ -23,5 +23,3 @@ export const internalConfigClientService = {
     queueProcessingIntervalMs: 10,
     sailPointListMax: 250,
 } as const
-
-

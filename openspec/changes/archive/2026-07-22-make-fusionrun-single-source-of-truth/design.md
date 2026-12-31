@@ -9,6 +9,7 @@ The ARCHITECTURE-REVIEW (candidate #2) identifies this as "Strong" priority: the
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Delete all dead fields left from prior migrations (FormService ×4, SourceService ×1)
 - Move all remaining per-run mutable state to FusionRun: tracker, counters, trigram index, normalization caches, sweep state machine, delete queue
 - Consolidate `managedAccountsAllById` on FusionRun as the canonical owner
@@ -16,6 +17,7 @@ The ARCHITECTURE-REVIEW (candidate #2) identifies this as "Strong" priority: the
 - Expand FusionRun `snapshot()`/`restore()` to include all moved state
 
 **Non-Goals:**
+
 - Changing FusionAccount or its rule system (ARCHITECTURE-REVIEW candidate #3)
 - Changing the ISC API client interface (candidate #5)
 - Re-cutting messaging along domain nouns (candidate #7)
@@ -33,11 +35,13 @@ The tracker tracks per-run aggregation metrics (managed account counts, skipped 
 ### D2: Managed account processing state machine moves to FusionRun
 
 FusionService holds three fields for the managed account processing phase:
+
 - `_managedAccountProcessingState` (line 1193): `'idle' | 'initialized'`
 - `_managedAccountProcessingStartedAt` (line 1194): number
 - `_managedAccountProcessingBatchSize` (line 1195): number
 
 **Design:** Move to FusionRun with encapsulated accessors. FusionService reads/writes via `run`:
+
 - `run.startManagedAccountProcessing(batchSize)` → sets state to `'initialized'`, records start time
 - `run.resetManagedAccountProcessing()` → state to `'idle'`, clears timestamps
 - `run.managedAccountProcessingState` → read-only getter
@@ -45,6 +49,7 @@ FusionService holds three fields for the managed account processing phase:
 ### D3: Trigram index and normalization caches move to FusionRun
 
 MatchingService holds:
+
 - `normalizedCache` (WeakMap, line 74)
 - `nameNormalizedCache` (WeakMap, line 75)
 - `trigramIndexByAttribute` (Map, line 84)
@@ -54,6 +59,7 @@ MatchingService holds:
 These are rebuilt at the start of each match sweep via `buildTrigramIndex()`. WeakMaps auto-expire when FusionAccount objects go out of scope.
 
 **Design:** Move to FusionRun:
+
 - `run.trigramIndexByAttribute: Map<string, Map<string, Set<string>>>`
 - `run.normalizedCache: WeakMap<object, string>`
 - `run.nameNormalizedCache: WeakMap<object, string>`
@@ -65,9 +71,11 @@ MatchingService's `buildTrigramIndex()` receives `run` as parameter (it already 
 ### D4: Form counters and delete queue move to FusionRun
 
 **Counters:**
+
 - `_formsCreated`, `_formInstancesCreated`, `_formsFound`, `_formInstancesFound`, `_answeredFormInstancesProcessed`
 
 **Delete queue:**
+
 - `formsToDelete: Set<string>`
 - `formDeleteQueue: string[]`
 - `pendingFormDeleteTasks: Set<Promise<void>>`
@@ -75,6 +83,7 @@ MatchingService's `buildTrigramIndex()` receives `run` as parameter (it already 
 - `activeFormDeleteWorkers: number`
 
 **Design:** Move to FusionRun with encapsulated methods:
+
 - `incrementFormsCreated()`, `incrementFormInstancesCreated()`, etc.
 - `queueFormForDeletion(formDefId)`, `isFormQueuedForDeletion(formDefId)`, `getNextFormToDelete()`, `markFormDeletionComplete(formDefId)`, `addPendingFormDeleteTask(task)`, `awaitPendingFormDeleteTasks()`, `resetFormDeletionQueue()`
 
@@ -83,6 +92,7 @@ FormService accesses them via `this.run.*`. The counters stay as direct number f
 ### D5: `managedAccountsAllById` consolidation
 
 Currently:
+
 - `SourceService.managedAccountsAllById` (line 67) — populated by `fetchManagedAccounts()`, consumed by FormService and ReportService
 - `FusionRun.managedAccountsAllById?` (line 56) — optional, never populated, a fossil
 
@@ -91,6 +101,7 @@ Currently:
 ### D6: Delete dead FormService fields
 
 Four fields (lines 50, 53, 60, 62) are declared but never read or written via `this.`:
+
 - `_fusionIdentityDecisions` → replaced by `this.run.fusionIdentityDecisions`
 - `_pendingReviewUrlsByReviewerId` → replaced by `this.run.addReviewUrlForReviewer()`
 - `_pendingCandidateIdentityIds` → replaced by `this.run.addPendingCandidateId()`
@@ -107,6 +118,7 @@ Four fields (lines 50, 53, 60, 62) are declared but never read or written via `t
 ### D8: Delete FusionService pass-through getters
 
 Four getters on FusionService delegate directly to FusionRun:
+
 - `sourcesByName` (line 74-76) → `this.run.sourcesByName`
 - `_reviewersBySourceId` (line 78-80) → `this.run.reviewersBySourceId`
 - `_sourcesWithoutReviewers` (line 81-83) → `this.run.sourcesWithoutReviewers`
@@ -119,6 +131,7 @@ Four getters on FusionService delegate directly to FusionRun:
 **Current snapshot captures:** managedAccounts, fusionAccounts, identities, formDecisions, fusionIdentityDecisions, pendingCandidateIdentityIds, pendingReviewUrlsByReviewerId, pendingReviewUrlsByCandidateId, sourcesByName, currentRunNonMatchedKeysBySource, fusionBlends, autoAssignedIds, matchScoringMs, phaseTimings
 
 **New fields in snapshot:**
+
 - `formCounters`: `{ formsCreated, formInstancesCreated, formsFound, formInstancesFound, answeredFormInstancesProcessed }`
 - `formDeleteQueue`: `{ formsToDelete: string[], queuedFormDeleteIds: string[] }`
 - `managedAccountProcessing`: `{ state: string, startedAt: number, batchSize: number }`

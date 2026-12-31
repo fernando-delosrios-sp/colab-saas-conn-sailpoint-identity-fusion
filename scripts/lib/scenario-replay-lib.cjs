@@ -3,11 +3,7 @@ const path = require('path')
 const readline = require('readline')
 const { spawn } = require('child_process')
 const { compareOutputs } = require('../scenario-replay-compare.cjs')
-const {
-    scenarioDir,
-    parseRecordingScenarioRef,
-    resolveScenarioRefFromArgv,
-} = require('../recording-paths.cjs')
+const { scenarioDir, parseRecordingScenarioRef, resolveScenarioRefFromArgv } = require('../recording-paths.cjs')
 const { finalizeChainArtifacts, countNdjsonLines } = require('../finalize-chain-artifacts.cjs')
 const { loadDotEnv } = require('../loadDotEnv.cjs')
 
@@ -369,4 +365,3 @@ module.exports = {
     writeReplayReport,
     printStepBanner,
 }
-

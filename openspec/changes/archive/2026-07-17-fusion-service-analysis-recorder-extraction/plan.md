@@ -20,20 +20,21 @@
 
 ## File Map
 
-| File | Responsibility |
-|------|----------------|
-| `src/services/fusionService/reportAccountResolver.ts` | Resolve `FusionAccount` or managed-key to the ISC account ID used for report links. |
-| `src/services/fusionService/managedAccountAnalysisRecorder.ts` | Record analysis results (matches, deferred matches, non-matches, failures) into `AggregationTracker`. |
-| `src/services/fusionService/__tests__/reportAccountResolver.test.ts` | Unit tests for resolver functions. |
-| `src/services/fusionService/__tests__/managedAccountAnalysisRecorder.test.ts` | Unit tests for recorder. |
-| `src/services/fusionService/fusionService.ts` | Delegate to the new modules; remove extracted private methods. |
-| `src/services/fusionService/fusionReportBuilder.ts` | Use `reportAccountResolver.ts` instead of receiving a callback from `FusionService`. |
+| File                                                                          | Responsibility                                                                                        |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `src/services/fusionService/reportAccountResolver.ts`                         | Resolve `FusionAccount` or managed-key to the ISC account ID used for report links.                   |
+| `src/services/fusionService/managedAccountAnalysisRecorder.ts`                | Record analysis results (matches, deferred matches, non-matches, failures) into `AggregationTracker`. |
+| `src/services/fusionService/__tests__/reportAccountResolver.test.ts`          | Unit tests for resolver functions.                                                                    |
+| `src/services/fusionService/__tests__/managedAccountAnalysisRecorder.test.ts` | Unit tests for recorder.                                                                              |
+| `src/services/fusionService/fusionService.ts`                                 | Delegate to the new modules; remove extracted private methods.                                        |
+| `src/services/fusionService/fusionReportBuilder.ts`                           | Use `reportAccountResolver.ts` instead of receiving a callback from `FusionService`.                  |
 
 ---
 
 ## Task 1: Extract report account resolver
 
 **Files:**
+
 - Create: `src/services/fusionService/reportAccountResolver.ts`
 - Create: `src/services/fusionService/__tests__/reportAccountResolver.test.ts`
 - Modify: `src/services/fusionService/fusionService.ts:1234-1249`
@@ -41,6 +42,7 @@
 - Modify: `src/services/fusionService/fusionService.ts:1785-1802`
 
 **Interfaces:**
+
 - Consumes: `SourceService.resolveIscAccountIdForManagedKey(managedKey: string): string | undefined`
 - Produces: `resolveReportAccountId(fusionAccount, sources) → string | undefined`; `resolveReportAccountIdValue(accountId, sources) → string | undefined`
 
@@ -52,8 +54,7 @@ import { FusionAccount } from '../../model/account'
 import { resolveReportAccountId, resolveReportAccountIdValue } from '../reportAccountResolver'
 
 describe('reportAccountResolver', () => {
-    const makeSources = (resolvedId?: string) =>
-        ({ resolveIscAccountIdForManagedKey: vi.fn(() => resolvedId) }) as any
+    const makeSources = (resolvedId?: string) => ({ resolveIscAccountIdForManagedKey: vi.fn(() => resolvedId) }) as any
 
     it('prefers the account iscAccountId when present', () => {
         const account = { iscAccountId: 'isc-123', managedAccountId: 'src::nat-1' } as FusionAccount
@@ -95,10 +96,7 @@ Expected: FAIL — module not found.
 import { FusionAccount } from '../../model/account'
 import { SourceService } from '../sourceService'
 
-export function resolveReportAccountId(
-    fusionAccount: FusionAccount,
-    sources: SourceService
-): string | undefined {
+export function resolveReportAccountId(fusionAccount: FusionAccount, sources: SourceService): string | undefined {
     const iscId = fusionAccount.iscAccountId
     if (iscId) return iscId
     const managedKey = fusionAccount.managedAccountId
@@ -106,10 +104,7 @@ export function resolveReportAccountId(
     return sources.resolveIscAccountIdForManagedKey(managedKey)
 }
 
-export function resolveReportAccountIdValue(
-    accountId: string | undefined,
-    sources: SourceService
-): string | undefined {
+export function resolveReportAccountIdValue(accountId: string | undefined, sources: SourceService): string | undefined {
     if (!accountId) return undefined
     return sources.resolveIscAccountIdForManagedKey(accountId)
 }
@@ -123,6 +118,7 @@ Expected: PASS.
 - [ ] **Step 5: Wire resolver into FusionService**
 
 In `src/services/fusionService/fusionService.ts`:
+
 1. Import `resolveReportAccountId`, `resolveReportAccountIdValue` from `./reportAccountResolver`.
 2. Replace the two private methods with thin wrappers that delegate:
 
@@ -139,6 +135,7 @@ private resolveReportAccountIdValue(accountId?: string): string | undefined {
 - [ ] **Step 6: Wire resolver into fusionReportBuilder**
 
 In `src/services/fusionService/fusionReportBuilder.ts`:
+
 1. Import `resolveReportAccountId` from `./reportAccountResolver`.
 2. Import `SourceService` from `../sourceService`.
 3. Replace the callback field with `sources: SourceService` in `FusionReportState`:
@@ -178,24 +175,24 @@ export interface FusionReportState {
 In `src/services/fusionService/fusionService.ts` `generateReport`, replace the `resolveReportAccountId` callback with `sources: this.sources`:
 
 ```typescript
-        const report = buildFusionReport(
-            {
-                conflictingFusionIdentityAccounts: tracker.conflictingFusionIdentityAccounts,
-                matchAccounts: tracker.matchAccounts,
-                failedMatchingAccounts: tracker.failedMatchingAccounts,
-                deferredMatchReportData: tracker.deferredMatchReportData,
-                analyzedNonMatchReportData: tracker.analyzedNonMatchReportData,
-                newManagedAccountsCount: tracker.newManagedAccountsCount,
-                urlContext: this.urlContext,
-                sourcesByName: this.sourcesByName,
-                reportAttributes: this.reportAttributes,
-                fusionIdentityComparisonsByAccount: tracker.fusionIdentityComparisonsByAccount,
-                sources: this.sources,
-                fusionAutoAssignmentScore: this.config.fusionAutoAssignmentScore,
-            },
-            includeNonMatches,
-            stats
-        )
+const report = buildFusionReport(
+    {
+        conflictingFusionIdentityAccounts: tracker.conflictingFusionIdentityAccounts,
+        matchAccounts: tracker.matchAccounts,
+        failedMatchingAccounts: tracker.failedMatchingAccounts,
+        deferredMatchReportData: tracker.deferredMatchReportData,
+        analyzedNonMatchReportData: tracker.analyzedNonMatchReportData,
+        newManagedAccountsCount: tracker.newManagedAccountsCount,
+        urlContext: this.urlContext,
+        sourcesByName: this.sourcesByName,
+        reportAttributes: this.reportAttributes,
+        fusionIdentityComparisonsByAccount: tracker.fusionIdentityComparisonsByAccount,
+        sources: this.sources,
+        fusionAutoAssignmentScore: this.config.fusionAutoAssignmentScore,
+    },
+    includeNonMatches,
+    stats
+)
 ```
 
 - [ ] **Step 8: Run tests and typecheck**
@@ -219,26 +216,28 @@ git commit -m "refactor: extract report account resolver from FusionService"
 ## Task 2: Extract managed account analysis recorder
 
 **Files:**
+
 - Create: `src/services/fusionService/managedAccountAnalysisRecorder.ts`
 - Create: `src/services/fusionService/__tests__/managedAccountAnalysisRecorder.test.ts`
 - Modify: `src/services/fusionService/fusionService.ts:1088-1187,1203-1218`
 - Modify: `src/services/fusionService/fusionService.ts:constructor` (initialize recorder)
 
 **Interfaces:**
+
 - Consumes:
-  - `LogService`
-  - `AggregationTracker`
-  - `UrlContext`
-  - `reportAttributes: string[]`
-  - `sourcesByName: Map<string, SourceInfo>`
-  - `FusionConfig`
-  - `ManagedAccountAnalyzer`
-  - `SourceService` (for resolver)
-  - `shouldCaptureReportData: () => boolean`
-  - `FusionAccount` / `ManagedAccountAnalysisContext`
+    - `LogService`
+    - `AggregationTracker`
+    - `UrlContext`
+    - `reportAttributes: string[]`
+    - `sourcesByName: Map<string, SourceInfo>`
+    - `FusionConfig`
+    - `ManagedAccountAnalyzer`
+    - `SourceService` (for resolver)
+    - `shouldCaptureReportData: () => boolean`
+    - `FusionAccount` / `ManagedAccountAnalysisContext`
 - Produces:
-  - `recordAnalysis(analysis)` — mutates tracker
-  - `trackFailed(fusionAccount, error)` — mutates tracker
+    - `recordAnalysis(analysis)` — mutates tracker
+    - `trackFailed(fusionAccount, error)` — mutates tracker
 
 - [ ] **Step 1: Write the failing test**
 
@@ -287,9 +286,7 @@ describe('ManagedAccountAnalysisRecorder', () => {
         const { recorder, tracker } = makeRecorder()
         const fusionAccount = {
             isMatch: true,
-            fusionMatches: [
-                { candidateType: 'identity', identityId: 'id-1', identityName: 'Jane', scores: [] },
-            ],
+            fusionMatches: [{ candidateType: 'identity', identityId: 'id-1', identityName: 'Jane', scores: [] }],
         } as any
         recorder.recordAnalysis({
             account: { name: 'acct', sourceName: 'HR' } as any,
@@ -309,9 +306,7 @@ describe('ManagedAccountAnalysisRecorder', () => {
             name: 'acct',
             sourceName: 'HR',
             isMatch: true,
-            fusionMatches: [
-                { candidateType: MatchCandidateType.NewUnmatched, identityName: 'Jane', scores: [] },
-            ],
+            fusionMatches: [{ candidateType: MatchCandidateType.NewUnmatched, identityName: 'Jane', scores: [] }],
         } as any
         recorder.recordAnalysis({
             account: { name: 'acct', sourceName: 'HR' } as any,
@@ -392,8 +387,16 @@ export class ManagedAccountAnalysisRecorder {
     recordAnalysis(analysis: ManagedAccountAnalysisContext): void {
         const { account, fusionAccount, sourceType, hasIdentityBackedMatches, fusionIdentityComparisons } = analysis
         const { name, sourceName } = account
-        const { log, tracker, urlContext, reportAttributes, sourcesByName, analyzer, sources, shouldCaptureReportData } =
-            this.deps
+        const {
+            log,
+            tracker,
+            urlContext,
+            reportAttributes,
+            sourcesByName,
+            analyzer,
+            sources,
+            shouldCaptureReportData,
+        } = this.deps
 
         tracker.fusionIdentityComparisonsByAccount.set(fusionAccount, fusionIdentityComparisons)
         if (fusionAccount.isMatch) {
@@ -421,7 +424,9 @@ export class ManagedAccountAnalysisRecorder {
                     const candidateAccountReportId = resolveReportAccountIdValue(fields.accountId, sources)
                     const identityUrl =
                         (peerIdentityId ? urlContext.identity(peerIdentityId) : undefined) ??
-                        (peerManagedAccountReportId ? urlContext.humanAccount(peerManagedAccountReportId) : undefined) ??
+                        (peerManagedAccountReportId
+                            ? urlContext.humanAccount(peerManagedAccountReportId)
+                            : undefined) ??
                         (candidateAccountReportId ? urlContext.humanAccount(candidateAccountReportId) : undefined)
                     return {
                         ...fields,
@@ -471,7 +476,8 @@ export class ManagedAccountAnalysisRecorder {
     }
 
     trackFailed(fusionAccount: FusionAccount, error: string): void {
-        const { log, tracker, urlContext, reportAttributes, sourcesByName, sources, shouldCaptureReportData } = this.deps
+        const { log, tracker, urlContext, reportAttributes, sourcesByName, sources, shouldCaptureReportData } =
+            this.deps
         log.error(`Failed matching for account ${fusionAccount.name} [${fusionAccount.sourceName}]: ${error}`)
         if (!shouldCaptureReportData()) return
         tracker.failedMatchingAccounts.push({
@@ -497,6 +503,7 @@ Expected: PASS.
 - [ ] **Step 5: Update FusionService to use the recorder**
 
 In `src/services/fusionService/fusionService.ts`:
+
 1. Import `ManagedAccountAnalysisRecorder` from `./managedAccountAnalysisRecorder`.
 2. Add a field near the other processor fields:
 
@@ -507,19 +514,19 @@ In `src/services/fusionService/fusionService.ts`:
 3. Initialize it in the constructor after `this.urlContext` is set:
 
 ```typescript
-        this.urlContext = createUrlContext(config.baseurl)
-        this.analysisRecorder = new ManagedAccountAnalysisRecorder({
-            log: this.log,
-            tracker: this.tracker,
-            urlContext: this.urlContext,
-            reportAttributes: this.reportAttributes,
-            sourcesByName: this.sourcesByName,
-            config: this.config,
-            analyzer: this.managedAccountAnalyzer,
-            sources: this.sources,
-            shouldCaptureReportData: () => this.shouldCaptureManagedAccountReportData(),
-        })
-        this.commandType = commandType
+this.urlContext = createUrlContext(config.baseurl)
+this.analysisRecorder = new ManagedAccountAnalysisRecorder({
+    log: this.log,
+    tracker: this.tracker,
+    urlContext: this.urlContext,
+    reportAttributes: this.reportAttributes,
+    sourcesByName: this.sourcesByName,
+    config: this.config,
+    analyzer: this.managedAccountAnalyzer,
+    sources: this.sources,
+    shouldCaptureReportData: () => this.shouldCaptureManagedAccountReportData(),
+})
+this.commandType = commandType
 ```
 
 Note: `this.tracker` is a getter (see `private get tracker()`). Make sure the recorder is initialized after the getter is safe to use.
@@ -569,6 +576,7 @@ Expected: All tests pass; no type errors.
 - [ ] **Step 7: Run lint on changed files**
 
 Run:
+
 ```bash
 npx eslint src/services/fusionService/reportAccountResolver.ts \
           src/services/fusionService/managedAccountAnalysisRecorder.ts \
@@ -577,6 +585,7 @@ npx eslint src/services/fusionService/reportAccountResolver.ts \
           src/services/fusionService/__tests__/reportAccountResolver.test.ts \
           src/services/fusionService/__tests__/managedAccountAnalysisRecorder.test.ts
 ```
+
 Expected: No errors.
 
 - [ ] **Step 8: Commit**

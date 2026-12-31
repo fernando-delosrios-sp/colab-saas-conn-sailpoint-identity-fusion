@@ -5,33 +5,39 @@ Connector logs mix structured heartbeat lines with legacy free-form messages, du
 ## What Changes
 
 **Phase boundaries**
+
 - From: `PHASE N Name START` plus legacy `PHASE N: Description (elapsed)` via PhaseTimer
 - To: `PHASE N Name START` and `PHASE N Name END elapsed=…` only
 - Reason: One line per boundary; user chose merge over dual logging
 - Impact: Non-breaking for STATUS/STEP monitors; breaking for greps targeting `PHASE [1-5]:`
 
 **Operational INFO messages**
+
 - From: Free-form strings (`Loaded 3 managed source(s)`, `Sent email …`)
 - To: `DETAIL key=value …` with operation or `[config]` prefix
 - Reason: Grep-friendly structured payload without heartbeat overhead
 - Impact: Non-breaking at log level; message text changes for monitors
 
 **Bootstrap logging**
+
 - From: Direct SDK `logger` calls without prefix during config load
 - To: `[config] DETAIL …` via bootstrapLog wrapper
 - Impact: Non-breaking; adds prefix to previously bare lines
 
 **Other operations**
+
 - From: `timer.phase('Step N: …')` in accountCreate, accountEnable, accountDisable, testConnection, etc.
 - To: `STEP {slug} START` / `STEP {slug} END elapsed=…`
 - Impact: Message format change for non-accountList operations
 
 **Email logging**
+
 - From: Two INFO lines per fusion review email
 - To: One `DETAIL email sent …` line; batch counts in `EVENT_SUMMARY email=+N/10s`
 - Impact: Reduces log volume ~50% during uncorrelated sweep
 
 **Epilogue labels**
+
 - From: `Epilogue: report generation (elapsed)` (PhaseTimer)
 - To: `EPILOGUE report END elapsed=…`
 - Impact: Aligns with structured EPILOGUE kind; updates ubiquitous-language spec

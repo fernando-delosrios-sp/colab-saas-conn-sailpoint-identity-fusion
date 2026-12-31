@@ -14,6 +14,7 @@ See `geo-helpers-c4.drawio` for a container-level view of how the new helpers fi
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Make the existing lightweight geo-data helpers useful from Velocity templates.
 - Let admins canonicalize US state and UK region identifiers in attribute definitions.
 - Support both automatic normalization (`Normalize.address`) and explicit lookups (`AddressParse`).
@@ -22,6 +23,7 @@ See `geo-helpers-c4.drawio` for a container-level view of how the new helpers fi
 - Add unit tests covering US and UK paths.
 
 **Non-Goals:**
+
 - No new top-level Velocity helper (e.g. `$Geo`). The helpers live under existing `$Normalize` and `$AddressParse` namespaces.
 - No city→state inference without disambiguation. The deprecated `$AddressParse.getCityState` stays deprecated; we do not add more ambiguous city lookups.
 - No expansion of geo coverage beyond the existing US/UK datasets.
@@ -31,57 +33,57 @@ See `geo-helpers-c4.drawio` for a container-level view of how the new helpers fi
 ## Decisions
 
 1. **Add a unified name-lookup facade method.**
-   - `geoData.ts` will expose `State.getStateByNameAndCountry(name, countryCode)`.
-   - It delegates to `usGeoData.getStateByName()` for `US` and `ukGeoData.getUKRegionByName()` for `GB`/`UK`.
-   - This keeps `normalize.ts` and `addressParse.ts` from importing the raw US/UK modules directly.
+    - `geoData.ts` will expose `State.getStateByNameAndCountry(name, countryCode)`.
+    - It delegates to `usGeoData.getStateByName()` for `US` and `ukGeoData.getUKRegionByName()` for `GB`/`UK`.
+    - This keeps `normalize.ts` and `addressParse.ts` from importing the raw US/UK modules directly.
 
 2. **`Normalize.address` gets an optional `country` parameter defaulting to `"US"`.**
-   - Defaulting to `"US"` preserves existing behavior for templates that do not pass the parameter.
-   - For `"US"`, the regex fallback will try to match both 2-letter state codes and full state names, using `getStateByCodeAndCountry` and `getStateByNameAndCountry`.
-   - For `"GB"`/`"UK"`, the fallback will match UK region names and codes using the same facade.
-   - City data is used only for validation (e.g. confirming the city exists in the dataset), not for resolving state/region from city alone.
+    - Defaulting to `"US"` preserves existing behavior for templates that do not pass the parameter.
+    - For `"US"`, the regex fallback will try to match both 2-letter state codes and full state names, using `getStateByCodeAndCountry` and `getStateByNameAndCountry`.
+    - For `"GB"`/`"UK"`, the fallback will match UK region names and codes using the same facade.
+    - City data is used only for validation (e.g. confirming the city exists in the dataset), not for resolving state/region from city alone.
 
 3. **AddressParse gets explicit string-returning lookups.**
-   - `$AddressParse.getStateName(code, country)` returns the full name or empty string.
-   - `$AddressParse.getStateCode(name, country)` returns the ISO code or empty string.
-   - Both support `"US"`, `"GB"`, and `"UK"`.
-   - String return values keep the existing Velocity-friendly contract (empty string on miss) and avoid exposing raw objects that users would have to access with `.property` syntax.
+    - `$AddressParse.getStateName(code, country)` returns the full name or empty string.
+    - `$AddressParse.getStateCode(name, country)` returns the ISO code or empty string.
+    - Both support `"US"`, `"GB"`, and `"UK"`.
+    - String return values keep the existing Velocity-friendly contract (empty string on miss) and avoid exposing raw objects that users would have to access with `.property` syntax.
 
 4. **Keep the existing `getCityState` / `getCityStateCode` methods deprecated and unchanged.**
-   - They already warn about ambiguous city-only lookups.
-   - We will not add UK equivalents or extend them, because city names are not unique within a country.
+    - They already warn about ambiguous city-only lookups.
+    - We will not add UK equivalents or extend them, because city names are not unique within a country.
 
 5. **Documentation must be updated in all three surfaces.**
-   - `connector-spec.json` `sectionHelpMessage` strings for Normal and Unique Attribute Definitions.
-   - `docs/guides/define.md` helper reference section.
-   - `README.md` if it lists helpers.
-   - The `attribute-definition-documentation` spec must be updated to require documentation of the new methods.
+    - `connector-spec.json` `sectionHelpMessage` strings for Normal and Unique Attribute Definitions.
+    - `docs/guides/define.md` helper reference section.
+    - `README.md` if it lists helpers.
+    - The `attribute-definition-documentation` spec must be updated to require documentation of the new methods.
 
 6. **Unit tests use the existing `formatting.test.ts` pattern.**
-   - Tests call `evaluateVelocityTemplate(...)` with expressions like `$Normalize.address($address, "GB")` and assert on the rendered string.
-   - This matches how `$Normalize.name`, `$Normalize.phone`, and `$AddressParse.getCityState` are already tested.
+    - Tests call `evaluateVelocityTemplate(...)` with expressions like `$Normalize.address($address, "GB")` and assert on the rendered string.
+    - This matches how `$Normalize.name`, `$Normalize.phone`, and `$AddressParse.getCityState` are already tested.
 
 ## Risks / Trade-offs
 
 - **Risk: `Normalize.address` behavior changes for US addresses with full state names.**
-  - If a template calls `$Normalize.address("Seattle, Washington 98101")` today, it receives the trimmed original string. With this change it would receive `"Seattle, WA 98101"`.
-  - **Mitigation:** The country parameter defaults to `"US"`, so the new code path runs. This is a behavior change, not a signature change. We will treat it as an improvement to normalization, document it, and cover it with tests. Admins who relied on the old string would need to stop using `Normalize.address` if they want the raw value.
+    - If a template calls `$Normalize.address("Seattle, Washington 98101")` today, it receives the trimmed original string. With this change it would receive `"Seattle, WA 98101"`.
+    - **Mitigation:** The country parameter defaults to `"US"`, so the new code path runs. This is a behavior change, not a signature change. We will treat it as an improvement to normalization, document it, and cover it with tests. Admins who relied on the old string would need to stop using `Normalize.address` if they want the raw value.
 
 - **Risk: UK address formats are diverse and hard to normalize with regex.**
-  - The `parse-address-string` library is US-centric and will likely fail for most UK addresses.
-  - **Mitigation:** The UK path is a best-effort regex fallback. We document the supported formats and return the trimmed original if normalization cannot improve the input.
+    - The `parse-address-string` library is US-centric and will likely fail for most UK addresses.
+    - **Mitigation:** The UK path is a best-effort regex fallback. We document the supported formats and return the trimmed original if normalization cannot improve the input.
 
 - **Risk: Users expect world-wide coverage.**
-  - The dataset is US/UK only.
-  - **Mitigation:** Documentation explicitly states supported country codes (`US`, `GB`, `UK`) and notes that other countries fall back to trim-only behavior.
+    - The dataset is US/UK only.
+    - **Mitigation:** Documentation explicitly states supported country codes (`US`, `GB`, `UK`) and notes that other countries fall back to trim-only behavior.
 
 - **Risk: Object returns are more flexible but harder to use safely in Velocity.**
-  - Returning `{ name, isoCode }` would let users do `$obj.name`, but a miss returns `undefined` and property access can fail or render oddly.
-  - **Trade-off accepted:** We return strings (or empty strings) for Velocity simplicity, matching every other public helper.
+    - Returning `{ name, isoCode }` would let users do `$obj.name`, but a miss returns `undefined` and property access can fail or render oddly.
+    - **Trade-off accepted:** We return strings (or empty strings) for Velocity simplicity, matching every other public helper.
 
 - **Risk: Adding methods to `$AddressParse` blurs its parsing-focused name.**
-  - The helper already has lookup methods (`getCityState`), so adding more lookups is consistent with its existing shape, even if the name is slightly off.
-  - **Trade-off accepted:** We keep the helpers under `$AddressParse` rather than introducing a new top-level `$Geo` helper, reducing documentation and discovery overhead.
+    - The helper already has lookup methods (`getCityState`), so adding more lookups is consistent with its existing shape, even if the name is slightly off.
+    - **Trade-off accepted:** We keep the helpers under `$AddressParse` rather than introducing a new top-level `$Geo` helper, reducing documentation and discovery overhead.
 
 ## Migration Plan
 

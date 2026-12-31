@@ -88,7 +88,7 @@ pool size >= min(10, window) ──► shed stream ──► PaginationError
 
 - [Risk] Window 12 with 9 pages stuck 504ing never reaches 10 → Mitigation: caller `abortSignal` / provisioning timeout; deferred tighter per-page give-up
 - [Risk] Sequential/searchAfter fail on the first 504 (no retry storm, no wait) → Mitigation: same `min(10, window)` rule; document in tune-api-performance
-- [Risk] Re-submitting the same OFFSET below threshold still loads ISC → Mitigation: no *new* higher offsets in those slots; shed at threshold
+- [Risk] Re-submitting the same OFFSET below threshold still loads ISC → Mitigation: no _new_ higher offsets in those slots; shed at threshold
 - [Risk] Shed races the parallel yield buffer → Mitigation: aborted siblings are not success; `PaginationError` uses items already collected
 - [Trade-off] No recovery path after a brief 10-wide 504 burst → Reason: cooldown/probe did not pay for the wait
 - [Trade-off] Fetch fails instead of grinding OFFSET → Reason: that grind was the P1

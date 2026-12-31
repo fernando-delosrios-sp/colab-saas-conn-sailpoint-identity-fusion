@@ -6,23 +6,23 @@ Archived changes record **point-in-time** planning and implementation. Artifact 
 
 After change **`reconcile-matching-delegation-spec`** (2026-08-09), the Match step architecture is documented as:
 
-| Role | Canonical type / API |
-|---|---|
-| Pipeline phases (init, correlated sweep, record registration, uncorrelated drain) | `FusionService` |
-| Two-sweep lifecycle + outcome dispatch | `MatchOutcomeDispatcher.runMatchSweep()` |
-| Scoring algorithms + trigram blocking | `MatchingService` |
+| Role                                                                              | Canonical type / API                     |
+| --------------------------------------------------------------------------------- | ---------------------------------------- |
+| Pipeline phases (init, correlated sweep, record registration, uncorrelated drain) | `FusionService`                          |
+| Two-sweep lifecycle + outcome dispatch                                            | `MatchOutcomeDispatcher.runMatchSweep()` |
+| Scoring algorithms + trigram blocking                                             | `MatchingService`                        |
 
 ## Historical name mapping
 
 When reading archived artifacts, map retired intermediate names to current terms:
 
-| Historical (archive) | Current (living) | Notes |
-|---|---|---|
-| `ManagedAccountPassRunner` | `MatchOutcomeDispatcher` | Extracted 2026-07-18; renamed 2026-07-19; superseded by dispatcher extraction 2026-07-21 |
-| `ManagedAccountMatchingRunner` | `MatchOutcomeDispatcher` | Intermediate rename; never the final public sweep API |
-| `MatchingService.processUncorrelatedManagedAccounts` | `FusionService.processUncorrelatedManagedAccounts` → `MatchOutcomeDispatcher.runMatchSweep` | Planned in 2026-07-20 extract; not implemented as MatchingService method |
-| `MatchingService.setCaptureBreakdown(value)` | `MatchingService.configureScoring({ captureBreakdown })` | Shipped as `setCaptureBreakdown`; renamed in living spec 2026-08-09 |
-| MatchService (spec name) | MatchingService (code) | Folder/code uses `matchingService/` |
+| Historical (archive)                                 | Current (living)                                                                            | Notes                                                                                    |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `ManagedAccountPassRunner`                           | `MatchOutcomeDispatcher`                                                                    | Extracted 2026-07-18; renamed 2026-07-19; superseded by dispatcher extraction 2026-07-21 |
+| `ManagedAccountMatchingRunner`                       | `MatchOutcomeDispatcher`                                                                    | Intermediate rename; never the final public sweep API                                    |
+| `MatchingService.processUncorrelatedManagedAccounts` | `FusionService.processUncorrelatedManagedAccounts` → `MatchOutcomeDispatcher.runMatchSweep` | Planned in 2026-07-20 extract; not implemented as MatchingService method                 |
+| `MatchingService.setCaptureBreakdown(value)`         | `MatchingService.configureScoring({ captureBreakdown })`                                    | Shipped as `setCaptureBreakdown`; renamed in living spec 2026-08-09                      |
+| MatchService (spec name)                             | MatchingService (code)                                                                      | Folder/code uses `matchingService/`                                                      |
 
 ## How to use archives
 
@@ -32,7 +32,7 @@ When reading archived artifacts, map retired intermediate names to current terms
 
 ## Superseding changes
 
-| Topic | Superseded by |
-|---|---|
-| Matching delegation / sweep ownership | `reconcile-matching-delegation-spec` |
-| FusionAccount collaborator API | `finish-fusion-account-collaborator-api` |
+| Topic                                 | Superseded by                            |
+| ------------------------------------- | ---------------------------------------- |
+| Matching delegation / sweep ownership | `reconcile-matching-delegation-spec`     |
+| FusionAccount collaborator API        | `finish-fusion-account-collaborator-api` |

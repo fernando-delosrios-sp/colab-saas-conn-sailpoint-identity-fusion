@@ -27,4 +27,3 @@ export const generateReport = async (
     const { reports } = serviceRegistry
     await reports.generateAndSendFusionReport(includeNonMatches, aggregationStats, reportKind)
 }
-

@@ -82,9 +82,7 @@ describe('hydrateCorrelatedManagedAccountIdentities', () => {
 
     it('handles many orphan correlated accounts without dropping any identity ids', async () => {
         const N = 120
-        const accounts = Array.from({ length: N }, (_, i) =>
-            buildOrphanManagedAccount(`src-b::acc-${i}`, `id-${i}`)
-        )
+        const accounts = Array.from({ length: N }, (_, i) => buildOrphanManagedAccount(`src-b::acc-${i}`, `id-${i}`))
         const collectedChunks: string[][] = []
         const result = await hydrateCorrelatedManagedAccountIdentities({
             managedAccounts: accounts,
@@ -97,4 +95,3 @@ describe('hydrateCorrelatedManagedAccountIdentities', () => {
         expect(collectedChunks[0].length).toBe(N)
     })
 })
-

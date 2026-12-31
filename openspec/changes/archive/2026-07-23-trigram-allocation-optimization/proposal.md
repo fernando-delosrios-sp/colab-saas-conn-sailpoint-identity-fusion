@@ -5,12 +5,14 @@ Trigram index build and query paths in `trigramIndex.ts` extract sliding 3-chara
 ## What Changes
 
 **Trigram window extraction in `extractTrigrams`**
+
 - From: Character concatenation in the sliding-window loop
 - To: `padded.substring(i, i + 3)` per window
 - Reason: Reduce per-iteration string allocation overhead during index build
 - Impact: Non-breaking; identical trigram sets
 
 **Trigram lookup in `queryAttributeIndex`**
+
 - From: Character concatenation when resolving index buckets
 - To: `padded.substring(i, i + 3)` per window
 - Reason: Reduce per-iteration string allocation overhead during candidate pre-filter

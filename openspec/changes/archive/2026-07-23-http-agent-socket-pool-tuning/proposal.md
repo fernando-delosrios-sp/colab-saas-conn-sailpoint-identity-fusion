@@ -5,6 +5,7 @@
 ## What Changes
 
 **HTTPS agent initialization in `SdkApiAdapter`**
+
 - From: `new https.Agent({ keepAlive: true })`
 - To: Agent with explicit `keepAliveMsecs: 30000`, `maxSockets: 50`, `maxFreeSockets: 10`, `timeout: 60000`
 - Reason: Bound concurrent and idle socket counts per ISC host

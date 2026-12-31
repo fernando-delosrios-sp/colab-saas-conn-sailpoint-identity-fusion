@@ -7,24 +7,28 @@ Long `accountList` aggregations emit three disconnected heartbeats — queue sta
 ## What Changes
 
 **Unified operation heartbeat replaces orphan telemetry**
+
 - From: `ClientService` logs `Queue Stats: …` every 30s; `operationHandler` logs `Memory usage - RSS: …` every 60s; no shared run context.
 - To: `OperationHeartbeat` emits a `STATUS` line every 30s combining phase, step, progress, queue delta, memory, and elapsed time; platform `res.keepAlive()` stays at 60s without a memory log line.
 - Reason: one line must answer "where am I, how far, is it stuck?"
 - Impact: non-breaking on behavior; log string changes for queue/memory scrapers.
 
 **Phase and step boundaries visible at start**
+
 - From: `timer.phase()` logs `PHASE N: …` only after each phase completes.
 - To: `PHASE`/`STEP` START lines at boundaries; END/completion timing preserved via existing `PhaseTimer`.
 - Reason: operators need context during long phases, not only after they finish.
 - Impact: additive INFO lines; phase-timing report rows unchanged.
 
 **Per-account activity summarized in heartbeat**
+
 - From: each match/correlation emits its own INFO line (`MATCH FOUND: …`, `Triggering correlation for …`).
 - To: callers record events into `OperationRunContext`; heartbeat flushes `EVENT_SUMMARY` line(s) each tick; failures stay immediate warn/error.
 - Reason: reduce noise; preserve aggregate visibility.
 - Impact: log output change at INFO; debug level may retain per-account detail.
 
 **Stall warnings when queue stops completing**
+
 - From: repeated identical queue stats with no interpretation.
 - To: `WARN STALL` when `totalProcessed` delta is zero for two consecutive STATUS ticks, listing top active queue labels.
 - Reason: directly addresses "queue not making progress" confusion.

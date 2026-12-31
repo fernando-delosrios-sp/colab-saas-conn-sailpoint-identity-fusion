@@ -13,9 +13,11 @@ The codebase has accumulated dead code (unused constants, private methods, helpe
 ## Capabilities
 
 ### New Capabilities
+
 - `code-quality-guardrails`: Establishes the static analysis rules, linter constraints, and CI build failure conditions for dead code and permissive type checks.
 
 ### Modified Capabilities
+
 None.
 
 ## Impact

@@ -121,4 +121,3 @@ export class DryRunApiAdapter implements IscApiAdapter {
         return this.createApiProxy('machineAccounts', this.inner.machineAccountsApi)
     }
 }
-

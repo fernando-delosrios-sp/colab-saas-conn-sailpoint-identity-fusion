@@ -27,7 +27,11 @@ export function createOperationTestRegistry(options: TestRegistryOptions = {}): 
         const delayedSources = sources.delayedAggregationSources || []
         for (const source of delayedSources) {
             if (typeof callback === 'function') {
-                await callback({ sourceId: source.id, delayMinutes: source.delayMinutes || 5, disableOptimization: false })
+                await callback({
+                    sourceId: source.id,
+                    delayMinutes: source.delayMinutes || 5,
+                    disableOptimization: false,
+                })
             }
         }
     })
@@ -53,7 +57,11 @@ export function createOperationTestRegistry(options: TestRegistryOptions = {}): 
     Object.defineProperty(sources, 'managedSources', { value: [], writable: true, configurable: true })
     Object.defineProperty(sources, 'fusionAccounts', { value: [], writable: true, configurable: true })
     Object.defineProperty(sources, 'fusionAccountCount', { value: 0, writable: true, configurable: true })
-    Object.defineProperty(sources, 'fusionSourceOwner', { value: { id: 'fusion-owner' }, writable: true, configurable: true })
+    Object.defineProperty(sources, 'fusionSourceOwner', {
+        value: { id: 'fusion-owner' },
+        writable: true,
+        configurable: true,
+    })
     Object.defineProperty(sources, 'managedAccountCount', { value: 0, writable: true, configurable: true })
 
     const schemas = registry.schemas as any
@@ -87,7 +95,9 @@ export function createOperationTestRegistry(options: TestRegistryOptions = {}): 
     fusion.processIdentities = vi.fn().mockResolvedValue([])
     fusion.processIdentity = vi.fn().mockResolvedValue(undefined)
     fusion.processFusionIdentityDecisions = vi.fn().mockResolvedValue([])
-    fusion.getFusionIdentity = vi.fn().mockReturnValue({ managedKey: 'fusion-id-1', collections: { statuses: { add: vi.fn() } } })
+    fusion.getFusionIdentity = vi
+        .fn()
+        .mockReturnValue({ managedKey: 'fusion-id-1', collections: { statuses: { add: vi.fn() } } })
     fusion.getISCAccount = vi.fn().mockResolvedValue({ id: 'isc-1' })
     fusion.normalizePendingFormStateForOutput = vi.fn().mockResolvedValue(undefined)
     fusion.forEachISCAccount = vi.fn().mockResolvedValue({ sent: 0, eligible: 0 })
@@ -132,7 +142,9 @@ export function createOperationTestRegistry(options: TestRegistryOptions = {}): 
         workflows.fetchDelayedAggregationSender = vi.fn().mockResolvedValue(undefined)
         workflows.scheduleDelayedAggregation = vi.fn().mockResolvedValue(undefined)
         workflows.getWorkflow = vi.fn().mockResolvedValue({ id: 'wf-mock-1', name: 'Mock Workflow' })
-        workflows.getDelayedAggregationWorkflow = vi.fn().mockResolvedValue({ id: 'wf-mock-delayed-1', name: 'Mock Delayed Workflow' })
+        workflows.getDelayedAggregationWorkflow = vi
+            .fn()
+            .mockResolvedValue({ id: 'wf-mock-delayed-1', name: 'Mock Delayed Workflow' })
         workflows.resolveAccessToken = vi.fn().mockResolvedValue('mock-token')
     }
 
@@ -145,7 +157,3 @@ export function createOperationTestRegistry(options: TestRegistryOptions = {}): 
 
     return registry
 }
-
-
-
-

@@ -21,18 +21,18 @@
 
 - [ ] **Step 1:** Open `src/services/attributeService/__tests__/formatting.test.ts`.
 - [ ] **Step 2:** Add a new test case inside a relevant `describe` block verifying that `$String(123)` returns `"123"`. For example:
-  ```typescript
-  it('should support $String constructor in templates', () => {
-      const result = evaluateVelocityTemplate('$String(123)', {})
-      expect(result).toBe('123')
-  })
-  ```
+    ```typescript
+    it('should support $String constructor in templates', () => {
+        const result = evaluateVelocityTemplate('$String(123)', {})
+        expect(result).toBe('123')
+    })
+    ```
 - [ ] **Step 3:** Add another test case verifying static string method access if applicable, e.g., `$String.fromCharCode(65)`.
-  ```typescript
-  it('should support $String static methods in templates', () => {
-      const result = evaluateVelocityTemplate('$String.fromCharCode(65)', {})
-      expect(result).toBe('A')
-  })
-  ```
+    ```typescript
+    it('should support $String static methods in templates', () => {
+        const result = evaluateVelocityTemplate('$String.fromCharCode(65)', {})
+        expect(result).toBe('A')
+    })
+    ```
 - [ ] **Step 4:** Run tests using `npm test` to ensure both new tests pass and existing tests remain unaffected.
 - [ ] **Step 5:** Commit the change with message `test: verify String object is available in Velocity context`.

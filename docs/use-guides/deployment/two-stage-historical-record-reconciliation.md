@@ -9,16 +9,16 @@ The two connectors exchange data on every aggregation. Each pass shrinks the wor
 **Related guides:** [Source types](../configuration/source-types.md) · [Records customizer](../configuration/records-customizer.md) · [Configuring sources and scope](../configuration/configuring-sources-and-scope.md) · [Tune API performance](../operation/tune-api-performance.md)
 
 !!! note "Didactic guide"
-    This page explains **how and when** to deploy the pattern. For field keys, types, defaults, and constraints, see the linked **Configuration reference**.
+This page explains **how and when** to deploy the pattern. For field keys, types, defaults, and constraints, see the linked **Configuration reference**.
 
 ---
 
 ## Pattern at a glance
 
-| Pattern role | What it does | Example ISC source name | Assigns new enterprise ID? |
-| --- | --- | --- | --- |
-| **Fusion Core** (stage 1 · authoritative) | Ingests HR and related authoritative accounts; Match uses **correlated** historical rows to enrich identities; leaves `personId` empty when no legacy row is already tied to someone | `Campus Fusion Core` | **No** |
-| **Fusion IDs** (stage 2 · record reconciliation) | Takes Fusion Core accounts **without** `personId` plus the **full** archive; Match compares joiners to **uncorrelated** rows; reuses a record ID or mints a new one | `Campus Fusion IDs` | **Yes** — Unique definition runs here only |
+| Pattern role                                     | What it does                                                                                                                                                                         | Example ISC source name | Assigns new enterprise ID?                 |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- | ------------------------------------------ |
+| **Fusion Core** (stage 1 · authoritative)        | Ingests HR and related authoritative accounts; Match uses **correlated** historical rows to enrich identities; leaves `personId` empty when no legacy row is already tied to someone | `Campus Fusion Core`    | **No**                                     |
+| **Fusion IDs** (stage 2 · record reconciliation) | Takes Fusion Core accounts **without** `personId` plus the **full** archive; Match compares joiners to **uncorrelated** rows; reuses a record ID or mints a new one                  | `Campus Fusion IDs`     | **Yes** — Unique definition runs here only |
 
 Names in this guide (`Campus`, `Legacy Person Registry`, `personId`) are **fictional**. Substitute your source names and attribute names.
 
@@ -34,9 +34,9 @@ Deployment is a **loop**, not a one-time migration. Two Fusion sources exchange 
 
 ![Constant cycle between Fusion Core and Fusion IDs — stage responsibilities and bidirectional data flow](../../assets/images/two-stage-fusion-cycle.svg)
 
-| Flow | Direction | What moves |
-| --- | --- | --- |
-| **1. Accounts without ID** | Fusion Core → Fusion IDs | Only Fusion Core accounts still missing `personId`—the minimal set for historical record lookup |
+| Flow                        | Direction                | What moves                                                                                                                                                             |
+| --------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1. Accounts without ID**  | Fusion Core → Fusion IDs | Only Fusion Core accounts still missing `personId`—the minimal set for historical record lookup                                                                        |
 | **2. IDs absorbed by Core** | Fusion IDs → Fusion Core | `personId` (from a matched uncorrelated row or a new value) is persisted on the authoritative Fusion account; staging rows on Fusion IDs drop off on the next Core run |
 
 Repeat **Core → IDs → Core** until every joiner has a final `personId` and you do not keep two Fusion accounts for one person.
@@ -44,7 +44,7 @@ Repeat **Core → IDs → Core** until every joiner has a final `personId` and y
 Each pass shrinks the staging queue: Fusion Core persists returned IDs and drops processed accounts from Fusion IDs.
 
 !!! tip "Staging lifecycle outside Fusion"
-    Connector configuration does not set ISC lifecycle state. Pair this pattern with a **staging** lifecycle on the identity profile until `personId` is set, then promote to active. Joiners stay out of downstream access until the cycle finishes.
+Connector configuration does not set ISC lifecycle state. Pair this pattern with a **staging** lifecycle on the identity profile until `personId` is set, then promote to active. Joiners stay out of downstream access until the cycle finishes.
 
 ---
 
@@ -52,10 +52,10 @@ Each pass shrinks the staging queue: Fusion Core persists returned IDs and drops
 
 Package the archive once with the [Records customizer](../configuration/records-customizer.md) and attach the same Internal Record source to **both** connectors. Each stage uses a different **slice** of the dump:
 
-| Slice | On **Fusion Core** | On **Fusion IDs** |
-| --- | --- | --- |
-| **Correlated records** | Rows already **linked** to an identity or Fusion account. They join the Match **baseline** and can **map** legacy fields (for example `personId`, prior department) onto the person during authoritative onboarding. | Treated as baseline only—**not** candidates to “hand out” an unused archive ID, because the row is already assigned. |
-| **Uncorrelated records** | Rows still **unassigned**. They stay in the record source for Match but **do not** supply an ID until stage 2 assigns one (unless your rules correlate them directly on Core). | The **matching stock** for joiners missing `personId`: a strong Match **reserves** the archived ID for that person; registration prevents double use globally. |
+| Slice                    | On **Fusion Core**                                                                                                                                                                                                   | On **Fusion IDs**                                                                                                                                              |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Correlated records**   | Rows already **linked** to an identity or Fusion account. They join the Match **baseline** and can **map** legacy fields (for example `personId`, prior department) onto the person during authoritative onboarding. | Treated as baseline only—**not** candidates to “hand out” an unused archive ID, because the row is already assigned.                                           |
+| **Uncorrelated records** | Rows still **unassigned**. They stay in the record source for Match but **do not** supply an ID until stage 2 assigns one (unless your rules correlate them directly on Core).                                       | The **matching stock** for joiners missing `personId`: a strong Match **reserves** the archived ID for that person; registration prevents double use globally. |
 
 **Different contributions, same file:**
 
@@ -94,13 +94,13 @@ flowchart TB
 
 **Deployment mode:** [Umbrella mode](../../glossary.md#deployment-and-integration) — Fusion source **Authoritative** in ISC.
 
-| Area | Recommended shape |
-| --- | --- |
-| Managed sources | Authoritative HR (and other lifecycle sources) **enabled** |
+| Area                                       | Recommended shape                                                                                                                |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| Managed sources                            | Authoritative HR (and other lifecycle sources) **enabled**                                                                       |
 | Internal Record (`Legacy Person Registry`) | **Records**, **Internal** on, **Include record accounts in Match** **on** so **correlated** rows participate in baseline and Map |
-| Attribute Definition | **No** Unique definition for `personId` (no generator on Core) |
-| Match | Rules for authoritative onboarding and for linking to **already correlated** archive rows |
-| Identity scope | Usually **off** when authoritative managed sources already represent the population |
+| Attribute Definition                       | **No** Unique definition for `personId` (no generator on Core)                                                                   |
+| Match                                      | Rules for authoritative onboarding and for linking to **already correlated** archive rows                                        |
+| Identity scope                             | Usually **off** when authoritative managed sources already represent the population                                              |
 
 ```mermaid
 flowchart LR
@@ -117,13 +117,13 @@ flowchart LR
 
 **Deployment mode:** Usually **side-car** — Fusion source **not** authoritative for HR identity creation. This stage **reconciles historical records** and writes `personId`; it does not own full lifecycle.
 
-| Area | Recommended shape |
-| --- | --- |
-| Managed sources | **Fusion Core** as **Authoritative accounts** managed source (scope/filter: `personId` empty) |
+| Area                                       | Recommended shape                                                                                      |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| Managed sources                            | **Fusion Core** as **Authoritative accounts** managed source (scope/filter: `personId` empty)          |
 | Internal Record (`Legacy Person Registry`) | Same packaged dump as Core — **Records**, **Internal** on, **Include record accounts in Match** **on** |
-| Attribute Definition | **Unique** definition for `personId` — [ID carryover expression](#id-carryover-expression) |
-| Match | Stricter rules when **reusing** archive IDs; reviewers optional for borderline reuse |
-| Other authoritative sources | **Off** — avoid competing identity-creation paths |
+| Attribute Definition                       | **Unique** definition for `personId` — [ID carryover expression](#id-carryover-expression)             |
+| Match                                      | Stricter rules when **reusing** archive IDs; reviewers optional for borderline reuse                   |
+| Other authoritative sources                | **Off** — avoid competing identity-creation paths                                                      |
 
 ```mermaid
 flowchart LR
@@ -171,13 +171,13 @@ See [Defining attributes](../configuration/defining-attributes.md) and [Velocity
 
 ## Operational checklist
 
-| Step | Action |
-| --- | --- |
-| 1 | Package the historical CSV with the Records Customizer; enable **Legacy Person Registry** on **both** connectors after the customizer image is deployed ([Records customizer](../configuration/records-customizer.md)). |
-| 2 | Run **Fusion Core** (batched if volume is high). Confirm new joiners have blank `personId` when no **correlated** archive row matched. |
-| 3 | Run **Fusion IDs**. Confirm Unique Define logs show `personId` from a record or a new value. |
-| 4 | Run **Fusion Core** again. Confirm one Fusion account per person, `personId` persisted, and no duplicate staging accounts from Fusion IDs. |
-| 5 | Dry-run either stage after tuning Match ([Analyze changes with dry-run](../operation/analyze-with-dry-run.md)). |
+| Step | Action                                                                                                                                                                                                                  |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Package the historical CSV with the Records Customizer; enable **Legacy Person Registry** on **both** connectors after the customizer image is deployed ([Records customizer](../configuration/records-customizer.md)). |
+| 2    | Run **Fusion Core** (batched if volume is high). Confirm new joiners have blank `personId` when no **correlated** archive row matched.                                                                                  |
+| 3    | Run **Fusion IDs**. Confirm Unique Define logs show `personId` from a record or a new value.                                                                                                                            |
+| 4    | Run **Fusion Core** again. Confirm one Fusion account per person, `personId` persisted, and no duplicate staging accounts from Fusion IDs.                                                                              |
+| 5    | Dry-run either stage after tuning Match ([Analyze changes with dry-run](../operation/analyze-with-dry-run.md)).                                                                                                         |
 
 **Troubleshooting:** Fusion IDs scope includes accounts that already have `personId` → redundant work. Core defines a Unique `personId` → two writers conflict; remove it from Core. Archive enabled on only one connector → baselines diverge. Out-of-memory on large Match → reduce batch size and review [Records customizer — runtime memory](../configuration/records-customizer.md#benchmark-and-runtime-memory).
 
@@ -185,10 +185,10 @@ See [Defining attributes](../configuration/defining-attributes.md) and [Velocity
 
 ## Related guides
 
-| Topic | Guide |
-| --- | --- |
-| Records packaging | [Records customizer](../configuration/records-customizer.md) |
-| Record vs Authoritative behavior | [Source types](../configuration/source-types.md) |
-| Batching and scope | [Configuring sources and scope](../configuration/configuring-sources-and-scope.md) |
-| Shorter recipe index | [Match tuning cookbooks — Cookbook 4](../configuration/match-tuning-cookbooks.md#cookbook-4-two-stage-historical-record-reconciliation) |
-| Performance | [Tune API performance](../operation/tune-api-performance.md) |
+| Topic                            | Guide                                                                                                                                   |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Records packaging                | [Records customizer](../configuration/records-customizer.md)                                                                            |
+| Record vs Authoritative behavior | [Source types](../configuration/source-types.md)                                                                                        |
+| Batching and scope               | [Configuring sources and scope](../configuration/configuring-sources-and-scope.md)                                                      |
+| Shorter recipe index             | [Match tuning cookbooks — Cookbook 4](../configuration/match-tuning-cookbooks.md#cookbook-4-two-stage-historical-record-reconciliation) |
+| Performance                      | [Tune API performance](../operation/tune-api-performance.md)                                                                            |

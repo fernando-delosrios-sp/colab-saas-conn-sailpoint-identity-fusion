@@ -45,12 +45,7 @@ export function buildFusionReport(
     const { failedAccounts, deferredAccounts } = prepareFailedAndDeferredAccounts(state)
     const nonMatchAccounts = includeNonMatches ? buildNonMatchAccounts(state) : []
 
-    const allAccounts = [
-        ...matchAccounts,
-        ...deferredAccounts,
-        ...failedAccounts,
-        ...nonMatchAccounts,
-    ]
+    const allAccounts = [...matchAccounts, ...deferredAccounts, ...failedAccounts, ...nonMatchAccounts]
     const matchAccountCount = matchAccounts.length + deferredAccounts.length
 
     return {
@@ -70,13 +65,10 @@ function mapFusionMatchToReportCandidate(
     const combinedReport = match.scores.find((s) => s.attribute === COMBINED_SCORE_ROW_ATTRIBUTE)
     const score = combinedReport?.score ?? 0
     const auto =
-        state.fusionEnableAutoMerge &&
-        state.fusionAutoMergeScore !== undefined &&
-        score >= state.fusionAutoMergeScore
+        state.fusionEnableAutoMerge && state.fusionAutoMergeScore !== undefined && score >= state.fusionAutoMergeScore
 
     const fields = fusionReportMatchCandidateAccountFields(match)
-    const identityName =
-        fields.accountName || trimStr(match.identityName) || trimStr(match.identityId) || 'Unknown'
+    const identityName = fields.accountName || trimStr(match.identityName) || trimStr(match.identityId) || 'Unknown'
 
     return {
         ...fields,
@@ -173,8 +165,3 @@ export function buildMatchingResultsSnapshot(
         failedMatches: failedAccounts,
     }
 }
-
-
-
-
-

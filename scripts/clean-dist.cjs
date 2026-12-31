@@ -6,11 +6,7 @@ const path = require('path')
 const repoRoot = path.resolve(__dirname, '..')
 const distPath = path.join(repoRoot, 'dist')
 
-const DEV_PROCESS_MARKERS = [
-    'spcx run dist/index.js',
-    'tsc --inlineSourcemap',
-    'scripts/debug-messages.cjs',
-]
+const DEV_PROCESS_MARKERS = ['spcx run dist/index.js', 'tsc --inlineSourcemap', 'scripts/debug-messages.cjs']
 
 function findBlockingDevProcesses() {
     let psOutput
@@ -72,4 +68,3 @@ try {
     console.error('If a dev server is running, stop it and retry.')
     process.exit(1)
 }
-

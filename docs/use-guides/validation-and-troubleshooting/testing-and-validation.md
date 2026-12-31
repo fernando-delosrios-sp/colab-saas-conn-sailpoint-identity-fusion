@@ -51,10 +51,10 @@ When validating a scenario or fixture after configuration changes:
 
 ## Related resources
 
-| Topic | Resource |
-| --- | --- |
-| Scenario capture workflow | [Capture scenarios for replay](../operation/capture-scenarios-for-replay.md) |
-| Scenario artifact reference | [Scenario recording](../../reference/scenario-recording.md) |
-| Dry-run tuning workflow | [Analyze changes with dry-run](../operation/analyze-with-dry-run.md) |
-| Source and scope setup | [Configuring sources and scope](../configuration/configuring-sources-and-scope.md) |
-| Troubleshooting common issues | [Troubleshooting](troubleshooting.md) |
+| Topic                         | Resource                                                                           |
+| ----------------------------- | ---------------------------------------------------------------------------------- |
+| Scenario capture workflow     | [Capture scenarios for replay](../operation/capture-scenarios-for-replay.md)       |
+| Scenario artifact reference   | [Scenario recording](../../reference/scenario-recording.md)                        |
+| Dry-run tuning workflow       | [Analyze changes with dry-run](../operation/analyze-with-dry-run.md)               |
+| Source and scope setup        | [Configuring sources and scope](../configuration/configuring-sources-and-scope.md) |
+| Troubleshooting common issues | [Troubleshooting](troubleshooting.md)                                              |

@@ -5,18 +5,21 @@ Dictionary-shaped form inputs in `formProcessor.ts` are parsed with `Object.valu
 ## What Changes
 
 **Correlated identity extraction in `readCorrelatedIdentityId`**
+
 - From: `Object.values(dict).find(x => x?.id === FusionAttribute.IdentityId ...)`
 - To: Direct lookup on `dict[FusionAttribute.IdentityId]`, then `for...in` fallback when keys are not field-aligned
 - Reason: O(1) lookup when keys match field ids; no values-array allocation
 - Impact: Non-breaking; identical extracted identity id
 
 **Account info extraction in `extractAccountInfoFromFormInput`**
+
 - From: Three separate `Object.values(formInputs).find(...)` calls for `account`, `name`, and `source`
 - To: Direct key lookup per field with `for...in` fallback
 - Reason: Eliminate triple allocation/scan on dictionary path
 - Impact: Non-breaking; identical account info objects
 
 **Candidate extraction in `extractCandidateIdsFromFormInput`**
+
 - From: `Object.values(formInputs).find(x => x?.id === 'candidates' ...)`
 - To: Direct lookup on `dict['candidates']`, then `for...in` fallback
 - Reason: Same optimization pattern as other extractors

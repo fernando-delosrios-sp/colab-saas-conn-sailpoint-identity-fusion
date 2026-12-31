@@ -134,6 +134,3 @@ describe('accountRead', () => {
         expect(registry.log.crash).toHaveBeenCalledWith('Failed to read account fusion-1', error)
     })
 })
-
-
-

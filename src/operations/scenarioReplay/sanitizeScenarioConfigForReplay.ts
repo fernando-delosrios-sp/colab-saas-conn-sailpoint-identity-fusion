@@ -29,4 +29,3 @@ export function sanitizeScenarioConfigForReplay(config: ScenarioConfig): Scenari
     delete clean.cloudCacheUpdate
     return clean
 }
-

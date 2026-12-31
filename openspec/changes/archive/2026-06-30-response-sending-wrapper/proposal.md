@@ -12,9 +12,11 @@ Currently, connector operations must explicitly call `res.send()` or `res.error(
 ## Capabilities
 
 ### New Capabilities
+
 - `response-guarantee`: Ensures all connector operations always return a response or error, preventing hanging requests.
 
 ### Modified Capabilities
+
 - (None)
 
 ## Impact

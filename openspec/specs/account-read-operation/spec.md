@@ -3,7 +3,9 @@
 ## Purpose
 
 The account-read operation reads one account by native identity. This spec defines the contract for single account retrieval behavior.
+
 ## Requirements
+
 ### Requirement: Account read rebuilds Fusion account with attribute operations REFRESH
 
 The account-read operation SHALL load sources and schema, rebuild the target Fusion account with attribute operations REFRESH (remap and redefine attributes without unique reset), and return the current ISC Fusion account representation.
@@ -89,6 +91,3 @@ When `cascadeAggregationEnabled` is true in processing control settings, the acc
 - **GIVEN** `cascadeAggregationEnabled` is false or unset
 - **WHEN** the account-read operation is invoked
 - **THEN** the connector SHALL NOT trigger cascade aggregation before managed account fetch
-
-
-

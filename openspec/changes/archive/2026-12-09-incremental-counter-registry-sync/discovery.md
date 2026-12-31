@@ -12,10 +12,10 @@ _Avoid_: catch-up seed, trailing-digit seed (for the bulk step)
 
 1. **Placement**: Run sync after Process registration (Fusion refresh register + record unique registration + managed-account registration that feeds the registry), immediately before Output streaming refreshes unique attributes. Not on the per-account preserve path during JIT alone.
 2. **Floor formula** (best effort):
-   - Let `persisted` be the saved counter for the attribute after `initializeCounters()`.
-   - Let `n` be `|registered set|` for the attribute.
-   - Let `m` be the maximum trailing integer parsed only from registered values that match the definition's **counter-like** shape (values produced by the incremental template, excluding RFC UUID-shaped strings and other non-sequential IDs).
-   - Stored counter SHALL become `max(persisted, n, m)` using StateWrapper semantics where the stored number is the last issued value and the next generation uses `stored + 1`.
+    - Let `persisted` be the saved counter for the attribute after `initializeCounters()`.
+    - Let `n` be `|registered set|` for the attribute.
+    - Let `m` be the maximum trailing integer parsed only from registered values that match the definition's **counter-like** shape (values produced by the incremental template, excluding RFC UUID-shaped strings and other non-sequential IDs).
+    - Stored counter SHALL become `max(persisted, n, m)` using StateWrapper semantics where the stored number is the last issued value and the next generation uses `stored + 1`.
 3. **Generation**: Global incremental SHALL allocate one counter step, evaluate once, and try register once. On collision SHALL NOT retry and SHALL NOT consume `maxAttempts`. Collision disambiguation and UUID-in-expression regeneration SHALL keep `maxAttempts`.
 4. **After failed incremental generation**: Attribute generation returns unset; existing core-schema rules apply — `skipAccountsWithMissingId` false → UUID safe default on fusion identity attribute; `skipAccountsWithMissingId` true → attribute stays unset and account suppression reveals the gap. No silent multi-attempt scan that ends in UUID after 20 collisions.
 5. **Preserve path**: Remove unscoped trailing-digit seeding from any kept value; optional monotonic raise only for counter-like kept values MAY remain, but registry sync is authoritative for aggregation.

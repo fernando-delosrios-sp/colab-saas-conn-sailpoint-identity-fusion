@@ -2,7 +2,10 @@ import * as path from 'path'
 import * as fs from 'fs'
 import { recordingScenarioDir } from '../../../data/recordingPaths'
 import { refreshScenarioReports } from './harness/refreshRecordingReports'
-import { loadMatchingResultsRecording, isAggregationReportRecording } from '../../../services/recordingService/reportArtifacts'
+import {
+    loadMatchingResultsRecording,
+    isAggregationReportRecording,
+} from '../../../services/recordingService/reportArtifacts'
 
 const scenarioName = process.env.REFRESH_RECORDING_SCENARIO?.trim()
 

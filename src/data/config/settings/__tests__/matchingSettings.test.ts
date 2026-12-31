@@ -23,7 +23,7 @@ describe('matchingSettings readSettings', () => {
             fusionEnableAutoMerge: 'true' as unknown as boolean,
             fusionAutoMergeScore: 100,
             matchingConfigs: [{ attribute: 'name', algorithm: 'name-matcher' }],
-        } 
+        }
 
         const result = readSettings(raw)
 
@@ -34,7 +34,7 @@ describe('matchingSettings readSettings', () => {
         const raw = {
             fusionEnableAutoMerge: 'false' as unknown as boolean,
             matchingConfigs: [{ attribute: 'name', algorithm: 'name-matcher' }],
-        } 
+        }
 
         const result = readSettings(raw)
 

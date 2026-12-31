@@ -36,8 +36,8 @@ function createTwoSweepRegistry(scenario: AggregationScenario) {
         }
         sources.run.managedAccountsById = map
         for (const [key, account] of map.entries()) {
-        sources.run.setManagedAccount(key, account)
-    }
+            sources.run.setManagedAccount(key, account)
+        }
     })
 
     sources.fusionAccountCount = 2
@@ -265,9 +265,7 @@ describe('accountList dry-run mode', () => {
         expect(res.send).toHaveBeenCalledTimes(outputAccounts.length)
         expect(res.send).toHaveBeenCalledWith(outputAccounts[0])
         expect(res.send).toHaveBeenCalledWith(outputAccounts[1])
-        expect(consoleSpy).toHaveBeenCalledWith(
-            expect.stringContaining('"rowsSent": 2')
-        )
+        expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('"rowsSent": 2'))
         consoleSpy.mockRestore()
     })
 
@@ -356,9 +354,7 @@ describe('accountList report epilogue', () => {
             throw new Error('write after end')
         })
 
-        await expect(accountList(registry, { schema: { attributes: [] } } as any)).rejects.toThrow(
-            'write after end'
-        )
+        await expect(accountList(registry, { schema: { attributes: [] } } as any)).rejects.toThrow('write after end')
 
         expect(registry.reports.generateAndSendFusionReport).toHaveBeenCalledTimes(1)
         expect(registry.definition.saveState).not.toHaveBeenCalled()
@@ -415,7 +411,9 @@ describe('accountList report epilogue', () => {
 
         await accountList(registry, input)
 
-        expect(reports.generateDryRunReport.mock.invocationCallOrder[0]).toBeLessThan(consoleSpy.mock.invocationCallOrder[0])
+        expect(reports.generateDryRunReport.mock.invocationCallOrder[0]).toBeLessThan(
+            consoleSpy.mock.invocationCallOrder[0]
+        )
         expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('"reportHtmlOutputPath"'))
         consoleSpy.mockRestore()
     })
@@ -458,10 +456,3 @@ describe('accountList report epilogue', () => {
         logSpy.mockRestore()
     })
 })
-
-
-
-
-
-
-

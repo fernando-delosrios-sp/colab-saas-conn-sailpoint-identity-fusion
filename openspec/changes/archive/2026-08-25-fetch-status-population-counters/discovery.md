@@ -16,7 +16,7 @@ _Avoid_: listing Jackdaw/HR/Student as separate STATUS progress tokens (queue-pe
 The Fusion-source inventory counter on Fetch STATUS. Distinct from the managed aggregate even when the two censuses happen to be equal.
 _Avoid_: calling this `ingested` or “previous Fusion accounts” as the unit name
 
-Conflicts-with-canonical: **Ingested (progress unit)** remains the name of bulk-ingest *work*, not a Fetch STATUS unit after this change. Fetch STATUS SHALL NOT use `progress=… ingested` as the sole pipeline fraction. DETAIL `action=ingesting …` MAY remain.
+Conflicts-with-canonical: **Ingested (progress unit)** remains the name of bulk-ingest _work_, not a Fetch STATUS unit after this change. Fetch STATUS SHALL NOT use `progress=… ingested` as the sole pipeline fraction. DETAIL `action=ingesting …` MAY remain.
 
 ## Decisions
 
