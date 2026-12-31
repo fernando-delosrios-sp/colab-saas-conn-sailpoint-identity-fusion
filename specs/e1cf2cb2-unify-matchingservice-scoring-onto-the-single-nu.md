@@ -12,12 +12,14 @@ Problem:
 `MatchingService.compareFusionAccounts` branches on `useFullBreakdown`. When false, it runs `evaluateCombinedScorePass` -> `evaluateCombinedScoreRuleAtIndex` -> `evaluateRuleTotals` -> `dispatchRuleScoreNumeric` -> `scoreAttributeNumeric`. When true, lines 626-687 duplicate the same logic inline (`effectiveSkipMatchIfMissing`, LIG3 upper bounds, score dispatch, weighted sums, mandatory rule failures, `maxAchievableCombinedScore` early-break, and `Combined score` row). Every algorithm in `scoringHelpers.ts` is also duplicated as `scoreX`/`scoreXNumeric`, where `scoreX` merely calls `reportFromNumeric(matching, scoreXNumeric(...))`. `materializeScoreReportsFromNumeric` (lines 83-138) already converts `RuleScoreNumeric[]` into `ScoreReport[]`.
 
 Locations:
+
 - `src/services/matchingService/matchingService.ts:610-725`
 - `src/services/matchingService/matchingService.ts:745-833`
 - `src/services/matchingService/matchingService.ts:805-870`
 - `src/services/matchingService/scoringHelpers.ts:64-340`
 
 Change to make:
+
 1. Unify evaluation on the numeric pass (`evaluateCombinedScoreRuleAtIndex`).
 2. When `useFullBreakdown` is true (or when identity candidates pass the threshold), call `materializeScoreReportsFromNumeric` to reconstruct `ScoreReport[]`.
 3. Remove `dispatchRuleScore`, `scoreAttribute`, `scoreRulePair`, and the redundant loop in `compareFusionAccounts`.
@@ -25,6 +27,7 @@ Change to make:
 5. Verify against existing scoring oracles and replay tests (`exhaustiveScoringOracle.ts`, `fernandoRecordingReplay.test.ts`).
 
 Preserve existing contracts:
+
 - `connector-spec.json` (commands, input attributes, config schemas, customizer interfaces)
 - `createOperationHandler` wrapping in `src/index.ts`
 - `ConnectorError` with standard `ConnectorErrorType`
@@ -40,15 +43,15 @@ Origin: Ticket #1 code simplification review (scout run `9932ae00-420d-4d5a-81b1
 2. In src/services/matchingService/matchingService.ts, unify compareFusionAccounts to always run evaluateCombinedScorePass(fusionAccount, fusionIdentity): return early only when !combinedPasses && !useFullBreakdown, otherwise call materializeScoreReportsFromNumeric(this.ruleNumericScratch, this.matchingConfigs, this.fusionManualReviewScore) and call storeThresholdPassingMatch when combinedPasses is true.
 3. In src/services/matchingService/matchingService.ts, remove the redundant full-breakdown loop in compareFusionAccounts along with scoreRulePair, dispatchRuleScore, lig3UpperBoundSkipForPair, scoreAttribute, and their now-unused non-numeric imports from ./scoringHelpers.
 4. In src/services/matchingService/scoringHelpers.ts, remove reportFromNumeric, lig3UpperBoundSkipIfUnreachable, and the duplicate ScoreReport wrapper exports (scoreDice, scoreDoubleMetaphone, scoreJaroWinkler, scoreNameMatcher, scoreBinary, scoreNameMatcherNormalized, scoreLIG3Normalized, scoreLIG3, scoreCustomVelocity), keeping makeScoreReport, normalizeLIG3, lig3LengthUpperBound, lig3UpperBound, and all *Numeric scorers.
-5. In src/services/matchingService/__tests__/helpers.test.ts, migrate helper tests to the *Numeric exports (using scoreLIG3NormalizedNumeric with normalizeLIG3 for LIG3 cases), remove the lig3UpperBoundSkipIfUnreachable describe block, and update the two non-skipped scoreCustomVelocityNumeric assertions from expect(result.skipped).toBeUndefined() to expect(result.skipped).toBe(false).
-6. In src/services/matchingService/__tests__/matchService.test.ts, update the deferred candidate test under 'compareFusionAccounts fast path' to verify that MatchCandidateType.Deferred runs evaluateCombinedScorePass and scoreBinaryNumeric while still materializing ScoreReport entries via makeScoreReport on non-match, and add a test covering deferred non-match early breaks (mandatory failure and threshold unreachable) to confirm materializeScoreReportsFromNumeric handles truncated ruleResults safely.
+5. In src/services/matchingService/**tests**/helpers.test.ts, migrate helper tests to the *Numeric exports (using scoreLIG3NormalizedNumeric with normalizeLIG3 for LIG3 cases), remove the lig3UpperBoundSkipIfUnreachable describe block, and update the two non-skipped scoreCustomVelocityNumeric assertions from expect(result.skipped).toBeUndefined() to expect(result.skipped).toBe(false).
+6. In src/services/matchingService/**tests**/matchService.test.ts, update the deferred candidate test under 'compareFusionAccounts fast path' to verify that MatchCandidateType.Deferred runs evaluateCombinedScorePass and scoreBinaryNumeric while still materializing ScoreReport entries via makeScoreReport on non-match, and add a test covering deferred non-match early breaks (mandatory failure and threshold unreachable) to confirm materializeScoreReportsFromNumeric handles truncated ruleResults safely.
 
 ## Files
 
 - src/services/matchingService/matchingService.ts
 - src/services/matchingService/scoringHelpers.ts
-- src/services/matchingService/__tests__/helpers.test.ts
-- src/services/matchingService/__tests__/matchService.test.ts
+- src/services/matchingService/**tests**/helpers.test.ts
+- src/services/matchingService/**tests**/matchService.test.ts
 
 ## Acceptance
 
