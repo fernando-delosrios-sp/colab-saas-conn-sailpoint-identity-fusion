@@ -39,22 +39,22 @@ export function requiresFullReverseCorrelationArtifacts(sourceConfig: SourceConf
     return (sourceConfig.sourceType ?? SourceType.Authoritative) === SourceType.Authoritative
 }
 
-export interface ReverseCorrelationDeps {
+export interface ReverseCorrelationContext {
     log: LogService
     client: ClientService
     config: FusionConfig
     run: FusionRun
-    getFusionSourceId: () => string
-    getFusionSource: () => SourceInfo | undefined
-    listSourceSchemas: (sourceId: string) => Promise<SchemaV2025[]>
-    invalidateSourceSchemasCache: (sourceId: string) => void
+    readonly fusionSourceId: string
+    getFusionSource(): SourceInfo | undefined
+    listSourceSchemas(sourceId: string): Promise<SchemaV2025[]>
+    invalidateSourceSchemasCache(sourceId: string): void
     reverseCorrelationReadinessBySourceName: Set<string>
-    waitForIdentityProfileMapping: (
+    waitForIdentityProfileMapping(
         profileId: string,
         attributeName: string,
         fusionSourceName: string,
         fusionSourceId: string
-    ) => Promise<boolean>
+    ): Promise<boolean>
 }
 
 /**
@@ -108,7 +108,7 @@ export function validateNoAttributeOverlap(
  * Called once per source with `correlationMode === 'reverse'` during aggregation setup.
  */
 export async function runEnsureReverseCorrelationSetup(
-    deps: ReverseCorrelationDeps,
+    context: ReverseCorrelationContext,
     sourceConfig: SourceConfig,
     schemaAttributeNames: Set<string>,
     hooks: {
@@ -132,14 +132,14 @@ export async function runEnsureReverseCorrelationSetup(
         ) => Promise<void>
     }
 ): Promise<void> {
-    const { log, reverseCorrelationReadinessBySourceName } = deps
+    const { log, reverseCorrelationReadinessBySourceName } = context
     const { correlationAttribute, correlationDisplayName, name: sourceName } = sourceConfig
     assert(correlationAttribute, `Reverse correlation attribute name is required for source "${sourceName}"`)
     assert(correlationDisplayName, `Reverse correlation display name is required for source "${sourceName}"`)
 
-    validateNoAttributeOverlap(deps.config, correlationAttribute, schemaAttributeNames)
+    validateNoAttributeOverlap(context.config, correlationAttribute, schemaAttributeNames)
 
-    const sourceInfo = deps.run.sourcesByName.get(sourceName)
+    const sourceInfo = context.run.sourcesByName.get(sourceName)
     assert(sourceInfo, `Source "${sourceName}" not found`)
 
     const scope = requiresFullReverseCorrelationArtifacts(sourceConfig) ? 'full' : 'minimal'
@@ -193,20 +193,20 @@ export async function runEnsureReverseCorrelationSetup(
 /**
  * Reset reverse-correlation readiness cache (e.g. at account-list aggregation start).
  */
-export function clearReverseCorrelationReadinessCache(deps: ReverseCorrelationDeps): void {
-    deps.reverseCorrelationReadinessBySourceName.clear()
+export function clearReverseCorrelationReadinessCache(context: ReverseCorrelationContext): void {
+    context.reverseCorrelationReadinessBySourceName.clear()
 }
 
 /**
  * Set up reverse correlation for multiple sources sequentially.
  */
 export async function setupReverseCorrelationSources(
-    deps: ReverseCorrelationDeps,
+    context: ReverseCorrelationContext,
     sources: SourceConfig[],
     schemaAttrNames: Set<string>,
     ensureSetup: (sourceConfig: SourceConfig, schemaAttributeNames: Set<string>) => Promise<void>
 ): Promise<number> {
-    const { log } = deps
+    const { log } = context
     const reverseCorrelationSources = sources.filter((sc) => sc.correlationMode === 'reverse')
     if (reverseCorrelationSources.length === 0) {
         return 0
@@ -230,7 +230,7 @@ export async function setupReverseCorrelationSources(
  * Validate reverse-correlation prerequisites for runtime operations.
  */
 export async function runAssertReverseCorrelationReady(
-    deps: ReverseCorrelationDeps,
+    context: ReverseCorrelationContext,
     sourceConfig: SourceConfig,
     getStatus: (
         correlationAttribute: string,
@@ -240,10 +240,10 @@ export async function runAssertReverseCorrelationReady(
 ): Promise<void> {
     const { correlationAttribute, name: sourceName } = sourceConfig
     assert(correlationAttribute, `Reverse correlation attribute name is required for source "${sourceName}"`)
-    if (deps.reverseCorrelationReadinessBySourceName.has(sourceName)) {
+    if (context.reverseCorrelationReadinessBySourceName.has(sourceName)) {
         return
     }
-    const sourceInfo = deps.run.sourcesByName.get(sourceName)
+    const sourceInfo = context.run.sourcesByName.get(sourceName)
     assert(sourceInfo, `Source "${sourceName}" not found`)
     const status = await getStatus(correlationAttribute, sourceInfo.id, sourceConfig)
     if (!status.isConsistent) {
@@ -252,11 +252,11 @@ export async function runAssertReverseCorrelationReady(
             ConnectorErrorType.Generic
         )
     }
-    deps.reverseCorrelationReadinessBySourceName.add(sourceName)
+    context.reverseCorrelationReadinessBySourceName.add(sourceName)
 }
 
 export async function getReverseCorrelationSetupStatus(
-    deps: ReverseCorrelationDeps,
+    context: ReverseCorrelationContext,
     correlationAttribute: string,
     managedSourceId: string,
     sourceConfig: SourceConfig
@@ -266,10 +266,10 @@ export async function getReverseCorrelationSetupStatus(
 
     const [fusionSchemaReady, identityAttributeReady, identityProfileReady, managedCorrelationReady] =
         await Promise.all([
-            full ? hasFusionSchemaAttribute(deps, correlationAttribute) : Promise.resolve(true),
-            hasSearchableIdentityAttribute(deps, correlationAttribute),
-            full ? hasIdentityProfileMapping(deps, correlationAttribute, sourceConfig) : Promise.resolve(true),
-            hasManagedSourceCorrelation(deps, correlationAttribute, managedSourceId),
+            full ? hasFusionSchemaAttribute(context, correlationAttribute) : Promise.resolve(true),
+            hasSearchableIdentityAttribute(context, correlationAttribute),
+            full ? hasIdentityProfileMapping(context, correlationAttribute, sourceConfig) : Promise.resolve(true),
+            hasManagedSourceCorrelation(context, correlationAttribute, managedSourceId),
         ])
 
     if (full && !fusionSchemaReady) {
@@ -295,13 +295,13 @@ export async function getReverseCorrelationSetupStatus(
 }
 
 export async function ensureFusionSchemaAttribute(
-    deps: ReverseCorrelationDeps,
+    context: ReverseCorrelationContext,
     attributeName: string,
     displayName: string
 ): Promise<void> {
-    const { log, client, invalidateSourceSchemasCache } = deps
-    const fusionSourceId = deps.getFusionSourceId()
-    const schemas = await deps.listSourceSchemas(fusionSourceId)
+    const { log, client } = context
+    const fusionSourceId = context.fusionSourceId
+    const schemas = await context.listSourceSchemas(fusionSourceId)
     const accountSchema = schemas.find((s) => s.name === 'account')
     assert(accountSchema, 'Fusion source account schema not found')
 
@@ -344,7 +344,7 @@ export async function ensureFusionSchemaAttribute(
         )
     }
 
-    invalidateSourceSchemasCache(fusionSourceId)
+    context.invalidateSourceSchemasCache(fusionSourceId)
 
     log.info(`Added reverse correlation attribute "${attributeName}" to Fusion source schema`)
 }
@@ -373,11 +373,11 @@ function buildSearchableIdentityAttributePayload(
 }
 
 export async function ensureIdentityAttribute(
-    deps: ReverseCorrelationDeps,
+    context: ReverseCorrelationContext,
     attributeName: string,
     displayName: string
 ): Promise<void> {
-    const { log, client } = deps
+    const { log, client } = context
     const existing = await client.call<IdentityAttributeV2025>(
         (api) => api.identityAttributes.getIdentityAttribute({ name: attributeName }).then((r) => r.data),
         { priority: QueuePriority.HIGH, context: `SourceService>ensureIdentityAttribute get ${attributeName}` }
@@ -479,15 +479,15 @@ function isIdentityAttributeAlreadyExistsError(error: unknown): boolean {
 }
 
 export async function ensureIdentityProfileMapping(
-    deps: ReverseCorrelationDeps,
+    context: ReverseCorrelationContext,
     attributeName: string,
     sourceConfig: SourceConfig
 ): Promise<void> {
-    const { log } = deps
-    const fusionSourceId = deps.getFusionSourceId()
-    const fusionSource = deps.getFusionSource()
+    const { log } = context
+    const fusionSourceId = context.fusionSourceId
+    const fusionSource = context.getFusionSource()
 
-    const matchingProfiles = await getMatchingIdentityProfiles(deps, fusionSourceId)
+    const matchingProfiles = await getMatchingIdentityProfiles(context, fusionSourceId)
     if (matchingProfiles.length === 0) {
         if (!requiresFullReverseCorrelationArtifacts(sourceConfig)) {
             log.warn(
@@ -509,17 +509,17 @@ export async function ensureIdentityProfileMapping(
     assert(fusionSource, 'Fusion source not found')
 
     for (const profile of matchingProfiles) {
-        await upsertIdentityProfileTransform(deps, profile, attributeName, fusionSourceId, fusionSource.name)
+        await upsertIdentityProfileTransform(context, profile, attributeName, fusionSourceId, fusionSource.name)
     }
 }
 
 type IdentityProfileWithLegacySource = IdentityProfileV2025 & { source?: { id?: string } }
 
 async function getMatchingIdentityProfiles(
-    deps: ReverseCorrelationDeps,
+    context: ReverseCorrelationContext,
     fusionSourceId: string
 ): Promise<IdentityProfileWithLegacySource[]> {
-    const profiles = await deps.client.call<IdentityProfileWithLegacySource>(
+    const profiles = await context.client.call<IdentityProfileWithLegacySource>(
         (api: IscApiSurface, params: IdentityProfilesV2025ApiListIdentityProfilesRequest) =>
             api.identityProfiles.listIdentityProfiles(params),
         {
@@ -533,13 +533,13 @@ async function getMatchingIdentityProfiles(
 }
 
 async function upsertIdentityProfileTransform(
-    deps: ReverseCorrelationDeps,
+    context: ReverseCorrelationContext,
     profile: IdentityProfileWithLegacySource,
     attributeName: string,
     fusionSourceId: string,
     fusionSourceName: string
 ): Promise<void> {
-    const { log, client } = deps
+    const { log, client } = context
     const newTransform = {
         identityAttributeName: attributeName,
         transformDefinition: {
@@ -619,7 +619,7 @@ async function upsertIdentityProfileTransform(
     }
     log.info(`Added identity profile mapping for attribute "${attributeName}" on profile ${profile.id}`)
 
-    const verified = await deps.waitForIdentityProfileMapping(
+    const verified = await context.waitForIdentityProfileMapping(
         profile.id!,
         attributeName,
         fusionSourceName,
@@ -636,12 +636,12 @@ async function upsertIdentityProfileTransform(
 }
 
 export async function ensureManagedSourceCorrelation(
-    deps: ReverseCorrelationDeps,
+    context: ReverseCorrelationContext,
     attributeName: string,
     managedSourceId: string
 ): Promise<void> {
-    const { log, client } = deps
-    const schemas = await deps.listSourceSchemas(managedSourceId)
+    const { log, client } = context
+    const schemas = await context.listSourceSchemas(managedSourceId)
     const accountSchema = schemas.find((s) => s.name === 'account')
     assert(accountSchema, `Managed source ${managedSourceId} account schema not found`)
     const accountIdAttribute = accountSchema.identityAttribute
@@ -706,15 +706,18 @@ export async function ensureManagedSourceCorrelation(
     )
 }
 
-async function hasFusionSchemaAttribute(deps: ReverseCorrelationDeps, attributeName: string): Promise<boolean> {
-    const schemas = await deps.listSourceSchemas(deps.getFusionSourceId())
+async function hasFusionSchemaAttribute(context: ReverseCorrelationContext, attributeName: string): Promise<boolean> {
+    const schemas = await context.listSourceSchemas(context.fusionSourceId)
     const accountSchema = schemas.find((s) => s.name === 'account')
     assert(accountSchema, 'Fusion source account schema not found')
     return (accountSchema.attributes ?? []).some((a) => a.name?.toLowerCase() === attributeName.toLowerCase())
 }
 
-async function hasSearchableIdentityAttribute(deps: ReverseCorrelationDeps, attributeName: string): Promise<boolean> {
-    const existing = await deps.client.call<IdentityAttributeV2025>(
+async function hasSearchableIdentityAttribute(
+    context: ReverseCorrelationContext,
+    attributeName: string
+): Promise<boolean> {
+    const existing = await context.client.call<IdentityAttributeV2025>(
         (api) => api.identityAttributes.getIdentityAttribute({ name: attributeName }).then((r) => r.data),
         { priority: QueuePriority.HIGH, context: `SourceService>hasSearchableIdentityAttribute get ${attributeName}` }
     )
@@ -722,7 +725,7 @@ async function hasSearchableIdentityAttribute(deps: ReverseCorrelationDeps, attr
 }
 
 async function hasIdentityProfileMapping(
-    deps: ReverseCorrelationDeps,
+    context: ReverseCorrelationContext,
     attributeName: string,
     sourceConfig: SourceConfig
 ): Promise<boolean> {
@@ -730,10 +733,10 @@ async function hasIdentityProfileMapping(
         return true
     }
 
-    const fusionSource = deps.getFusionSource()
-    const fusionSourceId = deps.getFusionSourceId()
+    const fusionSource = context.getFusionSource()
+    const fusionSourceId = context.fusionSourceId
     assert(fusionSource, 'Fusion source not found')
-    const profiles = await deps.client.call<IdentityProfileWithLegacySource>(
+    const profiles = await context.client.call<IdentityProfileWithLegacySource>(
         (api: IscApiSurface, params: IdentityProfilesV2025ApiListIdentityProfilesRequest) =>
             api.identityProfiles.listIdentityProfiles(params),
         {
@@ -752,7 +755,7 @@ async function hasIdentityProfileMapping(
 }
 
 export async function waitForIdentityProfileMapping(
-    deps: ReverseCorrelationDeps,
+    context: ReverseCorrelationContext,
     profileId: string,
     attributeName: string,
     fusionSourceName: string,
@@ -762,7 +765,7 @@ export async function waitForIdentityProfileMapping(
     const waitMs = 1500
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
         const profiles = await fetchIdentityProfiles(
-            deps,
+            context,
             `SourceService>waitForIdentityProfileMapping ${attributeName} profile=${profileId} attempt=${attempt}`
         )
         const profile = profiles.find((p) => p.id === profileId)
@@ -781,13 +784,13 @@ export async function waitForIdentityProfileMapping(
 }
 
 async function fetchIdentityProfiles(
-    deps: ReverseCorrelationDeps,
-    context: string
+    context: ReverseCorrelationContext,
+    callContext: string
 ): Promise<IdentityProfileWithLegacySource[]> {
-    return deps.client.call<IdentityProfileWithLegacySource>(
+    return context.client.call<IdentityProfileWithLegacySource>(
         (api: IscApiSurface, params: IdentityProfilesV2025ApiListIdentityProfilesRequest) =>
             api.identityProfiles.listIdentityProfiles(params),
-        { priority: QueuePriority.HIGH, context, paginate: { mode: 'sequential' } }
+        { priority: QueuePriority.HIGH, context: callContext, paginate: { mode: 'sequential' } }
     )
 }
 
@@ -821,11 +824,11 @@ async function sleep(ms: number): Promise<void> {
 }
 
 async function hasManagedSourceCorrelation(
-    deps: ReverseCorrelationDeps,
+    context: ReverseCorrelationContext,
     attributeName: string,
     managedSourceId: string
 ): Promise<boolean> {
-    const schemas = await deps.listSourceSchemas(managedSourceId)
+    const schemas = await context.listSourceSchemas(managedSourceId)
     const accountSchema = schemas.find((s) => s.name === 'account')
     assert(accountSchema, `Managed source ${managedSourceId} account schema not found`)
     const accountIdAttribute = accountSchema.identityAttribute
@@ -833,7 +836,7 @@ async function hasManagedSourceCorrelation(
         return false
     }
 
-    const correlationConfig = await deps.client.call<CorrelationConfigV2025>(
+    const correlationConfig = await context.client.call<CorrelationConfigV2025>(
         (api) =>
             api.sources
                 .getCorrelationConfig({

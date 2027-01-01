@@ -70,13 +70,10 @@ describe('Internal Record sources', () => {
         return path.join(outputDir, INTERNAL_RECORD_DIRECTORY)
     }
 
-    function discoveryState(sources: SourceConfig[]) {
+    function discoveryConfig(sources: SourceConfig[]) {
         return {
             sources,
             spConnectorInstanceId: 'instance-1',
-            sourcesById: new Map(),
-            workgroupMemberIdsByWorkgroupId: new Map(),
-            accountJmespathFiltersBySourceName: new Map(),
         }
     }
 
@@ -105,7 +102,7 @@ describe('Internal Record sources', () => {
             client: call as any,
             run,
             internalRecordsDir: directory,
-            state: discoveryState([
+            config: discoveryConfig([
                 {
                     name: 'Sample Records',
                     sourceType: SourceType.Record,
@@ -135,7 +132,7 @@ describe('Internal Record sources', () => {
             client: iscClient([]) as any,
             run,
             internalRecordsDir: directory,
-            state: discoveryState([]),
+            config: discoveryConfig([]),
         })
 
         expect(run.sourcesByName.get('Sample Records')).toBeUndefined()
@@ -147,7 +144,7 @@ describe('Internal Record sources', () => {
                 log: { debug: vi.fn(), warn: vi.fn() } as any,
                 client: iscClient([]) as any,
                 run: new FusionRun(),
-                state: discoveryState([{ name: 'Sample Records', sourceType: SourceType.Record, internal: true }]),
+                config: discoveryConfig([{ name: 'Sample Records', sourceType: SourceType.Record, internal: true }]),
             })
         ).rejects.toThrow(/Sample Records/)
     })
@@ -162,7 +159,7 @@ describe('Internal Record sources', () => {
             client: iscClient([{ id: 'wd-1', name: 'Workday', connectorAttributes: {} }]) as any,
             run,
             internalRecordsDir: directory,
-            state: discoveryState([
+            config: discoveryConfig([
                 { name: 'Workday', sourceType: SourceType.Authoritative },
                 { name: 'Sample Records', sourceType: SourceType.Record, internal: true },
             ]),
@@ -195,7 +192,7 @@ describe('Internal Record sources', () => {
                 client: iscClient([]) as any,
                 run: new FusionRun(),
                 internalRecordsDir: directory,
-                state: discoveryState([{ name: 'Sample Records', sourceType: SourceType.Record, internal: true }]),
+                config: discoveryConfig([{ name: 'Sample Records', sourceType: SourceType.Record, internal: true }]),
             })
         ).rejects.toThrow(/Sample Records\.csv/)
     })
@@ -219,7 +216,7 @@ describe('Internal Record sources', () => {
             client: iscClient([]) as any,
             run,
             internalRecordsDir: directory,
-            state: discoveryState([{ name: 'Sample Records', sourceType: SourceType.Record, internal: true }]),
+            config: discoveryConfig([{ name: 'Sample Records', sourceType: SourceType.Record, internal: true }]),
         })
         const source = run.sourcesByName.get('Sample Records')!
         await fetchManagedAccounts({
@@ -259,7 +256,7 @@ describe('Internal Record sources', () => {
             client: iscClient([]) as any,
             run,
             internalRecordsDir: directory,
-            state: discoveryState([{ name: 'Sample Records', sourceType: SourceType.Record, internal: true }]),
+            config: discoveryConfig([{ name: 'Sample Records', sourceType: SourceType.Record, internal: true }]),
         })
         await fetchManagedAccounts({
             log: {
@@ -292,14 +289,14 @@ describe('Internal Record sources', () => {
 
     it('skips Internal Record sources without throwing when requireInternalRecordsPackage is false and no directory is attached', async () => {
         const run = new FusionRun()
-        const state = discoveryState([{ name: 'Sample Records', sourceType: SourceType.Record, internal: true }])
+        const config = discoveryConfig([{ name: 'Sample Records', sourceType: SourceType.Record, internal: true }])
 
         await fetchAllSources(
             {
                 log: { debug: vi.fn(), warn: vi.fn() } as any,
                 client: iscClient([]) as any,
                 run,
-                state,
+                config,
             },
             true,
             { requireInternalRecordsPackage: false }

@@ -5,7 +5,7 @@ import type { SourceInfo } from '../types'
 import {
     fetchManagedAccounts,
     MANAGED_ACCOUNT_REGISTRATION_YIELD_INTERVAL,
-    type ManagedAccountFetcherDeps,
+    type ManagedAccountFetcherContext,
 } from '../managedAccountFetcher'
 import {
     buildReferencedAttributeSet,
@@ -80,14 +80,14 @@ function makeSourceInfo(configOverrides: Record<string, unknown> = {}): SourceIn
     }
 }
 
-function makeFetcherDeps(
+function makeFetcherContext(
     accounts: Account[],
     options: {
         referencedAttributeSet?: ReadonlySet<string>
         recordMode?: boolean
         sourceConfig?: Record<string, unknown>
     } = {}
-): { deps: ManagedAccountFetcherDeps; run: FusionRun } {
+): { context: ManagedAccountFetcherContext; run: FusionRun } {
     const run = new FusionRun(
         undefined,
         options.recordMode ? ({ recording: { mode: 'record' } } as unknown as FusionConfig) : undefined
@@ -101,7 +101,7 @@ function makeFetcherDeps(
         setFetchPopulationProgress: vi.fn(),
     }
     const source = makeSourceInfo(options.sourceConfig)
-    const deps: ManagedAccountFetcherDeps = {
+    const context: ManagedAccountFetcherContext = {
         log,
         run,
         managedSources: [source],
@@ -113,7 +113,7 @@ function makeFetcherDeps(
         },
         ...(options.referencedAttributeSet ? { referencedAttributeSet: options.referencedAttributeSet } : {}),
     }
-    return { deps, run }
+    return { context, run }
 }
 
 describe('buildReferencedAttributeSet', () => {
@@ -239,9 +239,9 @@ describe('fetchManagedAccounts pruning at Bulk ingest', () => {
             displayName: 'Account One',
             uid: 'u-1',
         })
-        const { deps, run } = makeFetcherDeps([account], { referencedAttributeSet })
+        const { context, run } = makeFetcherContext([account], { referencedAttributeSet })
 
-        await fetchManagedAccounts(deps)
+        await fetchManagedAccounts(context)
 
         expect(run.managedAccountsById.size).toBe(1)
         const registered = run.managedAccountsById.values().next().value as Account
@@ -266,12 +266,12 @@ describe('fetchManagedAccounts pruning at Bulk ingest', () => {
             { junkFilterAttr: 'drop', lastName: 'Smith' },
             { id: 'isc-acct-2', nativeIdentity: 'native-2' }
         )
-        const { deps, run } = makeFetcherDeps([kept, dropped], {
+        const { context, run } = makeFetcherContext([kept, dropped], {
             referencedAttributeSet,
             sourceConfig: { accountJmespathFilter: 'accounts[?attributes.junkFilterAttr == `keep`]' },
         })
 
-        await fetchManagedAccounts(deps)
+        await fetchManagedAccounts(context)
 
         expect(run.managedAccountsById.size).toBe(1)
         const registered = run.managedAccountsById.values().next().value as Account
@@ -283,9 +283,9 @@ describe('fetchManagedAccounts pruning at Bulk ingest', () => {
     it('discards machine accounts before pruning', async () => {
         const referencedAttributeSet = buildReferencedAttributeSet(baseConfig, schemaAttributeNames)
         const machine = makeAccount({ lastName: 'Robot' }, { isMachine: true })
-        const { deps, run } = makeFetcherDeps([machine], { referencedAttributeSet })
+        const { context, run } = makeFetcherContext([machine], { referencedAttributeSet })
 
-        await fetchManagedAccounts(deps)
+        await fetchManagedAccounts(context)
 
         expect(run.managedAccountsById.size).toBe(0)
     })
@@ -293,9 +293,9 @@ describe('fetchManagedAccounts pruning at Bulk ingest', () => {
     it('prunes at registration in record mode (client-layer capture stays raw)', async () => {
         const referencedAttributeSet = buildReferencedAttributeSet(baseConfig, schemaAttributeNames)
         const account = makeAccount({ ...junkAttributes(4), lastName: 'Doe' })
-        const { deps, run } = makeFetcherDeps([account], { referencedAttributeSet, recordMode: true })
+        const { context, run } = makeFetcherContext([account], { referencedAttributeSet, recordMode: true })
 
-        await fetchManagedAccounts(deps)
+        await fetchManagedAccounts(context)
 
         expect(run.isRecordMode).toBe(true)
         const registered = run.managedAccountsById.values().next().value as Account
@@ -304,9 +304,9 @@ describe('fetchManagedAccounts pruning at Bulk ingest', () => {
 
     it('leaves bodies untouched when the referenced attribute set is not initialized (single-account operations)', async () => {
         const account = makeAccount({ ...junkAttributes(4), lastName: 'Doe' })
-        const { deps, run } = makeFetcherDeps([account])
+        const { context, run } = makeFetcherContext([account])
 
-        await fetchManagedAccounts(deps)
+        await fetchManagedAccounts(context)
 
         const registered = run.managedAccountsById.values().next().value as Account
         expect(Object.keys(registered.attributes as object).sort()).toEqual(
@@ -327,9 +327,9 @@ describe('fetchManagedAccounts pruning at Bulk ingest', () => {
                 uncorrelated: false,
             }
         )
-        const { deps, run } = makeFetcherDeps([account], { referencedAttributeSet })
+        const { context, run } = makeFetcherContext([account], { referencedAttributeSet })
 
-        await fetchManagedAccounts(deps)
+        await fetchManagedAccounts(context)
 
         const registered = run.managedAccountsById.values().next().value as Account
         expect(registered.id).toBe('isc-acct-1')
@@ -356,8 +356,10 @@ describe('fetchManagedAccounts pruning at Bulk ingest', () => {
                 modified: '2026-01-01T00:00:00.000Z',
             }
         )
-        const { deps: authDeps, run: authRun } = makeFetcherDeps([authUncorrelated], { referencedAttributeSet })
-        await fetchManagedAccounts(authDeps)
+        const { context: authContext, run: authRun } = makeFetcherContext([authUncorrelated], {
+            referencedAttributeSet,
+        })
+        await fetchManagedAccounts(authContext)
 
         const authStored = authRun.managedAccountsById.values().next().value as Account
         expect(authStored.identityId).toBeUndefined()
@@ -376,9 +378,11 @@ describe('fetchManagedAccounts pruning at Bulk ingest', () => {
                 modified: '2026-01-01T00:00:00.000Z',
             }
         )
-        const { deps: recDeps, run: recRun } = makeFetcherDeps([recordUncorrelated], { referencedAttributeSet })
-        recDeps.managedSources[0].sourceType = SourceType.Record
-        await fetchManagedAccounts(recDeps)
+        const { context: recContext, run: recRun } = makeFetcherContext([recordUncorrelated], {
+            referencedAttributeSet,
+        })
+        recContext.managedSources[0].sourceType = SourceType.Record
+        await fetchManagedAccounts(recContext)
 
         const recStored = recRun.managedAccountsById.values().next().value as Account
         expect(recStored.identityId).toBeUndefined()
@@ -392,17 +396,17 @@ describe('fetchManagedAccounts pruning at Bulk ingest', () => {
         const machineAccounts = Array.from({ length: MANAGED_ACCOUNT_REGISTRATION_YIELD_INTERVAL }, (_, i) =>
             makeAccount({ lastName: `Bot${i}` }, { id: `m-${i}`, nativeIdentity: `m-${i}`, isMachine: true })
         )
-        const { deps } = makeFetcherDeps(machineAccounts)
+        const { context } = makeFetcherContext(machineAccounts)
 
-        await fetchManagedAccounts(deps)
+        await fetchManagedAccounts(context)
 
         expect(setImmediateSpy).toHaveBeenCalledTimes(2)
         setImmediateSpy.mockRestore()
 
         const controller = new AbortController()
         controller.abort(new Error('cancelled'))
-        const { deps: abortedDeps, run: abortedRun } = makeFetcherDeps([makeAccount({ lastName: 'Doe' })])
-        await expect(fetchManagedAccounts(abortedDeps, controller.signal)).rejects.toThrow(/cancelled/)
+        const { context: abortedContext, run: abortedRun } = makeFetcherContext([makeAccount({ lastName: 'Doe' })])
+        await expect(fetchManagedAccounts(abortedContext, controller.signal)).rejects.toThrow(/cancelled/)
         expect(abortedRun.managedAccountsById.size).toBe(0)
     })
 })

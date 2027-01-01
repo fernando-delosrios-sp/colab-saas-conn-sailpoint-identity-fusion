@@ -1,4 +1,5 @@
-import { BaseConfig, SourceConfig, SourceType } from '../../model/config'
+import { OwnerDto } from 'sailpoint-api-client'
+import { BaseConfig, FusionConfig, SourceConfig, SourceType } from '../../model/config'
 import { FusionAccount } from '../../model/fusionAccount'
 import { FusionRun } from '../../model/fusionRun'
 import { assert } from '../../utils/assert'
@@ -6,6 +7,7 @@ import { wrapConnectorError } from '../../utils/error'
 import { readPathString } from '../../utils/safeRead'
 import { ClientService, QueuePriority } from '../clientService'
 import { LogService } from '../logService'
+import { CompiledAccountJmespathFilter } from './accountFilters'
 import {
     InternalRecordFormatError,
     findInternalRecordSource,
@@ -17,25 +19,21 @@ import {
 import { getCompiledAccountJmespathFilter } from './managedAccountFetcher'
 import { SourceInfo } from './types'
 
-interface SourceDiscoveryState {
-    sources: SourceConfig[]
-    spConnectorInstanceId: string
-    allSources?: SourceInfo[]
-    fusionSourceId?: string
-    fusionSourceOwner?: import('sailpoint-api-client').OwnerDto
-    fusionSourceManagementWorkgroupId?: string
-    sourcesById: Map<string, SourceInfo>
-    workgroupMemberIdsByWorkgroupId: Map<string, string[]>
-    accountJmespathFiltersBySourceName: Map<string, import('./accountFilters').CompiledAccountJmespathFilter>
-}
-
-export interface SourceDiscoveryDeps {
+export interface SourceDiscoveryContext {
     log: LogService
     client: ClientService
     run: FusionRun
-    state: SourceDiscoveryState
+    config: Pick<FusionConfig, 'sources' | 'spConnectorInstanceId'>
     /** Packaged Internal Record directory. Absent when the customizer shipped no configuration. */
     internalRecordsDir?: string
+}
+
+interface SourceDiscoveryResult {
+    allSources: SourceInfo[]
+    sourcesById: Map<string, SourceInfo>
+    fusionSourceId?: string
+    fusionSourceOwner?: OwnerDto
+    fusionSourceManagementWorkgroupId?: string
 }
 
 export interface FetchAllSourcesOptions {
@@ -53,15 +51,15 @@ export interface FetchAllSourcesOptions {
  * enabled `Record` + `internal: true` source in Source Settings are ignored.
  */
 function resolveInternalRecordSources(
-    deps: SourceDiscoveryDeps,
+    context: SourceDiscoveryContext,
     internalConfigs: SourceConfig[],
     resolvedSources: SourceInfo[],
     requireInternalRecordsPackage = true
 ): void {
     if (internalConfigs.length === 0) return
-    const directory = deps.internalRecordsDir
+    const directory = context.internalRecordsDir
     if (!directory && !requireInternalRecordsPackage) {
-        deps.log.debug(
+        context.log.debug(
             `Skipping ${internalConfigs.length} Internal Record source(s) because no customizer package directory is attached for this operation`
         )
         return
@@ -102,11 +100,11 @@ function resolveInternalRecordSources(
  * Fetch all sources (managed and fusion) and cache them
  */
 export async function fetchAllSources(
-    deps: SourceDiscoveryDeps,
+    context: SourceDiscoveryContext,
     requireFusionSource = true,
     options?: FetchAllSourcesOptions
-): Promise<void> {
-    const { log, client, run, state } = deps
+): Promise<SourceDiscoveryResult> {
+    const { log, client, run, config } = context
     log.debug('Fetching all sources')
 
     const apiSources = await wrapConnectorError(
@@ -127,7 +125,7 @@ export async function fetchAllSources(
     const resolvedSources: SourceInfo[] = []
     const internalConfigs: SourceConfig[] = []
 
-    for (const sourceConfig of state.sources) {
+    for (const sourceConfig of config.sources) {
         if (sourceConfig.sourceType === SourceType.Record && sourceConfig.internal === true) {
             internalConfigs.push(sourceConfig)
             continue
@@ -146,23 +144,31 @@ export async function fetchAllSources(
         })
     }
 
-    resolveInternalRecordSources(deps, internalConfigs, resolvedSources, options?.requireInternalRecordsPackage ?? true)
+    resolveInternalRecordSources(
+        context,
+        internalConfigs,
+        resolvedSources,
+        options?.requireInternalRecordsPackage ?? true
+    )
+
+    let fusionSourceId: string | undefined
+    let fusionSourceOwner: OwnerDto | undefined
+    let fusionSourceManagementWorkgroupId: string | undefined
 
     const fusionSource = apiSources.find(
-        (x) => (x.connectorAttributes as BaseConfig).spConnectorInstanceId === state.spConnectorInstanceId
+        (x) => (x.connectorAttributes as BaseConfig).spConnectorInstanceId === config.spConnectorInstanceId
     )
     if (fusionSource) {
         assert(
             fusionSource.owner,
             'Fusion source owner not found. The fusion source must have an owner configured in ISC.'
         )
-        state.fusionSourceId = fusionSource.id!
-        state.fusionSourceOwner = {
+        fusionSourceId = fusionSource.id!
+        fusionSourceOwner = {
             id: fusionSource.owner.id!,
-            type: (fusionSource.owner.type ?? 'IDENTITY') as import('sailpoint-api-client').OwnerDto['type'],
+            type: (fusionSource.owner.type ?? 'IDENTITY') as OwnerDto['type'],
         }
-        state.fusionSourceManagementWorkgroupId = readPathString(fusionSource, ['managementWorkgroup', 'id'])
-        state.workgroupMemberIdsByWorkgroupId.clear()
+        fusionSourceManagementWorkgroupId = readPathString(fusionSource, ['managementWorkgroup', 'id'])
 
         resolvedSources.push({
             id: fusionSource.id!,
@@ -170,7 +176,7 @@ export async function fetchAllSources(
             isManaged: false,
             sourceType: SourceType.Authoritative,
             config: undefined,
-            owner: state.fusionSourceOwner,
+            owner: fusionSourceOwner,
         })
     } else if (requireFusionSource) {
         assert(
@@ -178,15 +184,10 @@ export async function fetchAllSources(
             'Fusion source not found. The connector instance could not locate its own source in ISC. Verify the connector is properly deployed.'
         )
     } else {
-        state.fusionSourceId = undefined
-        state.fusionSourceOwner = undefined
-        state.fusionSourceManagementWorkgroupId = undefined
-        state.workgroupMemberIdsByWorkgroupId.clear()
         log.warn('Fusion source not found for this run. Continuing with managed sources only (custom report mode).')
     }
 
-    state.allSources = resolvedSources
-    state.sourcesById = new Map(resolvedSources.filter((source) => !source.internalProvenance).map((x) => [x.id, x]))
+    const sourcesById = new Map(resolvedSources.filter((source) => !source.internalProvenance).map((x) => [x.id, x]))
     run.sourcesByName.clear()
     for (const source of resolvedSources) {
         run.sourcesByName.set(source.name, source)
@@ -198,20 +199,25 @@ export async function fetchAllSources(
     } else {
         log.debug(`Found ${managedCount} managed source(s); no fusion source resolved`)
     }
+
+    return {
+        allSources: resolvedSources,
+        sourcesById,
+        fusionSourceId,
+        fusionSourceOwner,
+        fusionSourceManagementWorkgroupId,
+    }
 }
 
 /**
  * Compile/validate configured Accounts JMESPath filters for managed sources.
  * Throws ConnectorError when any expression is invalid.
  */
-export function validateAccountJmespathFilters(deps: SourceDiscoveryDeps): void {
-    const { state } = deps
-    assert(state.allSources, 'Sources have not been loaded')
-    const managedSources = state.fusionSourceId
-        ? state.allSources.filter((s) => s.id !== state.fusionSourceId)
-        : state.allSources
-
+export function validateAccountJmespathFilters(
+    managedSources: SourceInfo[],
+    accountJmespathFiltersBySourceName: Map<string, CompiledAccountJmespathFilter>
+): void {
     for (const source of managedSources) {
-        getCompiledAccountJmespathFilter(source, state.accountJmespathFiltersBySourceName)
+        getCompiledAccountJmespathFilter(source, accountJmespathFiltersBySourceName)
     }
 }
