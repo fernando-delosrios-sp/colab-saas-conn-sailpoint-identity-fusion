@@ -1,4 +1,7 @@
 import { SourceType } from '../../model/config'
+import { AggregationTracker } from '../../model/aggregationTracker'
+import { FusionAccount } from '../../model/account'
+import { COMBINED_SCORE_ROW_ATTRIBUTE } from '../matchingService/matchingService'
 import { ReportService } from '../reportService'
 
 describe('ReportService', () => {
@@ -45,19 +48,23 @@ describe('ReportService', () => {
             formInstancesFound: 4,
             answeredFormInstancesProcessed: 5,
         }
-        const fusion = {
-            generateReport: vi.fn(() => ({ accounts: [], matches: 0 })),
-            getFusionIdentity: vi.fn(() => undefined),
-            getFusionAccountByManagedKey: vi.fn(() => undefined),
+        const config = {
+            baseurl: 'https://example.api.identitynow.com',
+            fusionFormAttributes: [],
+            fusionEnableAutoMerge: false,
+            sources: [],
+            ...(overrides.config ?? {}),
         }
         const email = {
             sendEmail: vi.fn(async () => undefined),
             getRecipientEmails: vi.fn(async () => ['owner@example.com']),
             buildEmailHeaderSubtitle: vi.fn(() => 'example.identitynow.com - Fusion-NG'),
         }
+        const defaultTracker = new AggregationTracker()
         const run = {
-            getTracker: vi.fn(() => ({})),
+            getTracker: vi.fn(() => defaultTracker),
             allFusionIdentities: [],
+            sourcesByName: new Map(),
             ...{
                 managedAccountInventory:
                     (overrides.run as any)?.managedAccountInventory ??
@@ -85,11 +92,11 @@ describe('ReportService', () => {
                 { ...sources, ...(overrides.sources ?? {}) } as any,
                 { ...identities, ...(overrides.identities ?? {}) } as any,
                 { ...forms, ...(overrides.forms ?? {}) } as any,
-                { ...fusion, ...(overrides.fusion ?? {}) } as any,
+                config as any,
                 { ...email, ...(overrides.email ?? {}) } as any,
                 run as any
             ),
-            deps: { log, sources, identities, forms, fusion, email },
+            deps: { log, sources, identities, forms, config, email },
         }
     }
 
@@ -770,24 +777,42 @@ describe('ReportService', () => {
 
     it('keeps the tracker alive for the emailed report when a recording snapshot is built first', async () => {
         const sendEmail = vi.fn(async (..._args: any[]) => undefined)
-        const tracker = { matchAccounts: [{ accountName: 'patti.jones [MelonHRM]' }] }
-        const generateReport = vi.fn((t: any, _includeNonMatches?: boolean, _stats?: any, options?: any) => {
-            const matches = t.matchAccounts.length
-            if (options?.clearTracker ?? true) t.matchAccounts = []
-            return { accounts: t.matchAccounts.slice(), matches }
-        })
+        FusionAccount.configure({ sources: [] } as any)
+        const tracker = new AggregationTracker()
+        const matchedAccount = FusionAccount.fromManagedAccount({
+            id: 'acct-patti-1',
+            nativeIdentity: 'patti.jones',
+            name: 'patti.jones',
+            sourceId: 'src-melon',
+            sourceName: 'MelonHRM',
+            attributes: {},
+        } as any)
+        matchedAccount.layers.addFusionMatch({
+            identityId: 'identity-patti',
+            identityName: 'Patti Jones',
+            candidateType: 'identity',
+            scores: [
+                { attribute: COMBINED_SCORE_ROW_ATTRIBUTE, algorithm: 'weighted', score: 95, isMatch: true } as any,
+            ],
+        } as any)
+        tracker.matchAccounts.push(matchedAccount)
+
         const { service } = createService({
             sources: { fetchGlobalOwnerIdentityIds: vi.fn(async () => ['owner-1']) },
             identities: {
                 hydrateMissingIdentitiesById: vi.fn(async () => undefined),
                 getIdentityById: vi.fn(() => undefined),
             },
-            fusion: { generateReport },
             email: {
                 sendEmail,
                 getRecipientEmails: vi.fn(async () => ['owner@example.com']),
             },
-            run: { getTracker: vi.fn(() => tracker) },
+            run: {
+                getTracker: vi.fn(() => tracker),
+                sourcesByName: new Map([
+                    ['MelonHRM', { id: 'src-melon', name: 'MelonHRM', sourceType: SourceType.Authoritative }],
+                ]),
+            },
         })
 
         const snapshot = await service.buildAggregationReportSnapshot(true, {} as any)

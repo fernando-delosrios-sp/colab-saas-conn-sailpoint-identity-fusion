@@ -8,7 +8,6 @@ import { RecordingService, resetRecordingLifecycleForTests } from '../../../serv
 import { ServiceRegistry } from '../../../services/serviceRegistry'
 import { FusionConfig } from '../../../model/config'
 import { AggregationTracker } from '../../../services/fusionService'
-import type { MatchingResultsSnapshot } from '../../../services/recordingService/matchingResultsSnapshot'
 import * as fs from 'fs'
 import * as path from 'path'
 
@@ -24,32 +23,6 @@ const fetchResult = {
     managedAccountsFoundOrphan: 0,
 }
 
-function makeMatchingSnapshot(): MatchingResultsSnapshot {
-    return {
-        version: '1.0.0',
-        recordedAt: '2026-07-30T00:00:00.000Z',
-        operation: 'accountList',
-        sweepSummary: { processed: 2, deferred: 1, nonMatch: 0 },
-        identityMatches: [],
-        deferredMatches: [
-            {
-                accountName: 'Acct',
-                accountSource: 'HR',
-                deferred: true,
-                matches: [
-                    {
-                        identityName: 'Jane',
-                        isMatch: true,
-                        scores: [{ attribute: 'email', score: 95, isMatch: true, algorithm: 'jaro-winkler' }],
-                    },
-                ],
-            },
-        ],
-        nonMatches: [{ accountName: 'None', accountSource: 'HR', matches: [] }],
-        failedMatches: [],
-    }
-}
-
 function buildEpilogueRegistry(options: {
     recording?: RecordingService
     fusionReportOnAggregation?: boolean
@@ -57,20 +30,44 @@ function buildEpilogueRegistry(options: {
 }) {
     const log = new LogService({ spConnDebugLoggingEnabled: false })
     const tracker = options.tracker ?? new AggregationTracker()
-    const recordConfig = options.recording
-        ? ({
-              recording: { mode: 'record' as const, chainName: options.recording.getName(), store: 'ndjson' as const },
-          } as FusionConfig)
-        : undefined
-    const run = new FusionRun(undefined, recordConfig)
+    tracker.deferredMatchReportData.push({
+        accountName: 'Acct',
+        accountSource: 'HR',
+        deferred: true,
+        matches: [
+            {
+                identityName: 'Jane',
+                isMatch: true,
+                scores: [{ attribute: 'email', score: 95, isMatch: true, algorithm: 'jaro-winkler' }],
+            },
+        ],
+    })
+    tracker.analyzedNonMatchReportData.push({ accountName: 'None', accountSource: 'HR', matches: [] })
+
+    const config = {
+        baseurl: 'https://example.identitynow.com',
+        fusionFormAttributes: [],
+        fusionEnableAutoMerge: false,
+        sources: [],
+        ...(options.recording
+            ? {
+                  recording: {
+                      mode: 'record' as const,
+                      chainName: options.recording.getName(),
+                      store: 'ndjson' as const,
+                  },
+              }
+            : {}),
+    } as unknown as FusionConfig
+    const run = new FusionRun(undefined, config)
     run.log = log
     run.setTracker(tracker)
 
-    const matchingSnapshot = makeMatchingSnapshot()
-    const buildMatchingResultsSnapshot = vi.fn().mockReturnValue(matchingSnapshot)
-
     const registry = {
         log,
+        config,
+        run,
+        sources: {},
         reports: {
             buildAggregationReportSnapshot: vi
                 .fn()
@@ -78,15 +75,13 @@ function buildEpilogueRegistry(options: {
         },
         fusion: {
             fusionReportOnAggregation: options.fusionReportOnAggregation ?? false,
-            run,
-            buildMatchingResultsSnapshot,
         },
         identities: { identitiesLoadedCount: 1 },
         res: { send: vi.fn() },
         recording: options.recording,
     } as unknown as ServiceRegistry
 
-    return { registry, log, tracker, matchingSnapshot, buildMatchingResultsSnapshot }
+    return { registry, log, tracker }
 }
 
 describe('accountListPhases — buildReportAggregationStats', () => {
@@ -134,10 +129,13 @@ describe('reportEpilogue recording artifacts', () => {
 
         const registry = {
             log,
+            config,
+            run: new FusionRun(undefined, config),
+            sources: {},
             reports: {
                 buildAggregationReportSnapshot: vi.fn().mockResolvedValue(snapshot),
             },
-            fusion: { fusionReportOnAggregation: true, run: new FusionRun(undefined, config) },
+            fusion: { fusionReportOnAggregation: true },
             identities: { identitiesLoadedCount: 1 },
             res: { send: vi.fn() },
             recording,
@@ -167,7 +165,7 @@ describe('reportEpilogue recording artifacts', () => {
             recording: { mode: 'record' as const, chainName, store: 'ndjson' as const },
         } as FusionConfig
         const recording = new RecordingService(log, config)
-        const { registry, buildMatchingResultsSnapshot } = buildEpilogueRegistry({ recording })
+        const { registry } = buildEpilogueRegistry({ recording })
         const timer = log.timer()
 
         await reportEpilogue(registry, {
@@ -185,13 +183,13 @@ describe('reportEpilogue recording artifacts', () => {
         expect(saved.runs[0].deferredMatches).toHaveLength(1)
         expect(saved.runs[0].nonMatches).toHaveLength(1)
         expect(saved.runs[0].sweepSummary.processed).toBe(2)
-        expect(buildMatchingResultsSnapshot).toHaveBeenCalledOnce()
 
         fs.rmSync(recording.getRecordingDir(), { recursive: true, force: true })
     })
 
     it('does not write matching-results when recording is inactive', async () => {
-        const { registry, buildMatchingResultsSnapshot } = buildEpilogueRegistry({ recording: undefined })
+        const { registry } = buildEpilogueRegistry({ recording: undefined })
+        const getTrackerSpy = vi.spyOn(registry.run, 'getTracker')
         const timer = registry.log.timer()
 
         await reportEpilogue(registry, {
@@ -201,7 +199,7 @@ describe('reportEpilogue recording artifacts', () => {
             timer,
         })
 
-        expect(buildMatchingResultsSnapshot).not.toHaveBeenCalled()
+        expect(getTrackerSpy).not.toHaveBeenCalled()
     })
 
     it('writes both aggregation and matching-results with independent manifest references', async () => {

@@ -24,7 +24,7 @@ import { ATTR_OPS_REFRESH } from '../services/definitionService/types'
  * @param input - SDK input containing the account identity to enable
  */
 export const accountEnable = async (serviceRegistry: ServiceRegistry, input: StdAccountEnableInput) => {
-    const { log, fusion, sources, schemas, definition, res, identities } = serviceRegistry
+    const { log, fusion, decisionProcessor, sources, schemas, definition, res, identities } = serviceRegistry
 
     try {
         log.detail({ identity: input.identity, action: 'enabling account' })
@@ -56,7 +56,7 @@ export const accountEnable = async (serviceRegistry: ServiceRegistry, input: Std
         log.stepEnd('enable-fusion-account')
 
         log.stepStart('generate-account')
-        await fusion.normalizePendingFormStateForOutput()
+        await decisionProcessor.normalizePendingFormStateForOutput()
         const iscAccount = await fusion.getISCAccount(fusionAccount)
         assert(iscAccount, 'Failed to generate ISC account from fusion account')
         log.stepEnd('generate-account')

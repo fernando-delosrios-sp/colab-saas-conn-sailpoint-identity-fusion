@@ -27,7 +27,8 @@ import { ATTR_OPS_NONE } from '../services/definitionService/types'
  * @param input - SDK input containing the identity name and requested actions
  */
 export const accountCreate = async (serviceRegistry: ServiceRegistry, input: StdAccountCreateInput) => {
-    const { log, identities, sources, schemas, fusion, definition, res } = serviceRegistry
+    const { log, identities, sources, schemas, fusion, identityProcessor, decisionProcessor, definition, res } =
+        serviceRegistry
 
     let identityName: string | undefined
     try {
@@ -60,7 +61,7 @@ export const accountCreate = async (serviceRegistry: ServiceRegistry, input: Std
         log.stepEnd('load-fusion-accounts', { count: preProcessedAccounts.length })
 
         log.stepStart('process-identity')
-        const createdFusionIdentity = await fusion.processIdentity(identity)
+        const createdFusionIdentity = await identityProcessor.processIdentity(identity)
 
         let fusionIdentity = fusion.getFusionIdentity(identity.id)
         assert(fusionIdentity, `Fusion identity not found for identity ID: ${identity.id}`)
@@ -96,7 +97,7 @@ export const accountCreate = async (serviceRegistry: ServiceRegistry, input: Std
         log.stepEnd('execute-actions', { count: actions.length })
 
         log.stepStart('generate-account')
-        await fusion.normalizePendingFormStateForOutput()
+        await decisionProcessor.normalizePendingFormStateForOutput()
         const iscAccount = await fusion.getISCAccount(fusionIdentity)
         assert(iscAccount, 'Failed to generate ISC account from fusion identity')
         log.stepEnd('generate-account')

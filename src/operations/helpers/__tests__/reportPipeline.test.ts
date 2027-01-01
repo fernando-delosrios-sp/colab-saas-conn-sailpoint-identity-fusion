@@ -57,15 +57,24 @@ function stubPhases(registry: ServiceRegistry): void {
     fusion.ensureGlobalReviewerOwnersInScope = vi.fn().mockResolvedValue(undefined)
     fusion.preProcessFusionAccounts = vi.fn().mockResolvedValue([])
     fusion.processFusionAccounts = vi.fn().mockResolvedValue([])
-    fusion.processIdentities = vi.fn().mockResolvedValue([])
-    fusion.processFusionIdentityDecisions = vi.fn().mockResolvedValue([])
+    fusion.initializeSourceReviewers = vi.fn().mockResolvedValue(undefined)
     fusion.initializeManagedAccountProcessing = vi.fn().mockResolvedValue(undefined)
-    fusion.processCorrelatedManagedAccounts = vi.fn().mockResolvedValue(undefined)
     fusion.processRecordUniqueRegistration = vi.fn().mockResolvedValue({ registered: 0 })
-    fusion.processUncorrelatedManagedAccounts = vi.fn().mockResolvedValue({ processed: 0, matchScoringMs: 0 })
     fusion.awaitPendingDisableOperations = vi.fn().mockResolvedValue(undefined)
-    fusion.reconcilePendingFormState = vi.fn()
     vi.spyOn(fusion, 'forEachISCAccount')
+
+    const identityProcessor = registry.identityProcessor as any
+    identityProcessor.processIdentities = vi.fn().mockResolvedValue([])
+
+    const decisionProcessor = registry.decisionProcessor as any
+    decisionProcessor.processFusionIdentityDecisions = vi.fn().mockResolvedValue([])
+    decisionProcessor.reconcilePendingFormState = vi.fn()
+
+    const matchOutcomeDispatcher = registry.matchOutcomeDispatcher as any
+    matchOutcomeDispatcher.processCorrelatedManagedAccounts = vi.fn().mockResolvedValue(undefined)
+    matchOutcomeDispatcher.processUncorrelatedManagedAccounts = vi
+        .fn()
+        .mockResolvedValue({ processed: 0, matchScoringMs: 0 })
 
     vi.spyOn(registry.reports, 'generateAndSendFusionReport').mockResolvedValue(undefined)
     vi.spyOn(registry.definition, 'initializeCounters').mockResolvedValue(undefined)

@@ -21,7 +21,7 @@ import { ATTR_OPS_REFRESH } from '../services/definitionService/types'
  * @param input - SDK input containing the account identity to read
  */
 export const accountRead = async (serviceRegistry: ServiceRegistry, input: StdAccountReadInput) => {
-    const { log, fusion, schemas, sources, definition, res, identities } = serviceRegistry
+    const { log, fusion, decisionProcessor, schemas, sources, definition, res, identities } = serviceRegistry
 
     try {
         log.detail({ identity: input.identity, action: 'reading account' })
@@ -54,7 +54,7 @@ export const accountRead = async (serviceRegistry: ServiceRegistry, input: StdAc
         log.stepEnd('refresh-unique-attributes')
 
         log.stepStart('generate-account')
-        await fusion.normalizePendingFormStateForOutput()
+        await decisionProcessor.normalizePendingFormStateForOutput()
         const iscAccount = await fusion.getISCAccount(fusionAccount)
         assert(iscAccount, 'Failed to generate ISC account from fusion account')
         log.stepEnd('generate-account')

@@ -8,6 +8,7 @@ import { AggregationTracker } from '../../../model/aggregationTracker'
 import type { FusionConfig } from '../../../model/config'
 import { AccountV2025 as Account, IdentityDocument } from 'sailpoint-api-client'
 import { FusionService } from '../fusionService'
+import { generateFusionReport } from '../fusionReportBuilder'
 import { StandardCommand } from '@sailpoint/connector-sdk'
 import { OperationRunContext } from '../../logService/operationRunContext'
 
@@ -442,7 +443,7 @@ describe('FusionService — aggregation', () => {
             expect(deletedIds.has(identityId)).toBe(true)
 
             // processIdentities will see an empty list — no new fusion account created
-            const result = await ctx.fusionService.processIdentities()
+            const result = await ctx.identityProcessor.processIdentities()
             expect(result).toHaveLength(0)
         })
 
@@ -621,7 +622,7 @@ describe('FusionService — aggregation', () => {
             ctx.mockMappingService.mapAttributes.mockImplementation((account) => account)
             ctx.mockDefinitionService.refreshNormalAttributes.mockResolvedValue()
 
-            const result = await ctx.fusionService.processIdentities()
+            const result = await ctx.identityProcessor.processIdentities()
 
             expect(result).toHaveLength(1)
             expect(result[0].identityId).toBe('identity-1')
@@ -638,7 +639,7 @@ describe('FusionService — aggregation', () => {
             ctx.mockMappingService.mapAttributes.mockImplementation((account) => account)
             ctx.mockDefinitionService.refreshNormalAttributes.mockResolvedValue()
 
-            const result = await ctx.fusionService.processIdentity(mockIdentity)
+            const result = await ctx.identityProcessor.processIdentity(mockIdentity)
 
             expect(result).toBeDefined()
             expect(result?.needsReset).toBe(true)
@@ -656,7 +657,7 @@ describe('FusionService — aggregation', () => {
             ctx.mockMappingService.mapAttributes.mockImplementation((account) => account)
             ctx.mockDefinitionService.refreshNormalAttributes.mockResolvedValue()
 
-            const result = await ctx.fusionService.processIdentity(mockIdentity)
+            const result = await ctx.identityProcessor.processIdentity(mockIdentity)
 
             expect(result).toBeDefined()
             expect(result?.history).toEqual(
@@ -682,7 +683,7 @@ describe('FusionService — aggregation', () => {
                 account.attributes.displayName = account.identityAlias ?? null
             })
 
-            const result = await ctx.fusionService.processIdentity(mockIdentity)
+            const result = await ctx.identityProcessor.processIdentity(mockIdentity)
 
             expect(result).toBeDefined()
             ctx.mockDefinitionService.applyDisplayAttributeOverride(result!)
@@ -702,7 +703,7 @@ describe('FusionService — aggregation', () => {
             } as unknown as Account)
             vi.spyOn(ctx.run, 'findFusionAccountForIdentity').mockReturnValue(existing)
 
-            const result = await ctx.fusionService.processIdentity(mockIdentity)
+            const result = await ctx.identityProcessor.processIdentity(mockIdentity)
 
             expect(result).toBe(existing)
             expect(result?.statuses).not.toContain('new')
@@ -720,7 +721,7 @@ describe('FusionService — aggregation', () => {
             } as IdentityDocument)
             vi.spyOn(ctx.run, 'findFusionAccountForIdentity').mockReturnValue(existing)
 
-            const result = await ctx.fusionService.processIdentity(mockIdentity)
+            const result = await ctx.identityProcessor.processIdentity(mockIdentity)
 
             expect(result).toBe(existing)
             expect(result?.statuses).toContain('new')
@@ -733,8 +734,8 @@ describe('FusionService — aggregation', () => {
             } as IdentityDocument
             vi.spyOn(ctx.mockIdentities, 'identities', 'get').mockReturnValue([mockIdentity])
 
-            await ctx.fusionService.processIdentity(mockIdentity)
-            const result = await ctx.fusionService.processIdentity(mockIdentity)
+            await ctx.identityProcessor.processIdentity(mockIdentity)
+            const result = await ctx.identityProcessor.processIdentity(mockIdentity)
 
             expect(result).toBeUndefined()
         })
@@ -1028,6 +1029,13 @@ describe('FusionService — aggregation', () => {
     })
 
     describe('processManagedAccounts', () => {
+        async function runManagedAccountsPipeline(): Promise<void> {
+            await ctx.fusionService.initializeManagedAccountProcessing()
+            await ctx.matchOutcomeDispatcher.processCorrelatedManagedAccounts()
+            await ctx.fusionService.processRecordUniqueRegistration()
+            await ctx.matchOutcomeDispatcher.processUncorrelatedManagedAccounts()
+        }
+
         beforeEach(() => {
             ctx.mockDefinitionService.refreshReverseCorrelationAttributes.mockImplementation((fusionAccount) => {
                 const configs = (ctx.mockConfig as any).sources ?? []
@@ -1043,6 +1051,17 @@ describe('FusionService — aggregation', () => {
                     }
                 }
             })
+        })
+
+        it('enforces initializeManagedAccountProcessing before sweeps and record unique registration', async () => {
+            const expectedMessage =
+                'initializeManagedAccountProcessing must be called before managed account processing'
+
+            await expect(ctx.fusionService.processRecordUniqueRegistration()).rejects.toThrow(expectedMessage)
+            await expect(ctx.matchOutcomeDispatcher.processCorrelatedManagedAccounts()).rejects.toThrow(expectedMessage)
+            await expect(ctx.matchOutcomeDispatcher.processUncorrelatedManagedAccounts()).rejects.toThrow(
+                expectedMessage
+            )
         })
 
         it('drops uncorrelated managed accounts that are already linked in Fusion', async () => {
@@ -1072,7 +1091,7 @@ describe('FusionService — aggregation', () => {
             const existing = FusionAccount.fromManagedAccount(linkedAccount)
             ctx.fusionService.setFusionAccount(existing)
 
-            const result = await ctx.fusionService.processManagedAccount(linkedAccount)
+            const result = await ctx.matchOutcomeDispatcher.processManagedAccount(linkedAccount)
 
             expect(result).toBeUndefined()
             expect(workQueue.has(key)).toBe(false)
@@ -1080,7 +1099,7 @@ describe('FusionService — aggregation', () => {
         })
 
         it('uses current-ctx.run non-matched managed source accounts as deferred candidates for subsequent managed accounts', async () => {
-            ctx.fusionService.config.managedAccountsBatchSize = 1
+            ctx.mockConfig.managedAccountsBatchSize = 1
             ;(ctx.fusionService as any).run.sourcesByName.set('Source A', {
                 id: 'source-a-id',
                 name: 'Source A',
@@ -1148,7 +1167,7 @@ describe('FusionService — aggregation', () => {
                 }
             )
 
-            await ctx.fusionService.processManagedAccounts()
+            await runManagedAccountsPipeline()
 
             expect(ctx.run.allFusionAccounts).toHaveLength(1)
             expect(workQueue.has('source-a-id::native-seq-2')).toBe(false)
@@ -1156,7 +1175,7 @@ describe('FusionService — aggregation', () => {
         })
 
         it('keeps deferred candidate visibility within a managed-account batch', async () => {
-            ctx.fusionService.config.managedAccountsBatchSize = 2
+            ctx.mockConfig.managedAccountsBatchSize = 2
             ;(ctx.fusionService as any).run.sourcesByName.set('Source A', {
                 id: 'source-a-id',
                 name: 'Source A',
@@ -1230,7 +1249,7 @@ describe('FusionService — aggregation', () => {
                 }
             )
 
-            await ctx.fusionService.processManagedAccounts()
+            await runManagedAccountsPipeline()
 
             expect(ctx.run.allFusionAccounts).toHaveLength(1)
             expect(workQueue.has('source-a-id::native-batch-def-2')).toBe(false)
@@ -1238,7 +1257,7 @@ describe('FusionService — aggregation', () => {
         })
 
         it('runs deferred source identity phase in parallel while deferred drain stays sequential per source', async () => {
-            ctx.fusionService.config.managedAccountsBatchSize = 2
+            ctx.mockConfig.managedAccountsBatchSize = 2
             const accountA1 = {
                 id: 'acct-par-a-1',
                 nativeIdentity: 'native-par-a-1',
@@ -1366,7 +1385,7 @@ describe('FusionService — aggregation', () => {
             ctx.fusionService.setFusionAccount(preB)
             ;(ctx.fusionService as any).run.registerFinalizedDeferredCandidate(preB)
 
-            await ctx.fusionService.processManagedAccounts()
+            await runManagedAccountsPipeline()
 
             expect(maxInFlightIdentityA).toBeGreaterThan(1)
             expect(maxInFlightIdentityB).toBeGreaterThan(1)
@@ -1419,7 +1438,7 @@ describe('FusionService — aggregation', () => {
                 }
             )
 
-            await ctx.fusionService.processManagedAccount({
+            await ctx.matchOutcomeDispatcher.processManagedAccount({
                 id: 'acct-source-b-target',
                 nativeIdentity: 'native-source-b-target',
                 name: 'Source B Target',
@@ -1433,7 +1452,7 @@ describe('FusionService — aggregation', () => {
         })
 
         it('resolves all correlated accounts in the correlated account sweep before uncorrelated batch processing', async () => {
-            ctx.fusionService.config.managedAccountsBatchSize = 2
+            ctx.mockConfig.managedAccountsBatchSize = 2
             const correlatedA = {
                 id: 'acct-corr-a',
                 nativeIdentity: 'native-corr-a',
@@ -1474,14 +1493,18 @@ describe('FusionService — aggregation', () => {
             vi.spyOn(ctx.mockSources, 'managedSources', 'get').mockReturnValue([])
 
             const callOrder: string[] = []
-            const originalProcessManagedAccount = ctx.fusionService.processManagedAccount.bind(ctx.fusionService)
-            vi.spyOn(ctx.fusionService, 'processManagedAccount').mockImplementation(async (account: Account) => {
-                callOrder.push(account.id ?? '')
-                return originalProcessManagedAccount(account)
-            })
-            const sweepSpy = vi.spyOn(ctx.fusionService.matchOutcomeDispatcher, 'runMatchSweep')
+            const originalProcessManagedAccount = ctx.matchOutcomeDispatcher.processManagedAccount.bind(
+                ctx.matchOutcomeDispatcher
+            )
+            vi.spyOn(ctx.matchOutcomeDispatcher, 'processManagedAccount').mockImplementation(
+                async (account: Account) => {
+                    callOrder.push(account.id ?? '')
+                    return originalProcessManagedAccount(account)
+                }
+            )
+            const sweepSpy = vi.spyOn(ctx.matchOutcomeDispatcher, 'runMatchSweep')
 
-            await ctx.fusionService.processManagedAccounts()
+            await runManagedAccountsPipeline()
 
             expect(callOrder).toHaveLength(2)
             expect(new Set(callOrder.slice(0, 2))).toEqual(new Set(['acct-corr-a', 'acct-corr-b']))
@@ -1541,7 +1564,7 @@ describe('FusionService — aggregation', () => {
             ctx.fusionService.setFusionAccount(FusionAccount.fromManagedAccount(linkedA))
             ctx.fusionService.setFusionAccount(FusionAccount.fromManagedAccount(linkedB))
 
-            await ctx.fusionService.processManagedAccounts()
+            await runManagedAccountsPipeline()
 
             expect(ctx.mockLog.detail).toHaveBeenCalledWith(
                 expect.objectContaining({
@@ -1593,7 +1616,7 @@ describe('FusionService — aggregation', () => {
                 }
             )
 
-            await ctx.fusionService.processManagedAccount(mockManagedAccount)
+            await ctx.matchOutcomeDispatcher.processManagedAccount(mockManagedAccount)
 
             expect(ctx.mockMatchingService.scoreFusionAccount).toHaveBeenCalledTimes(1)
             expect(ctx.mockMatchingService.scoreFusionAccount).toHaveBeenCalledWith(
@@ -1625,7 +1648,7 @@ describe('FusionService — aggregation', () => {
             ctx.mockMappingService.mapAttributes.mockImplementation((account) => account)
             ctx.mockDefinitionService.refreshNormalAttributes.mockResolvedValue()
 
-            await ctx.fusionService.processManagedAccount(mockManagedAccount)
+            await ctx.matchOutcomeDispatcher.processManagedAccount(mockManagedAccount)
 
             expect(ctx.mockMatchingService.scoreFusionAccount).not.toHaveBeenCalled()
         })
@@ -1736,11 +1759,11 @@ describe('FusionService — aggregation', () => {
             )
 
             await ctx.fusionService.initializeManagedAccountProcessing()
-            await ctx.fusionService.processCorrelatedManagedAccounts()
+            await ctx.matchOutcomeDispatcher.processCorrelatedManagedAccounts()
             expect(ctx.run.linkedAccountKeyIndex?.has(linkedKey)).toBe(true)
 
             const indexSpy = vi.spyOn(ctx.run, 'linkedAccountKeyIndex', 'get')
-            await ctx.fusionService.processUncorrelatedManagedAccounts()
+            await ctx.matchOutcomeDispatcher.processUncorrelatedManagedAccounts()
 
             // Every pre-score gate lookup in the uncorrelated sweep must hit the index, not the full scan.
             expect(indexSpy).toHaveBeenCalled()
@@ -1774,7 +1797,7 @@ describe('FusionService — aggregation', () => {
             vi.spyOn(ctx.mockSources, 'managedAccountsByIdentityId', 'get').mockReturnValue(new Map())
 
             const sweepSpy = vi
-                .spyOn(ctx.fusionService.matchOutcomeDispatcher, 'runMatchSweep')
+                .spyOn(ctx.matchOutcomeDispatcher, 'runMatchSweep')
                 .mockImplementation(async (accounts) => ({
                     processed: accounts.length,
                     matchScoringMs: 0,
@@ -1786,7 +1809,7 @@ describe('FusionService — aggregation', () => {
                 }))
 
             await ctx.fusionService.initializeManagedAccountProcessing()
-            const result = await ctx.fusionService.processUncorrelatedManagedAccounts()
+            const result = await ctx.matchOutcomeDispatcher.processUncorrelatedManagedAccounts()
 
             expect(sweepSpy).toHaveBeenCalledTimes(2)
             expect(sweepSpy.mock.calls[0][0]).toHaveLength(4_096)
@@ -1905,7 +1928,7 @@ describe('FusionService — aggregation', () => {
 
             const processedKeys: string[] = []
             const processSpy = vi
-                .spyOn(ctx.fusionService, 'processManagedAccount')
+                .spyOn(ctx.matchOutcomeDispatcher, 'processManagedAccount')
                 .mockImplementation(async (account) => {
                     const key = `${account.sourceId}::${account.nativeIdentity}`
                     processedKeys.push(key)
@@ -1915,7 +1938,7 @@ describe('FusionService — aggregation', () => {
             const detailSpy = vi.spyOn(ctx.mockLog, 'detail')
 
             await ctx.fusionService.initializeManagedAccountProcessing()
-            await ctx.fusionService.processCorrelatedManagedAccounts()
+            await ctx.matchOutcomeDispatcher.processCorrelatedManagedAccounts()
 
             expect(processSpy).toHaveBeenCalledTimes(totalAccounts)
             expect(processedKeys).toHaveLength(totalAccounts)
@@ -1950,7 +1973,7 @@ describe('FusionService — aggregation', () => {
             ctx.mockDefinitionService.refreshNormalAttributes.mockResolvedValue()
             ctx.mockMatchingService.scoreFusionAccount.mockResolvedValue(0)
 
-            await ctx.fusionService.processManagedAccount(mockManagedAccount)
+            await ctx.matchOutcomeDispatcher.processManagedAccount(mockManagedAccount)
 
             expect(ctx.mockMatchingService.scoreFusionAccount).toHaveBeenCalled()
             expect(
@@ -2021,7 +2044,7 @@ describe('FusionService — aggregation', () => {
             ctx.mockDefinitionService.refreshNormalAttributes.mockResolvedValue()
             ctx.mockMatchingService.scoreFusionAccount.mockResolvedValue(0)
 
-            await ctx.fusionService.processManagedAccount(mockManagedAccount)
+            await ctx.matchOutcomeDispatcher.processManagedAccount(mockManagedAccount)
 
             expect(ctx.mockMatchingService.scoreFusionAccount).toHaveBeenCalled()
         })
@@ -2085,7 +2108,7 @@ describe('FusionService — aggregation', () => {
             vi.spyOn(ctx.mockSources, 'managedAccountsById', 'get').mockReturnValue(workQueue)
             vi.spyOn(ctx.mockSources, 'managedAccountsByIdentityId', 'get').mockReturnValue(new Map())
 
-            const result = await ctx.fusionService.processManagedAccount(mockManagedAccount)
+            const result = await ctx.matchOutcomeDispatcher.processManagedAccount(mockManagedAccount)
 
             expect(result).toBeDefined()
             expect(result?.fusionMatches.some((m) => m.candidateType === 'deferred')).toBe(true)
@@ -2149,30 +2172,23 @@ describe('FusionService — aggregation', () => {
 
             const tracker = new AggregationTracker()
             ctx.fusionService.setTracker(tracker)
-            await ctx.fusionService.processManagedAccount(mockManagedAccount)
-            const report = ctx.fusionService.generateReport(tracker, true)
+            await ctx.matchOutcomeDispatcher.processManagedAccount(mockManagedAccount)
+            const report = generateFusionReport(
+                tracker,
+                { config: ctx.mockConfig, sources: ctx.mockSources, run: ctx.run },
+                true
+            )
             expect(report.accounts.some((a) => a.deferred && a.accountId === 'source-a-id::native-no-report-cap')).toBe(
                 false
             )
         })
 
         it('records deferred match report rows for custom:dryrun even when commandType is StdAccountList and fusionReportOnAggregation is false', async () => {
-            const customReportFusion = new FusionService({
-                config: ctx.mockConfig,
-                log: ctx.mockLog,
-                identities: ctx.mockIdentities,
-                sources: ctx.mockSources,
-                forms: ctx.mockForms,
-                mappingService: ctx.mockMappingService,
-                definitionService: ctx.mockDefinitionService,
-                matchingService: ctx.mockMatchingService,
-                schemas: ctx.mockSchemas,
-                run: ctx.run,
-                commandType: StandardCommand.StdAccountList,
-                shouldCaptureReportData: true,
-            })
-            customReportFusion.matchOutcomeDispatcher = ctx.createDispatcherFor(customReportFusion)
-            customReportFusion.setTracker(new AggregationTracker())
+            const { fusionService: customReportFusion, matchOutcomeDispatcher: customReportDispatcher } =
+                ctx.createWiredPipeline({
+                    commandType: StandardCommand.StdAccountList,
+                    shouldCaptureReportData: true,
+                })
 
             const mockManagedAccount = {
                 id: 'acct-dry-ctx.run-def',
@@ -2184,12 +2200,12 @@ describe('FusionService — aggregation', () => {
                 uncorrelated: true,
             } as Account
 
-            ;(customReportFusion as any).run.sourcesByName.set('Source A', {
+            ctx.run.sourcesByName.set('Source A', {
                 id: 'source-a-id',
                 name: 'Source A',
                 sourceType: 'authoritative',
                 config: { deferredMatching: true },
-            })
+            } as any)
 
             const nonMatchedCandidate = FusionAccount.fromManagedAccount({
                 id: 'acct-prev-nonmatch-cr',
@@ -2225,8 +2241,12 @@ describe('FusionService — aggregation', () => {
 
             const tracker = new AggregationTracker()
             customReportFusion.setTracker(tracker)
-            await customReportFusion.processManagedAccount(mockManagedAccount)
-            const report = customReportFusion.generateReport(tracker, true)
+            await customReportDispatcher.processManagedAccount(mockManagedAccount)
+            const report = generateFusionReport(
+                tracker,
+                { config: ctx.mockConfig, sources: ctx.mockSources, run: ctx.run },
+                true
+            )
             expect(report.accounts.some((a) => a.deferred && a.accountId === 'acct-dry-ctx.run-def')).toBe(true)
         })
 
@@ -2241,21 +2261,8 @@ describe('FusionService — aggregation', () => {
             'records deferred match report rows in dry-run mode (%s) when fusionReportOnAggregation is false',
             async (_label, commandType, accountId) => {
                 ctx.run.isDryRunMode = true
-                const dryRunFusion = new FusionService({
-                    config: ctx.mockConfig,
-                    log: ctx.mockLog,
-                    identities: ctx.mockIdentities,
-                    sources: ctx.mockSources,
-                    forms: ctx.mockForms,
-                    mappingService: ctx.mockMappingService,
-                    definitionService: ctx.mockDefinitionService,
-                    matchingService: ctx.mockMatchingService,
-                    schemas: ctx.mockSchemas,
-                    run: ctx.run,
-                    commandType,
-                })
-                dryRunFusion.matchOutcomeDispatcher = ctx.createDispatcherFor(dryRunFusion)
-                dryRunFusion.setTracker(new AggregationTracker())
+                const { fusionService: dryRunFusion, matchOutcomeDispatcher: dryRunDispatcher } =
+                    ctx.createWiredPipeline({ commandType })
 
                 const mockManagedAccount = {
                     id: accountId,
@@ -2267,12 +2274,12 @@ describe('FusionService — aggregation', () => {
                     uncorrelated: true,
                 } as Account
 
-                ;(dryRunFusion as any).run.sourcesByName.set('Source A', {
+                ctx.run.sourcesByName.set('Source A', {
                     id: 'source-a-id',
                     name: 'Source A',
                     sourceType: 'authoritative',
                     config: { deferredMatching: true },
-                })
+                } as any)
 
                 const nonMatchedCandidate = FusionAccount.fromManagedAccount({
                     id: `acct-prev-nonmatch-${accountId}`,
@@ -2310,8 +2317,12 @@ describe('FusionService — aggregation', () => {
 
                 const tracker = new AggregationTracker()
                 dryRunFusion.setTracker(tracker)
-                await dryRunFusion.processManagedAccount(mockManagedAccount)
-                const report = dryRunFusion.generateReport(tracker, true)
+                await dryRunDispatcher.processManagedAccount(mockManagedAccount)
+                const report = generateFusionReport(
+                    tracker,
+                    { config: ctx.mockConfig, sources: ctx.mockSources, run: ctx.run },
+                    true
+                )
                 expect(report.accounts.some((a) => a.deferred && a.accountId === accountId)).toBe(true)
             }
         )
@@ -2327,18 +2338,18 @@ describe('FusionService — aggregation', () => {
                 uncorrelated: true,
             } as Account
 
-            ;(ctx.fusionService as any).run.sourcesByName.set('NERM', {
+            ctx.run.sourcesByName.set('NERM', {
                 id: 'src-nerm',
                 name: 'NERM',
                 sourceType: 'authoritative',
                 config: {},
-            })
+            } as any)
 
             ctx.mockMappingService.mapAttributes.mockImplementation((account) => account)
             ctx.mockDefinitionService.refreshNormalAttributes.mockResolvedValue()
             ctx.mockMatchingService.scoreFusionAccount.mockResolvedValue(0)
 
-            const result = await ctx.fusionService.processManagedAccount(mockManagedAccount)
+            const result = await ctx.matchOutcomeDispatcher.processManagedAccount(mockManagedAccount)
 
             expect(result).toBeDefined()
             expect(result?.history.some((h) => h.includes('as NonMatched'))).toBe(true)
@@ -2346,26 +2357,13 @@ describe('FusionService — aggregation', () => {
         })
 
         it('does not fire disable for orphan non-matches when commandType is not StdAccountList', async () => {
-            const analysisFusion = new FusionService({
-                config: ctx.mockConfig,
-                log: ctx.mockLog,
-                identities: ctx.mockIdentities,
-                sources: ctx.mockSources,
-                forms: ctx.mockForms,
-                mappingService: ctx.mockMappingService,
-                definitionService: ctx.mockDefinitionService,
-                matchingService: ctx.mockMatchingService,
-                schemas: ctx.mockSchemas,
-                run: ctx.run,
-            })
-            analysisFusion.matchOutcomeDispatcher = ctx.createDispatcherFor(analysisFusion)
-            analysisFusion.setTracker(new AggregationTracker())
-            ;(analysisFusion as any).run.sourcesByName.set('OrphanSrc', {
+            const { matchOutcomeDispatcher: analysisDispatcher } = ctx.createWiredPipeline()
+            ctx.run.sourcesByName.set('OrphanSrc', {
                 id: 'orphan-src-id',
                 name: 'OrphanSrc',
                 sourceType: 'orphan',
                 config: { disableNonMatchingAccounts: true },
-            })
+            } as any)
 
             const account = {
                 id: 'acct-orphan-analysis-1',
@@ -2382,7 +2380,7 @@ describe('FusionService — aggregation', () => {
             ctx.mockMatchingService.scoreFusionAccount.mockResolvedValue(0)
             vi.spyOn(ctx.mockSources, 'fireDisableAccount').mockResolvedValue(undefined)
 
-            await analysisFusion.processManagedAccount(account)
+            await analysisDispatcher.processManagedAccount(account)
 
             expect(ctx.mockSources.fireDisableAccount).not.toHaveBeenCalled()
         })
@@ -2408,7 +2406,7 @@ describe('FusionService — aggregation', () => {
                 async (_account, candidates) => Array.from(candidates).length
             )
 
-            await ctx.fusionService.processManagedAccounts()
+            await runManagedAccountsPipeline()
 
             // Verify log called or side effects
             expect(ctx.mockLog.detail).toHaveBeenCalledWith({
@@ -2434,14 +2432,14 @@ describe('FusionService — aggregation', () => {
                 correlationAttribute: 'reverseNativeIdentity',
                 correlationDisplayName: 'Reverse Native Identity',
             })
-            ;(ctx.fusionService as any).run.sourcesByName.set('Source A', {
+            ctx.run.sourcesByName.set('Source A', {
                 id: 'source-a-id',
                 name: 'Source A',
                 sourceType: 'authoritative',
                 config: {},
-            })
+            } as any)
 
-            const result = await ctx.fusionService.processManagedAccount(mockManagedAccount)
+            const result = await ctx.matchOutcomeDispatcher.processManagedAccount(mockManagedAccount)
 
             expect(result).toBeDefined()
             expect(result?.attributes.reverseNativeIdentity).toBe('native-1')
@@ -2459,18 +2457,18 @@ describe('FusionService — aggregation', () => {
                 uncorrelated: false,
             } as Account
 
-            ;(ctx.fusionService as any).run.sourcesByName.set('Source A', {
+            ctx.run.sourcesByName.set('Source A', {
                 id: 'source-a-id',
                 name: 'Source A',
                 sourceType: 'authoritative',
                 config: {},
-            })
+            } as any)
 
             ctx.mockMappingService.mapAttributes.mockImplementation((a) => a)
             ctx.mockDefinitionService.refreshNormalAttributes.mockResolvedValue()
             ctx.mockMatchingService.scoreFusionAccount.mockResolvedValue(0)
 
-            const result = await ctx.fusionService.processManagedAccount(mockManagedAccount)
+            const result = await ctx.matchOutcomeDispatcher.processManagedAccount(mockManagedAccount)
 
             expect(result).toBeDefined()
             expect(result?.statuses).toContain('nonMatched')
@@ -2497,18 +2495,18 @@ describe('FusionService — aggregation', () => {
                 uncorrelated: false,
             } as Account
 
-            ;(ctx.fusionService as any).run.sourcesByName.set('Source A', {
+            ctx.run.sourcesByName.set('Source A', {
                 id: 'source-a-id',
                 name: 'Source A',
                 sourceType: 'authoritative',
                 config: {},
-            })
+            } as any)
 
             ctx.mockMappingService.mapAttributes.mockImplementation((a) => a)
             ctx.mockDefinitionService.refreshNormalAttributes.mockResolvedValue()
             ctx.mockMatchingService.scoreFusionAccount.mockResolvedValue(0)
 
-            const result = await ctx.fusionService.processManagedAccount(mockManagedAccount)
+            const result = await ctx.matchOutcomeDispatcher.processManagedAccount(mockManagedAccount)
 
             expect(result).toBeUndefined()
         })
@@ -2881,7 +2879,7 @@ describe('FusionService — aggregation', () => {
                 config: {},
             })
 
-            const result = await ctx.fusionService.processManagedAccount(mockManagedAccount)
+            const result = await ctx.matchOutcomeDispatcher.processManagedAccount(mockManagedAccount)
 
             expect(result).toBeDefined()
             expect(result?.attributes.reverseNativeIdentity).toBe('native-2')
@@ -2940,7 +2938,7 @@ describe('FusionService — aggregation', () => {
                 }
             )
 
-            const analyzed = await ctx.fusionService.analyzeUncorrelatedAccounts()
+            const analyzed = await ctx.matchOutcomeDispatcher.analyzeUncorrelatedAccounts()
 
             expect(analyzed).toHaveLength(2)
             expect(analyzed[1].fusionMatches.some((match) => match.candidateType === 'deferred')).toBe(true)
@@ -3008,7 +3006,7 @@ describe('FusionService — aggregation', () => {
                 }
             )
 
-            await ctx.fusionService.analyzeUncorrelatedAccounts()
+            await ctx.matchOutcomeDispatcher.analyzeUncorrelatedAccounts()
 
             expect(deferredCandidatesFound).toBeGreaterThanOrEqual(1)
         })

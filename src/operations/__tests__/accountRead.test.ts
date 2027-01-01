@@ -24,7 +24,9 @@ function createRegistry() {
 
     const fusion = registry.fusion as any
     fusion.getISCAccount = vi.fn().mockResolvedValue({ id: 'isc-1' })
-    fusion.normalizePendingFormStateForOutput = vi.fn().mockResolvedValue(undefined)
+
+    const decisionProcessor = registry.decisionProcessor as any
+    decisionProcessor.normalizePendingFormStateForOutput = vi.fn().mockResolvedValue(undefined)
 
     const log = registry.log as any
     log.crash = vi.fn()
@@ -73,7 +75,7 @@ describe('accountRead', () => {
             }),
             true
         )
-        expect(registry.fusion.normalizePendingFormStateForOutput).toHaveBeenCalledTimes(1)
+        expect(registry.decisionProcessor.normalizePendingFormStateForOutput).toHaveBeenCalledTimes(1)
         expect(registry.fusion.getISCAccount).toHaveBeenCalledWith(fusionAccount)
         expect(registry.definition.refreshUniqueAttributes).toHaveBeenCalledWith(fusionAccount)
         expect(registry.sources.fetchFusionAccounts).not.toHaveBeenCalled()

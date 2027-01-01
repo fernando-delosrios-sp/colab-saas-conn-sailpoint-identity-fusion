@@ -14,6 +14,7 @@ import {
     compareMatchesForForm,
     hasActionableDeferredAnchorMatch,
     hasDeferredCandidateMatches,
+    hasDeferredOnlyCandidateMatches,
     hasIdentityCandidateMatches,
     isDeferredMatchingEnabledForSource,
     isPersistedOrFinalizedDeferredTier,
@@ -31,6 +32,7 @@ import { isManagedAccountLinkedInFusion } from '../../model/managedAccountLink'
 import { yieldToEventLoop } from '../../utils/yieldToEventLoop'
 import { resolveFusionMaxCandidatesForForm } from '../../data/config'
 import {
+    batchProcess,
     promiseAllBatched,
     getScoringMaxConcurrency,
     getFusionParallelBatchSize,
@@ -57,6 +59,8 @@ import type { AutoMergeCallbacks, DeferredMatchResolutionCallbacks } from './def
 interface DecisionProcessor {
     processFusionIdentityDecision(decision: FusionDecision): Promise<FusionAccount | undefined>
 }
+
+const UNCORRELATED_SWEEP_CHUNK_SIZE = 4_096
 
 // ============================================================================
 // Public types
@@ -712,6 +716,188 @@ export class MatchOutcomeDispatcher {
         result.processed = processedCount
         result.matchScoringMs = run.matchScoringMs
         return result
+    }
+
+    /** Correlated account sweep: resolve linked/correlated managed accounts before uncorrelated scoring. */
+    public async processCorrelatedManagedAccounts(): Promise<void> {
+        this.deps.run.assertManagedAccountProcessingInitialized()
+        const map = this.deps.run.managedAccountsById
+        await this.runCorrelatedAccountSweep(map)
+    }
+
+    /**
+     * Correlated account sweep: streams remaining `uncorrelated === false` managed accounts in
+     * bounded chunks (`4,096` accounts per chunk) before uncorrelated scoring begins so V8 heap
+     * stays bounded. Orphan correlated accounts (correlated on the source but absent from any
+     * loaded Fusion account) are registered as non-matches in the identity-linked Fusion account
+     * map here, so they are immediately visible as deferred-match candidates during uncorrelated scoring.
+     */
+    private async runCorrelatedAccountSweep(map: Map<string, Account>): Promise<void> {
+        const yieldEvery = getManagedAccountEventLoopYieldEvery(this.deps.config)
+        let yieldCounter = 0
+        let totalCorrelated = 0
+        let droppedLinked = 0
+        let chunk: Account[] = []
+
+        const flushChunk = async (currentChunk: Account[]): Promise<void> => {
+            if (totalCorrelated === 0) {
+                this.deps.log.detail({
+                    action: 'correlated account sweep',
+                    count: map.size,
+                })
+            }
+            totalCorrelated += currentChunk.length
+            await batchProcess(
+                currentChunk,
+                'Correlated managed accounts',
+                async (account) => {
+                    if (isManagedAccountLinkedInFusion(account, this.deps.run)) {
+                        droppedLinked++
+                    }
+                    return this.processManagedAccount(account)
+                },
+                this.deps.config,
+                this.deps.log,
+                this.deps.run.managedAccountProcessingBatchSize
+            )
+        }
+
+        for (const account of map.values()) {
+            if (account.uncorrelated === false) {
+                chunk.push(account)
+            }
+            if (yieldEvery > 0 && ++yieldCounter >= yieldEvery) {
+                yieldCounter = 0
+                await yieldToEventLoop()
+            }
+            if (chunk.length >= UNCORRELATED_SWEEP_CHUNK_SIZE) {
+                const currentChunk = chunk
+                chunk = []
+                await flushChunk(currentChunk)
+            }
+        }
+
+        if (chunk.length > 0) {
+            await flushChunk(chunk)
+        }
+
+        if (totalCorrelated === 0) {
+            return
+        }
+
+        this.deps.log.detail({
+            action: 'correlated account sweep complete',
+            count: totalCorrelated,
+            droppedLinked,
+            remaining: map.size,
+        })
+    }
+
+    /**
+     * Uncorrelated scoring sweep: streams remaining work-queue entries in bounded chunks
+     * (`4,096` accounts per chunk) after the correlated account sweep so V8 heap stays bounded.
+     *
+     * @returns Processed count and match scoring duration for metric emission.
+     */
+    public async processUncorrelatedManagedAccounts(): Promise<{ processed: number; matchScoringMs: number }> {
+        this.deps.run.assertManagedAccountProcessingInitialized()
+        const map = this.deps.run.managedAccountsById
+        const totalQueueSize = map.size
+        this.deps.log.detail({
+            action: 'processing uncorrelated managed accounts',
+            count: totalQueueSize,
+        })
+
+        const batchSize = this.deps.run.managedAccountProcessingBatchSize
+        const yieldEvery = getManagedAccountEventLoopYieldEvery(this.deps.config)
+        let yieldCounter = 0
+        let processed = 0
+        let chunkOffset = 0
+        let chunk: Account[] = []
+
+        for (const account of map.values()) {
+            chunk.push(account)
+            if (yieldEvery > 0 && ++yieldCounter >= yieldEvery) {
+                yieldCounter = 0
+                await yieldToEventLoop()
+            }
+            if (chunk.length >= UNCORRELATED_SWEEP_CHUNK_SIZE) {
+                const currentChunk = chunk
+                chunk = []
+                const chunkResult = await this.runMatchSweep(currentChunk, batchSize, {
+                    progressOffset: chunkOffset,
+                    progressTotal: totalQueueSize,
+                })
+                processed += chunkResult.processed
+                chunkOffset += currentChunk.length
+            }
+        }
+
+        if (chunk.length > 0) {
+            const chunkResult = await this.runMatchSweep(chunk, batchSize, {
+                progressOffset: chunkOffset,
+                progressTotal: totalQueueSize,
+            })
+            processed += chunkResult.processed
+        }
+
+        // Released only after the uncorrelated sweep: its pre-score gate checks every queued account
+        // for an existing Fusion link, and without the index each check scans every loaded Fusion account.
+        this.deps.run.clearLinkedAccountIndex()
+        this.deps.run.resetManagedAccountProcessing()
+        return { processed, matchScoringMs: this.deps.run.matchScoringMs }
+    }
+
+    /**
+     * Processes a single managed account through the Match workflow.
+     */
+    public async processManagedAccount(account: Account): Promise<FusionAccount | undefined> {
+        const result = await this.runMatchSweep([account], 1)
+        return result.resolved[0]?.fusionAccount
+    }
+
+    /**
+     * Full sequential scan of every loaded managed account, returning a FusionAccount per entry.
+     * Used when correlating outside the primary fusion-ISC stream (e.g. dry-run emission for
+     * uncorrelated / work-queue remainder). Iterates the map directly; runs sequentially so
+     * deferred-candidate visibility is preserved between managed accounts.
+     *
+     * @returns Array of FusionAccount with match results populated for each
+     */
+    public async analyzeUncorrelatedAccounts(): Promise<FusionAccount[]> {
+        const map = this.deps.run.managedAccountsById
+        assert(map, 'Managed accounts have not been loaded')
+        this.deps.run.matchScoringMs = 0
+        const results: FusionAccount[] = []
+
+        const accounts = [...map.values()]
+        const sweepResult = await this.runMatchSweep(accounts, this.deps.run.managedAccountProcessingBatchSize || 1, {
+            mode: MatchSweepMode.AnalysisOnly,
+        })
+
+        let processed = 0
+        const yieldEveryManaged = getManagedAccountEventLoopYieldEvery(this.deps.config)
+        for (const resolved of sweepResult.resolved) {
+            const analysis = resolved.analysis!
+            this.deps.run.recordAnalysis(analysis)
+            const { fusionAccount, account } = analysis
+            if (hasDeferredOnlyCandidateMatches(fusionAccount)) {
+                logDeferredMatchDiscoveryForReview(
+                    this.deps.log,
+                    fusionAccount,
+                    this.deps.run,
+                    this.deps.config,
+                    account.name ?? '',
+                    account.sourceName ?? undefined
+                )
+            }
+            results.push(fusionAccount)
+            processed += 1
+            if (processed % yieldEveryManaged === 0) {
+                await yieldToEventLoop()
+            }
+        }
+        return results
     }
 
     private async runAnalysisOnly(accounts: Account[], batchSize: number): Promise<MatchSweepResult> {
