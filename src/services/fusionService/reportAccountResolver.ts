@@ -12,7 +12,7 @@ export function isReportableIscAccountId(value: string | undefined | null): valu
 export function resolveReportAccountId(fusionAccount: FusionAccount, sources: SourceService): string | undefined {
     const iscId = trimStr(fusionAccount.iscAccountId)
     if (isReportableIscAccountId(iscId)) return iscId
-    const managedKey = fusionAccount.managedAccountId
+    const managedKey = fusionAccount.managedKey
     if (!managedKey) return undefined
     const resolved = trimStr(sources.resolveIscAccountIdForManagedKey(managedKey))
     return isReportableIscAccountId(resolved) ? resolved : undefined

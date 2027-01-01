@@ -15,6 +15,7 @@ import type { SourceInfo } from '../../sourceService'
 describe('MatchOutcomeDispatcher', () => {
     const SOURCE_ID = 'source-a-id'
     const SOURCE_NAME = 'Source A'
+    const testConfig = { sources: [] } as unknown as FusionConfig
 
     function sourceInfo(
         overrides: Omit<Partial<SourceInfo>, 'config'> & { config?: Partial<SourceInfo['config']> } = {}
@@ -50,8 +51,6 @@ describe('MatchOutcomeDispatcher', () => {
             managedAccountsBatchSize: 10,
             ...options.configOverrides,
         } as unknown as FusionConfig
-
-        FusionAccount.configure(config)
 
         const log = {
             debug: vi.fn(),
@@ -217,7 +216,7 @@ describe('MatchOutcomeDispatcher', () => {
     function seedReviewers(run: FusionRun) {
         run.reviewersBySourceId.set(
             SOURCE_ID,
-            new Set([FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any)])
+            new Set([FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any, testConfig)])
         )
     }
 
@@ -278,10 +277,13 @@ describe('MatchOutcomeDispatcher', () => {
             })
             run.sourcesByName.set(SOURCE_NAME, sourceInfo())
 
-            const corpusIdentity = FusionAccount.fromIdentity({
-                id: 'id-corpus',
-                attributes: { email: 'foo@example.com' },
-            } as any)
+            const corpusIdentity = FusionAccount.fromIdentity(
+                {
+                    id: 'id-corpus',
+                    attributes: { email: 'foo@example.com' },
+                } as any,
+                testConfig
+            )
             run.registerFusionAccount(corpusIdentity)
 
             vi.spyOn(matchingService, 'getCandidates').mockReturnValue(new Set())
@@ -307,9 +309,12 @@ describe('MatchOutcomeDispatcher', () => {
             })
             run.sourcesByName.set(SOURCE_NAME, sourceInfo())
 
-            const candidateOne = FusionAccount.fromIdentity({ id: 'id-candidate-1', attributes: {} } as any)
-            const candidateTwo = FusionAccount.fromIdentity({ id: 'id-candidate-2', attributes: {} } as any)
-            const unrelatedIdentity = FusionAccount.fromIdentity({ id: 'id-unrelated', attributes: {} } as any)
+            const candidateOne = FusionAccount.fromIdentity({ id: 'id-candidate-1', attributes: {} } as any, testConfig)
+            const candidateTwo = FusionAccount.fromIdentity({ id: 'id-candidate-2', attributes: {} } as any, testConfig)
+            const unrelatedIdentity = FusionAccount.fromIdentity(
+                { id: 'id-unrelated', attributes: {} } as any,
+                testConfig
+            )
             for (const identity of [candidateOne, candidateTwo, unrelatedIdentity]) {
                 run.registerFusionAccount(identity)
             }
@@ -338,7 +343,7 @@ describe('MatchOutcomeDispatcher', () => {
             run.sourcesByName.set(SOURCE_NAME, sourceInfo())
 
             const identities = ['id-1', 'id-2', 'id-3'].map((id) =>
-                FusionAccount.fromIdentity({ id, attributes: {} } as any)
+                FusionAccount.fromIdentity({ id, attributes: {} } as any, testConfig)
             )
             for (const identity of identities) {
                 run.registerFusionAccount(identity)
@@ -369,7 +374,7 @@ describe('MatchOutcomeDispatcher', () => {
             run.sourcesByName.set(SOURCE_NAME, sourceInfo())
 
             const identities = ['id-1', 'id-2', 'id-3'].map((id) =>
-                FusionAccount.fromIdentity({ id, attributes: {} } as any)
+                FusionAccount.fromIdentity({ id, attributes: {} } as any, testConfig)
             )
             for (const identity of identities) {
                 run.registerFusionAccount(identity)
@@ -421,18 +426,24 @@ describe('MatchOutcomeDispatcher', () => {
                 configOverrides: { fusionEnableAutoMerge: true, fusionAutoMergeScore: 100 },
             })
             run.sourcesByName.set(SOURCE_NAME, sourceInfo())
-            const identity = FusionAccount.fromIdentity({
-                id: 'identity-1',
-                name: 'Identity One',
-                attributes: {},
-            } as any)
+            const identity = FusionAccount.fromIdentity(
+                {
+                    id: 'identity-1',
+                    name: 'Identity One',
+                    attributes: {},
+                } as any,
+                testConfig
+            )
             run.registerFusionAccount(identity)
 
-            const assigned = FusionAccount.fromIdentity({
-                id: 'identity-1',
-                name: 'Identity One',
-                attributes: {},
-            } as any)
+            const assigned = FusionAccount.fromIdentity(
+                {
+                    id: 'identity-1',
+                    name: 'Identity One',
+                    attributes: {},
+                } as any,
+                testConfig
+            )
             decisionProcessor.processFusionIdentityDecision.mockResolvedValue(assigned)
 
             vi.spyOn(matchingService, 'scoreFusionAccount').mockImplementation(
@@ -472,16 +483,21 @@ describe('MatchOutcomeDispatcher', () => {
             })
             run.sourcesByName.set(SOURCE_NAME, sourceInfo())
             for (const id of ['identity-9', 'identity-2']) {
-                run.registerFusionAccount(FusionAccount.fromIdentity({ id, name: id, attributes: {} } as any))
+                run.registerFusionAccount(
+                    FusionAccount.fromIdentity({ id, name: id, attributes: {} } as any, testConfig)
+                )
             }
 
             decisionProcessor.processFusionIdentityDecision.mockImplementation(
                 async (decision: { identityId?: string }) =>
-                    FusionAccount.fromIdentity({
-                        id: decision.identityId,
-                        name: decision.identityId,
-                        attributes: {},
-                    } as any)
+                    FusionAccount.fromIdentity(
+                        {
+                            id: decision.identityId,
+                            name: decision.identityId,
+                            attributes: {},
+                        } as any,
+                        testConfig
+                    )
             )
 
             // Compared first, but ranks second: form order breaks the score tie on ascending identity id.
@@ -526,34 +542,43 @@ describe('MatchOutcomeDispatcher', () => {
             })
             run.sourcesByName.set(SOURCE_NAME, sourceInfo({ config: { deferredMatching: true } }))
 
-            const anchor = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'NG000010',
-                name: 'Anchor Account [Source A]',
-                sourceName: 'Identity Fusion NG',
-                uncorrelated: true,
-                attributes: {
-                    originSource: SOURCE_NAME,
-                    originAccount: `${SOURCE_ID}::10`,
-                },
-            } as unknown as Account)
+            const anchor = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'NG000010',
+                    name: 'Anchor Account [Source A]',
+                    sourceName: 'Identity Fusion NG',
+                    uncorrelated: true,
+                    attributes: {
+                        originSource: SOURCE_NAME,
+                        originAccount: `${SOURCE_ID}::10`,
+                    },
+                } as unknown as Account,
+                testConfig
+            )
             anchor.collections.statuses.setNonMatched(anchor.name, anchor.sourceName)
             run.registerFusionAccount(anchor)
             run.registerPersistedDeferredCandidate(anchor)
 
-            const identity = FusionAccount.fromIdentity({
-                id: 'isc-identity-1',
-                name: 'ISC Identity',
-                attributes: {},
-            } as any)
+            const identity = FusionAccount.fromIdentity(
+                {
+                    id: 'isc-identity-1',
+                    name: 'ISC Identity',
+                    attributes: {},
+                } as any,
+                testConfig
+            )
             run.registerFusionAccount(identity)
 
-            const assigned = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'NG000010',
-                name: 'Anchor Account [Source A]',
-                sourceName: 'Identity Fusion NG',
-                uncorrelated: true,
-                attributes: {},
-            } as unknown as Account)
+            const assigned = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'NG000010',
+                    name: 'Anchor Account [Source A]',
+                    sourceName: 'Identity Fusion NG',
+                    uncorrelated: true,
+                    attributes: {},
+                } as unknown as Account,
+                testConfig
+            )
             decisionProcessor.processFusionIdentityDecision.mockResolvedValue(assigned)
 
             vi.spyOn(matchingService, 'scoreFusionAccount').mockImplementation(
@@ -601,7 +626,9 @@ describe('MatchOutcomeDispatcher', () => {
             run.sourcesByName.set(SOURCE_NAME, sourceInfo())
             run.reviewersBySourceId.set(
                 SOURCE_ID,
-                new Set([FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any)])
+                new Set([
+                    FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any, testConfig),
+                ])
             )
 
             vi.spyOn(matchingService, 'scoreFusionAccount').mockImplementation(
@@ -638,7 +665,9 @@ describe('MatchOutcomeDispatcher', () => {
             run.sourcesByName.set(SOURCE_NAME, sourceInfo())
             run.reviewersBySourceId.set(
                 SOURCE_ID,
-                new Set([FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any)])
+                new Set([
+                    FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any, testConfig),
+                ])
             )
             const account = managedAccount()
             run.managedAccountsById.set('source-a-id::native-1', account)
@@ -676,7 +705,9 @@ describe('MatchOutcomeDispatcher', () => {
             run.sourcesByName.set(SOURCE_NAME, sourceInfo())
             run.reviewersBySourceId.set(
                 SOURCE_ID,
-                new Set([FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any)])
+                new Set([
+                    FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any, testConfig),
+                ])
             )
             const account = managedAccount()
             run.managedAccountsById.set('source-a-id::native-1', account)
@@ -713,14 +744,17 @@ describe('MatchOutcomeDispatcher', () => {
                 sourceInfo({ sourceType: SourceType.Authoritative, config: { deferredMatching: true } })
             )
             seedReviewers(run)
-            const previousNonMatch = FusionAccount.fromManagedAccount({
-                id: 'acct-prev',
-                nativeIdentity: 'native-prev',
-                name: 'Previous Non Match',
-                sourceId: SOURCE_ID,
-                sourceName: SOURCE_NAME,
-                attributes: {},
-            } as any)
+            const previousNonMatch = FusionAccount.fromManagedAccount(
+                {
+                    id: 'acct-prev',
+                    nativeIdentity: 'native-prev',
+                    name: 'Previous Non Match',
+                    sourceId: SOURCE_ID,
+                    sourceName: SOURCE_NAME,
+                    attributes: {},
+                } as any,
+                testConfig
+            )
             previousNonMatch.collections.statuses.setNonMatched(previousNonMatch.name, previousNonMatch.sourceName)
             run.registerFusionAccount(previousNonMatch)
             run.registerFinalizedDeferredCandidate(previousNonMatch)
@@ -760,11 +794,11 @@ describe('MatchOutcomeDispatcher', () => {
                     if (candidateType === 'identity') return 0
                     const candidateList = Array.from(candidates) as FusionAccount[]
                     const hasPriorNonMatch = candidateList.some(
-                        (candidate) => candidate.managedAccountId === 'source-a-id::native-first'
+                        (candidate) => candidate.managedKey === 'source-a-id::native-first'
                     )
-                    if (hasPriorNonMatch && fusionAccount.managedAccountId === 'source-a-id::native-second') {
+                    if (hasPriorNonMatch && fusionAccount.managedKey === 'source-a-id::native-second') {
                         const anchor = candidateList.find(
-                            (candidate) => candidate.managedAccountId === 'source-a-id::native-first'
+                            (candidate) => candidate.managedKey === 'source-a-id::native-first'
                         )
                         fusionAccount.layers.addFusionMatch(deferredMatch({ fusionIdentity: anchor }))
                     }
@@ -813,7 +847,7 @@ describe('MatchOutcomeDispatcher', () => {
                 async (fusionAccount, pool, candidateType) => {
                     if (candidateType !== 'deferred') return 0
                     const candidateList = Array.from(pool) as FusionAccount[]
-                    if (fusionAccount.managedAccountId !== 'source-a-id::nat-b') return candidateList.length
+                    if (fusionAccount.managedKey !== 'source-a-id::nat-b') return candidateList.length
                     for (const candidate of candidateList) {
                         if (run.getDeferredCandidateTier(candidate) === 'finalized') {
                             fusionAccount.layers.addFusionMatch(deferredMatch({ fusionIdentity: candidate }))
@@ -865,9 +899,9 @@ describe('MatchOutcomeDispatcher', () => {
                 async (fusionAccount, pool, candidateType) => {
                     if (candidateType !== 'deferred') return 0
                     const candidateList = Array.from(pool) as FusionAccount[]
-                    if (fusionAccount.managedAccountId === 'source-a-id::native-second') {
+                    if (fusionAccount.managedKey === 'source-a-id::native-second') {
                         const peer = candidateList.find(
-                            (candidate) => candidate.managedAccountId === 'source-a-id::native-third'
+                            (candidate) => candidate.managedKey === 'source-a-id::native-third'
                         )
                         if (peer) {
                             fusionAccount.layers.addFusionMatch(deferredMatch({ fusionIdentity: peer }))
@@ -1020,7 +1054,9 @@ describe('MatchOutcomeDispatcher', () => {
             run.sourcesByName.set(SOURCE_NAME, sourceInfo())
             run.reviewersBySourceId.set(
                 SOURCE_ID,
-                new Set([FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any)])
+                new Set([
+                    FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any, testConfig),
+                ])
             )
 
             vi.spyOn(matchingService, 'scoreFusionAccount').mockImplementation(
@@ -1060,7 +1096,9 @@ describe('MatchOutcomeDispatcher', () => {
             run.sourcesByName.set(SOURCE_NAME, sourceInfo())
             run.reviewersBySourceId.set(
                 SOURCE_ID,
-                new Set([FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any)])
+                new Set([
+                    FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any, testConfig),
+                ])
             )
 
             vi.spyOn(matchingService, 'scoreFusionAccount').mockImplementation(
@@ -1093,18 +1131,24 @@ describe('MatchOutcomeDispatcher', () => {
                 configOverrides: { fusionEnableAutoMerge: true, fusionAutoMergeScore: 100 },
             })
             run.sourcesByName.set(SOURCE_NAME, sourceInfo())
-            const identity = FusionAccount.fromIdentity({
-                id: 'identity-1',
-                name: 'Identity One',
-                attributes: {},
-            } as any)
+            const identity = FusionAccount.fromIdentity(
+                {
+                    id: 'identity-1',
+                    name: 'Identity One',
+                    attributes: {},
+                } as any,
+                testConfig
+            )
             run.registerFusionAccount(identity)
 
-            const assigned = FusionAccount.fromIdentity({
-                id: 'identity-1',
-                name: 'Identity One',
-                attributes: {},
-            } as any)
+            const assigned = FusionAccount.fromIdentity(
+                {
+                    id: 'identity-1',
+                    name: 'Identity One',
+                    attributes: {},
+                } as any,
+                testConfig
+            )
             decisionProcessor.processFusionIdentityDecision.mockResolvedValue(assigned)
 
             vi.spyOn(matchingService, 'scoreFusionAccount').mockImplementation(
@@ -1131,14 +1175,17 @@ describe('MatchOutcomeDispatcher', () => {
                 configOverrides: { fusionEnableAutoMerge: true, fusionAutoMergeScore: 100 },
             })
             run.sourcesByName.set(SOURCE_NAME, sourceInfo({ config: { deferredMatching: true } }))
-            const previousNonMatch = FusionAccount.fromManagedAccount({
-                id: 'acct-prev',
-                nativeIdentity: 'native-prev',
-                name: 'Previous Non Match',
-                sourceId: SOURCE_ID,
-                sourceName: SOURCE_NAME,
-                attributes: {},
-            } as any)
+            const previousNonMatch = FusionAccount.fromManagedAccount(
+                {
+                    id: 'acct-prev',
+                    nativeIdentity: 'native-prev',
+                    name: 'Previous Non Match',
+                    sourceId: SOURCE_ID,
+                    sourceName: SOURCE_NAME,
+                    attributes: {},
+                } as any,
+                testConfig
+            )
             previousNonMatch.collections.statuses.setNonMatched(previousNonMatch.name, previousNonMatch.sourceName)
             run.registerFusionAccount(previousNonMatch)
             run.registerFinalizedDeferredCandidate(previousNonMatch)
@@ -1316,7 +1363,9 @@ describe('MatchOutcomeDispatcher', () => {
             run.sourcesByName.set(SOURCE_NAME, sourceInfo())
             run.reviewersBySourceId.set(
                 SOURCE_ID,
-                new Set([FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any)])
+                new Set([
+                    FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any, testConfig),
+                ])
             )
             run.addIdentity('identity-orphan', {
                 id: 'identity-orphan',
@@ -1415,7 +1464,9 @@ describe('MatchOutcomeDispatcher', () => {
             run.sourcesByName.set(SOURCE_NAME, sourceInfo())
             run.reviewersBySourceId.set(
                 SOURCE_ID,
-                new Set([FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any)])
+                new Set([
+                    FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any, testConfig),
+                ])
             )
             run.addIdentity('identity-orphan', {
                 id: 'identity-orphan',
@@ -1449,7 +1500,9 @@ describe('MatchOutcomeDispatcher', () => {
             run.sourcesByName.set(SOURCE_NAME, sourceInfo())
             run.reviewersBySourceId.set(
                 SOURCE_ID,
-                new Set([FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any)])
+                new Set([
+                    FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any, testConfig),
+                ])
             )
             run.addIdentity('identity-shared', {
                 id: 'identity-shared',
@@ -1493,7 +1546,9 @@ describe('MatchOutcomeDispatcher', () => {
             run.sourcesByName.set(SOURCE_NAME, sourceInfo())
             run.reviewersBySourceId.set(
                 SOURCE_ID,
-                new Set([FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any)])
+                new Set([
+                    FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any, testConfig),
+                ])
             )
             run.addIdentity('identity-orphan', {
                 id: 'identity-orphan',
@@ -1541,7 +1596,9 @@ describe('MatchOutcomeDispatcher', () => {
             run.sourcesByName.set(SOURCE_NAME, sourceInfo())
             run.reviewersBySourceId.set(
                 SOURCE_ID,
-                new Set([FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any)])
+                new Set([
+                    FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any, testConfig),
+                ])
             )
 
             vi.spyOn(matchingService, 'scoreFusionAccount').mockImplementation(
@@ -1572,7 +1629,9 @@ describe('MatchOutcomeDispatcher', () => {
             run.sourcesByName.set(SOURCE_NAME, sourceInfo())
             run.reviewersBySourceId.set(
                 SOURCE_ID,
-                new Set([FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any)])
+                new Set([
+                    FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any, testConfig),
+                ])
             )
 
             vi.spyOn(matchingService, 'scoreFusionAccount').mockImplementation(
@@ -1597,11 +1656,14 @@ describe('MatchOutcomeDispatcher', () => {
             })
             run.sourcesByName.set(SOURCE_NAME, sourceInfo())
 
-            const assigned = FusionAccount.fromIdentity({
-                id: 'identity-1',
-                name: 'Identity One',
-                attributes: {},
-            } as any)
+            const assigned = FusionAccount.fromIdentity(
+                {
+                    id: 'identity-1',
+                    name: 'Identity One',
+                    attributes: {},
+                } as any,
+                testConfig
+            )
             decisionProcessor.processFusionIdentityDecision.mockResolvedValue(assigned)
 
             vi.spyOn(matchingService, 'scoreFusionAccount').mockImplementation(
@@ -1733,16 +1795,22 @@ describe('MatchOutcomeDispatcher', () => {
             })
             run.sourcesByName.set(SOURCE_NAME, sourceInfo({ config: { deferredMatching: false } }))
 
-            const identityOne = FusionAccount.fromIdentity({
-                id: 'identity-1',
-                name: 'Identity One',
-                attributes: {},
-            } as any)
-            const identityTwo = FusionAccount.fromIdentity({
-                id: 'identity-2',
-                name: 'Identity Two',
-                attributes: {},
-            } as any)
+            const identityOne = FusionAccount.fromIdentity(
+                {
+                    id: 'identity-1',
+                    name: 'Identity One',
+                    attributes: {},
+                } as any,
+                testConfig
+            )
+            const identityTwo = FusionAccount.fromIdentity(
+                {
+                    id: 'identity-2',
+                    name: 'Identity Two',
+                    attributes: {},
+                } as any,
+                testConfig
+            )
             run.registerFusionAccount(identityOne)
             run.registerFusionAccount(identityTwo)
 
@@ -1755,7 +1823,10 @@ describe('MatchOutcomeDispatcher', () => {
                     await new Promise<void>((resolve) => setImmediate(resolve))
                     inFlight -= 1
                     const identityId = decision.identityId ?? 'identity-1'
-                    return FusionAccount.fromIdentity({ id: identityId, name: identityId, attributes: {} } as any)
+                    return FusionAccount.fromIdentity(
+                        { id: identityId, name: identityId, attributes: {} } as any,
+                        testConfig
+                    )
                 }
             )
 
@@ -1763,7 +1834,7 @@ describe('MatchOutcomeDispatcher', () => {
                 async (fusionAccount, _pool, candidateType) => {
                     if (candidateType === 'identity') {
                         const identityId =
-                            fusionAccount.managedAccountId === `${SOURCE_ID}::native-0` ? 'identity-1' : 'identity-2'
+                            fusionAccount.managedKey === `${SOURCE_ID}::native-0` ? 'identity-1' : 'identity-2'
                         fusionAccount.layers.addFusionMatch({
                             identityId,
                             identityName: identityId === 'identity-1' ? 'Identity One' : 'Identity Two',
@@ -1880,26 +1951,32 @@ describe('MatchOutcomeDispatcher', () => {
                 sourceInfo({ id: 'source-b-id', name: 'Source B', config: { deferredMatching: true } })
             )
 
-            const sourceACandidate = FusionAccount.fromManagedAccount({
-                id: 'acct-a',
-                nativeIdentity: 'native-a',
-                name: 'Source A Candidate',
-                sourceId: SOURCE_ID,
-                sourceName: SOURCE_NAME,
-                attributes: {},
-            } as any)
+            const sourceACandidate = FusionAccount.fromManagedAccount(
+                {
+                    id: 'acct-a',
+                    nativeIdentity: 'native-a',
+                    name: 'Source A Candidate',
+                    sourceId: SOURCE_ID,
+                    sourceName: SOURCE_NAME,
+                    attributes: {},
+                } as any,
+                testConfig
+            )
             sourceACandidate.collections.statuses.setNonMatched(sourceACandidate.name, sourceACandidate.sourceName)
             run.registerFusionAccount(sourceACandidate)
             run.registerDeferredCandidate(sourceACandidate)
 
-            const sourceBCandidate = FusionAccount.fromManagedAccount({
-                id: 'acct-b-candidate',
-                nativeIdentity: 'native-b-candidate',
-                name: 'Source B Candidate',
-                sourceId: 'source-b-id',
-                sourceName: 'Source B',
-                attributes: {},
-            } as any)
+            const sourceBCandidate = FusionAccount.fromManagedAccount(
+                {
+                    id: 'acct-b-candidate',
+                    nativeIdentity: 'native-b-candidate',
+                    name: 'Source B Candidate',
+                    sourceId: 'source-b-id',
+                    sourceName: 'Source B',
+                    attributes: {},
+                } as any,
+                testConfig
+            )
             sourceBCandidate.collections.statuses.setNonMatched(sourceBCandidate.name, sourceBCandidate.sourceName)
             run.registerFusionAccount(sourceBCandidate)
             run.registerFinalizedDeferredCandidate(sourceBCandidate)
@@ -1961,14 +2038,17 @@ describe('MatchOutcomeDispatcher', () => {
             })
             run.sourcesByName.set(SOURCE_NAME, sourceInfo({ config: { deferredMatching: true } }))
 
-            const previousNonMatch = FusionAccount.fromManagedAccount({
-                id: 'acct-prev',
-                nativeIdentity: 'native-prev',
-                name: 'Previous Non Match',
-                sourceId: SOURCE_ID,
-                sourceName: SOURCE_NAME,
-                attributes: {},
-            } as any)
+            const previousNonMatch = FusionAccount.fromManagedAccount(
+                {
+                    id: 'acct-prev',
+                    nativeIdentity: 'native-prev',
+                    name: 'Previous Non Match',
+                    sourceId: SOURCE_ID,
+                    sourceName: SOURCE_NAME,
+                    attributes: {},
+                } as any,
+                testConfig
+            )
             previousNonMatch.collections.statuses.setNonMatched(previousNonMatch.name, previousNonMatch.sourceName)
             run.registerFusionAccount(previousNonMatch)
             run.registerFinalizedDeferredCandidate(previousNonMatch)

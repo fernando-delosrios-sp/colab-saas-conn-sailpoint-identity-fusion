@@ -8,18 +8,21 @@ describe('isManagedAccountLinkedInFusion', () => {
     const MANAGED_KEY = `${WORKDAY_SOURCE_ID}::116144`
 
     it('detects a key listed only in persisted accounts (previousAccountIds)', () => {
-        FusionAccount.configure({ sources: [] } as any)
+        const config = { sources: [] } as any
         const run = new FusionRun()
 
-        const fusionAccount = FusionAccount.fromFusionAccount({
-            nativeIdentity: 'fusion-managed-key',
-            id: 'isc-fusion-1',
-            name: 'Existing Fusion Account',
-            sourceName: 'Identity Fusion NG',
-            attributes: {
-                accounts: [MANAGED_KEY],
-            },
-        } as unknown as Account)
+        const fusionAccount = FusionAccount.fromFusionAccount(
+            {
+                nativeIdentity: 'fusion-managed-key',
+                id: 'isc-fusion-1',
+                name: 'Existing Fusion Account',
+                sourceName: 'Identity Fusion NG',
+                attributes: {
+                    accounts: [MANAGED_KEY],
+                },
+            } as unknown as Account,
+            config
+        )
         run.registerFusionAccount(fusionAccount)
 
         const managedAccount = {

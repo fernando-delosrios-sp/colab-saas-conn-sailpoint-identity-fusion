@@ -10,10 +10,7 @@ import { SourceType } from '../../../model/config'
 
 describe('reviewerAvailability', () => {
     const SOURCE_ID = 'source-a-id'
-
-    beforeEach(() => {
-        FusionAccount.configure({ sources: [], fusionFormAttributes: [] } as any)
-    })
+    const fusionConfig = { sources: [], fusionFormAttributes: [] } as any
 
     function sourceInfo(): SourceInfo {
         return {
@@ -49,7 +46,9 @@ describe('reviewerAvailability', () => {
             const run = new FusionRun()
             run.reviewersBySourceId.set(
                 SOURCE_ID,
-                new Set([FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any)])
+                new Set([
+                    FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any, fusionConfig),
+                ])
             )
             expect(sourceHasReviewers(sourceInfo(), run)).toBe(true)
         })
@@ -65,7 +64,9 @@ describe('reviewerAvailability', () => {
             const run = new FusionRun()
             run.reviewersBySourceId.set(
                 SOURCE_ID,
-                new Set([FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any)])
+                new Set([
+                    FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any, fusionConfig),
+                ])
             )
             expect(sourceShouldEnterMatchScoring(config(), sourceInfo(), run)).toBe(true)
         })
@@ -85,7 +86,9 @@ describe('reviewerAvailability', () => {
             const run = new FusionRun()
             run.reviewersBySourceId.set(
                 SOURCE_ID,
-                new Set([FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any)])
+                new Set([
+                    FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any, fusionConfig),
+                ])
             )
             expect(
                 sourceShouldEnterMatchScoring(
@@ -102,7 +105,9 @@ describe('reviewerAvailability', () => {
             const run = new FusionRun()
             run.reviewersBySourceId.set(
                 SOURCE_ID,
-                new Set([FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any)])
+                new Set([
+                    FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any, fusionConfig),
+                ])
             )
             expect(sourceManualReviewPathAvailable({ fusionEnableManualReview: false }, sourceInfo(), run)).toBe(false)
         })
@@ -116,7 +121,9 @@ describe('reviewerAvailability', () => {
             const run = new FusionRun()
             run.reviewersBySourceId.set(
                 SOURCE_ID,
-                new Set([FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any)])
+                new Set([
+                    FusionAccount.fromIdentity({ id: 'rev-1', name: 'Reviewer', attributes: {} } as any, fusionConfig),
+                ])
             )
             expect(sourceManualReviewPathAvailable({ fusionEnableManualReview: true }, sourceInfo(), run)).toBe(true)
         })

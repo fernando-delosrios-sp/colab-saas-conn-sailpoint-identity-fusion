@@ -1,5 +1,4 @@
 import { FusionAccount, IDENTITIES_SOURCE_NAME } from '../fusionAccount'
-import { resolveFusionAccountNameOrDisplayName } from '../fusionAccountUtils'
 import { FusionConfig, SourceType } from '../config'
 import { AccountV2025 as Account, IdentityDocument } from 'sailpoint-api-client'
 import { FusionDecision } from '../form'
@@ -42,26 +41,35 @@ describe('FusionAccount', () => {
             ...overrides,
         }) as unknown as Account
 
-    beforeAll(() => {
-        FusionAccount.configure(minimalConfig)
-    })
+    describe('per-config source metadata', () => {
+        it('precomputes shared ReadonlySet instances per config and reuses them across accounts', () => {
+            const first = FusionAccount.createForFactory(aliasConfig)
+            const second = FusionAccount.createForFactory(aliasConfig)
 
-    describe('static managed source names', () => {
-        afterEach(() => {
-            FusionAccount.configure(minimalConfig)
+            expect((first.layers as any).sourceConfigNamesSet).toEqual(new Set(['HR', 'CRM']))
+            expect((first.layers as any).recordSourceNamesSet).toEqual(new Set(['CRM']))
+            expect((first.layers as any).sourceConfigNamesSet).toBe((second.layers as any).sourceConfigNamesSet)
+            expect((first.layers as any).recordSourceNamesSet).toBe((second.layers as any).recordSourceNamesSet)
         })
 
-        it('precomputes a shared ReadonlySet and reuses it across instances', () => {
-            FusionAccount.configure(aliasConfig)
+        it('isolates distinct FusionConfig instances without cross-config leakage', () => {
+            const fromAlias = FusionAccount.createForFactory(aliasConfig)
+            const fromMinimal = FusionAccount.createForFactory(minimalConfig)
 
-            expect(FusionAccount.managedSourceNames).toEqual(new Set(['HR', 'CRM']))
+            expect((fromAlias.layers as any).sourceConfigNamesSet).toEqual(new Set(['HR', 'CRM']))
+            expect((fromMinimal.layers as any).sourceConfigNamesSet).toEqual(new Set(['Source A', 'Source B']))
+            expect((fromAlias.layers as any).sourceConfigNamesSet).not.toBe(
+                (fromMinimal.layers as any).sourceConfigNamesSet
+            )
+            expect((fromAlias.layers as any).recordSourceNamesSet).toEqual(new Set(['CRM']))
+            expect((fromMinimal.layers as any).recordSourceNamesSet).toEqual(new Set())
+        })
 
-            const first = FusionAccount.createForFactory()
-            const second = FusionAccount.createForFactory()
+        it('defaults missing config.sources to an empty array without throwing', () => {
+            const acc = FusionAccount.createForFactory({} as unknown as FusionConfig)
 
-            expect((first.layers as any).sourceConfigNamesSet).toBe(FusionAccount.managedSourceNames)
-            expect((second.layers as any).sourceConfigNamesSet).toBe(FusionAccount.managedSourceNames)
-            expect((first.layers as any).sourceConfigNamesSet).toBe((second.layers as any).sourceConfigNamesSet)
+            expect((acc.layers as any).sourceConfigNamesSet).toEqual(new Set())
+            expect((acc.layers as any).recordSourceNamesSet).toEqual(new Set())
         })
     })
 
@@ -72,7 +80,7 @@ describe('FusionAccount', () => {
                 name: 'test-identity',
                 attributes: { email: 'test@example.com', displayName: 'Test Identity' },
             }
-            const acc = FusionAccount.fromIdentity(identity)
+            const acc = FusionAccount.fromIdentity(identity, minimalConfig)
             expect(acc.type).toBe(FusionAccountKind.Identity)
             expect(acc.sourceName).toBe(IDENTITIES_SOURCE_NAME)
             expect(acc.statuses).toContain('baseline')
@@ -89,7 +97,7 @@ describe('FusionAccount', () => {
                 sourceName: 'Source A',
                 attributes: {},
             } as any
-            const acc = FusionAccount.fromManagedAccount(account)
+            const acc = FusionAccount.fromManagedAccount(account, minimalConfig)
             expect(acc.type).toBe(FusionAccountKind.Managed)
             expect(acc.sourceName).toBe('Source A')
             expect(acc.statuses).toContain('uncorrelated')
@@ -112,7 +120,7 @@ describe('FusionAccount', () => {
                 submitter: { name: 'admin' },
                 sourceType: SourceType.Authoritative,
             } as any
-            const acc = FusionAccount.fromFusionDecision(decision)
+            const acc = FusionAccount.fromFusionDecision(decision, minimalConfig)
             expect(acc.type).toBe(FusionAccountKind.Decision)
             expect(acc.managedKey).toBe('src-a::native-1')
             expect(acc.statuses).toContain('uncorrelated')
@@ -120,22 +128,28 @@ describe('FusionAccount', () => {
         })
 
         it('fromFusionAccount removes persisted new status', () => {
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-1',
-                sourceName: 'Identity Fusion NG',
-                attributes: { statuses: ['new', 'uncorrelated'] },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-1',
+                    sourceName: 'Identity Fusion NG',
+                    attributes: { statuses: ['new', 'uncorrelated'] },
+                } as unknown as Account,
+                minimalConfig
+            )
 
             expect(acc.statuses).not.toContain('new')
             expect(acc.statuses).toContain('uncorrelated')
         })
 
         it('fromFusionAccount does not add new when it was not persisted', () => {
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-2',
-                sourceName: 'Identity Fusion NG',
-                attributes: { statuses: ['uncorrelated'] },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-2',
+                    sourceName: 'Identity Fusion NG',
+                    attributes: { statuses: ['uncorrelated'] },
+                } as unknown as Account,
+                minimalConfig
+            )
 
             expect(acc.statuses).not.toContain('new')
         })
@@ -143,11 +157,14 @@ describe('FusionAccount', () => {
 
     describe('1b. Nullish attribute bag leanness', () => {
         it('Seeded current bag omits nullish keys', () => {
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-lean-1',
-                sourceName: 'Identity Fusion NG',
-                attributes: { department: null, notes: undefined, name: 'Ada Wong' },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-lean-1',
+                    sourceName: 'Identity Fusion NG',
+                    attributes: { department: null, notes: undefined, name: 'Ada Wong' },
+                } as unknown as Account,
+                minimalConfig
+            )
 
             expect(acc.attributeBag.current).not.toHaveProperty('department')
             expect(acc.attributeBag.current).not.toHaveProperty('notes')
@@ -155,11 +172,14 @@ describe('FusionAccount', () => {
         })
 
         it('Seeded previous bag omits nullish keys', () => {
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-lean-1',
-                sourceName: 'Identity Fusion NG',
-                attributes: { department: null, notes: undefined, name: 'Ada Wong' },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-lean-1',
+                    sourceName: 'Identity Fusion NG',
+                    attributes: { department: null, notes: undefined, name: 'Ada Wong' },
+                } as unknown as Account,
+                minimalConfig
+            )
 
             expect(acc.attributeBag.previous).not.toHaveProperty('department')
             expect(acc.attributeBag.previous).not.toHaveProperty('notes')
@@ -167,11 +187,14 @@ describe('FusionAccount', () => {
         })
 
         it('seeds previous as a distinct frozen snapshot of the current bag', () => {
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-lean-snapshot',
-                sourceName: 'Identity Fusion NG',
-                attributes: { department: null, name: 'Ada Wong' },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-lean-snapshot',
+                    sourceName: 'Identity Fusion NG',
+                    attributes: { department: null, name: 'Ada Wong' },
+                } as unknown as Account,
+                minimalConfig
+            )
 
             expect(acc.attributeBag.previous).not.toBe(acc.attributeBag.current)
             expect(acc.attributeBag.previous).toEqual({ name: 'Ada Wong' })
@@ -182,11 +205,14 @@ describe('FusionAccount', () => {
         })
 
         it('Seeded bag keeps false, zero, blank strings, and empty arrays', () => {
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-lean-2',
-                sourceName: 'Identity Fusion NG',
-                attributes: { active: false, employeeNumber: 0, notes: '', reviews: [] },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-lean-2',
+                    sourceName: 'Identity Fusion NG',
+                    attributes: { active: false, employeeNumber: 0, notes: '', reviews: [] },
+                } as unknown as Account,
+                minimalConfig
+            )
 
             expect(acc.attributeBag.current.active).toBe(false)
             expect(acc.attributeBag.current.employeeNumber).toBe(0)
@@ -195,28 +221,34 @@ describe('FusionAccount', () => {
         })
 
         it('strips nullish keys from identity and managed account seeds', () => {
-            const identity = FusionAccount.fromIdentity({
-                id: 'id-lean',
-                name: 'Lean Identity',
-                attributes: { department: null, email: 'lean@example.com' },
-            } as any)
+            const identity = FusionAccount.fromIdentity(
+                {
+                    id: 'id-lean',
+                    name: 'Lean Identity',
+                    attributes: { department: null, email: 'lean@example.com' },
+                } as any,
+                minimalConfig
+            )
             expect(identity.attributeBag.current).not.toHaveProperty('department')
             expect(identity.attributeBag.current.email).toBe('lean@example.com')
 
-            const managed = FusionAccount.fromManagedAccount({
-                id: 'isc-lean',
-                sourceId: 'src-a',
-                nativeIdentity: 'nat-lean',
-                sourceName: 'Source A',
-                attributes: { department: null, name: 'Managed Lean' },
-            } as any)
+            const managed = FusionAccount.fromManagedAccount(
+                {
+                    id: 'isc-lean',
+                    sourceId: 'src-a',
+                    nativeIdentity: 'nat-lean',
+                    sourceName: 'Source A',
+                    attributes: { department: null, name: 'Managed Lean' },
+                } as any,
+                minimalConfig
+            )
             expect(managed.attributeBag.current).not.toHaveProperty('department')
             expect(managed.attributeBag.previous).not.toHaveProperty('department')
             expect(managed.attributeBag.current.name).toBe('Managed Lean')
         })
 
         it('Replacing the current bag omits nullish keys', () => {
-            const acc = FusionAccount.fromIdentity({ id: 'id-lean', name: 'Lean Identity' } as any)
+            const acc = FusionAccount.fromIdentity({ id: 'id-lean', name: 'Lean Identity' } as any, minimalConfig)
 
             acc.setMappedAttributes({ department: null, notes: undefined, name: 'Ada Wong' } as any)
 
@@ -227,11 +259,14 @@ describe('FusionAccount', () => {
 
         it('keeps raw null values in the identity bag and source snapshots', () => {
             const identity = { id: 'id-raw', name: 'Raw Identity', attributes: { department: null } }
-            const identityAccount = FusionAccount.fromIdentity(identity as any)
+            const identityAccount = FusionAccount.fromIdentity(identity as any, minimalConfig)
             identityAccount.addIdentityLayer(identity as any)
             expect(identityAccount.attributeBag.identity).toHaveProperty('department', null)
 
-            const managedAccount = FusionAccount.fromIdentity({ id: 'id-raw-2', name: 'Raw Identity 2' } as any)
+            const managedAccount = FusionAccount.fromIdentity(
+                { id: 'id-raw-2', name: 'Raw Identity 2' } as any,
+                minimalConfig
+            )
             const run = new FusionRun()
             run.managedAccountsById.set('src-a::nat-raw', {
                 id: 'isc-raw',
@@ -258,7 +293,7 @@ describe('FusionAccount', () => {
                 attributes: { email: 'test@test.com' },
                 accounts: [{ source: { name: 'Source A', id: 'src-a' }, nativeIdentity: 'native-1' } as any],
             }
-            const acc = FusionAccount.fromIdentity(identity)
+            const acc = FusionAccount.fromIdentity(identity, minimalConfig)
             acc.addIdentityLayer(identity)
             expect(acc.email).toBe('test@test.com')
             expect(acc.accountIds).toContain('src-a::native-1')
@@ -266,7 +301,7 @@ describe('FusionAccount', () => {
         })
 
         it('addManagedAccountLayer merges managed account', () => {
-            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any)
+            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any, minimalConfig)
             const run = new FusionRun()
             run.managedAccountsById.set('src-a::native-1', {
                 id: 'isc-acc-1',
@@ -291,7 +326,7 @@ describe('FusionAccount', () => {
                 submitter: { name: 'admin' },
                 sourceType: SourceType.Authoritative,
             } as any
-            const acc = FusionAccount.fromFusionDecision(decision)
+            const acc = FusionAccount.fromFusionDecision(decision, minimalConfig)
             acc.layers.addFusionDecisionLayer(decision)
             expect(acc.statuses).toContain('manual')
         })
@@ -299,7 +334,7 @@ describe('FusionAccount', () => {
 
     describe('3. Status state machine', () => {
         it('addStatus, removeStatus, hasStatus, statuses', () => {
-            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any)
+            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any, minimalConfig)
             acc.collections.statuses.add('testStatus')
             expect(acc.collections.statuses.has('testStatus')).toBe(true)
             expect(acc.statuses).toContain('testStatus')
@@ -310,7 +345,7 @@ describe('FusionAccount', () => {
 
     describe('4. Action state machine', () => {
         it('addAction, removeAction, actions, setSourceReviewer, removeSourceReviewer, listReviewerSources', () => {
-            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any)
+            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any, minimalConfig)
             acc.collections.actions.add('testAction')
             expect(acc.actions).toContain('testAction')
             acc.collections.actions.remove('testAction')
@@ -328,7 +363,7 @@ describe('FusionAccount', () => {
 
     describe('5. Review tracking', () => {
         it('manages reviews correctly', () => {
-            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any)
+            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any, minimalConfig)
             acc.collections.reviews.add('url1')
             expect(acc.reviews).toContain('url1')
             acc.collections.reviews.remove('url1')
@@ -352,7 +387,7 @@ describe('FusionAccount', () => {
 
     describe('6. Account ID management', () => {
         it('adds and removes account ids', () => {
-            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any)
+            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any, minimalConfig)
             acc.collections.accounts.add('acc-1')
             expect(acc.accountIds).toContain('acc-1')
             acc.collections.accounts.remove('acc-1')
@@ -365,7 +400,7 @@ describe('FusionAccount', () => {
 
     describe('7. Correlation promises', () => {
         it('handles correlation promises', async () => {
-            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any)
+            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any, minimalConfig)
             acc.collections.accounts.addMissing('acc-1')
             acc.correlation.markCorrelated('acc-1', Promise.resolve('ok'))
             expect(acc.accountIds).toContain('acc-1')
@@ -377,7 +412,7 @@ describe('FusionAccount', () => {
 
     describe('8. State flags', () => {
         it('toggles flags', () => {
-            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any)
+            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any, minimalConfig)
             acc.disable()
             expect(acc.disabled).toBe(true)
             acc.enable()
@@ -393,7 +428,7 @@ describe('FusionAccount', () => {
 
     describe('9. Collection sync', () => {
         it('syncs collections to attribute bag', () => {
-            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any)
+            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any, minimalConfig)
             acc.collections.statuses.add('status1')
             acc.collections.actions.add('action1')
             acc.syncCollectionAttributesToBag()
@@ -402,7 +437,7 @@ describe('FusionAccount', () => {
         })
 
         it('syncCollectionAttributesToBag writes only the current attribute bag', () => {
-            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any)
+            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any, minimalConfig)
             acc.attributes.statuses = ['stale-on-current']
             acc.attributes.actions = ['stale-action']
             ;(acc as any).attributeBagValue.previous = {
@@ -424,7 +459,7 @@ describe('FusionAccount', () => {
 
     describe('collaborator presence', () => {
         it('exposes readonly collections, correlation, and layers on a new FusionAccount', () => {
-            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any)
+            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any, minimalConfig)
             expect(acc.collections).toBeDefined()
             expect(acc.correlation).toBeDefined()
             expect(acc.layers).toBeDefined()
@@ -436,7 +471,10 @@ describe('FusionAccount', () => {
 
     describe('10. toISCAccount serialization', () => {
         it('round trips toISCAccount and fromFusionAccount', () => {
-            const acc = FusionAccount.fromIdentity({ id: 'id-1', attributes: { email: 'a@b.com' } } as any)
+            const acc = FusionAccount.fromIdentity(
+                { id: 'id-1', attributes: { email: 'a@b.com' } } as any,
+                minimalConfig
+            )
             acc.setKey({ simple: { id: 'id-1' } })
             acc.collections.statuses.add(StatusEntitlement.Baseline)
             acc.syncCollectionAttributesToBag()
@@ -445,13 +483,16 @@ describe('FusionAccount', () => {
             iscAccount.nativeIdentity = 'id-1'
             iscAccount.id = 'isc-1'
 
-            const restored = FusionAccount.fromFusionAccount(iscAccount)
+            const restored = FusionAccount.fromFusionAccount(iscAccount, minimalConfig)
             expect(restored.statuses).toContain('baseline')
             expect(restored.managedKey).toBe(`id-1`)
         })
 
         it('does not emit identityId into attributes when syncing to bag', () => {
-            const acc = FusionAccount.fromIdentity({ id: 'id-1', attributes: { email: 'a@b.com' } } as any)
+            const acc = FusionAccount.fromIdentity(
+                { id: 'id-1', attributes: { email: 'a@b.com' } } as any,
+                minimalConfig
+            )
             acc.setKey({ simple: { id: 'id-1' } })
             acc.collections.statuses.add(StatusEntitlement.Baseline)
             acc.syncCollectionAttributesToBag()
@@ -460,43 +501,47 @@ describe('FusionAccount', () => {
             expect(iscAccount.attributes.identityId).toBeUndefined()
         })
 
-        it('routes via identityIdAttribute fallback when SDK does not expose identityId', () => {
-            const persisted = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-attr-1',
-                name: 'Persisted Identity',
-                sourceName: 'Identity Fusion NG',
-                attributes: { identityId: 'identity-1' },
-            } as any)
+        it('routes via persisted identityId attribute fallback when SDK does not expose identityId', () => {
+            const persisted = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-attr-1',
+                    name: 'Persisted Identity',
+                    sourceName: 'Identity Fusion NG',
+                    attributes: { identityId: 'identity-1' },
+                } as any,
+                minimalConfig
+            )
             // identityInfoValue is created from the persisted attribute (not from the SDK Account)
             expect(persisted.identityId).toBe('identity-1')
-            expect(persisted.identityIdAttribute).toBe('identity-1')
         })
 
         it('ignores empty or whitespace-only persisted identityId', () => {
-            const persisted = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-empty',
-                name: 'Empty ID',
-                sourceName: 'Identity Fusion NG',
-                attributes: { identityId: '   ' },
-            } as any)
+            const persisted = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-empty',
+                    name: 'Empty ID',
+                    sourceName: 'Identity Fusion NG',
+                    attributes: { identityId: '   ' },
+                } as any,
+                minimalConfig
+            )
             // No identity info was reconstructed; hasValue('') is false so routing is uncorrelated
             expect(persisted.identityId).toBeUndefined()
-            expect(persisted.identityIdAttribute).toBeUndefined()
         })
 
         it('setIdentityIdAttribute trims and stores the id on identityInfoValue', () => {
-            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any)
+            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any, minimalConfig)
             acc.setIdentityIdAttribute('  identity-42  ')
-            expect(acc.identityIdAttribute).toBe('identity-42')
+            expect(acc.identityId).toBe('identity-42')
             expect((acc as any).identityInfoValue?.id).toBe('identity-42')
             // Empty values are stored as empty string; hasValue returns false
             acc.setIdentityIdAttribute('')
-            expect(acc.identityIdAttribute).toBe('')
+            expect(acc.identityId).toBe('')
             expect((acc as any).identityInfoValue?.id).toBe('')
         })
 
         it('preserves name/displayName when setIdentityIdAttribute updates an existing identityInfoValue', () => {
-            const acc = FusionAccount.fromIdentity({ id: 'id-1', name: 'Jane Doe' } as any)
+            const acc = FusionAccount.fromIdentity({ id: 'id-1', name: 'Jane Doe' } as any, minimalConfig)
             expect((acc as any).identityInfoValue?.name).toBeTruthy()
             acc.setIdentityIdAttribute('identity-99')
             expect(acc.identityId).toBe('identity-99')
@@ -506,7 +551,7 @@ describe('FusionAccount', () => {
 
     describe('11. History', () => {
         it('imports and caps history', () => {
-            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any)
+            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any, minimalConfig)
             const hist = Array.from({ length: 60 }, (_, i) => `[Date] message ${i}`)
             acc.collections.historyOps.importFromArray(hist)
             expect(acc.history.length).toBe(minimalConfig.maxHistoryMessages)
@@ -526,67 +571,54 @@ describe('FusionAccount', () => {
         })
 
         it('takes the alias of a correlated authoritative account from the account name', () => {
-            FusionAccount.configure(aliasConfig)
-            try {
-                const acc = FusionAccount.fromManagedAccount(correlatedHrAccount())
-                expect(acc.identityAlias).toBe('vincent.mccoy')
-                expect(acc.identityDisplayName).toBe('Vincent McCoy')
-            } finally {
-                FusionAccount.configure(minimalConfig)
-            }
+            const acc = FusionAccount.fromManagedAccount(correlatedHrAccount(), aliasConfig)
+            expect(acc.identityAlias).toBe('vincent.mccoy')
+            expect(acc.identityDisplayName).toBe('Vincent McCoy')
         })
 
         it('leaves the alias unresolved for correlated record, uncorrelated, and untyped-source accounts', () => {
-            FusionAccount.configure(aliasConfig)
-            try {
-                const record = FusionAccount.fromManagedAccount(
-                    correlatedHrAccount({ sourceId: 'src-crm', sourceName: 'CRM' })
-                )
-                const uncorrelated = FusionAccount.fromManagedAccount(correlatedHrAccount({ uncorrelated: true }))
-                const untyped = FusionAccount.fromManagedAccount(correlatedHrAccount({ sourceName: 'Unlisted' }))
+            const record = FusionAccount.fromManagedAccount(
+                correlatedHrAccount({ sourceId: 'src-crm', sourceName: 'CRM' }),
+                aliasConfig
+            )
+            const uncorrelated = FusionAccount.fromManagedAccount(
+                correlatedHrAccount({ uncorrelated: true }),
+                aliasConfig
+            )
+            const untyped = FusionAccount.fromManagedAccount(
+                correlatedHrAccount({ sourceName: 'Unlisted' }),
+                aliasConfig
+            )
 
-                expect(record.identityAlias).toBeUndefined()
-                expect(uncorrelated.identityAlias).toBeUndefined()
-                expect(untyped.identityAlias).toBeUndefined()
-            } finally {
-                FusionAccount.configure(minimalConfig)
-            }
+            expect(record.identityAlias).toBeUndefined()
+            expect(uncorrelated.identityAlias).toBeUndefined()
+            expect(untyped.identityAlias).toBeUndefined()
         })
 
         it('prefers the IdentityDocument alias once the identity layer is applied', () => {
-            FusionAccount.configure(aliasConfig)
-            try {
-                const acc = FusionAccount.fromManagedAccount(correlatedHrAccount())
-                acc.addIdentityLayer({
-                    id: 'identity-vincent',
-                    name: 'vmccoy',
-                    attributes: { displayName: 'Vincent McCoy' },
-                } as unknown as IdentityDocument)
+            const acc = FusionAccount.fromManagedAccount(correlatedHrAccount(), aliasConfig)
+            acc.addIdentityLayer({
+                id: 'identity-vincent',
+                name: 'vmccoy',
+                attributes: { displayName: 'Vincent McCoy' },
+            } as unknown as IdentityDocument)
 
-                expect(acc.identityAlias).toBe('vmccoy')
-            } finally {
-                FusionAccount.configure(minimalConfig)
-            }
+            expect(acc.identityAlias).toBe('vmccoy')
         })
 
         it('keeps a resolved alias when the identity layer name is blank', () => {
-            FusionAccount.configure(aliasConfig)
-            try {
-                const acc = FusionAccount.fromManagedAccount(correlatedHrAccount())
-                acc.addIdentityLayer({
-                    id: 'identity-vincent',
-                    name: '',
-                    displayName: '',
-                } as unknown as IdentityDocument)
+            const acc = FusionAccount.fromManagedAccount(correlatedHrAccount(), aliasConfig)
+            acc.addIdentityLayer({
+                id: 'identity-vincent',
+                name: '',
+                displayName: '',
+            } as unknown as IdentityDocument)
 
-                expect(acc.identityAlias).toBe('vincent.mccoy')
-            } finally {
-                FusionAccount.configure(minimalConfig)
-            }
+            expect(acc.identityAlias).toBe('vincent.mccoy')
         })
 
         it('adds fusion match', () => {
-            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any)
+            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any, minimalConfig)
             acc.layers.addFusionMatch({ fusionIdentity: {} as any, score: 100 } as any)
             expect(acc.isMatch).toBe(true)
             expect(acc.fusionMatches.length).toBe(1)
@@ -607,22 +639,9 @@ describe('FusionAccount', () => {
         })
     })
 
-    describe('13b. resolveFusionAccountNameOrDisplayName', () => {
-        it('prefers name over displayName', () => {
-            expect(resolveFusionAccountNameOrDisplayName({ name: 'Name', displayName: 'Display' }, 'fallback')).toBe(
-                'Name'
-            )
-        })
-
-        it('falls back to displayName then explicit fallback', () => {
-            expect(resolveFusionAccountNameOrDisplayName({ displayName: 'Display' }, 'fallback')).toBe('Display')
-            expect(resolveFusionAccountNameOrDisplayName({}, 'fallback')).toBe('fallback')
-        })
-    })
-
     describe('14. Reverse correlation', () => {
         it('sets reverse correlation attribute', () => {
-            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any)
+            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any, minimalConfig)
             acc.setReverseCorrelationAttribute('revAttr', 'value')
             expect(acc.attributes['revAttr']).toBe('value')
             acc.clearReverseCorrelationAttribute('revAttr')
@@ -649,28 +668,28 @@ describe('FusionAccount', () => {
             }) as unknown as Account
 
         it('preserves baseline and Identities for a record that already has baseline', () => {
-            const acc = FusionAccount.fromFusionAccount(buildPersistedAccount())
+            const acc = FusionAccount.fromFusionAccount(buildPersistedAccount(), minimalConfig)
             expect(acc.fromIdentity).toBe(true)
             expect(acc.statuses).toContain('baseline')
             expect(acc.sources).toContain(IDENTITIES_SOURCE_NAME)
         })
 
         it('re-asserts baseline when the persisted statuses array is empty (identity-origin)', () => {
-            const acc = FusionAccount.fromFusionAccount(buildPersistedAccount({ statuses: [] }))
+            const acc = FusionAccount.fromFusionAccount(buildPersistedAccount({ statuses: [] }), minimalConfig)
             expect(acc.fromIdentity).toBe(true)
             expect(acc.statuses).toContain('baseline')
             expect(acc.sources).toContain(IDENTITIES_SOURCE_NAME)
         })
 
         it('re-asserts baseline when the persisted statuses key is missing (identity-origin)', () => {
-            const acc = FusionAccount.fromFusionAccount(buildPersistedAccount({ statuses: undefined }))
+            const acc = FusionAccount.fromFusionAccount(buildPersistedAccount({ statuses: undefined }), minimalConfig)
             expect(acc.fromIdentity).toBe(true)
             expect(acc.statuses).toContain('baseline')
             expect(acc.sources).toContain(IDENTITIES_SOURCE_NAME)
         })
 
         it('coexists with orphan when persisted statuses only carries orphan (identity-origin)', () => {
-            const acc = FusionAccount.fromFusionAccount(buildPersistedAccount({ statuses: ['orphan'] }))
+            const acc = FusionAccount.fromFusionAccount(buildPersistedAccount({ statuses: ['orphan'] }), minimalConfig)
             expect(acc.fromIdentity).toBe(true)
             expect(acc.statuses).toContain('baseline')
             expect(acc.statuses).toContain('orphan')
@@ -678,18 +697,21 @@ describe('FusionAccount', () => {
         })
 
         it('does not add baseline to a non-identity-origin record', () => {
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-2',
-                id: 'isc-2',
-                name: 'Persisted Managed',
-                sourceName: 'Identity Fusion NG',
-                attributes: {
-                    originSource: 'Source A',
-                    originAccount: 'src-a::native-1',
-                    accounts: [],
-                    statuses: [],
-                },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-2',
+                    id: 'isc-2',
+                    name: 'Persisted Managed',
+                    sourceName: 'Identity Fusion NG',
+                    attributes: {
+                        originSource: 'Source A',
+                        originAccount: 'src-a::native-1',
+                        accounts: [],
+                        statuses: [],
+                    },
+                } as unknown as Account,
+                minimalConfig
+            )
             expect(acc.fromIdentity).toBe(false)
             expect(acc.statuses).not.toContain('baseline')
             expect(acc.sources).not.toContain(IDENTITIES_SOURCE_NAME)
@@ -699,60 +721,72 @@ describe('FusionAccount', () => {
 
     describe('16. Missing-accounts restoration from persisted attributes', () => {
         it('restores missing-accounts into the missing reference set', () => {
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-1',
-                id: 'isc-1',
-                name: 'Persisted Account',
-                sourceName: 'Identity Fusion NG',
-                attributes: {
-                    accounts: ['src-a::correlated-1'],
-                    'missing-accounts': ['src-a::missing-1'],
-                },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-1',
+                    id: 'isc-1',
+                    name: 'Persisted Account',
+                    sourceName: 'Identity Fusion NG',
+                    attributes: {
+                        accounts: ['src-a::correlated-1'],
+                        'missing-accounts': ['src-a::missing-1'],
+                    },
+                } as unknown as Account,
+                minimalConfig
+            )
             expect(acc.missingAccountIds).toContain('src-a::missing-1')
             expect(acc.missingAccountIds).not.toContain('src-a::correlated-1')
         })
 
         it('does not put correlated accounts into the missing reference set', () => {
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-1',
-                id: 'isc-1',
-                name: 'Persisted Account',
-                sourceName: 'Identity Fusion NG',
-                attributes: {
-                    accounts: ['src-a::correlated-1'],
-                },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-1',
+                    id: 'isc-1',
+                    name: 'Persisted Account',
+                    sourceName: 'Identity Fusion NG',
+                    attributes: {
+                        accounts: ['src-a::correlated-1'],
+                    },
+                } as unknown as Account,
+                minimalConfig
+            )
             expect(acc.missingAccountIds).toEqual([])
         })
     })
 
     describe('17. Persisted collection and history restoration', () => {
         it('restores previous account IDs from persisted accounts', () => {
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-1',
-                id: 'isc-1',
-                name: 'Persisted Account',
-                sourceName: 'Identity Fusion NG',
-                attributes: {
-                    accounts: ['src-a::correlated-1', 'src-b::correlated-2'],
-                },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-1',
+                    id: 'isc-1',
+                    name: 'Persisted Account',
+                    sourceName: 'Identity Fusion NG',
+                    attributes: {
+                        accounts: ['src-a::correlated-1', 'src-b::correlated-2'],
+                    },
+                } as unknown as Account,
+                minimalConfig
+            )
             expect(acc.previousAccountIdsSet.has('src-a::correlated-1')).toBe(true)
             expect(acc.previousAccountIdsSet.has('src-b::correlated-2')).toBe(true)
         })
 
         it('restores history from persisted attributes', () => {
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-1',
-                id: 'isc-1',
-                name: 'Persisted Account',
-                sourceName: 'Identity Fusion NG',
-                attributes: {
-                    accounts: [],
-                    history: ['[2026-01-01] event one', '[2026-01-02] event two'],
-                },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-1',
+                    id: 'isc-1',
+                    name: 'Persisted Account',
+                    sourceName: 'Identity Fusion NG',
+                    attributes: {
+                        accounts: [],
+                        history: ['[2026-01-01] event one', '[2026-01-02] event two'],
+                    },
+                } as unknown as Account,
+                minimalConfig
+            )
             expect(acc.history).toContain('[2026-01-01] event one')
             expect(acc.history).toContain('[2026-01-02] event two')
         })
@@ -765,7 +799,7 @@ describe('FusionAccount', () => {
                 name: 'test-identity',
                 attributes: {},
             } as any
-            const acc = FusionAccount.fromIdentity(identity)
+            const acc = FusionAccount.fromIdentity(identity, minimalConfig)
 
             const account: Account = {
                 id: 'isc-acc-1',
@@ -800,14 +834,17 @@ describe('FusionAccount', () => {
                     } as any,
                 ],
             } as any
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-1',
-                id: 'isc-1',
-                name: 'Jane.Doe',
-                sourceName: 'Identity Fusion NG',
-                identityId: 'id-1',
-                attributes: { originSource: 'Identities', statuses: ['baseline'] },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-1',
+                    id: 'isc-1',
+                    name: 'Jane.Doe',
+                    sourceName: 'Identity Fusion NG',
+                    identityId: 'id-1',
+                    attributes: { originSource: 'Identities', statuses: ['baseline'] },
+                } as unknown as Account,
+                minimalConfig
+            )
 
             acc.addIdentityLayer(identity)
 
@@ -829,14 +866,17 @@ describe('FusionAccount', () => {
                     } as any,
                 ],
             } as any
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-1',
-                id: 'isc-1',
-                name: 'Fusion Account',
-                sourceName: 'Identity Fusion NG',
-                identityId: 'id-1',
-                attributes: { accounts: [managedKey] },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-1',
+                    id: 'isc-1',
+                    name: 'Fusion Account',
+                    sourceName: 'Identity Fusion NG',
+                    identityId: 'id-1',
+                    attributes: { accounts: [managedKey] },
+                } as unknown as Account,
+                minimalConfig
+            )
 
             acc.addIdentityLayer(identity)
 
@@ -860,15 +900,18 @@ describe('FusionAccount', () => {
         })
 
         it('claims accounts from previous run via previousAccountIds', () => {
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-1',
-                id: 'isc-1',
-                name: 'Persisted Account',
-                sourceName: 'Identity Fusion NG',
-                attributes: {
-                    accounts: ['src-a::native-1'],
-                },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-1',
+                    id: 'isc-1',
+                    name: 'Persisted Account',
+                    sourceName: 'Identity Fusion NG',
+                    attributes: {
+                        accounts: ['src-a::native-1'],
+                    },
+                } as unknown as Account,
+                minimalConfig
+            )
 
             const account: Account = {
                 id: 'isc-acc-1',
@@ -889,7 +932,7 @@ describe('FusionAccount', () => {
 
         it('sets orphan status when identity-origin account loses all managed accounts and identity is out of scope', () => {
             const identity: IdentityDocument = { id: 'id-1', name: 'test-identity', attributes: {} } as any
-            const acc = FusionAccount.fromIdentity(identity)
+            const acc = FusionAccount.fromIdentity(identity, minimalConfig)
             acc.setOriginIdentityInScope(false)
 
             const run = new FusionRun()
@@ -901,7 +944,7 @@ describe('FusionAccount', () => {
 
         it('does not mark identity-origin account orphan when origin identity is in scope and there are no managed accounts', () => {
             const identity: IdentityDocument = { id: 'id-1', name: 'test-identity', attributes: {} } as any
-            const acc = FusionAccount.fromIdentity(identity)
+            const acc = FusionAccount.fromIdentity(identity, minimalConfig)
             acc.setOriginIdentityInScope(true)
 
             const run = new FusionRun()
@@ -912,19 +955,22 @@ describe('FusionAccount', () => {
         })
 
         it('does not mark identity-origin account orphan when scope has not been evaluated yet', () => {
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-1',
-                id: 'isc-1',
-                name: 'Persisted Identity',
-                sourceName: 'Identity Fusion NG',
-                identityId: 'id-1',
-                attributes: {
-                    originSource: IDENTITIES_SOURCE_NAME,
-                    originAccount: 'id-1',
-                    accounts: [],
-                    statuses: ['baseline'],
-                },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-1',
+                    id: 'isc-1',
+                    name: 'Persisted Identity',
+                    sourceName: 'Identity Fusion NG',
+                    identityId: 'id-1',
+                    attributes: {
+                        originSource: IDENTITIES_SOURCE_NAME,
+                        originAccount: 'id-1',
+                        accounts: [],
+                        statuses: ['baseline'],
+                    },
+                } as unknown as Account,
+                minimalConfig
+            )
 
             const run = new FusionRun()
             acc.addManagedAccountLayer(run, { pruneDeleted: true })
@@ -933,19 +979,22 @@ describe('FusionAccount', () => {
         })
 
         it('clears stale orphan status when identity-origin account is in scope with no managed accounts', () => {
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-1',
-                id: 'isc-1',
-                name: 'Persisted Identity',
-                sourceName: 'Identity Fusion NG',
-                identityId: 'id-1',
-                attributes: {
-                    originSource: IDENTITIES_SOURCE_NAME,
-                    originAccount: 'id-1',
-                    accounts: [],
-                    statuses: ['baseline', 'orphan'],
-                },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-1',
+                    id: 'isc-1',
+                    name: 'Persisted Identity',
+                    sourceName: 'Identity Fusion NG',
+                    identityId: 'id-1',
+                    attributes: {
+                        originSource: IDENTITIES_SOURCE_NAME,
+                        originAccount: 'id-1',
+                        accounts: [],
+                        statuses: ['baseline', 'orphan'],
+                    },
+                } as unknown as Account,
+                minimalConfig
+            )
             acc.setOriginIdentityInScope(true)
 
             const run = new FusionRun()
@@ -956,18 +1005,21 @@ describe('FusionAccount', () => {
         })
 
         it('treats baseline-only persisted Fusion accounts as identity-origin for orphan detection', () => {
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-1',
-                id: 'isc-1',
-                name: 'Persisted Identity',
-                sourceName: 'Identity Fusion NG',
-                identityId: 'id-1',
-                attributes: {
-                    originAccount: 'id-1',
-                    accounts: [],
-                    statuses: ['baseline'],
-                },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-1',
+                    id: 'isc-1',
+                    name: 'Persisted Identity',
+                    sourceName: 'Identity Fusion NG',
+                    identityId: 'id-1',
+                    attributes: {
+                        originAccount: 'id-1',
+                        accounts: [],
+                        statuses: ['baseline'],
+                    },
+                } as unknown as Account,
+                minimalConfig
+            )
 
             expect(acc.fromIdentity).toBe(true)
             acc.setOriginIdentityInScope(true)
@@ -980,7 +1032,7 @@ describe('FusionAccount', () => {
 
         it('retains Identities in sources for in-scope identity-origin accounts with no managed contributors', () => {
             const identity: IdentityDocument = { id: 'id-1', name: 'test-identity', attributes: {} } as any
-            const acc = FusionAccount.fromIdentity(identity)
+            const acc = FusionAccount.fromIdentity(identity, minimalConfig)
             acc.setOriginIdentityInScope(true)
             acc.collections.sources.remove(IDENTITIES_SOURCE_NAME)
 
@@ -992,7 +1044,7 @@ describe('FusionAccount', () => {
 
         it('removes Identities from sources when identity-origin account is out of scope', () => {
             const identity: IdentityDocument = { id: 'id-1', name: 'test-identity', attributes: {} } as any
-            const acc = FusionAccount.fromIdentity(identity)
+            const acc = FusionAccount.fromIdentity(identity, minimalConfig)
             acc.setOriginIdentityInScope(false)
 
             const run = new FusionRun()
@@ -1002,19 +1054,22 @@ describe('FusionAccount', () => {
         })
 
         it('re-asserts Identities in sources when an in-scope identity remains after managed accounts drop', () => {
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-1',
-                id: 'isc-1',
-                name: 'Scoped Identity Fusion',
-                sourceName: 'Identity Fusion NG',
-                identityId: 'id-1',
-                attributes: {
-                    originSource: 'HR',
-                    originAccount: 'src-hr::hr-1',
-                    accounts: [],
-                    sources: ['HR'],
-                },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-1',
+                    id: 'isc-1',
+                    name: 'Scoped Identity Fusion',
+                    sourceName: 'Identity Fusion NG',
+                    identityId: 'id-1',
+                    attributes: {
+                        originSource: 'HR',
+                        originAccount: 'src-hr::hr-1',
+                        accounts: [],
+                        sources: ['HR'],
+                    },
+                } as unknown as Account,
+                minimalConfig
+            )
             acc.setLinkedFusionIdentityInScope(true)
 
             const run = new FusionRun()
@@ -1024,19 +1079,22 @@ describe('FusionAccount', () => {
         })
 
         it('does not add Identities to sources when the linked identity is out of scope', () => {
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-1',
-                id: 'isc-1',
-                name: 'Out of Scope Identity Fusion',
-                sourceName: 'Identity Fusion NG',
-                identityId: 'id-1',
-                attributes: {
-                    originSource: 'HR',
-                    originAccount: 'src-hr::hr-1',
-                    accounts: [],
-                    sources: [IDENTITIES_SOURCE_NAME, 'HR'],
-                },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-1',
+                    id: 'isc-1',
+                    name: 'Out of Scope Identity Fusion',
+                    sourceName: 'Identity Fusion NG',
+                    identityId: 'id-1',
+                    attributes: {
+                        originSource: 'HR',
+                        originAccount: 'src-hr::hr-1',
+                        accounts: [],
+                        sources: [IDENTITIES_SOURCE_NAME, 'HR'],
+                    },
+                } as unknown as Account,
+                minimalConfig
+            )
             acc.setLinkedFusionIdentityInScope(false)
 
             const run = new FusionRun()
@@ -1046,18 +1104,21 @@ describe('FusionAccount', () => {
         })
 
         it('grants correlated without uncorrelated when an in-scope identity has no managed correlation work', () => {
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-1',
-                id: 'isc-1',
-                name: 'Scoped Identity Fusion',
-                sourceName: 'Identity Fusion NG',
-                identityId: 'id-1',
-                attributes: {
-                    originSource: 'HR',
-                    originAccount: 'src-hr::hr-1',
-                    accounts: [],
-                },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-1',
+                    id: 'isc-1',
+                    name: 'Scoped Identity Fusion',
+                    sourceName: 'Identity Fusion NG',
+                    identityId: 'id-1',
+                    attributes: {
+                        originSource: 'HR',
+                        originAccount: 'src-hr::hr-1',
+                        accounts: [],
+                    },
+                } as unknown as Account,
+                minimalConfig
+            )
             acc.setLinkedFusionIdentityInScope(true)
 
             acc.updateCorrelationStatus()
@@ -1083,16 +1144,16 @@ describe('FusionAccount', () => {
             } as unknown as Account
 
             const persistedWith = (attributes: Record<string, unknown>) =>
-                FusionAccount.fromFusionAccount({
-                    nativeIdentity: 'fusion-1',
-                    id: 'isc-1',
-                    name: 'Persisted Account',
-                    sourceName: 'Identity Fusion NG',
-                    attributes,
-                } as unknown as Account)
-
-            beforeEach(() => FusionAccount.configure(aliasConfig))
-            afterEach(() => FusionAccount.configure(minimalConfig))
+                FusionAccount.fromFusionAccount(
+                    {
+                        nativeIdentity: 'fusion-1',
+                        id: 'isc-1',
+                        name: 'Persisted Account',
+                        sourceName: 'Identity Fusion NG',
+                        attributes,
+                    } as unknown as Account,
+                    aliasConfig
+                )
 
             it('marks managed-origin account orphan when only record-source accounts remain', () => {
                 const acc = persistedWith({ accounts: ['src-crm::rec-1'] })
@@ -1152,16 +1213,19 @@ describe('FusionAccount', () => {
 
     describe('pruneDeletedManagedAccounts', () => {
         it('removes account references that no longer exist in the inventory', () => {
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-1',
-                id: 'isc-1',
-                name: 'Persisted Account',
-                sourceName: 'Identity Fusion NG',
-                attributes: {
-                    accounts: ['src-a::old-1'],
-                    'missing-accounts': ['src-a::old-2'],
-                },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-1',
+                    id: 'isc-1',
+                    name: 'Persisted Account',
+                    sourceName: 'Identity Fusion NG',
+                    attributes: {
+                        accounts: ['src-a::old-1'],
+                        'missing-accounts': ['src-a::old-2'],
+                    },
+                } as unknown as Account,
+                minimalConfig
+            )
 
             // Ensure previousAccountIds is hydrated from persisted accounts
             expect(acc.previousAccountIdsSet.has('src-a::old-1')).toBe(true)
@@ -1175,15 +1239,18 @@ describe('FusionAccount', () => {
         })
 
         it('clears needsRefresh when a managed-origin account becomes orphan after pruning', () => {
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-2',
-                id: 'isc-2',
-                name: 'Persisted Account',
-                sourceName: 'Identity Fusion NG',
-                attributes: {
-                    accounts: ['src-a::gone'],
-                },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-2',
+                    id: 'isc-2',
+                    name: 'Persisted Account',
+                    sourceName: 'Identity Fusion NG',
+                    attributes: {
+                        accounts: ['src-a::gone'],
+                    },
+                } as unknown as Account,
+                minimalConfig
+            )
 
             const run = new FusionRun()
             acc.addManagedAccountLayer(run, { pruneDeleted: true })
@@ -1209,7 +1276,7 @@ describe('FusionAccount', () => {
             if (options.fusionModified !== undefined) {
                 fusionAccountPayload.modified = options.fusionModified
             }
-            const acc = FusionAccount.fromFusionAccount(fusionAccountPayload as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(fusionAccountPayload as unknown as Account, minimalConfig)
             const run = new FusionRun()
             run.managedAccountsById.set('src-a::keep-1', {
                 id: 'isc-keep-1',
@@ -1253,7 +1320,7 @@ describe('FusionAccount', () => {
         })
 
         it('new blend still forces refresh', () => {
-            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any)
+            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any, minimalConfig)
             const run = new FusionRun()
             run.managedAccountsById.set('src-a::native-1', {
                 id: 'isc-acc-1',
@@ -1306,19 +1373,22 @@ describe('FusionAccount', () => {
             }) as unknown as Account
 
         const persistedFusion = (accountKeys: string[], extras: Record<string, unknown> = {}) =>
-            FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-claim-only',
-                id: 'isc-claim-only',
-                name: 'Persisted Account',
-                sourceName: 'Identity Fusion NG',
-                modified: fusionModified,
-                attributes: {
-                    accounts: accountKeys,
-                    givenName: 'Already',
-                    ...((extras.attributes as object) ?? {}),
-                },
-                ...Object.fromEntries(Object.entries(extras).filter(([key]) => key !== 'attributes')),
-            } as unknown as Account)
+            FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-claim-only',
+                    id: 'isc-claim-only',
+                    name: 'Persisted Account',
+                    sourceName: 'Identity Fusion NG',
+                    modified: fusionModified,
+                    attributes: {
+                        accounts: accountKeys,
+                        givenName: 'Already',
+                        ...((extras.attributes as object) ?? {}),
+                    },
+                    ...Object.fromEntries(Object.entries(extras).filter(([key]) => key !== 'attributes')),
+                } as unknown as Account,
+                minimalConfig
+            )
 
         const sourceHasDistinctSnapshot = (acc: FusionAccount, sourceName: string): boolean => {
             const snapshots = acc.attributeBag.sources.get(sourceName) ?? []
@@ -1347,7 +1417,7 @@ describe('FusionAccount', () => {
         })
 
         it('New blend materializes snapshots for the Fusion account', () => {
-            const acc = FusionAccount.fromIdentity({ id: 'id-new-blend' } as any)
+            const acc = FusionAccount.fromIdentity({ id: 'id-new-blend' } as any, minimalConfig)
             const run = new FusionRun()
             run.setManagedAccount(
                 'src-a::native-1',
@@ -1554,26 +1624,32 @@ describe('FusionAccount', () => {
             missingKeys: string[] = [],
             identityId?: string
         ): FusionAccount =>
-            FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-target',
-                id: 'isc-fusion-target',
-                name: 'Target Fusion Account',
-                sourceName: 'Identity Fusion NG',
-                identityId,
-                modified: '2024-06-01T12:00:00.000Z',
-                attributes: {
-                    accounts: accountKeys,
-                    'missing-accounts': missingKeys,
-                },
-            } as unknown as Account)
+            FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-target',
+                    id: 'isc-fusion-target',
+                    name: 'Target Fusion Account',
+                    sourceName: 'Identity Fusion NG',
+                    identityId,
+                    modified: '2024-06-01T12:00:00.000Z',
+                    attributes: {
+                        accounts: accountKeys,
+                        'missing-accounts': missingKeys,
+                    },
+                } as unknown as Account,
+                minimalConfig
+            )
 
         const registerFusionIdentity = (run: FusionRun, identityId: string): void => {
             run.registerFusionAccount(
-                FusionAccount.fromIdentity({
-                    id: identityId,
-                    name: identityId,
-                    attributes: {},
-                } as IdentityDocument)
+                FusionAccount.fromIdentity(
+                    {
+                        id: identityId,
+                        name: identityId,
+                        attributes: {},
+                    } as IdentityDocument,
+                    minimalConfig
+                )
             )
         }
 
@@ -1621,14 +1697,17 @@ describe('FusionAccount', () => {
             const acc = persistedFusion([key, 'src-b::remaining-listed'])
             const run = new FusionRun()
             run.registerFusionAccount(
-                FusionAccount.fromFusionAccount({
-                    nativeIdentity: 'fusion-owner',
-                    id: 'isc-fusion-owner',
-                    name: 'Owner Fusion Identity',
-                    sourceName: 'Identity Fusion NG',
-                    identityId: 'owner-id',
-                    attributes: { accounts: [key] },
-                } as unknown as Account)
+                FusionAccount.fromFusionAccount(
+                    {
+                        nativeIdentity: 'fusion-owner',
+                        id: 'isc-fusion-owner',
+                        name: 'Owner Fusion Identity',
+                        sourceName: 'Identity Fusion NG',
+                        identityId: 'owner-id',
+                        attributes: { accounts: [key] },
+                    } as unknown as Account,
+                    minimalConfig
+                )
             )
             run.setManagedAccount(key, managedAccount('foreign-listed'))
             run.setManagedAccount('src-b::remaining-listed', {
@@ -1661,7 +1740,7 @@ describe('FusionAccount', () => {
             const account = managedAccount('nonmatched-1')
             const acc = persistedFusion([key])
             const run = new FusionRun()
-            run.registerFusionAccount(FusionAccount.fromManagedAccount(account))
+            run.registerFusionAccount(FusionAccount.fromManagedAccount(account, minimalConfig))
             run.setManagedAccount(key, account)
 
             acc.addManagedAccountLayer(run)
@@ -1706,17 +1785,20 @@ describe('FusionAccount', () => {
             const run = new FusionRun()
             registerFusionIdentity(run, 'current-id')
             run.registerFusionAccount(
-                FusionAccount.fromFusionAccount({
-                    nativeIdentity: 'fusion-stale',
-                    id: 'isc-fusion-stale',
-                    name: 'Stale Fusion Identity',
-                    sourceName: 'Identity Fusion NG',
-                    identityId: 'stale-id',
-                    attributes: {
-                        accounts: [key],
-                        'missing-accounts': [key],
-                    },
-                } as unknown as Account)
+                FusionAccount.fromFusionAccount(
+                    {
+                        nativeIdentity: 'fusion-stale',
+                        id: 'isc-fusion-stale',
+                        name: 'Stale Fusion Identity',
+                        sourceName: 'Identity Fusion NG',
+                        identityId: 'stale-id',
+                        attributes: {
+                            accounts: [key],
+                            'missing-accounts': [key],
+                        },
+                    } as unknown as Account,
+                    minimalConfig
+                )
             )
             run.setManagedAccount(key, managedAccount('owned-shared', 'current-id'))
 
@@ -1732,14 +1814,17 @@ describe('FusionAccount', () => {
             const acc = persistedFusion([key])
             const run = new FusionRun()
             run.registerFusionAccount(
-                FusionAccount.fromFusionAccount({
-                    nativeIdentity: 'fusion-stale-missing',
-                    id: 'isc-fusion-stale-missing',
-                    name: 'Stale missing listing',
-                    sourceName: 'Identity Fusion NG',
-                    identityId: 'stale-id',
-                    attributes: { 'missing-accounts': [key] },
-                } as unknown as Account)
+                FusionAccount.fromFusionAccount(
+                    {
+                        nativeIdentity: 'fusion-stale-missing',
+                        id: 'isc-fusion-stale-missing',
+                        name: 'Stale missing listing',
+                        sourceName: 'Identity Fusion NG',
+                        identityId: 'stale-id',
+                        attributes: { 'missing-accounts': [key] },
+                    } as unknown as Account,
+                    minimalConfig
+                )
             )
             run.setManagedAccount(key, managedAccount('unowned-missing-listed'))
 
@@ -1751,7 +1836,10 @@ describe('FusionAccount', () => {
 
         it('drops a declared account key owned by another Fusion identity without claiming it', () => {
             const key = 'src-a::declared-foreign'
-            const acc = FusionAccount.fromIdentity({ id: 'stale-id', name: 'Stale', attributes: {} } as any)
+            const acc = FusionAccount.fromIdentity(
+                { id: 'stale-id', name: 'Stale', attributes: {} } as any,
+                minimalConfig
+            )
             const run = new FusionRun()
             registerFusionIdentity(run, 'owner-id')
             acc.collections.accounts.add(key)
@@ -1766,16 +1854,19 @@ describe('FusionAccount', () => {
         it('Foreign-owned drop requires materializing remaining live accounts', () => {
             const foreignKey = 'src-a::foreign-3'
             const siblingKey = 'src-b::sibling-1'
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-target',
-                id: 'isc-fusion-target',
-                name: 'Target Fusion Account',
-                sourceName: 'Identity Fusion NG',
-                modified: '2024-06-01T12:00:00.000Z',
-                attributes: {
-                    accounts: [foreignKey, siblingKey],
-                },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-target',
+                    id: 'isc-fusion-target',
+                    name: 'Target Fusion Account',
+                    sourceName: 'Identity Fusion NG',
+                    modified: '2024-06-01T12:00:00.000Z',
+                    attributes: {
+                        accounts: [foreignKey, siblingKey],
+                    },
+                } as unknown as Account,
+                minimalConfig
+            )
             const run = new FusionRun()
             registerFusionIdentity(run, 'owner-id')
             run.setManagedAccount(foreignKey, managedAccount('foreign-3', 'owner-id'))
@@ -1798,7 +1889,7 @@ describe('FusionAccount', () => {
 
     describe('attribute-bag setters', () => {
         it('addAccountId adds to correlated set and sync reflects it', () => {
-            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any)
+            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any, minimalConfig)
             acc.collections.accounts.add('src-a::native-1')
             acc.syncCollectionAttributesToBag()
             expect(acc.accountIds).toContain('src-a::native-1')
@@ -1806,7 +1897,7 @@ describe('FusionAccount', () => {
         })
 
         it('addMissingAccountId adds to missing set and sync reflects it', () => {
-            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any)
+            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any, minimalConfig)
             acc.collections.accounts.addMissing('src-a::missing-1')
             acc.syncCollectionAttributesToBag()
             expect(acc.missingAccountIds).toContain('src-a::missing-1')
@@ -1814,7 +1905,7 @@ describe('FusionAccount', () => {
         })
 
         it('setCorrelatedAccount moves an id from missing to correlated', () => {
-            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any)
+            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any, minimalConfig)
             acc.collections.accounts.addMissing('src-a::native-1')
             acc.correlation.markCorrelated('src-a::native-1')
             acc.syncCollectionAttributesToBag()
@@ -1826,7 +1917,7 @@ describe('FusionAccount', () => {
 
     describe('FusionAccount state encapsulation', () => {
         it('collections sub-object reflects account mutations', () => {
-            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any)
+            const acc = FusionAccount.fromIdentity({ id: 'id-1' } as any, minimalConfig)
 
             acc.collections.accounts.add('src-a::native-1')
             expect(acc.collections.accountIds.has('src-a::native-1')).toBe(true)
@@ -1844,128 +1935,158 @@ describe('FusionAccount', () => {
 
     describe('17. Composite-only account reference loading', () => {
         it('drops non-composite accounts values during fromFusionAccount', () => {
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-1',
-                id: 'isc-1',
-                name: 'Persisted Account',
-                sourceName: 'Identity Fusion NG',
-                attributes: {
-                    accounts: ['legacy-uuid-only', 'src-a::user-1'],
-                },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-1',
+                    id: 'isc-1',
+                    name: 'Persisted Account',
+                    sourceName: 'Identity Fusion NG',
+                    attributes: {
+                        accounts: ['legacy-uuid-only', 'src-a::user-1'],
+                    },
+                } as unknown as Account,
+                minimalConfig
+            )
             expect(acc.previousAccountIdsSet.has('src-a::user-1')).toBe(true)
             expect(acc.previousAccountIdsSet.has('legacy-uuid-only')).toBe(false)
         })
 
         it('drops non-composite missing-accounts values during fromFusionAccount', () => {
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-1',
-                id: 'isc-1',
-                name: 'Persisted Account',
-                sourceName: 'Identity Fusion NG',
-                attributes: {
-                    'missing-accounts': ['legacy-uuid-only', 'src-a::missing-1'],
-                },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-1',
+                    id: 'isc-1',
+                    name: 'Persisted Account',
+                    sourceName: 'Identity Fusion NG',
+                    attributes: {
+                        'missing-accounts': ['legacy-uuid-only', 'src-a::missing-1'],
+                    },
+                } as unknown as Account,
+                minimalConfig
+            )
             expect(acc.missingAccountIds).toContain('src-a::missing-1')
             expect(acc.missingAccountIds).not.toContain('legacy-uuid-only')
         })
 
         it('retains identity ID originAccount for Identities origin', () => {
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-1',
-                id: 'isc-1',
-                name: 'Persisted Identity',
-                sourceName: 'Identity Fusion NG',
-                attributes: {
-                    originSource: IDENTITIES_SOURCE_NAME,
-                    originAccount: 'identity-uuid-123',
-                },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-1',
+                    id: 'isc-1',
+                    name: 'Persisted Identity',
+                    sourceName: 'Identity Fusion NG',
+                    attributes: {
+                        originSource: IDENTITIES_SOURCE_NAME,
+                        originAccount: 'identity-uuid-123',
+                    },
+                } as unknown as Account,
+                minimalConfig
+            )
             expect(acc.originAccountId).toBe('identity-uuid-123')
         })
 
         it('retains originAccount from baseline-only persisted Fusion accounts without originSource', () => {
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-1',
-                id: 'isc-1',
-                name: 'Persisted Identity',
-                sourceName: 'Identity Fusion NG',
-                attributes: {
-                    originAccount: 'identity-baseline-only',
-                    statuses: ['baseline'],
-                },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-1',
+                    id: 'isc-1',
+                    name: 'Persisted Identity',
+                    sourceName: 'Identity Fusion NG',
+                    attributes: {
+                        originAccount: 'identity-baseline-only',
+                        statuses: ['baseline'],
+                    },
+                } as unknown as Account,
+                minimalConfig
+            )
             expect(acc.fromIdentity).toBe(true)
             expect(acc.originAccountId).toBe('identity-baseline-only')
         })
 
         it('rejects raw originAccount for managed-source origin', () => {
-            const acc = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-2',
-                id: 'isc-2',
-                name: 'Persisted Managed',
-                sourceName: 'Identity Fusion NG',
-                attributes: {
-                    originSource: 'Workday',
-                    originAccount: 'legacy-uuid-only',
-                },
-            } as unknown as Account)
+            const acc = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-2',
+                    id: 'isc-2',
+                    name: 'Persisted Managed',
+                    sourceName: 'Identity Fusion NG',
+                    attributes: {
+                        originSource: 'Workday',
+                        originAccount: 'legacy-uuid-only',
+                    },
+                } as unknown as Account,
+                minimalConfig
+            )
             expect(acc.originAccountId).toBeUndefined()
         })
     })
 
     describe('identityAlias accessor', () => {
         it('returns identityInfo.name (login) when set', () => {
-            const acc = FusionAccount.fromIdentity({
-                id: 'id-1',
-                name: 'login',
-                displayName: 'Display Name',
-                attributes: { displayName: 'Attr Display Name' },
-            } as any)
+            const acc = FusionAccount.fromIdentity(
+                {
+                    id: 'id-1',
+                    name: 'login',
+                    displayName: 'Display Name',
+                    attributes: { displayName: 'Attr Display Name' },
+                } as any,
+                minimalConfig
+            )
             expect(acc.identityAlias).toBe('login')
         })
 
         it('returns undefined when identityInfo is not set', () => {
-            const acc = FusionAccount.fromFusionDecision({
-                account: {
-                    id: 'src-a::native-1',
-                    sourceId: 'src-a',
-                    nativeIdentity: 'native-1',
-                    sourceName: 'Source A',
-                },
-                newIdentity: true,
-                submitter: { name: 'test' },
-            } as any)
+            const acc = FusionAccount.fromFusionDecision(
+                {
+                    account: {
+                        id: 'src-a::native-1',
+                        sourceId: 'src-a',
+                        nativeIdentity: 'native-1',
+                        sourceName: 'Source A',
+                    },
+                    newIdentity: true,
+                    submitter: { name: 'test' },
+                } as any,
+                minimalConfig
+            )
             expect(acc.identityAlias).toBeUndefined()
         })
     })
 
     describe('identityDisplayName accessor', () => {
         it('prefers attributes.displayName over top-level displayName and name', () => {
-            const acc = FusionAccount.fromIdentity({
-                id: 'id-1',
-                name: 'login',
-                displayName: 'Top Display Name',
-                attributes: { displayName: 'Attr Display Name' },
-            } as any)
+            const acc = FusionAccount.fromIdentity(
+                {
+                    id: 'id-1',
+                    name: 'login',
+                    displayName: 'Top Display Name',
+                    attributes: { displayName: 'Attr Display Name' },
+                } as any,
+                minimalConfig
+            )
             expect(acc.identityDisplayName).toBe('Attr Display Name')
         })
 
         it('falls back to top-level displayName then name', () => {
-            const acc = FusionAccount.fromIdentity({
-                id: 'id-1',
-                name: 'login',
-                displayName: 'Top Display Name',
-                attributes: {},
-            } as any)
+            const acc = FusionAccount.fromIdentity(
+                {
+                    id: 'id-1',
+                    name: 'login',
+                    displayName: 'Top Display Name',
+                    attributes: {},
+                } as any,
+                minimalConfig
+            )
             expect(acc.identityDisplayName).toBe('Top Display Name')
 
-            const nameOnly = FusionAccount.fromIdentity({
-                id: 'id-2',
-                name: 'login-only',
-                attributes: {},
-            } as any)
+            const nameOnly = FusionAccount.fromIdentity(
+                {
+                    id: 'id-2',
+                    name: 'login-only',
+                    attributes: {},
+                } as any,
+                minimalConfig
+            )
             expect(nameOnly.identityDisplayName).toBe('login-only')
         })
     })

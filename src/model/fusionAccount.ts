@@ -1,6 +1,6 @@
 import { AccountV2025 as Account, IdentityDocument } from 'sailpoint-api-client'
 import { trimStr } from '../utils/safeRead'
-import { Attributes, ConnectorError, ConnectorErrorType, SimpleKeyType } from '@sailpoint/connector-sdk'
+import { Attributes, SimpleKeyType } from '@sailpoint/connector-sdk'
 import { FusionDecision } from './form'
 import { FusionConfig, SourceType } from './config'
 import { FusionMatch } from '../services/matchingService'
@@ -22,18 +22,54 @@ import {
 
 export const IDENTITIES_SOURCE_NAME = 'Identities'
 
+interface ConfigSourceMetadata {
+    managedSourceNames: ReadonlySet<string>
+    recordSourceNames: ReadonlySet<string>
+    sourceTypesByName: ReadonlyMap<string, SourceType | undefined>
+}
+
+const configSourceMetadataCache = new WeakMap<FusionConfig, ConfigSourceMetadata>()
+
+function getConfigSourceMetadata(config: FusionConfig): ConfigSourceMetadata {
+    const cached = configSourceMetadataCache.get(config)
+    if (cached) return cached
+
+    const sources = config.sources ?? []
+    const managedSourceNames = new Set<string>()
+    const recordSourceNames = new Set<string>()
+    const sourceTypesByName = new Map<string, SourceType | undefined>()
+    for (const source of sources) {
+        if (!source?.name) continue
+        managedSourceNames.add(source.name)
+        if (source.sourceType === SourceType.Record) {
+            recordSourceNames.add(source.name)
+        }
+        if (!sourceTypesByName.has(source.name)) {
+            sourceTypesByName.set(source.name, source.sourceType)
+        }
+    }
+
+    const metadata: ConfigSourceMetadata = {
+        managedSourceNames,
+        recordSourceNames,
+        sourceTypesByName,
+    }
+    configSourceMetadataCache.set(config, metadata)
+    return metadata
+}
+
+/** Configured type of a managed source; `undefined` when the source is unknown or untyped. */
+export function getConfiguredSourceType(config: FusionConfig, sourceName: string | undefined): SourceType | undefined {
+    if (!sourceName) return undefined
+    return getConfigSourceMetadata(config).sourceTypesByName.get(sourceName)
+}
+
 /**
  * Consolidated Fusion account: owns identity fields and the attribute bag.
  * Mutable slices live on readonly collaborators — `collections`, `correlation`, and `layers`.
  * Prefer those collaborators over flat pass-through mutators for statuses, layers, and promises.
  */
 export class FusionAccount {
-    private static config?: FusionConfig
-    /** Shared set of configured managed source names, precomputed once per run in {@link configure}. */
-    private static managedSourceNamesValue: ReadonlySet<string> = new Set()
-    /** Shared set of configured Record source names, precomputed once per run in {@link configure}. */
-    private static recordSourceNamesValue: ReadonlySet<string> = new Set()
-
     private keyValue?: SimpleKeyType
     private managedKeyValue?: string
     private iscAccountIdValue?: string
@@ -52,21 +88,20 @@ export class FusionAccount {
         sourceAccountContexts: [],
         sources: new Map(),
     }
-    private sourceAttributeMapCache?: Map<string, Attributes[]>
 
     readonly collections: FusionCollections
     readonly correlation: FusionCorrelation
     readonly layers: FusionLayers
 
-    private constructor(config?: FusionConfig) {
-        const resolvedConfig = config ?? FusionAccount.ensureConfig()
-        this.collections = new FusionCollections(resolvedConfig.maxHistoryMessages)
+    private constructor(config: FusionConfig) {
+        const { managedSourceNames, recordSourceNames } = getConfigSourceMetadata(config)
+        this.collections = new FusionCollections(config.maxHistoryMessages)
         this.correlation = new FusionCorrelation(this.collections)
         this.layers = new FusionLayers(
             this.collections,
-            FusionAccount.managedSourceNames,
-            FusionAccount.recordSourceNames,
-            resolvedConfig.fusionAccountRefreshThresholdInSeconds
+            managedSourceNames,
+            recordSourceNames,
+            config.fusionAccountRefreshThresholdInSeconds
         )
     }
 
@@ -74,62 +109,13 @@ export class FusionAccount {
     // Static
     // ============================================================================
 
-    static configure(config: FusionConfig): void {
-        FusionAccount.config = config
-        FusionAccount.managedSourceNamesValue = new Set(config.sources.map((sc) => sc.name))
-        FusionAccount.recordSourceNamesValue = new Set(
-            config.sources.filter((sc) => sc.sourceType === SourceType.Record).map((sc) => sc.name)
-        )
-    }
-
-    /** Shared precomputed managed source names, reused across every FusionAccount instance. */
-    static get managedSourceNames(): ReadonlySet<string> {
-        return FusionAccount.managedSourceNamesValue
-    }
-
-    /** Shared precomputed Record source names, reused across every FusionAccount instance. */
-    static get recordSourceNames(): ReadonlySet<string> {
-        return FusionAccount.recordSourceNamesValue
-    }
-
-    /**
-     * Add Internal Record sources discovered from the package after configuration was read.
-     * They follow the Record path and do not count as contributing accounts.
-     */
-    static includeRecordSources(names: Iterable<string>): void {
-        const managed = FusionAccount.managedSourceNamesValue as Set<string>
-        const record = FusionAccount.recordSourceNamesValue as Set<string>
-        for (const name of names) {
-            managed.add(name)
-            record.add(name)
-        }
-    }
-
     static buildIdentityInfo(source: Parameters<typeof buildIdentityInfo>[0]): ReturnType<typeof buildIdentityInfo> {
         return buildIdentityInfo(source)
     }
 
-    /** Configured type of a managed source; `undefined` when the source is unknown or untyped. */
-    static configuredSourceType(sourceName: string | undefined): SourceType | undefined {
-        if (!sourceName) return undefined
-        const { sources } = FusionAccount.ensureConfig()
-        return sources.find((source) => source.name === sourceName)?.sourceType
-    }
-
-    private static ensureConfig(): FusionConfig {
-        const config = FusionAccount.config
-        if (!config) {
-            throw new ConnectorError(
-                'FusionAccount is not configured. Call FusionAccount.configure(config) before creating accounts.',
-                ConnectorErrorType.Generic
-            )
-        }
-        return config
-    }
-
     /** Used by fusionAccountFactories during construction. */
-    static createForFactory(): FusionAccount {
-        return new FusionAccount(FusionAccount.ensureConfig())
+    static createForFactory(config: FusionConfig): FusionAccount {
+        return new FusionAccount(config)
     }
 
     /** Seeds identity fields during factory construction. */
@@ -156,20 +142,20 @@ export class FusionAccount {
     // Factory methods
     // ============================================================================
 
-    static fromFusionAccount(account: Account): FusionAccount {
-        return buildFromFusionAccount(account)
+    static fromFusionAccount(account: Account, config: FusionConfig): FusionAccount {
+        return buildFromFusionAccount(account, config)
     }
 
-    static fromIdentity(identity: IdentityDocument): FusionAccount {
-        return buildFromIdentity(identity)
+    static fromIdentity(identity: IdentityDocument, config: FusionConfig): FusionAccount {
+        return buildFromIdentity(identity, config)
     }
 
-    static fromManagedAccount(account: Account): FusionAccount {
-        return buildFromManagedAccount(account)
+    static fromManagedAccount(account: Account, config: FusionConfig): FusionAccount {
+        return buildFromManagedAccount(account, config)
     }
 
-    static fromFusionDecision(decision: FusionDecision): FusionAccount {
-        return buildFromFusionDecision(decision)
+    static fromFusionDecision(decision: FusionDecision, config: FusionConfig): FusionAccount {
+        return buildFromFusionDecision(decision, config)
     }
 
     // ============================================================================
@@ -194,14 +180,6 @@ export class FusionAccount {
     }
 
     get managedKey(): string | undefined {
-        return this.managedKeyValue
-    }
-
-    get managedKeyOrUndefined(): string | undefined {
-        return this.managedKeyValue
-    }
-
-    get managedAccountId(): string | undefined {
         return this.managedKeyValue
     }
 
@@ -233,14 +211,6 @@ export class FusionAccount {
         this.nameValue = name
     }
 
-    get displayName(): string | undefined {
-        return this.nameValue
-    }
-
-    setDisplayName(displayName: string | undefined): void {
-        this.nameValue = displayName
-    }
-
     get sourceName(): string {
         return this.sourceNameValue
     }
@@ -250,10 +220,6 @@ export class FusionAccount {
     }
 
     get identityId(): string | undefined {
-        return this.identityInfoValue?.id
-    }
-
-    get identityIdAttribute(): string | undefined {
         return this.identityInfoValue?.id
     }
 
@@ -371,20 +337,12 @@ export class FusionAccount {
         return this.attributeBagValue.current
     }
 
-    get currentAttributes(): Attributes {
-        return this.attributeBagValue.current
-    }
-
     get previousAttributes(): Attributes {
         return this.attributeBagValue.previous
     }
 
     get attributeBag(): FusionAttributeBag {
         return this.attributeBagValue
-    }
-
-    get sourceAttributeMap(): Map<string, Attributes[]> | undefined {
-        return this.sourceAttributeMapCache
     }
 
     getAttribute(name: string): Attributes[string] | undefined {
@@ -409,18 +367,16 @@ export class FusionAccount {
     // ============================================================================
 
     addIdentityLayer(identity: IdentityDocument): void {
-        this.layers.addIdentityLayer(
+        const update = this.layers.addIdentityLayer(
             identity,
             this.attributeBagValue,
             this.identityInfoValue,
-            this.modifiedValue,
-            (email: string) => {
-                this.emailValue = email
-            },
-            (info: IdentityInfo) => {
-                this.identityInfoValue = info
-            }
+            this.modifiedValue
         )
+        this.emailValue = update.email
+        if (update.identityInfo) {
+            this.identityInfoValue = update.identityInfo
+        }
     }
 
     addManagedAccountLayer(workQueue: FusionRun, options: AddManagedAccountOptions = {}): void {
@@ -429,16 +385,6 @@ export class FusionAccount {
             this.attributeBagValue,
             this.identityInfoValue,
             this.modifiedValue,
-            this.iscAccountIdValue,
-            (id: string) => {
-                this.iscAccountIdValue = id
-            },
-            (name: string) => {
-                this.sourceNameValue = name
-            },
-            () => {
-                this.sourceAttributeMapCache = undefined
-            },
             options
         )
     }

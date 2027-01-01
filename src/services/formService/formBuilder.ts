@@ -43,7 +43,7 @@ type FormCondition = {
 }
 
 function getManagedAccountIdentifier(fusionAccount: FusionAccount): string {
-    const managedKey = trimStr(fusionAccount.managedAccountId) ?? ''
+    const managedKey = trimStr(fusionAccount.managedKey) ?? ''
     if (managedKey) {
         return managedKey
     }
@@ -86,9 +86,7 @@ function getToggleConfig(
 }
 
 function preferredAccountLabel(fusionAccount: FusionAccount, managedAccountIdentifier: string): string {
-    return (
-        fusionAccount.identityDisplayName || fusionAccount.name || fusionAccount.displayName || managedAccountIdentifier
-    )
+    return fusionAccount.identityDisplayName || fusionAccount.name || managedAccountIdentifier
 }
 
 function warnMissingAccountLabel(
@@ -96,7 +94,7 @@ function warnMissingAccountLabel(
     managedAccountIdentifier: string,
     context: string
 ): void {
-    if (!fusionAccount.identityDisplayName && !fusionAccount.name && !fusionAccount.displayName) {
+    if (!fusionAccount.identityDisplayName && !fusionAccount.name) {
         logger.error(
             `[formBuilder] Missing identityDisplayName/name for fusion account${context}. Using managed account key fallback: ${managedAccountIdentifier}`
         )

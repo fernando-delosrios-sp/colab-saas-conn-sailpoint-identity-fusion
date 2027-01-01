@@ -79,7 +79,7 @@ export class AccountAssembly {
      * it intentionally does not add the managed-account layer or register the account.
      */
     public async assembleManagedAccount(account: Account): Promise<FusionAccount> {
-        const fusionAccount = FusionAccount.fromManagedAccount(account)
+        const fusionAccount = FusionAccount.fromManagedAccount(account, this.deps.config)
         this.deps.log.debug(`Pre-processing managed account: ${account.name} [${account.sourceName}]`)
         await this.applyAttributeProcessing(fusionAccount)
         return fusionAccount

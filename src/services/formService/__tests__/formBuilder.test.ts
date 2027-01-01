@@ -21,7 +21,7 @@ const collectElements = (elements: any[], acc: any[] = []): any[] => {
 
 describe('formBuilder HTML restyle', () => {
     const fusionAccount = {
-        managedAccountId: 'src-1::native-1',
+        managedKey: 'src-1::native-1',
         identityDisplayName: 'User One',
         name: 'User One',
         sourceName: 'HR',
@@ -220,9 +220,9 @@ describe('candidate list building', () => {
 })
 
 describe('managed-account key enforcement', () => {
-    it('uses managedAccountId as formInput.account', () => {
+    it('uses managedKey as formInput.account', () => {
         const fusionAccount = {
-            managedAccountId: 'src-1::native-1',
+            managedKey: 'src-1::native-1',
             identityDisplayName: 'User One',
             sourceName: 'HR',
             attributes: {},
@@ -232,9 +232,9 @@ describe('managed-account key enforcement', () => {
         expect(input.account).toBe('src-1::native-1')
     })
 
-    it('throws when managedAccountId is missing', () => {
+    it('throws when managedKey is missing', () => {
         const fusionAccount = {
-            managedAccountId: undefined,
+            managedKey: undefined,
             name: 'User One',
             sourceName: 'HR',
             attributes: {},
@@ -247,7 +247,7 @@ describe('managed-account key enforcement', () => {
 
 describe('buildFormInputs candidates alignment', () => {
     const fusionAccount = {
-        managedAccountId: 'src-1::native-1',
+        managedKey: 'src-1::native-1',
         identityDisplayName: 'User One',
         sourceName: 'HR',
         attributes: {},
@@ -290,7 +290,7 @@ describe('buildFormFields localization', () => {
     const fusionAccount = {
         sourceName: 'HR Source',
         name: 'Jane Doe',
-        managedAccountId: 'acct-1',
+        managedKey: 'acct-1',
         attributes: { email: 'jane@example.com' },
     } as any
 
@@ -351,7 +351,7 @@ describe('buildFormFields localization', () => {
 
 describe('Ownership review form copy', () => {
     const fusionAccount = {
-        managedAccountId: 'src-1::native-1',
+        managedKey: 'src-1::native-1',
         identityDisplayName: 'svc-backup',
         name: 'svc-backup',
         sourceName: 'Machines',

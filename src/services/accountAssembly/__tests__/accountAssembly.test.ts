@@ -39,7 +39,6 @@ describe('AccountAssembly', () => {
             error: vi.fn(),
         }
         mockConfig = { sources: [] }
-        FusionAccount.configure(mockConfig as any)
         deps = {
             run: mockRun,
             sources: mockSources,
@@ -108,7 +107,7 @@ describe('AccountAssembly', () => {
 
     describe('applyAttributeProcessing', () => {
         it('invokes mapping and definition services', async () => {
-            const account = FusionAccount.fromIdentity({ id: 'id-1', name: 'Identity 1' })
+            const account = FusionAccount.fromIdentity({ id: 'id-1', name: 'Identity 1' }, mockConfig)
             await assembly.applyAttributeProcessing(account)
 
             expect(mockMappingService.mapAttributes).toHaveBeenCalledWith(account, mockRun)
@@ -124,7 +123,7 @@ describe('AccountAssembly', () => {
                     onStats?.({ evaluated: 2, skipped: 0 })
                 }
             )
-            const account = FusionAccount.fromIdentity({ id: 'id-1', name: 'Identity 1' })
+            const account = FusionAccount.fromIdentity({ id: 'id-1', name: 'Identity 1' }, mockConfig)
             await assembly.applyAttributeProcessing(account, { onSubStep, onDefineStats })
 
             expect(onSubStep).toHaveBeenCalledWith('map', expect.any(Number))
@@ -140,7 +139,7 @@ describe('AccountAssembly', () => {
                 return now
             })
             const onSubStep = vi.fn()
-            const account = FusionAccount.fromIdentity({ id: 'id-1', name: 'Identity 1' })
+            const account = FusionAccount.fromIdentity({ id: 'id-1', name: 'Identity 1' }, mockConfig)
             await assembly.applyAttributeProcessing(account, { onSubStep })
 
             const mapMs = onSubStep.mock.calls.find((call) => call[0] === 'map')?.[1]
@@ -153,7 +152,7 @@ describe('AccountAssembly', () => {
 
     describe('addManagedAccountLayer', () => {
         it('passes force attribute refresh prelude flags to FusionAccount', async () => {
-            const fusionAccount = FusionAccount.fromIdentity({ id: 'id-1', name: 'Identity 1' })
+            const fusionAccount = FusionAccount.fromIdentity({ id: 'id-1', name: 'Identity 1' }, mockConfig)
             const layerSpy = vi.spyOn(fusionAccount, 'addManagedAccountLayer')
 
             await assembly.addManagedAccountLayer(fusionAccount, {
@@ -174,7 +173,7 @@ describe('AccountAssembly', () => {
 
     describe('registerFusionAccount', () => {
         it('delegates registration to FusionRun', () => {
-            const account = FusionAccount.fromIdentity({ id: 'id-1', name: 'Identity 1' })
+            const account = FusionAccount.fromIdentity({ id: 'id-1', name: 'Identity 1' }, mockConfig)
             assembly.registerFusionAccount(account)
             expect(mockRun.registerFusionAccount).toHaveBeenCalledWith(account)
         })

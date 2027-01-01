@@ -39,14 +39,6 @@ export function isIdentityOriginFusionAccount(
     )
 }
 
-/** Primary display label from fusion account name fields, with fallback. */
-export function resolveFusionAccountNameOrDisplayName(
-    account: { name?: string; displayName?: string },
-    fallback: string
-): string {
-    return account.name || account.displayName || fallback
-}
-
 /** Identity display name: attributes.displayName || displayName || name. */
 export function resolveIdentityDocumentDisplayName(identity?: IdentityDocument | null): string | undefined {
     if (!identity) return undefined

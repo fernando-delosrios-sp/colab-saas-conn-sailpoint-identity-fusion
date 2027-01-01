@@ -50,20 +50,23 @@ describe('CandidateRegistry', () => {
         const sources = new Map()
         sources.set('Source A', { sourceType: SourceType.Authoritative, config: { deferredMatching: true } })
         const registry = makeRegistry({ sourcesByName: sources })
-        FusionAccount.configure({
+        const config = {
             sources: [{ name: 'Source A', enabled: true }],
-        } as any)
-        const persisted = FusionAccount.fromFusionAccount({
-            nativeIdentity: 'fusion-native-1',
-            name: 'Persisted Non Match',
-            sourceName: 'Identity Fusion NG',
-            uncorrelated: true,
-            attributes: {
-                originSource: 'Source A',
-                originAccount: 'source-a-id::native-persisted',
-                statuses: ['nonMatched', 'uncorrelated'],
-            },
-        } as any)
+        } as any
+        const persisted = FusionAccount.fromFusionAccount(
+            {
+                nativeIdentity: 'fusion-native-1',
+                name: 'Persisted Non Match',
+                sourceName: 'Identity Fusion NG',
+                uncorrelated: true,
+                attributes: {
+                    originSource: 'Source A',
+                    originAccount: 'source-a-id::native-persisted',
+                    statuses: ['nonMatched', 'uncorrelated'],
+                },
+            } as any,
+            config
+        )
         persisted.collections.statuses.setNonMatched(persisted.name, persisted.sourceName)
         registry.registerPersisted(persisted)
         expect([...registry.queryForSource('Source A')]).toEqual([persisted])
@@ -139,18 +142,21 @@ describe('CandidateRegistry', () => {
         const sources = new Map()
         sources.set('Source A', { sourceType: SourceType.Authoritative, config: { deferredMatching: true } })
         const registry = makeRegistry({ sourcesByName: sources })
-        FusionAccount.configure({ sources: [{ name: 'Source A', enabled: true }] } as any)
-        const persisted = FusionAccount.fromFusionAccount({
-            nativeIdentity: 'fusion-native-1',
-            name: 'Persisted',
-            sourceName: 'Identity Fusion NG',
-            uncorrelated: true,
-            attributes: {
-                originSource: 'Source A',
-                originAccount: 'source-a-id::native-1',
-                statuses: ['nonMatched', 'uncorrelated'],
-            },
-        } as any)
+        const config = { sources: [{ name: 'Source A', enabled: true }] } as any
+        const persisted = FusionAccount.fromFusionAccount(
+            {
+                nativeIdentity: 'fusion-native-1',
+                name: 'Persisted',
+                sourceName: 'Identity Fusion NG',
+                uncorrelated: true,
+                attributes: {
+                    originSource: 'Source A',
+                    originAccount: 'source-a-id::native-1',
+                    statuses: ['nonMatched', 'uncorrelated'],
+                },
+            } as any,
+            config
+        )
         const pending = {
             managedKey: 'source-a-id::native-1',
             sourceName: 'Source A',
@@ -169,18 +175,21 @@ describe('CandidateRegistry', () => {
         const sources = new Map()
         sources.set('Source A', { sourceType: SourceType.Authoritative, config: { deferredMatching: true } })
         const registry = makeRegistry({ sourcesByName: sources })
-        FusionAccount.configure({ sources: [{ name: 'Source A', enabled: true }] } as any)
-        const persisted = FusionAccount.fromFusionAccount({
-            nativeIdentity: 'fusion-native-only',
-            name: 'Persisted',
-            sourceName: 'Identity Fusion NG',
-            uncorrelated: true,
-            attributes: {
-                originSource: 'Source A',
-                originAccount: 'source-a-id::native-persisted',
-                statuses: ['nonMatched', 'uncorrelated'],
-            },
-        } as any)
+        const config = { sources: [{ name: 'Source A', enabled: true }] } as any
+        const persisted = FusionAccount.fromFusionAccount(
+            {
+                nativeIdentity: 'fusion-native-only',
+                name: 'Persisted',
+                sourceName: 'Identity Fusion NG',
+                uncorrelated: true,
+                attributes: {
+                    originSource: 'Source A',
+                    originAccount: 'source-a-id::native-persisted',
+                    statuses: ['nonMatched', 'uncorrelated'],
+                },
+            } as any,
+            config
+        )
         registry.registerPersisted(persisted)
         expect([...registry.queryForSource('Source A')]).toEqual([persisted])
     })

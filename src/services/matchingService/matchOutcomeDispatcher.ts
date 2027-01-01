@@ -881,7 +881,7 @@ export class MatchOutcomeDispatcher {
         account: Account,
         identityId: string
     ): Promise<FusionAccount | undefined> {
-        this.deps.run.removeMatchAccount(fusionAccount.managedAccountId)
+        this.deps.run.removeMatchAccount(fusionAccount.managedKey)
         this.deps.log.debug(
             `Account ${account.name} [${fusionAccount.sourceName}] meets the automatic merge threshold, auto-merging into identity ${identityId}`
         )
@@ -917,7 +917,7 @@ export class MatchOutcomeDispatcher {
         }
         const eligibleReviewerCount = [...(reviewers ?? [])].filter((r) => r.identityId).length
         if (eligibleReviewerCount > 0 && outcome.newReviewInstancesQueued === 0) {
-            this.deps.run.removeMatchAccount(fusionAccount.managedAccountId)
+            this.deps.run.removeMatchAccount(fusionAccount.managedKey)
         }
     }
 
@@ -1047,9 +1047,7 @@ export class MatchOutcomeDispatcher {
         if (!bestMatch) return undefined
         const identityId = trimStr(bestMatch.identityId ?? bestMatch.fusionIdentity?.identityId)
         if (identityId) return identityId
-        const managedKey = trimStr(
-            bestMatch.fusionIdentity?.managedKeyOrUndefined ?? bestMatch.fusionIdentity?.managedKey
-        )
+        const managedKey = trimStr(bestMatch.fusionIdentity?.managedKey)
         if (managedKey) return managedKey
         return trimStr(bestMatch.fusionIdentity?.originAccountId)
     }

@@ -117,8 +117,6 @@ describe('ManagedAccountAnalysisRecorder', () => {
         sources.resolveIscAccountIdForManagedKey.mockReturnValue('isc-managed-456')
         const anchorIdentity = {
             identityId: 'identity-999',
-            managedAccountId: 'source-a-id::native-candidate',
-            managedKeyOrUndefined: 'source-a-id::native-candidate',
             managedKey: 'source-a-id::native-candidate',
             name: 'Jane Candidate',
             sourceName: 'HR',

@@ -50,10 +50,6 @@ describe('claim-only then same-run auto-merge rematerialization', () => {
     const mockLocks = { withLock: vi.fn((_key: string, fn: () => Promise<any>) => fn()) } as any
     const mockSchemas = { fusionIdentityAttribute: 'id', fusionDisplayAttribute: 'name' } as any
 
-    beforeAll(() => {
-        FusionAccount.configure(config)
-    })
-
     const melonAccount = (nativeIdentity: string, attributes: Record<string, unknown>, modified: string): Account =>
         ({
             id: `isc-${nativeIdentity}`,
@@ -65,21 +61,24 @@ describe('claim-only then same-run auto-merge rematerialization', () => {
         }) as Account
 
     it('firstname/lastname remain and Define $sources still sees origin snapshot for employeeId', async () => {
-        const acc = FusionAccount.fromFusionAccount({
-            nativeIdentity: 'nadya.petrova',
-            id: 'ddc1ca65-fe36-4654-9c3f-d5d5fdce9799',
-            name: 'nadya.petrova [MelonHRM]',
-            sourceName: 'Identity Fusion NG',
-            modified: fusionModified,
-            attributes: {
-                accounts: [originKey],
-                [FusionAttribute.OriginSource]: 'MelonHRM',
-                [FusionAttribute.OriginAccount]: originKey,
-                firstname: 'Nadya',
-                lastname: 'Petrova',
-                employeeId: 'MelonHRM-MEL0011',
-            },
-        } as unknown as Account)
+        const acc = FusionAccount.fromFusionAccount(
+            {
+                nativeIdentity: 'nadya.petrova',
+                id: 'ddc1ca65-fe36-4654-9c3f-d5d5fdce9799',
+                name: 'nadya.petrova [MelonHRM]',
+                sourceName: 'Identity Fusion NG',
+                modified: fusionModified,
+                attributes: {
+                    accounts: [originKey],
+                    [FusionAttribute.OriginSource]: 'MelonHRM',
+                    [FusionAttribute.OriginAccount]: originKey,
+                    firstname: 'Nadya',
+                    lastname: 'Petrova',
+                    employeeId: 'MelonHRM-MEL0011',
+                },
+            } as unknown as Account,
+            config
+        )
 
         const run = new FusionRun()
         run.setManagedAccount(

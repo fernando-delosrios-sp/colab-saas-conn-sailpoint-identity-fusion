@@ -15,7 +15,6 @@ import { assert } from '../utils/assert'
 import { buildManagedAccountKey } from './managedAccountKey'
 import { CandidateRegistry } from '../services/matchingService/candidateRegistry'
 import { ManagedAccountAnalysisContext } from '../services/matchingService/types'
-import { resolveFusionAccountNameOrDisplayName } from './fusionAccountUtils'
 
 export type ManagedAccountInfo = {
     id: string
@@ -448,7 +447,7 @@ export class FusionRun {
         if (!managedAccountId) return
         const tracker = this.getTracker()
         if (!tracker) return
-        const idx = tracker.matchAccounts.findIndex((x) => x.managedAccountId === managedAccountId)
+        const idx = tracker.matchAccounts.findIndex((x) => x.managedKey === managedAccountId)
         if (idx !== -1) {
             tracker.matchAccounts.splice(idx, 1)
         }
@@ -830,8 +829,8 @@ export class FusionRun {
                 tracker.conflictingFusionIdentityAccounts.set(identityId, accounts)
             }
 
-            accounts.set(existingKey, resolveFusionAccountNameOrDisplayName(existingAccount, existingKey))
-            accounts.set(incomingKey, resolveFusionAccountNameOrDisplayName(newAccount, incomingKey))
+            accounts.set(existingKey, existingAccount.name || existingKey)
+            accounts.set(incomingKey, newAccount.name || incomingKey)
 
             const accountLabels = Array.from(accounts.entries()).map(([managedKey, name]) => `${name} (${managedKey})`)
             this.log.warn(
@@ -844,12 +843,12 @@ export class FusionRun {
     }
 
     private conflictTrackingKey(fa: FusionAccount): string {
-        const managedKey = fa.managedKeyOrUndefined
+        const managedKey = fa.managedKey
         const trimmedManagedKey = trimStr(managedKey)
         if (trimmedManagedKey) {
             return trimmedManagedKey
         }
-        const name = resolveFusionAccountNameOrDisplayName(fa, 'unknown')
+        const name = fa.name || 'unknown'
         return `name:${name}`
     }
 

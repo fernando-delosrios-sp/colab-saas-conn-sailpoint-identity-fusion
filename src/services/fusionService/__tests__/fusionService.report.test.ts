@@ -19,22 +19,28 @@ describe('FusionService — report', () => {
         it('logs warning and includes identity conflict details in report', () => {
             const tracker = new AggregationTracker()
             ctx.fusionService.setTracker(tracker)
-            const accountA = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-a',
-                identityId: 'identity-duplicate',
-                name: 'Fusion Account A',
-                sourceName: 'Identity Fusion NG',
-                uncorrelated: false,
-                attributes: {},
-            } as unknown as Account)
-            const accountB = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-b',
-                identityId: 'identity-duplicate',
-                name: 'Fusion Account B',
-                sourceName: 'Identity Fusion NG',
-                uncorrelated: false,
-                attributes: {},
-            } as unknown as Account)
+            const accountA = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-a',
+                    identityId: 'identity-duplicate',
+                    name: 'Fusion Account A',
+                    sourceName: 'Identity Fusion NG',
+                    uncorrelated: false,
+                    attributes: {},
+                } as unknown as Account,
+                ctx.mockConfig
+            )
+            const accountB = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-b',
+                    identityId: 'identity-duplicate',
+                    name: 'Fusion Account B',
+                    sourceName: 'Identity Fusion NG',
+                    uncorrelated: false,
+                    attributes: {},
+                } as unknown as Account,
+                ctx.mockConfig
+            )
 
             ctx.fusionService.setFusionAccount(accountA)
             ctx.fusionService.setFusionAccount(accountB)
@@ -56,22 +62,28 @@ describe('FusionService — report', () => {
         it('does not warn when the same correlated account key is updated', () => {
             const tracker = new AggregationTracker()
             ctx.fusionService.setTracker(tracker)
-            const original = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-a',
-                identityId: 'identity-1',
-                name: 'Fusion Account A',
-                sourceName: 'Identity Fusion NG',
-                uncorrelated: false,
-                attributes: {},
-            } as unknown as Account)
-            const refreshed = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-a',
-                identityId: 'identity-1',
-                name: 'Fusion Account A Refreshed',
-                sourceName: 'Identity Fusion NG',
-                uncorrelated: false,
-                attributes: {},
-            } as unknown as Account)
+            const original = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-a',
+                    identityId: 'identity-1',
+                    name: 'Fusion Account A',
+                    sourceName: 'Identity Fusion NG',
+                    uncorrelated: false,
+                    attributes: {},
+                } as unknown as Account,
+                ctx.mockConfig
+            )
+            const refreshed = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-a',
+                    identityId: 'identity-1',
+                    name: 'Fusion Account A Refreshed',
+                    sourceName: 'Identity Fusion NG',
+                    uncorrelated: false,
+                    attributes: {},
+                } as unknown as Account,
+                ctx.mockConfig
+            )
 
             ctx.fusionService.setFusionAccount(original)
             ctx.fusionService.setFusionAccount(refreshed)
@@ -85,22 +97,28 @@ describe('FusionService — report', () => {
         it('clears identity conflict warning payload after report generation', () => {
             const tracker = new AggregationTracker()
             ctx.fusionService.setTracker(tracker)
-            const accountA = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-a',
-                identityId: 'identity-duplicate',
-                name: 'Fusion Account A',
-                sourceName: 'Identity Fusion NG',
-                uncorrelated: false,
-                attributes: {},
-            } as unknown as Account)
-            const accountB = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-b',
-                identityId: 'identity-duplicate',
-                name: 'Fusion Account B',
-                sourceName: 'Identity Fusion NG',
-                uncorrelated: false,
-                attributes: {},
-            } as unknown as Account)
+            const accountA = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-a',
+                    identityId: 'identity-duplicate',
+                    name: 'Fusion Account A',
+                    sourceName: 'Identity Fusion NG',
+                    uncorrelated: false,
+                    attributes: {},
+                } as unknown as Account,
+                ctx.mockConfig
+            )
+            const accountB = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-b',
+                    identityId: 'identity-duplicate',
+                    name: 'Fusion Account B',
+                    sourceName: 'Identity Fusion NG',
+                    uncorrelated: false,
+                    attributes: {},
+                } as unknown as Account,
+                ctx.mockConfig
+            )
 
             ctx.fusionService.setFusionAccount(accountA)
             ctx.fusionService.setFusionAccount(accountB)
@@ -115,22 +133,28 @@ describe('FusionService — report', () => {
         it('retains tracker state when clearTracker is false', () => {
             const tracker = new AggregationTracker()
             ctx.fusionService.setTracker(tracker)
-            const accountA = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-a',
-                identityId: 'identity-duplicate',
-                name: 'Fusion Account A',
-                sourceName: 'Identity Fusion NG',
-                uncorrelated: false,
-                attributes: {},
-            } as unknown as Account)
-            const accountB = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-b',
-                identityId: 'identity-duplicate',
-                name: 'Fusion Account B',
-                sourceName: 'Identity Fusion NG',
-                uncorrelated: false,
-                attributes: {},
-            } as unknown as Account)
+            const accountA = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-a',
+                    identityId: 'identity-duplicate',
+                    name: 'Fusion Account A',
+                    sourceName: 'Identity Fusion NG',
+                    uncorrelated: false,
+                    attributes: {},
+                } as unknown as Account,
+                ctx.mockConfig
+            )
+            const accountB = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-b',
+                    identityId: 'identity-duplicate',
+                    name: 'Fusion Account B',
+                    sourceName: 'Identity Fusion NG',
+                    uncorrelated: false,
+                    attributes: {},
+                } as unknown as Account,
+                ctx.mockConfig
+            )
 
             ctx.fusionService.setFusionAccount(accountA)
             ctx.fusionService.setFusionAccount(accountB)

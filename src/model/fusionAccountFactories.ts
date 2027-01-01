@@ -18,8 +18,8 @@ import {
     normalizeCompositeManagedAccountKey,
 } from './managedAccountKey'
 import { StatusEntitlement } from './statusEntitlement'
-import { SourceType } from './config'
-import { FusionAccount, IDENTITIES_SOURCE_NAME } from './fusionAccount'
+import { FusionConfig, SourceType } from './config'
+import { FusionAccount, IDENTITIES_SOURCE_NAME, getConfiguredSourceType } from './fusionAccount'
 
 /**
  * Provisional name for a correlated managed account from an authoritative source, used only until
@@ -28,9 +28,9 @@ import { FusionAccount, IDENTITIES_SOURCE_NAME } from './fusionAccount'
  * account names bear no relation to the alias, and an unknown or untyped source is left unresolved
  * rather than assumed authoritative.
  */
-function correlatedAuthoritativeIdentityAlias(account: Account): string | undefined {
+function correlatedAuthoritativeIdentityAlias(account: Account, config: FusionConfig): string | undefined {
     if (account.uncorrelated !== false) return undefined
-    if (FusionAccount.configuredSourceType(account.sourceName ?? undefined) !== SourceType.Authoritative) {
+    if (getConfiguredSourceType(config, account.sourceName ?? undefined) !== SourceType.Authoritative) {
         return undefined
     }
     return trimStr(account.name)
@@ -117,8 +117,8 @@ function applyOriginMetadata(
     }
 }
 
-export function buildFromFusionAccount(account: Account): FusionAccount {
-    const fa = FusionAccount.createForFactory()
+export function buildFromFusionAccount(account: Account, config: FusionConfig): FusionAccount {
+    const fa = FusionAccount.createForFactory(config)
     const identityInfo = buildIdentityInfo(account)
     const managedKey = account.nativeIdentity as string
 
@@ -147,8 +147,8 @@ export function buildFromFusionAccount(account: Account): FusionAccount {
     return fa
 }
 
-export function buildFromIdentity(identity: IdentityDocument): FusionAccount {
-    const fa = FusionAccount.createForFactory()
+export function buildFromIdentity(identity: IdentityDocument, config: FusionConfig): FusionAccount {
+    const fa = FusionAccount.createForFactory(config)
     const managedKey = `${IDENTITIES_SOURCE_NAME}::${identity.id}`
     const identityInfo = buildIdentityInfo(identity)
 
@@ -196,8 +196,8 @@ export function buildFromIdentity(identity: IdentityDocument): FusionAccount {
     return fa
 }
 
-export function buildFromManagedAccount(account: Account): FusionAccount {
-    const fa = FusionAccount.createForFactory()
+export function buildFromManagedAccount(account: Account, config: FusionConfig): FusionAccount {
+    const fa = FusionAccount.createForFactory(config)
 
     const sourcesAttr = getAccountAttribute(account, FusionAttribute.Sources)
     const sourceSet = sourcesAttr ? new Set(attrSplit(String(sourcesAttr))) : new Set<string>()
@@ -210,7 +210,7 @@ export function buildFromManagedAccount(account: Account): FusionAccount {
         )
     }
     const accountIdentityInfo = buildIdentityInfo(account)
-    const correlatedAlias = correlatedAuthoritativeIdentityAlias(account)
+    const correlatedAlias = correlatedAuthoritativeIdentityAlias(account, config)
     const identityInfo =
         accountIdentityInfo && correlatedAlias ? { ...accountIdentityInfo, name: correlatedAlias } : accountIdentityInfo
 
@@ -266,8 +266,8 @@ export function buildFromManagedAccount(account: Account): FusionAccount {
     return fa
 }
 
-export function buildFromFusionDecision(decision: FusionDecision): FusionAccount {
-    const fa = FusionAccount.createForFactory()
+export function buildFromFusionDecision(decision: FusionDecision, config: FusionConfig): FusionAccount {
+    const fa = FusionAccount.createForFactory(config)
     const { account } = decision
     const managedAccountKey = buildManagedAccountKey({
         sourceId: readString(account, 'sourceId'),

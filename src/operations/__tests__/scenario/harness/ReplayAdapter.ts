@@ -258,9 +258,6 @@ export function buildReplayContext(step: StepDefinition, context: ChainContext):
     const state = context.state
     const sweep = step.sweep ?? 1
 
-    // Configure the shared configuration of FusionAccount with context configuration
-    FusionAccount.configure(context.config as any)
-
     const scenarioSources = (context.config?.sources as Array<Record<string, unknown>>) ?? []
     const sourceConfigs: SourceConfigLike[] = scenarioSources.map((s) => ({
         name: (s.name as string) ?? 'unknown',
@@ -555,7 +552,7 @@ function configureNonReplayMocks(
 
     registry.fusion.processIdentity = vi.fn().mockImplementation(async (identity) => {
         console.log('processIdentity mock called for:', identity.id, 'attributes:', JSON.stringify(identity.attributes))
-        const fusionAccount = FusionAccount.fromIdentity(identity)
+        const fusionAccount = FusionAccount.fromIdentity(identity, context.config as unknown as FusionConfig)
         fusionAccount.addIdentityLayer(identity)
         fusionAccount.addManagedAccountLayer(registry.sources.run, { pruneDeleted: true, addBlendHistory: true })
 

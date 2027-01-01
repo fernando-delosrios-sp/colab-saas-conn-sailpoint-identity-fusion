@@ -885,7 +885,7 @@ export class FormService {
         try {
             const reportAccountId = fusionAccount.iscAccountId
             await this.email.sendFusionEmail(formInstance, {
-                accountName: fusionAccount.name || fusionAccount.displayName || 'Unknown',
+                accountName: fusionAccount.name || 'Unknown',
                 accountSource: fusionAccount.sourceName,
                 sourceType: this.sources.getSourceByNameSafe(fusionAccount.sourceName)?.sourceType,
                 accountId: reportAccountId,

@@ -313,7 +313,7 @@ export class MatchingService {
                 attributes[attribute] = String(value)
             }
         }
-        return createMatchCandidateRecord(identityId, identity.displayName ?? identity.name ?? '', attributes)
+        return createMatchCandidateRecord(identityId, identity.name ?? '', attributes)
     }
 
     private getIndexableMandatoryConfigs(): MatchingConfig[] {
@@ -545,36 +545,32 @@ export class MatchingService {
         // Match Candidate Records carry no managed account keys, so they cannot be the same deferred candidate.
         if (!('layers' in fusionIdentity)) return false
 
-        const managedAccountId = fusionAccount.managedAccountId
-        if (!managedAccountId) {
-            return fusionAccount.managedKeyOrUndefined === fusionIdentity.managedKeyOrUndefined
+        const managedKey = fusionAccount.managedKey
+        if (!managedKey) {
+            return fusionAccount.managedKey === fusionIdentity.managedKey
         }
 
-        return this.identityMatchesManagedAccountKey(fusionIdentity, managedAccountId)
+        return this.identityMatchesManagedAccountKey(fusionIdentity, managedKey)
     }
 
     /**
      * Check whether a fusion identity matches a managed account key by comparing against
-     * all known identity key variants (managedAccountId, managedKey, originAccountId, accountIdsSet, missingAccountIdsSet).
+     * all known identity key variants (managedKey, originAccountId, accountIdsSet, missingAccountIdsSet).
      */
-    private identityMatchesManagedAccountKey(fusionIdentity: FusionAccount, managedAccountId: string): boolean {
-        const candidates = [
-            fusionIdentity.managedAccountId,
-            fusionIdentity.managedKeyOrUndefined,
-            fusionIdentity.originAccountId,
-        ]
+    private identityMatchesManagedAccountKey(fusionIdentity: FusionAccount, managedKey: string): boolean {
+        const candidates = [fusionIdentity.managedKey, fusionIdentity.originAccountId]
         for (const candidate of candidates) {
-            if (candidate && MatchingService.sameManagedAccountKey(managedAccountId, candidate)) return true
+            if (candidate && MatchingService.sameManagedAccountKey(managedKey, candidate)) return true
         }
 
         if (fusionIdentity.accountIdsSet) {
             for (const candidate of fusionIdentity.accountIdsSet) {
-                if (candidate && MatchingService.sameManagedAccountKey(managedAccountId, candidate)) return true
+                if (candidate && MatchingService.sameManagedAccountKey(managedKey, candidate)) return true
             }
         }
         if (fusionIdentity.missingAccountIdsSet) {
             for (const candidate of fusionIdentity.missingAccountIdsSet) {
-                if (candidate && MatchingService.sameManagedAccountKey(managedAccountId, candidate)) return true
+                if (candidate && MatchingService.sameManagedAccountKey(managedKey, candidate)) return true
             }
         }
         return false
@@ -878,7 +874,7 @@ export class MatchingService {
         const sourceTitle = trimStr(fusionIdentity.name) ?? ''
         if (sourceTitle) return sourceTitle
 
-        const uid = trimStr(fusionIdentity.managedAccountId ?? fusionIdentity.identityId) ?? ''
+        const uid = trimStr(fusionIdentity.managedKey ?? fusionIdentity.identityId) ?? ''
         return uid || 'Unknown'
     }
 

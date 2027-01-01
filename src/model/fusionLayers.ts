@@ -155,17 +155,17 @@ export class FusionLayers {
         identity: IdentityDocument,
         attributeBag: { identity: Attributes },
         identityInfo: IdentityInfo | undefined,
-        modified?: string,
-        setEmail?: (email: string) => void,
-        setIdentityInfo?: (info: IdentityInfo) => void
-    ): void {
-        if (setEmail) setEmail(identity.attributes?.email as string)
+        modified?: string
+    ): { email?: string; identityInfo?: IdentityInfo } {
+        const email = identity.attributes?.email as string | undefined
         const previousAlias = trimStr(identityInfo?.name)
         const builtInfo = buildIdentityInfo(identity)
         const nextAlias = trimStr(builtInfo?.name)
-        if (setIdentityInfo && builtInfo) {
-            setIdentityInfo(!nextAlias && previousAlias ? { ...builtInfo, name: previousAlias } : builtInfo)
-        }
+        const nextIdentityInfo = builtInfo
+            ? !nextAlias && previousAlias
+                ? { ...builtInfo, name: previousAlias }
+                : builtInfo
+            : undefined
         attributeBag.identity = identity.attributes ?? {}
         const alias = trimStr(identity.name) ?? (!nextAlias ? previousAlias : nextAlias)
         if (alias) attributeBag.identity.name = alias
@@ -187,6 +187,8 @@ export class FusionLayers {
                 this.collections.accounts.removeMissing(managedAccountKey)
             }
         }
+
+        return { email, identityInfo: nextIdentityInfo }
     }
 
     // ============================================================================
@@ -198,10 +200,6 @@ export class FusionLayers {
         attributeBag: { current: Attributes; sources: Map<string, Attributes[]>; sourceAccountContexts: Attributes[] },
         identityInfo: IdentityInfo | undefined,
         modified?: string,
-        iscAccountId?: string,
-        setIscAccountId?: (id: string) => void,
-        setSourceName?: (name: string) => void,
-        invalidateSourceCache?: () => void,
         options: AddManagedAccountOptions = {}
     ): void {
         const {

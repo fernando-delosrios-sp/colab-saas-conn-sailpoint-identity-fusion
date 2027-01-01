@@ -102,7 +102,6 @@ describe('formService helpers', () => {
         it('should build form name from fusion account', () => {
             const fusionAccount = {
                 name: 'John Doe',
-                displayName: 'John Doe',
                 managedKey: 'acc-123',
                 sourceName: 'HR Source',
             } as any
@@ -110,18 +109,8 @@ describe('formService helpers', () => {
             expect(result).toBe('Fusion Review - John Doe [HR Source] (acc-123)')
         })
 
-        it('should use displayName when name is missing', () => {
-            const fusionAccount = {
-                displayName: 'Jane Smith',
-                managedKey: 'acc-999',
-                sourceName: 'IT',
-            } as any
-            const result = buildFormName(fusionAccount, 'Review')
-            expect(result).toBe('Review - Jane Smith [IT] (acc-999)')
-        })
-
-        it('should use Unknown when both name and displayName missing', () => {
-            const fusionAccount = { sourceName: 'S', managedAccountId: 'managed-1' } as any
+        it('should use Unknown when name is missing', () => {
+            const fusionAccount = { sourceName: 'S', managedKey: 'managed-1' } as any
             const result = buildFormName(fusionAccount, 'F')
             expect(result).toBe('F - Unknown [S] (managed-1)')
         })

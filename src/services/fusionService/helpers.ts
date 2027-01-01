@@ -70,12 +70,12 @@ export function buildFusionReportMatchesForReviewEmail(
  * Stable key for identity conflict tracking when managedKey may be missing.
  */
 export function getFusionIdentityConflictTrackingKey(fusionAccount: FusionAccount): string {
-    const managedKey = fusionAccount.managedKeyOrUndefined
+    const managedKey = fusionAccount.managedKey
     const trimmedManagedKey = trimStr(managedKey)
     if (trimmedManagedKey) {
         return trimmedManagedKey
     }
-    const name = fusionAccount.name || fusionAccount.displayName || 'unknown'
+    const name = fusionAccount.name || 'unknown'
     return `name:${name}`
 }
 
@@ -88,7 +88,7 @@ export function fusionReportMatchCandidateAccountFields(
 ): Pick<FusionReportMatch, 'accountId' | 'accountName'> {
     const fi = match.fusionIdentity
     if (fi) {
-        const accountId = trimStr(fi.identityId ?? fi.managedKeyOrUndefined)
+        const accountId = trimStr(fi.identityId ?? fi.managedKey)
         return { accountId, accountName: getFusionReportAccountLabel(fi) }
     }
     const id = trimStr(match.identityId) ?? ''
@@ -104,7 +104,7 @@ function fusionReportDeferredMatchCandidateFields(
 ): Pick<FusionReportMatch, 'accountId' | 'accountName'> {
     const fi = match.fusionIdentity
     if (fi) {
-        const accountId = trimStr(fi.managedKeyOrUndefined ?? fi.managedAccountId)
+        const accountId = trimStr(fi.managedKey)
         return { accountId, accountName: getFusionReportAccountLabel(fi) }
     }
     const id = trimStr(match.identityId) ?? ''
@@ -122,7 +122,7 @@ function resolveDeferredMatchCandidateUrl(
     const fields = fusionReportDeferredMatchCandidateFields(match)
     const fi = match.fusionIdentity
     const deferredCandidateIdentityId = fi?.identityId
-    const managedKey = fi?.managedKeyOrUndefined ?? fi?.managedAccountId ?? fields.accountId
+    const managedKey = fi?.managedKey ?? fields.accountId
     const managedAccountReportId = resolveReportAccountIdValue(managedKey, sources)
     if (managedAccountReportId) {
         return urlContext.accountManagement(managedAccountReportId, fi?.isMachine === true)
@@ -166,7 +166,7 @@ export function getFusionReportAccountLabel(fusionAccount: FusionAccount): strin
     const sourceTitle = trimStr(fusionAccount.name) ?? ''
     if (sourceTitle) return sourceTitle
 
-    const uid = trimStr(fusionAccount.managedAccountId ?? fusionAccount.identityId) ?? ''
+    const uid = trimStr(fusionAccount.managedKey ?? fusionAccount.identityId) ?? ''
     return uid || 'Unknown'
 }
 
@@ -182,7 +182,7 @@ export function buildMinimalFusionReportAccount(
     accountIdOverride?: string,
     internalProvenance = false
 ): FusionReportAccount {
-    const reportAccountId = accountIdOverride ?? fusionAccount.managedAccountId
+    const reportAccountId = accountIdOverride ?? fusionAccount.managedKey
     const accountUrlId =
         accountIdOverride && !isCompositeManagedAccountKey(accountIdOverride) ? accountIdOverride : undefined
     const row: FusionReportAccount = {

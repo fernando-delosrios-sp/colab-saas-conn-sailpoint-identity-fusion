@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, vi } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { FusionAccount } from '../fusionAccount'
 import { FusionConfig } from '../config'
 import { FusionRun } from '../fusionRun'
@@ -7,18 +7,16 @@ import { FusionAttribute } from '../../data/schema'
 import { StatusEntitlement } from '../statusEntitlement'
 
 describe('FusionLayers previous/missing targeted lookups', () => {
-    beforeAll(() => {
-        FusionAccount.configure({
-            sources: [
-                { name: 'Source A', id: 'src-a', type: 'authoritative' },
-                { name: 'Source B', id: 'src-b', type: 'record' },
-            ],
-            fusionAccountRefreshThresholdInSeconds: 3600,
-            maxHistoryMessages: 50,
-            resetAccounts: false,
-            resetForms: false,
-        } as unknown as FusionConfig)
-    })
+    const config = {
+        sources: [
+            { name: 'Source A', id: 'src-a', type: 'authoritative' },
+            { name: 'Source B', id: 'src-b', type: 'record' },
+        ],
+        fusionAccountRefreshThresholdInSeconds: 3600,
+        maxHistoryMessages: 50,
+        resetAccounts: false,
+        resetForms: false,
+    } as unknown as FusionConfig
 
     const queueAccount = (sourceId: string, nativeIdentity: string, extras: Record<string, unknown> = {}): Account =>
         ({
@@ -33,15 +31,18 @@ describe('FusionLayers previous/missing targeted lookups', () => {
     it('large queue with few previous keys avoids full scan', () => {
         const matchA = queueAccount('src-a', 'keep-1')
         const matchB = queueAccount('src-b', 'keep-2')
-        const acc = FusionAccount.fromFusionAccount({
-            nativeIdentity: 'fusion-1',
-            id: 'isc-1',
-            name: 'Persisted Account',
-            sourceName: 'Identity Fusion NG',
-            attributes: {
-                accounts: ['src-a::keep-1', 'src-b::keep-2'],
-            },
-        } as unknown as Account)
+        const acc = FusionAccount.fromFusionAccount(
+            {
+                nativeIdentity: 'fusion-1',
+                id: 'isc-1',
+                name: 'Persisted Account',
+                sourceName: 'Identity Fusion NG',
+                attributes: {
+                    accounts: ['src-a::keep-1', 'src-b::keep-2'],
+                },
+            } as unknown as Account,
+            config
+        )
 
         const run = new FusionRun()
         run.managedAccountsById.set('src-a::keep-1', matchA)
@@ -70,15 +71,18 @@ describe('FusionLayers previous/missing targeted lookups', () => {
     })
 
     it('missing key absent from queue is skipped', () => {
-        const acc = FusionAccount.fromFusionAccount({
-            nativeIdentity: 'fusion-2',
-            id: 'isc-2',
-            name: 'Persisted Account',
-            sourceName: 'Identity Fusion NG',
-            attributes: {
-                [FusionAttribute.MissingAccounts]: ['src-a::gone-1'],
-            },
-        } as unknown as Account)
+        const acc = FusionAccount.fromFusionAccount(
+            {
+                nativeIdentity: 'fusion-2',
+                id: 'isc-2',
+                name: 'Persisted Account',
+                sourceName: 'Identity Fusion NG',
+                attributes: {
+                    [FusionAttribute.MissingAccounts]: ['src-a::gone-1'],
+                },
+            } as unknown as Account,
+            config
+        )
 
         const run = new FusionRun()
         expect(() => acc.addManagedAccountLayer(run)).not.toThrow()
@@ -87,16 +91,19 @@ describe('FusionLayers previous/missing targeted lookups', () => {
 
     it('key in both previous and missing sets blends once', () => {
         const match = queueAccount('src-a', 'both-1')
-        const acc = FusionAccount.fromFusionAccount({
-            nativeIdentity: 'fusion-3',
-            id: 'isc-3',
-            name: 'Persisted Account',
-            sourceName: 'Identity Fusion NG',
-            attributes: {
-                accounts: ['src-a::both-1'],
-                [FusionAttribute.MissingAccounts]: ['src-a::both-1'],
-            },
-        } as unknown as Account)
+        const acc = FusionAccount.fromFusionAccount(
+            {
+                nativeIdentity: 'fusion-3',
+                id: 'isc-3',
+                name: 'Persisted Account',
+                sourceName: 'Identity Fusion NG',
+                attributes: {
+                    accounts: ['src-a::both-1'],
+                    [FusionAttribute.MissingAccounts]: ['src-a::both-1'],
+                },
+            } as unknown as Account,
+            config
+        )
 
         const run = new FusionRun()
         run.managedAccountsById.set('src-a::both-1', match)

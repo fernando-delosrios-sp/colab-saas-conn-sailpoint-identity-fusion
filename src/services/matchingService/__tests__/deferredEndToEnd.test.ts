@@ -32,8 +32,6 @@ describe('deferred matching end-to-end (real MatchingService)', () => {
             fusionScoreMap: new Map([['lastName', 80]]),
         } as unknown as FusionConfig
 
-        FusionAccount.configure(config)
-
         const log = {
             debug: vi.fn(),
             info: vi.fn(),
@@ -57,7 +55,9 @@ describe('deferred matching end-to-end (real MatchingService)', () => {
         } as any)
         run.reviewersBySourceId.set(
             SOURCE_ID,
-            new Set([FusionAccount.fromIdentity({ id: 'reviewer-id', name: 'Reviewer', attributes: {} } as any)])
+            new Set([
+                FusionAccount.fromIdentity({ id: 'reviewer-id', name: 'Reviewer', attributes: {} } as any, config),
+            ])
         )
 
         const matchingService = new MatchingService(config, log, run)
@@ -113,7 +113,7 @@ describe('deferred matching end-to-end (real MatchingService)', () => {
             commandType: StandardCommand.StdAccountList,
         })
 
-        return { dispatcher, run, log, tracker, matchingService }
+        return { config, dispatcher, run, log, tracker, matchingService }
     }
 
     function managedAccount(nativeIdentity: string, lastName: string): Account {
@@ -147,24 +147,27 @@ describe('deferred matching end-to-end (real MatchingService)', () => {
     })
 
     it('reports multiple anchor deferred candidates but not pending peers', async () => {
-        const { dispatcher, run, tracker } = build()
+        const { config, dispatcher, run, tracker } = build()
 
         for (const [nativeId, originNative] of [
             ['fusion-1', 'nat-old-1'],
             ['fusion-2', 'nat-old-2'],
         ] as const) {
-            const persisted = FusionAccount.fromFusionAccount({
-                nativeIdentity: nativeId,
-                name: `Wesker ${nativeId}`,
-                sourceName: 'Identity Fusion NG',
-                uncorrelated: true,
-                attributes: {
-                    lastName: 'Wesker',
-                    originSource: SOURCE_NAME,
-                    originAccount: `${SOURCE_ID}::${originNative}`,
-                    statuses: ['nonMatched', 'uncorrelated'],
-                },
-            } as unknown as Account)
+            const persisted = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: nativeId,
+                    name: `Wesker ${nativeId}`,
+                    sourceName: 'Identity Fusion NG',
+                    uncorrelated: true,
+                    attributes: {
+                        lastName: 'Wesker',
+                        originSource: SOURCE_NAME,
+                        originAccount: `${SOURCE_ID}::${originNative}`,
+                        statuses: ['nonMatched', 'uncorrelated'],
+                    },
+                } as unknown as Account,
+                config
+            )
             persisted.collections.statuses.setNonMatched(persisted.name, persisted.sourceName)
             run.registerFusionAccount(persisted)
             run.registerPersistedDeferredCandidate(persisted)
@@ -202,20 +205,23 @@ describe('deferred matching end-to-end (real MatchingService)', () => {
     })
 
     it('detects a deferred match against a persisted non-match Fusion account from a prior run', async () => {
-        const { dispatcher, run, log, tracker } = build()
+        const { config, dispatcher, run, log, tracker } = build()
 
-        const persisted = FusionAccount.fromFusionAccount({
-            nativeIdentity: 'fusion-native-1',
-            name: 'Wesker Persisted',
-            sourceName: 'Identity Fusion NG',
-            uncorrelated: true,
-            attributes: {
-                lastName: 'Wesker',
-                originSource: SOURCE_NAME,
-                originAccount: `${SOURCE_ID}::nat-old`,
-                statuses: ['nonMatched', 'uncorrelated'],
-            },
-        } as unknown as Account)
+        const persisted = FusionAccount.fromFusionAccount(
+            {
+                nativeIdentity: 'fusion-native-1',
+                name: 'Wesker Persisted',
+                sourceName: 'Identity Fusion NG',
+                uncorrelated: true,
+                attributes: {
+                    lastName: 'Wesker',
+                    originSource: SOURCE_NAME,
+                    originAccount: `${SOURCE_ID}::nat-old`,
+                    statuses: ['nonMatched', 'uncorrelated'],
+                },
+            } as unknown as Account,
+            config
+        )
         persisted.collections.statuses.setNonMatched(persisted.name, persisted.sourceName)
         run.registerFusionAccount(persisted)
         run.registerPersistedDeferredCandidate(persisted)
@@ -233,20 +239,23 @@ describe('deferred matching end-to-end (real MatchingService)', () => {
     })
 
     it('creates non-match fusion accounts on a later run when deferred matches are peer-only', async () => {
-        const { dispatcher, run, matchingService } = build()
+        const { config, dispatcher, run, matchingService } = build()
 
-        const persisted = FusionAccount.fromFusionAccount({
-            nativeIdentity: 'fusion-native-anchor',
-            name: 'Wesker Anchor',
-            sourceName: 'Identity Fusion NG',
-            uncorrelated: true,
-            attributes: {
-                lastName: 'UniqueAnchor',
-                originSource: SOURCE_NAME,
-                originAccount: `${SOURCE_ID}::nat-anchor`,
-                statuses: ['nonMatched', 'uncorrelated'],
-            },
-        } as unknown as Account)
+        const persisted = FusionAccount.fromFusionAccount(
+            {
+                nativeIdentity: 'fusion-native-anchor',
+                name: 'Wesker Anchor',
+                sourceName: 'Identity Fusion NG',
+                uncorrelated: true,
+                attributes: {
+                    lastName: 'UniqueAnchor',
+                    originSource: SOURCE_NAME,
+                    originAccount: `${SOURCE_ID}::nat-anchor`,
+                    statuses: ['nonMatched', 'uncorrelated'],
+                },
+            } as unknown as Account,
+            config
+        )
         persisted.collections.statuses.setNonMatched(persisted.name, persisted.sourceName)
         run.registerFusionAccount(persisted)
         run.registerPersistedDeferredCandidate(persisted)

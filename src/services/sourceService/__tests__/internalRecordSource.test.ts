@@ -4,6 +4,7 @@ import * as path from 'path'
 import { SourceType, type SourceConfig } from '../../../model/config'
 import { FusionAccount } from '../../../model/fusionAccount'
 import { FusionRun } from '../../../model/fusionRun'
+import { StatusEntitlement } from '../../../model/statusEntitlement'
 import { readSettings } from '../../../data/config/settings/sourcesSettings'
 import type { InternalRecordConfiguration } from '../internalRecordConfiguration'
 import { fetchManagedAccounts } from '../managedAccountFetcher'
@@ -35,12 +36,10 @@ describe('Internal Record sources', () => {
 
     beforeEach(() => {
         root = fs.mkdtempSync(path.join(os.tmpdir(), 'internal-source-'))
-        FusionAccount.configure({ sources: [] } as any)
     })
 
     afterEach(() => {
         fs.rmSync(root, { recursive: true, force: true })
-        FusionAccount.configure({ sources: [] } as any)
     })
 
     it('does not read an internal-record file from Source Settings', () => {
@@ -284,10 +283,40 @@ describe('Internal Record sources', () => {
     })
 
     it('treats an Internal Record source as a non-contributing Record source', () => {
-        FusionAccount.configure({ sources: [{ name: 'Workday', sourceType: SourceType.Authoritative }] } as any)
-        FusionAccount.includeRecordSources(['Sample Records'])
-        expect(FusionAccount.recordSourceNames.has('Sample Records')).toBe(true)
-        expect(FusionAccount.managedSourceNames.has('Sample Records')).toBe(true)
+        const config = {
+            sources: [
+                { name: 'Workday', sourceType: SourceType.Authoritative },
+                { name: 'Sample Records', sourceType: SourceType.Record, internal: true },
+            ],
+            fusionAccountRefreshThresholdInSeconds: 3600,
+            maxHistoryMessages: 50,
+        } as any
+        const accountKey = 'internal-record:sample::h-1'
+        const acc = FusionAccount.fromFusionAccount(
+            {
+                nativeIdentity: 'fusion-1',
+                name: 'Ada',
+                sourceName: 'Identity Fusion NG',
+                attributes: {
+                    accounts: [accountKey],
+                },
+            } as any,
+            config
+        )
+        const run = new FusionRun()
+        run.setManagedAccount(accountKey, {
+            id: 'isc-h-1',
+            sourceId: 'internal-record:sample',
+            nativeIdentity: 'h-1',
+            name: 'Ada',
+            sourceName: 'Sample Records',
+            attributes: {},
+        } as any)
+
+        acc.addManagedAccountLayer(run)
+
+        expect(acc.accountIds).toContain(accountKey)
+        expect(acc.statuses).toContain(StatusEntitlement.Orphan)
     })
 
     it('skips Internal Record sources without throwing when requireInternalRecordsPackage is false and no directory is attached', async () => {

@@ -4,21 +4,22 @@ import { createMatchCandidateRecord } from '../../../model/matchCandidateRecord'
 import { createUrlContext } from '../../../utils/url'
 import { buildFusionReport, FusionReportState } from '../fusionReportBuilder'
 
-beforeEach(() => {
-    FusionAccount.configure({ sources: [] } as any)
-})
+const emptyConfig = { sources: [] } as any
 
 function buildReportState(
     overrides: Partial<Pick<FusionReportState, 'fusionEnableAutoMerge' | 'fusionAutoMergeScore'>>
 ): FusionReportState {
-    const fusionAccount = FusionAccount.fromManagedAccount({
-        id: 'acct-1',
-        nativeIdentity: 'native-1',
-        name: 'Test Account',
-        sourceId: 'source-a',
-        sourceName: 'Source A',
-        attributes: {},
-    } as any)
+    const fusionAccount = FusionAccount.fromManagedAccount(
+        {
+            id: 'acct-1',
+            nativeIdentity: 'native-1',
+            name: 'Test Account',
+            sourceId: 'source-a',
+            sourceName: 'Source A',
+            attributes: {},
+        } as any,
+        emptyConfig
+    )
 
     fusionAccount.layers.addFusionMatch({
         identityId: 'identity-1',
@@ -91,14 +92,17 @@ describe('buildFusionReport', () => {
     })
 
     it('lists only identity candidates for identity-match rows (not transient deferred anchor scoring)', () => {
-        const fusionAccount = FusionAccount.fromManagedAccount({
-            id: 'acct-1',
-            nativeIdentity: 'native-12',
-            name: 'A. Ashford',
-            sourceId: 'source-a',
-            sourceName: 'Source A',
-            attributes: { displayName: 'A. Ashford' },
-        } as any)
+        const fusionAccount = FusionAccount.fromManagedAccount(
+            {
+                id: 'acct-1',
+                nativeIdentity: 'native-12',
+                name: 'A. Ashford',
+                sourceId: 'source-a',
+                sourceName: 'Source A',
+                attributes: { displayName: 'A. Ashford' },
+            } as any,
+            emptyConfig
+        )
 
         fusionAccount.layers.addFusionMatch({
             identityId: 'isc-alexia',
@@ -129,14 +133,17 @@ describe('buildFusionReport', () => {
     })
 
     it('maps report candidate fields from a Match Candidate Record match', async () => {
-        const fusionAccount = FusionAccount.fromManagedAccount({
-            id: 'acct-1',
-            nativeIdentity: 'native-1',
-            name: 'Test Account',
-            sourceId: 'source-a',
-            sourceName: 'Source A',
-            attributes: { employeeId: 'E123' },
-        } as any)
+        const fusionAccount = FusionAccount.fromManagedAccount(
+            {
+                id: 'acct-1',
+                nativeIdentity: 'native-1',
+                name: 'Test Account',
+                sourceId: 'source-a',
+                sourceName: 'Source A',
+                attributes: { employeeId: 'E123' },
+            } as any,
+            emptyConfig
+        )
         const matching = new MatchingService(
             {
                 matchingConfigs: [{ attribute: 'employeeId', algorithm: 'binary', fusionScore: 100, mandatory: true }],
