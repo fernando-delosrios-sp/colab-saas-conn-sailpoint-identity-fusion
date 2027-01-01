@@ -16,7 +16,7 @@ import { wrapConnectorError } from '../../utils/error'
 import { trimStr } from '../../utils/safeRead'
 import { buildSourceConfigPatch, buildSourceConfigRemove } from './helpers'
 import { SourceInfo } from './types'
-import { buildIscAccountsQueryFilter } from './accountFilters'
+import { buildIscAccountsQueryFilter, type CompiledAccountJmespathFilter } from './accountFilters'
 import { FusionRun } from '../../model/fusionRun'
 import { CompressedBlockMap } from '../../model/compressedBlockMap'
 import { getManagedAccountKeyFromAccount } from '../../model/managedAccountKey'
@@ -25,14 +25,14 @@ import {
     fetchAllSources as fetchAllSourcesImpl,
     type FetchAllSourcesOptions,
     validateAccountJmespathFilters as validateAccountJmespathFiltersImpl,
-    type SourceDiscoveryDeps,
+    type SourceDiscoveryContext,
 } from './sourceDiscovery'
 import {
     fetchManagedAccounts as fetchManagedAccountsImpl,
     filterManagedMachineAccounts,
     isMachineManagedAccount,
     matchesManagedJmespathFilter,
-    type ManagedAccountFetcherDeps,
+    type ManagedAccountFetcherContext,
 } from './managedAccountFetcher'
 import { pruneManagedAccountAttributes } from './referencedAttributeSet'
 import {
@@ -40,8 +40,7 @@ import {
     aggregateManagedSource as aggregateManagedSourceImpl,
     aggregateManagedSources as aggregateManagedSourcesImpl,
     getLatestAggregationDate as getLatestAggregationDateImpl,
-    type SourceAggregationTaskDeps,
-    type SourceAggregatorDeps,
+    type SourceAggregatorContext,
 } from './sourceAggregator'
 import {
     clearReverseCorrelationReadinessCache as clearReverseCorrelationReadinessCacheImpl,
@@ -56,7 +55,7 @@ import {
     setupReverseCorrelationSources as setupReverseCorrelationSourcesImpl,
     validateNoAttributeOverlap as validateNoAttributeOverlapImpl,
     waitForIdentityProfileMapping as waitForIdentityProfileMappingImpl,
-    type ReverseCorrelationDeps,
+    type ReverseCorrelationContext,
     type ReverseCorrelationSetupStatus,
 } from './reverseCorrelationArtifacts'
 
@@ -101,10 +100,12 @@ function accountSchemasFromInternalRecord(source: SourceInfo): SchemaV2025[] | u
     ]
 }
 
-export class SourceService {
+export class SourceService
+    implements SourceDiscoveryContext, ManagedAccountFetcherContext, SourceAggregatorContext, ReverseCorrelationContext
+{
     // Unified source storage - both managed and fusion sources
     private sourcesById: Map<string, SourceInfo> = new Map()
-    private aggregationDateCache: Map<string, Promise<Date>> = new Map()
+    public readonly aggregationDateCache: Map<string, Promise<Date>> = new Map()
     private allSourcesValue?: SourceInfo[]
     public internalRecordsDir?: string
     private fusionSourceIdValue?: string
@@ -115,7 +116,7 @@ export class SourceService {
     private sourceSchemasCache: Map<string, SchemaV2025[]> = new Map()
 
     /** Per-run cache: managed source names that passed reverse-correlation setup/assert this session. */
-    private reverseCorrelationReadinessBySourceName = new Set<string>()
+    public readonly reverseCorrelationReadinessBySourceName = new Set<string>()
 
     /**
      * Referenced attribute set for managed source account attribute pruning at Bulk ingest.
@@ -182,31 +183,26 @@ export class SourceService {
     }
 
     // Config settings
-    private readonly config: FusionConfig
+    public readonly config: FusionConfig
     private readonly sources: SourceConfig[]
-    private readonly spConnectorInstanceId: string
     private readonly concurrencyCheckEnabled: boolean
-    private readonly accountJmespathFiltersBySourceName = new Map<
-        string,
-        import('./accountFilters').CompiledAccountJmespathFilter
-    >()
+    public readonly accountJmespathFiltersBySourceName = new Map<string, CompiledAccountJmespathFilter>()
 
     // Sources configured for batch mode (`accountLimit` defined)
-    private readonly batchLimitedSourceNames: Set<string>
+    public readonly batchLimitedSourceNames: Set<string>
     // Batch mode cumulative count per source (persisted across runs)
-    private batchCumulativeCount: Record<string, number>
+    public batchCumulativeCount: Record<string, number>
     // Batch mode watermark timestamp per source (persisted across runs)
-    private batchWatermarkTimestamp: Record<string, string>
+    public batchWatermarkTimestamp: Record<string, string>
 
     constructor(
         config: FusionConfig,
-        private log: LogService,
-        private client: ClientService,
+        public readonly log: LogService,
+        public readonly client: ClientService,
         public run: FusionRun
     ) {
         this.config = config
         this.sources = config.sources
-        this.spConnectorInstanceId = config.spConnectorInstanceId
         this.concurrencyCheckEnabled = config.concurrencyCheckEnabled
         this.batchLimitedSourceNames = new Set(
             this.sources
@@ -288,14 +284,13 @@ export class SourceService {
     // ------------------------------------------------------------------------
 
     public async fetchAllSources(requireFusionSource = true, options?: FetchAllSourcesOptions): Promise<void> {
-        const deps = this.discoveryDeps
-        await fetchAllSourcesImpl(deps, requireFusionSource, options)
-        const { state } = deps
-        this.allSourcesValue = state.allSources
-        this.fusionSourceIdValue = state.fusionSourceId
-        this.fusionSourceOwnerValue = state.fusionSourceOwner
-        this.fusionSourceManagementWorkgroupId = state.fusionSourceManagementWorkgroupId
-        this.sourcesById = state.sourcesById
+        const result = await fetchAllSourcesImpl(this, requireFusionSource, options)
+        this.allSourcesValue = result.allSources
+        this.fusionSourceIdValue = result.fusionSourceId
+        this.fusionSourceOwnerValue = result.fusionSourceOwner
+        this.fusionSourceManagementWorkgroupId = result.fusionSourceManagementWorkgroupId
+        this.sourcesById = result.sourcesById
+        this.workgroupMemberIdsByWorkgroupId.clear()
     }
 
     // ------------------------------------------------------------------------
@@ -395,7 +390,7 @@ export class SourceService {
     }
 
     public validateAccountJmespathFilters(): void {
-        validateAccountJmespathFiltersImpl(this.discoveryDeps)
+        validateAccountJmespathFiltersImpl(this.managedSources, this.accountJmespathFiltersBySourceName)
     }
 
     public async fireDisableAccount(accountId: string): Promise<void> {
@@ -558,7 +553,7 @@ export class SourceService {
     }
 
     public async fetchManagedAccounts(abortSignal?: AbortSignal): Promise<void> {
-        return fetchManagedAccountsImpl(this.managedAccountFetcherDeps, abortSignal)
+        return fetchManagedAccountsImpl(this, abortSignal)
     }
 
     // ------------------------------------------------------------------------
@@ -761,7 +756,7 @@ export class SourceService {
     // ------------------------------------------------------------------------
 
     public async aggregateManagedSources(): Promise<void> {
-        return aggregateManagedSourcesImpl(this.aggregatorDeps)
+        return aggregateManagedSourcesImpl(this)
     }
 
     public async aggregateDelayedSources(
@@ -771,11 +766,11 @@ export class SourceService {
             disableOptimization: boolean
         }) => Promise<void>
     ): Promise<void> {
-        return aggregateDelayedSourcesImpl(this.aggregatorDeps, scheduleAggregation)
+        return aggregateDelayedSourcesImpl(this, scheduleAggregation)
     }
 
     public async getLatestAggregationDate(sourceId: string): Promise<Date> {
-        return getLatestAggregationDateImpl(this.aggregatorDeps, sourceId)
+        return getLatestAggregationDateImpl(this, sourceId)
     }
 
     public async aggregateManagedSource(
@@ -783,7 +778,7 @@ export class SourceService {
         disableOptimization?: boolean,
         awaitTaskStatus: boolean = true
     ): Promise<void> {
-        return aggregateManagedSourceImpl(this.aggregationTaskDeps, id, disableOptimization, awaitTaskStatus)
+        return aggregateManagedSourceImpl(this, id, disableOptimization, awaitTaskStatus)
     }
 
     // ------------------------------------------------------------------------
@@ -793,6 +788,10 @@ export class SourceService {
     /** Identity Security Cloud sources live in `sourcesById`. Internal Record sources live only on `allSources`. */
     private findLoadedSource(sourceId: string): SourceInfo | undefined {
         return this.sourcesById.get(sourceId) ?? this.allSourcesValue?.find((source) => source.id === sourceId)
+    }
+
+    public invalidateSourceSchemasCache(sourceId: string): void {
+        this.sourceSchemasCache.delete(sourceId)
     }
 
     public async listSourceSchemas(sourceId: string): Promise<SchemaV2025[]> {
@@ -1022,7 +1021,7 @@ export class SourceService {
         sourceConfig: SourceConfig,
         schemaAttributeNames: Set<string>
     ): Promise<void> {
-        return runEnsureReverseCorrelationSetup(this.reverseCorrelationDeps, sourceConfig, schemaAttributeNames, {
+        return runEnsureReverseCorrelationSetup(this, sourceConfig, schemaAttributeNames, {
             ensureReverseCorrelationSetupPhases: (...args) => this.ensureReverseCorrelationSetupPhases(...args),
             getReverseCorrelationSetupStatus: (...args) => this.getReverseCorrelationSetupStatus(...args),
             repairReverseCorrelationSetup: (...args) => this.repairReverseCorrelationSetup(...args),
@@ -1030,12 +1029,12 @@ export class SourceService {
     }
 
     public clearReverseCorrelationReadinessCache(): void {
-        clearReverseCorrelationReadinessCacheImpl(this.reverseCorrelationDeps)
+        clearReverseCorrelationReadinessCacheImpl(this)
     }
 
     public async setupReverseCorrelationSources(schemaAttrNames: Set<string>): Promise<number> {
         return setupReverseCorrelationSourcesImpl(
-            this.reverseCorrelationDeps,
+            this,
             this.sources,
             schemaAttrNames,
             (sourceConfig, schemaAttributeNames) =>
@@ -1044,7 +1043,7 @@ export class SourceService {
     }
 
     public async assertReverseCorrelationReady(sourceConfig: SourceConfig): Promise<void> {
-        return runAssertReverseCorrelationReady(this.reverseCorrelationDeps, sourceConfig, (...args) =>
+        return runAssertReverseCorrelationReady(this, sourceConfig, (...args) =>
             this.getReverseCorrelationSetupStatus(...args)
         )
     }
@@ -1099,122 +1098,31 @@ export class SourceService {
         managedSourceId: string,
         sourceConfig: SourceConfig
     ): Promise<ReverseCorrelationSetupStatus> {
-        return getReverseCorrelationSetupStatusImpl(
-            this.reverseCorrelationDeps,
-            correlationAttribute,
-            managedSourceId,
-            sourceConfig
-        )
+        return getReverseCorrelationSetupStatusImpl(this, correlationAttribute, managedSourceId, sourceConfig)
     }
 
     private async ensureFusionSchemaAttribute(attributeName: string, displayName: string): Promise<void> {
-        return ensureFusionSchemaAttributeImpl(this.reverseCorrelationDeps, attributeName, displayName)
+        return ensureFusionSchemaAttributeImpl(this, attributeName, displayName)
     }
 
     private async ensureIdentityAttribute(attributeName: string, displayName: string): Promise<void> {
-        return ensureIdentityAttributeImpl(this.reverseCorrelationDeps, attributeName, displayName)
+        return ensureIdentityAttributeImpl(this, attributeName, displayName)
     }
 
     private async ensureIdentityProfileMapping(attributeName: string, sourceConfig: SourceConfig): Promise<void> {
-        return ensureIdentityProfileMappingImpl(this.reverseCorrelationDeps, attributeName, sourceConfig)
+        return ensureIdentityProfileMappingImpl(this, attributeName, sourceConfig)
     }
 
     private async ensureManagedSourceCorrelation(attributeName: string, managedSourceId: string): Promise<void> {
-        return ensureManagedSourceCorrelationImpl(this.reverseCorrelationDeps, attributeName, managedSourceId)
+        return ensureManagedSourceCorrelationImpl(this, attributeName, managedSourceId)
     }
 
-    private async waitForIdentityProfileMapping(
+    public async waitForIdentityProfileMapping(
         profileId: string,
         attributeName: string,
         fusionSourceName: string,
         fusionSourceId: string
     ): Promise<boolean> {
-        return waitForIdentityProfileMappingImpl(
-            this.reverseCorrelationDeps,
-            profileId,
-            attributeName,
-            fusionSourceName,
-            fusionSourceId
-        )
-    }
-
-    // ------------------------------------------------------------------------
-    // Module dependency builders
-    // ------------------------------------------------------------------------
-
-    private get aggregationTaskDeps(): SourceAggregationTaskDeps {
-        return {
-            log: this.log,
-            client: this.client,
-            sourcesById: this.sourcesById,
-        }
-    }
-
-    private get discoveryDeps(): SourceDiscoveryDeps {
-        return {
-            log: this.log,
-            client: this.client,
-            run: this.run,
-            state: {
-                sources: this.sources,
-                spConnectorInstanceId: this.spConnectorInstanceId,
-                allSources: this.allSourcesValue,
-                fusionSourceId: this.fusionSourceIdValue,
-                fusionSourceOwner: this.fusionSourceOwnerValue,
-                fusionSourceManagementWorkgroupId: this.fusionSourceManagementWorkgroupId,
-                sourcesById: this.sourcesById,
-                workgroupMemberIdsByWorkgroupId: this.workgroupMemberIdsByWorkgroupId,
-                accountJmespathFiltersBySourceName: this.accountJmespathFiltersBySourceName,
-            },
-            ...(this.internalRecordsDir ? { internalRecordsDir: this.internalRecordsDir } : {}),
-        }
-    }
-
-    private get managedAccountFetcherDeps(): ManagedAccountFetcherDeps {
-        return {
-            log: this.log,
-            run: this.run,
-            managedSources: this.managedSources,
-            batchLimitedSourceNames: this.batchLimitedSourceNames,
-            batchCumulativeCount: this.batchCumulativeCount,
-            batchWatermarkTimestamp: this.batchWatermarkTimestamp,
-            accountJmespathFiltersBySourceName: this.accountJmespathFiltersBySourceName,
-            fetchAccountsBySourceIdGenerator: this.fetchAccountsBySourceIdGenerator.bind(this),
-            ...(this.referencedAttributeSet ? { referencedAttributeSet: this.referencedAttributeSet } : {}),
-            ...(this.internalRecordsDir ? { internalRecordsDir: this.internalRecordsDir } : {}),
-        }
-    }
-
-    private get aggregatorDeps(): SourceAggregatorDeps {
-        return {
-            ...this.aggregationTaskDeps,
-            fusionSourceId: this.fusionSourceId,
-            managedSources: this.managedSources,
-            aggregationDateCache: this.aggregationDateCache,
-        }
-    }
-
-    private get reverseCorrelationCoreDeps(): Omit<ReverseCorrelationDeps, 'waitForIdentityProfileMapping'> {
-        return {
-            log: this.log,
-            client: this.client,
-            config: this.config,
-            run: this.run,
-            getFusionSourceId: () => this.fusionSourceId,
-            getFusionSource: () => this.getFusionSource(),
-            listSourceSchemas: (sourceId) => this.listSourceSchemas(sourceId),
-            invalidateSourceSchemasCache: (sourceId) => {
-                this.sourceSchemasCache.delete(sourceId)
-            },
-            reverseCorrelationReadinessBySourceName: this.reverseCorrelationReadinessBySourceName,
-        }
-    }
-
-    private get reverseCorrelationDeps(): ReverseCorrelationDeps {
-        return {
-            ...this.reverseCorrelationCoreDeps,
-            waitForIdentityProfileMapping: (profileId, attributeName, fusionSourceName, fusionSourceId) =>
-                this.waitForIdentityProfileMapping(profileId, attributeName, fusionSourceName, fusionSourceId),
-        }
+        return waitForIdentityProfileMappingImpl(this, profileId, attributeName, fusionSourceName, fusionSourceId)
     }
 }

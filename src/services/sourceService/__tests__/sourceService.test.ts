@@ -1633,3 +1633,112 @@ describe('SourceService.listSourceSchemas', () => {
         expect(Array.from(service.fusionAccountValues())).toEqual([])
     })
 })
+
+describe('SourceService context delegation', () => {
+    it('observes reset batch cumulative count and watermark in subsequent fetchManagedAccounts calls', async () => {
+        const { service, client } = createService(
+            { accountLimit: 25 },
+            {
+                batchCumulativeCount: { 'HR Source': 100 },
+                batchWatermarkTimestamp: { 'HR Source': '2026-02-15T12:00:00Z' },
+            }
+        )
+        ;(service as any).fusionSourceIdValue = 'fusion-source-id'
+        client.sourcesApi.updateSource = vi.fn().mockResolvedValue({ data: {} })
+
+        await service.resetBatchCumulativeCount()
+
+        let requestedLimit: number | undefined
+        vi.spyOn(service, 'fetchAccountsBySourceIdGenerator').mockImplementation(
+            async function* (_sourceId, _abortSignal, limit) {
+                requestedLimit = limit
+                yield [
+                    {
+                        id: 'acc-1',
+                        sourceId: 'managed-source-id',
+                        nativeIdentity: 'user-1',
+                        attributes: { created: '2026-01-10T00:00:00Z' },
+                    },
+                ] as any
+            }
+        )
+
+        await service.fetchManagedAccounts()
+
+        expect(requestedLimit).toBe(25)
+        expect(service.getBatchCumulativeCount()).toEqual({ 'HR Source': 1 })
+        expect(service.getBatchWatermarkTimestamp()).toEqual({ 'HR Source': '2026-01-10T00:00:00Z' })
+    })
+
+    it('invalidates the Fusion source schema cache when ensureFusionSchemaAttribute adds an attribute', async () => {
+        const { service, client } = createService()
+        ;(service as any).fusionSourceIdValue = 'fusion-source-id'
+        const initialSchema = [{ id: 'schema-1', name: 'account', attributes: [{ name: 'uid' }] }]
+        const refreshedSchema = [
+            { id: 'schema-1', name: 'account', attributes: [{ name: 'uid' }, { name: 'reverseId' }] },
+        ]
+        client.sourcesApi.getSourceSchemas = vi
+            .fn()
+            .mockResolvedValueOnce({ data: initialSchema })
+            .mockResolvedValueOnce({ data: refreshedSchema })
+        client.sourcesApi.putSourceSchema = vi.fn().mockResolvedValue({ data: refreshedSchema[0] })
+
+        expect(await service.listSourceSchemas('fusion-source-id')).toEqual(initialSchema)
+        expect(client.sourcesApi.getSourceSchemas).toHaveBeenCalledTimes(1)
+
+        await (service as any).ensureFusionSchemaAttribute('reverseId', 'Reverse ID')
+
+        expect(client.sourcesApi.putSourceSchema).toHaveBeenCalledTimes(1)
+        expect(await service.listSourceSchemas('fusion-source-id')).toEqual(refreshedSchema)
+        expect(client.sourcesApi.getSourceSchemas).toHaveBeenCalledTimes(2)
+    })
+
+    it('clears cached workgroup member lookups when fetchAllSources reloads sources', async () => {
+        const { service, client } = createService()
+        ;(service as any).fusionSourceOwnerValue = { id: 'owner-workgroup', type: 'GOVERNANCE_GROUP' }
+        client.governanceGroupsApi = {
+            listWorkgroupMembers: vi
+                .fn()
+                .mockResolvedValueOnce({ data: [{ id: 'member-1' }] })
+                .mockResolvedValueOnce({ data: [{ id: 'member-2' }] }),
+        }
+
+        expect(await service.fetchGlobalOwnerIdentityIds()).toEqual(['member-1'])
+        expect(await service.fetchGlobalOwnerIdentityIds()).toEqual(['member-1'])
+        expect(client.governanceGroupsApi.listWorkgroupMembers).toHaveBeenCalledTimes(1)
+
+        client.paginate.mockResolvedValue([
+            { id: 'managed-source-id', name: 'HR Source', connectorAttributes: {} },
+            {
+                id: 'fusion-source-id',
+                name: 'Fusion Source',
+                owner: { id: 'owner-workgroup', type: 'GOVERNANCE_GROUP' },
+                connectorAttributes: { spConnectorInstanceId: 'fusion-id' },
+            },
+        ])
+        await service.fetchAllSources()
+
+        expect(await service.fetchGlobalOwnerIdentityIds()).toEqual(['member-2'])
+        expect(client.governanceGroupsApi.listWorkgroupMembers).toHaveBeenCalledTimes(2)
+    })
+
+    it('delegates aggregation helpers with lazy fusionSourceId reads', async () => {
+        const { service, client } = createService({ aggregationMode: 'delayed', aggregationDelay: 3 })
+        client.searchApi = {
+            searchPost: vi.fn().mockResolvedValue({ data: [{ created: '2026-03-01T00:00:00.000Z' }] }),
+        }
+
+        const latest = await service.getLatestAggregationDate('managed-source-id')
+        expect(latest.toISOString()).toBe('2026-03-01T00:00:00.000Z')
+
+        const schedule = vi.fn().mockResolvedValue(undefined)
+        await service.aggregateDelayedSources(schedule)
+        expect(schedule).toHaveBeenCalledWith({
+            sourceId: 'managed-source-id',
+            delayMinutes: 3,
+            disableOptimization: false,
+        })
+
+        await expect(service.aggregateManagedSources()).rejects.toThrow('Fusion source not found')
+    })
+})

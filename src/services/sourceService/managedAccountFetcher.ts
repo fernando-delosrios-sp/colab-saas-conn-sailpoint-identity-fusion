@@ -18,7 +18,7 @@ import {
 import { pruneManagedAccountAttributes } from './referencedAttributeSet'
 import { SourceInfo } from './types'
 
-export interface ManagedAccountFetcherDeps {
+export interface ManagedAccountFetcherContext {
     log: LogService
     run: FusionRun
     managedSources: SourceInfo[]
@@ -234,12 +234,15 @@ async function collectAccountsFromBatch(
     batch: Account[],
     effectiveLimit: number | undefined,
     collectedCount: number,
-    deps: Pick<ManagedAccountFetcherDeps, 'run' | 'accountJmespathFiltersBySourceName' | 'referencedAttributeSet'>,
+    context: Pick<
+        ManagedAccountFetcherContext,
+        'run' | 'accountJmespathFiltersBySourceName' | 'referencedAttributeSet'
+    >,
     onCollected?: (collectedCount: number) => void,
     abortSignal?: AbortSignal
 ): Promise<{ collectedCount: number; discardedMachineCount: number; reachedLimit: boolean; newestCreated?: string }> {
     throwIfAborted(abortSignal)
-    const filteredBatch = applyManagedJmespathFilter(source, batch, deps.accountJmespathFiltersBySourceName)
+    const filteredBatch = applyManagedJmespathFilter(source, batch, context.accountJmespathFiltersBySourceName)
     let nextCollected = collectedCount
     let discardedMachineCount = 0
     let examinedSinceYield = 0
@@ -282,14 +285,14 @@ async function collectAccountsFromBatch(
         }
 
         let storedAccount = account
-        if (deps.referencedAttributeSet) {
-            pruneManagedAccountAttributes(account, deps.referencedAttributeSet)
+        if (context.referencedAttributeSet) {
+            pruneManagedAccountAttributes(account, context.referencedAttributeSet)
             if (!source.internalProvenance) {
                 storedAccount = slimManagedAccountForWorkQueue(account, source)
             }
         }
 
-        deps.run.setManagedAccount(accountKey, storedAccount)
+        context.run.setManagedAccount(accountKey, storedAccount)
         nextCollected++
         await maybeYield()
     }
@@ -322,24 +325,24 @@ function internalRecordAccount(
 async function fetchInternalRecordSource(
     source: SourceInfo,
     effectiveLimit: number | undefined,
-    deps: ManagedAccountFetcherDeps,
+    context: ManagedAccountFetcherContext,
     sourceProgress: Map<string, { registered: number; total?: number }>,
     reportAggregateFetchProgress: () => void,
     abortSignal?: AbortSignal
 ): Promise<{ collectedCount: number; discardedMachineCount: number; newestCreated?: string }> {
     throwIfAborted(abortSignal)
     const fileName = source.internalRecord?.fileName
-    if (!fileName || !deps.internalRecordsDir) {
+    if (!fileName || !context.internalRecordsDir) {
         throw new InternalRecordFormatError(internalPackageMessage(fileName || source.name))
     }
-    const manifest = loadInternalRecordManifest(deps.internalRecordsDir)
+    const manifest = loadInternalRecordManifest(context.internalRecordsDir)
     const packaged = findInternalRecordSource(manifest, fileName)
     if (!packaged) {
         throw new InternalRecordFormatError(internalPackageMessage(fileName))
     }
     sourceProgress.set(source.id, { registered: 0, total: packaged.recordCount })
     reportAggregateFetchProgress()
-    deps.log.info(
+    context.log.info(
         `Loading Internal Record source "${source.name}" from "${fileName}" (${packaged.recordCount} accounts)`
     )
 
@@ -354,7 +357,7 @@ async function fetchInternalRecordSource(
             batch,
             effectiveLimit,
             collectedCount,
-            deps,
+            context,
             (registered) => {
                 const current = sourceProgress.get(source.id) ?? {}
                 sourceProgress.set(source.id, { ...current, registered })
@@ -375,8 +378,8 @@ async function fetchInternalRecordSource(
         throw new InternalRecordFormatError(internalPackageMessage(source.name))
     }
     // Only referenced columns are built, matching the referenced attribute set enforced during registration.
-    const build = createInternalRecordAccountBuilder(entry, packaged.headers, deps.referencedAttributeSet)
-    for await (const record of iterateInternalRecords(deps.internalRecordsDir, fileName)) {
+    const build = createInternalRecordAccountBuilder(entry, packaged.headers, context.referencedAttributeSet)
+    for await (const record of iterateInternalRecords(context.internalRecordsDir, fileName)) {
         throwIfAborted(abortSignal)
         if (effectiveLimit !== undefined && collectedCount >= effectiveLimit) break
         batch.push(internalRecordAccount(source, build, record.values, record.rawValues))
@@ -397,24 +400,18 @@ async function fetchInternalRecordSource(
  * new cumulative count (monotonically non-decreasing via Math.max) and the newest
  * account creation timestamp is recorded in `batchWatermarkTimestamp`.
  */
-export async function fetchManagedAccounts(deps: ManagedAccountFetcherDeps, abortSignal?: AbortSignal): Promise<void> {
-    const {
-        log,
-        run,
-        managedSources,
-        batchLimitedSourceNames,
-        batchCumulativeCount,
-        batchWatermarkTimestamp,
-        accountJmespathFiltersBySourceName,
-        fetchAccountsBySourceIdGenerator,
-    } = deps
+export async function fetchManagedAccounts(
+    context: ManagedAccountFetcherContext,
+    abortSignal?: AbortSignal
+): Promise<void> {
+    const { log, run, managedSources, batchLimitedSourceNames } = context
     log.debug(`Fetching managed accounts from ${managedSources.length} source(s)`)
 
     const sourcesWithLimits = managedSources.map((s) => {
         const baseLimit = s.config?.accountLimit
         let effectiveLimit: number | undefined
         if (typeof baseLimit === 'number' && Number.isFinite(baseLimit)) {
-            const cumulativeCount = batchCumulativeCount[s.name] ?? 0
+            const cumulativeCount = context.batchCumulativeCount[s.name] ?? 0
             effectiveLimit = cumulativeCount + baseLimit
             log.debug(`Source ${s.name}: effectiveLimit=${effectiveLimit}`)
         }
@@ -441,7 +438,7 @@ export async function fetchManagedAccounts(deps: ManagedAccountFetcherDeps, abor
                 const internalResult = await fetchInternalRecordSource(
                     source,
                     effectiveLimit,
-                    deps,
+                    context,
                     sourceProgress,
                     reportAggregateFetchProgress,
                     abortSignal
@@ -458,11 +455,14 @@ export async function fetchManagedAccounts(deps: ManagedAccountFetcherDeps, abor
                     )
                 }
                 if (batchLimitedSourceNames.has(source.name)) {
-                    batchCumulativeCount[source.name] = Math.max(batchCumulativeCount[source.name] ?? 0, collectedCount)
-                    if (internalResult.newestCreated && batchWatermarkTimestamp) {
-                        const previous = batchWatermarkTimestamp[source.name]
+                    context.batchCumulativeCount[source.name] = Math.max(
+                        context.batchCumulativeCount[source.name] ?? 0,
+                        collectedCount
+                    )
+                    if (internalResult.newestCreated && context.batchWatermarkTimestamp) {
+                        const previous = context.batchWatermarkTimestamp[source.name]
                         if (!previous || internalResult.newestCreated > previous) {
-                            batchWatermarkTimestamp[source.name] = internalResult.newestCreated
+                            context.batchWatermarkTimestamp[source.name] = internalResult.newestCreated
                         }
                     }
                 }
@@ -470,7 +470,7 @@ export async function fetchManagedAccounts(deps: ManagedAccountFetcherDeps, abor
             }
 
             let newestCreated: string | undefined
-            for await (const batch of fetchAccountsBySourceIdGenerator(
+            for await (const batch of context.fetchAccountsBySourceIdGenerator(
                 source.id,
                 abortSignal,
                 effectiveLimit,
@@ -484,11 +484,7 @@ export async function fetchManagedAccounts(deps: ManagedAccountFetcherDeps, abor
                     batch,
                     effectiveLimit,
                     collectedCount,
-                    {
-                        run,
-                        accountJmespathFiltersBySourceName,
-                        referencedAttributeSet: deps.referencedAttributeSet,
-                    },
+                    context,
                     (registered) => {
                         const current = sourceProgress.get(source.id) ?? {}
                         sourceProgress.set(source.id, { ...current, registered })
@@ -521,14 +517,19 @@ export async function fetchManagedAccounts(deps: ManagedAccountFetcherDeps, abor
             }
 
             if (batchLimitedSourceNames.has(source.name)) {
-                batchCumulativeCount[source.name] = Math.max(batchCumulativeCount[source.name] ?? 0, collectedCount)
-                if (newestCreated && batchWatermarkTimestamp) {
-                    const previous = batchWatermarkTimestamp[source.name]
+                context.batchCumulativeCount[source.name] = Math.max(
+                    context.batchCumulativeCount[source.name] ?? 0,
+                    collectedCount
+                )
+                if (newestCreated && context.batchWatermarkTimestamp) {
+                    const previous = context.batchWatermarkTimestamp[source.name]
                     if (!previous || newestCreated > previous) {
-                        batchWatermarkTimestamp[source.name] = newestCreated
+                        context.batchWatermarkTimestamp[source.name] = newestCreated
                     }
                 }
-                log.debug(`Source ${source.name}: updated cumulative count to ${batchCumulativeCount[source.name]}`)
+                log.debug(
+                    `Source ${source.name}: updated cumulative count to ${context.batchCumulativeCount[source.name]}`
+                )
             }
         }
         log.debug(`Total managed accounts loaded: ${run.managedAccountsById.size}`)

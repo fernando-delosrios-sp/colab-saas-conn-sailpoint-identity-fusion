@@ -11,13 +11,13 @@ import { ClientService, QueuePriority } from '../clientService'
 import { LogService } from '../logService'
 import { SourceInfo } from './types'
 
-export interface SourceAggregationTaskDeps {
+interface SourceAggregationTaskContext {
     log: LogService
     client: ClientService
-    sourcesById: Map<string, SourceInfo>
+    getSourceById(id: string): SourceInfo | undefined
 }
 
-export interface SourceAggregatorDeps extends SourceAggregationTaskDeps {
+export interface SourceAggregatorContext extends SourceAggregationTaskContext {
     fusionSourceId: string
     managedSources: SourceInfo[]
     aggregationDateCache: Map<string, Promise<Date>>
@@ -26,15 +26,15 @@ export interface SourceAggregatorDeps extends SourceAggregationTaskDeps {
 /**
  * Get latest aggregation date for a source (only for managed sources)
  */
-export async function getLatestAggregationDate(deps: SourceAggregatorDeps, sourceId: string): Promise<Date> {
-    const { aggregationDateCache, sourcesById, client } = deps
+export async function getLatestAggregationDate(context: SourceAggregatorContext, sourceId: string): Promise<Date> {
+    const { aggregationDateCache, client } = context
     const cached = aggregationDateCache.get(sourceId)
     if (cached) {
         return cached
     }
 
     const fetchPromise = (async () => {
-        const source = sourcesById.get(sourceId)
+        const source = context.getSourceById(sourceId)
         assert(source, 'Source not found')
         const sourceName = source.name
 
@@ -65,11 +65,11 @@ export async function getLatestAggregationDate(deps: SourceAggregatorDeps, sourc
  * Aggregate managed sources configured with `aggregationMode: 'before'`.
  * Sources with `'delayed'` or `'none'` modes are skipped here.
  */
-export async function aggregateManagedSources(deps: SourceAggregatorDeps): Promise<void> {
-    const { log, managedSources } = deps
+export async function aggregateManagedSources(context: SourceAggregatorContext): Promise<void> {
+    const { log, managedSources } = context
     log.debug(`Checking aggregation control for ${managedSources.length} managed source(s)`)
 
-    const fusionLatestAggregationDate = await getLatestAggregationDate(deps, deps.fusionSourceId)
+    const fusionLatestAggregationDate = await getLatestAggregationDate(context, context.fusionSourceId)
 
     const aggregationChecks = await Promise.all(
         managedSources.map(async (source) => {
@@ -85,7 +85,7 @@ export async function aggregateManagedSources(deps: SourceAggregatorDeps): Promi
             }
 
             assert(source.isManaged, 'Only managed sources can be aggregated')
-            const latestSourceDate = await getLatestAggregationDate(deps, source.id)
+            const latestSourceDate = await getLatestAggregationDate(context, source.id)
             const shouldAggregate = fusionLatestAggregationDate > latestSourceDate
 
             return { source, shouldAggregate }
@@ -99,7 +99,7 @@ export async function aggregateManagedSources(deps: SourceAggregatorDeps): Promi
             .filter(({ shouldAggregate }) => shouldAggregate)
             .map(({ source }) => {
                 log.info(`Aggregating source before processing: ${source.name}`)
-                return aggregateManagedSource(deps, source.id, disableOptimization(source))
+                return aggregateManagedSource(context, source.id, disableOptimization(source))
             })
     )
     log.debug('Pre-processing source aggregation completed')
@@ -110,14 +110,14 @@ export async function aggregateManagedSources(deps: SourceAggregatorDeps): Promi
  * Each source is scheduled via the provided callback and runs out-of-band.
  */
 export async function aggregateDelayedSources(
-    deps: SourceAggregatorDeps,
+    context: SourceAggregatorContext,
     scheduleAggregation: (args: {
         sourceId: string
         delayMinutes: number
         disableOptimization: boolean
     }) => Promise<void>
 ): Promise<void> {
-    const { log, managedSources } = deps
+    const { log, managedSources } = context
     assert(scheduleAggregation, 'Delayed aggregation scheduler is required')
     const delayedSources = managedSources.filter(
         (s) => s.config?.aggregationMode === 'delayed' && !s.internalProvenance
@@ -159,14 +159,14 @@ export async function aggregateDelayedSources(
  * Aggregate managed source
  */
 export async function aggregateManagedSource(
-    deps: SourceAggregationTaskDeps,
+    context: SourceAggregationTaskContext,
     id: string,
     disableOptimization?: boolean,
     awaitTaskStatus: boolean = true
 ): Promise<void> {
-    const { log, client, sourcesById } = deps
+    const { log, client } = context
     let completed = false
-    const sourceInfo = sourcesById.get(id)
+    const sourceInfo = context.getSourceById(id)
     const sourceName = sourceInfo?.name ?? id
     const requestParameters: SourcesV2025ApiImportAccountsRequest = {
         id,
