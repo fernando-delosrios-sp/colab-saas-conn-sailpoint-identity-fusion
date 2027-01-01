@@ -29,11 +29,14 @@ describe('FusionService — aggregation', () => {
     describe('correlation logging during aggregation', () => {
         it('does not record correlated-action grants during accountList output', async () => {
             const grantSpy = vi.spyOn(ctx.mockLog, 'recordCorrelatedActionGranted')
-            const account = FusionAccount.fromIdentity({
-                id: 'identity-1',
-                name: 'Identity One',
-                attributes: { id: 'identity-1', name: 'Identity One' },
-            } as any)
+            const account = FusionAccount.fromIdentity(
+                {
+                    id: 'identity-1',
+                    name: 'Identity One',
+                    attributes: { id: 'identity-1', name: 'Identity One' },
+                } as any,
+                ctx.mockConfig
+            )
             account.correlation.markCorrelated('src-a::acct-1')
 
             await ctx.fusionService.getISCAccount(account, false)
@@ -101,15 +104,18 @@ describe('FusionService — aggregation', () => {
         it('keeps managedKey as output key when identity attribute drifted on an existing Fusion account', async () => {
             const managedKey = 'NG000402'
             const driftedId = 'd7f36e82-c053-4816-bb83-9d7d22f0f8b6'
-            const fusionAccount = FusionAccount.fromFusionAccount({
-                nativeIdentity: managedKey,
-                id: 'eeba0657405c4316a4cde69699478843',
-                name: 'Mahmoud AlFuttaim',
-                attributes: {
-                    id: driftedId,
+            const fusionAccount = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: managedKey,
+                    id: 'eeba0657405c4316a4cde69699478843',
                     name: 'Mahmoud AlFuttaim',
-                },
-            } as unknown as Account)
+                    attributes: {
+                        id: driftedId,
+                        name: 'Mahmoud AlFuttaim',
+                    },
+                } as unknown as Account,
+                ctx.mockConfig
+            )
 
             Object.defineProperty(ctx.mockSchemas, 'fusionIdentityAttribute', {
                 get: vi.fn(() => 'id'),
@@ -128,17 +134,19 @@ describe('FusionService — aggregation', () => {
         })
 
         it('still uses getSimpleKey for new Managed accounts whose managedKey is the composite origin key', async () => {
-            FusionAccount.configure(ctx.mockConfig)
             const compositeManagedKey = '6d05a773d063435491ea732c1bc12d0e::fe12b42c-acd3-49a3-9cce-16d96894bb67'
             const uniqueId = 'NG000403'
-            const fusionAccount = FusionAccount.fromManagedAccount({
-                id: '16fb04e7b9414aa7b7c71bbb54726911',
-                name: 'New Managed',
-                sourceId: '6d05a773d063435491ea732c1bc12d0e',
-                sourceName: 'Non-Employee Risk Management+ (People)',
-                nativeIdentity: 'fe12b42c-acd3-49a3-9cce-16d96894bb67',
-                attributes: { id: uniqueId, name: 'New Managed' },
-            } as unknown as Account)
+            const fusionAccount = FusionAccount.fromManagedAccount(
+                {
+                    id: '16fb04e7b9414aa7b7c71bbb54726911',
+                    name: 'New Managed',
+                    sourceId: '6d05a773d063435491ea732c1bc12d0e',
+                    sourceName: 'Non-Employee Risk Management+ (People)',
+                    nativeIdentity: 'fe12b42c-acd3-49a3-9cce-16d96894bb67',
+                    attributes: { id: uniqueId, name: 'New Managed' },
+                } as unknown as Account,
+                ctx.mockConfig
+            )
 
             ctx.mockDefinitionService.applyDisplayAttributeOverride.mockReturnValue(undefined)
             ctx.mockDefinitionService.getSimpleKey.mockReturnValue({ simple: { id: uniqueId } })
@@ -153,7 +161,10 @@ describe('FusionService — aggregation', () => {
 
         it('emits identity and uuid alongside key for platform object input validation', async () => {
             const key = { simple: { id: 'NG000025' } }
-            const fusionAccount = FusionAccount.fromIdentity({ id: 'NG000025', name: 'Ada Wong' } as IdentityDocument)
+            const fusionAccount = FusionAccount.fromIdentity(
+                { id: 'NG000025', name: 'Ada Wong' } as IdentityDocument,
+                ctx.mockConfig
+            )
 
             ctx.mockDefinitionService.getSimpleKey.mockReturnValue(key)
             ctx.mockSchemas.getFusionAttributeSubset.mockReturnValue({ id: 'NG000025', name: 'Ada Wong' })
@@ -170,10 +181,13 @@ describe('FusionService — aggregation', () => {
             const identityId = 'candidate-only-1'
             const reviewUrl = 'https://example.identitynow.com/forms/review/abc'
             const key = { simple: { id: identityId } }
-            const fusionAccount = FusionAccount.fromIdentity({
-                id: identityId,
-                name: 'Candidate Only',
-            } as IdentityDocument)
+            const fusionAccount = FusionAccount.fromIdentity(
+                {
+                    id: identityId,
+                    name: 'Candidate Only',
+                } as IdentityDocument,
+                ctx.mockConfig
+            )
 
             ctx.mockDefinitionService.getSimpleKey.mockReturnValue(key)
             ctx.mockSchemas.getFusionAttributeSubset.mockImplementation((attrs) => ({ ...attrs }))
@@ -194,10 +208,13 @@ describe('FusionService — aggregation', () => {
             const identityId = 'reviewer-1'
             const reviewUrl = 'https://example.identitynow.com/forms/review/reviewer'
             const key = { simple: { id: identityId } }
-            const fusionAccount = FusionAccount.fromIdentity({
-                id: identityId,
-                name: 'Reviewer User',
-            } as IdentityDocument)
+            const fusionAccount = FusionAccount.fromIdentity(
+                {
+                    id: identityId,
+                    name: 'Reviewer User',
+                } as IdentityDocument,
+                ctx.mockConfig
+            )
             fusionAccount.collections.actions.setSourceReviewer('src-1')
 
             ctx.mockDefinitionService.getSimpleKey.mockReturnValue(key)
@@ -542,12 +559,11 @@ describe('FusionService — aggregation', () => {
                 },
             } as unknown as Account
 
-            const fusionAccount = FusionAccount.fromFusionAccount(prior)
+            const fusionAccount = FusionAccount.fromFusionAccount(prior, ctx.mockConfig)
 
             // name is the source title (account.name) and is empty here; the account reference carries
             // the identity display name, so it labels the account without standing in for the alias
             expect(fusionAccount.name).toBeUndefined()
-            expect(fusionAccount.displayName).toBeUndefined()
             expect(fusionAccount.identityAlias).toBeUndefined()
             expect(fusionAccount.identityDisplayName).toBe('Jane Identity (from ref)')
             expect((fusionAccount.attributeBag.identity as any)?.name).toBeUndefined()
@@ -566,12 +582,12 @@ describe('FusionService — aggregation', () => {
                 },
             } as unknown as Account
 
-            const fusionAccount = FusionAccount.fromFusionAccount(prior)
+            const fusionAccount = FusionAccount.fromFusionAccount(prior, ctx.mockConfig)
 
             // No identityId was supplied, so IdentityInfo cannot be built: name-only references
             // are not treated as identity linkages.
             expect(fusionAccount.isIdentity).toBe(false)
-            expect(fusionAccount.displayName).toBe('Managed Account Name')
+            expect(fusionAccount.name).toBe('Managed Account Name')
             expect(fusionAccount.identityDisplayName).toBeUndefined()
         })
 
@@ -589,7 +605,7 @@ describe('FusionService — aggregation', () => {
                 identityId: 'identity-xyz',
             } as unknown as Account
 
-            const fusionAccount = FusionAccount.fromFusionAccount(prior)
+            const fusionAccount = FusionAccount.fromFusionAccount(prior, ctx.mockConfig)
 
             const identityDoc = {
                 id: 'identity-xyz',
@@ -695,11 +711,14 @@ describe('FusionService — aggregation', () => {
                 name: 'Reused Identity',
                 accounts: [],
             } as unknown as IdentityDocument
-            const existing = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-reused-1',
-                sourceName: 'Identity Fusion NG',
-                attributes: { statuses: ['new'] },
-            } as unknown as Account)
+            const existing = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-reused-1',
+                    sourceName: 'Identity Fusion NG',
+                    attributes: { statuses: ['new'] },
+                } as unknown as Account,
+                ctx.mockConfig
+            )
             vi.spyOn(ctx.run, 'findFusionAccountForIdentity').mockReturnValue(existing)
 
             const result = await ctx.fusionService.processIdentity(mockIdentity)
@@ -714,10 +733,13 @@ describe('FusionService — aggregation', () => {
                 name: 'Same Run Identity',
                 accounts: [],
             } as unknown as IdentityDocument
-            const existing = FusionAccount.fromIdentity({
-                id: 'provisional-identity',
-                name: 'Provisional Identity',
-            } as IdentityDocument)
+            const existing = FusionAccount.fromIdentity(
+                {
+                    id: 'provisional-identity',
+                    name: 'Provisional Identity',
+                } as IdentityDocument,
+                ctx.mockConfig
+            )
             vi.spyOn(ctx.run, 'findFusionAccountForIdentity').mockReturnValue(existing)
 
             const result = await ctx.fusionService.processIdentity(mockIdentity)
@@ -805,15 +827,18 @@ describe('FusionService — aggregation', () => {
 
         it('registers global owners already loaded as managed-key fusion accounts', async () => {
             const globalOwnerId = 'global-owner-managed-key'
-            const existingReviewer = FusionAccount.fromManagedAccount({
-                id: 'fusion::global-owner',
-                nativeIdentity: 'global-owner',
-                name: 'Global Owner',
-                sourceId: 'fusion-src',
-                sourceName: 'Identity Fusion',
-                identityId: globalOwnerId,
-                attributes: {},
-            } as any)
+            const existingReviewer = FusionAccount.fromManagedAccount(
+                {
+                    id: 'fusion::global-owner',
+                    nativeIdentity: 'global-owner',
+                    name: 'Global Owner',
+                    sourceId: 'fusion-src',
+                    sourceName: 'Identity Fusion',
+                    identityId: globalOwnerId,
+                    attributes: {},
+                } as any,
+                ctx.mockConfig
+            )
             ctx.run.registerFusionAccount(existingReviewer)
 
             ;(ctx.fusionService as any).fusionOwnerIsGlobalReviewer = true
@@ -864,18 +889,21 @@ describe('FusionService — aggregation', () => {
                     : undefined
             )
 
-            const persisted = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'NG000025',
-                name: 'fernando.delosrios',
-                sourceName: 'Identity Fusion NG',
-                uncorrelated: false,
-                identityId: globalOwnerId,
-                attributes: {
-                    originSource: 'Identities',
-                    originAccount: globalOwnerId,
-                    statuses: ['baseline', 'reviewer'],
-                },
-            } as unknown as Account)
+            const persisted = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'NG000025',
+                    name: 'fernando.delosrios',
+                    sourceName: 'Identity Fusion NG',
+                    uncorrelated: false,
+                    identityId: globalOwnerId,
+                    attributes: {
+                        originSource: 'Identities',
+                        originAccount: globalOwnerId,
+                        statuses: ['baseline', 'reviewer'],
+                    },
+                } as unknown as Account,
+                ctx.mockConfig
+            )
 
             await ctx.fusionService.ensureGlobalReviewerOwnersInScope()
             expect(ctx.mockIdentities.markIdentityInScope).toHaveBeenCalledWith(globalOwnerId)
@@ -895,18 +923,21 @@ describe('FusionService — aggregation', () => {
             ctx.mockDefinitionService.refreshNormalAttributes.mockResolvedValue()
             ctx.mockDefinitionService.registerUniqueAttributes.mockResolvedValue()
 
-            const persisted = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'NG000026',
-                name: 'Baseline Only',
-                sourceName: 'Identity Fusion NG',
-                uncorrelated: false,
-                identityId,
-                attributes: {
-                    originAccount: identityId,
-                    statuses: ['baseline', 'orphan'],
-                    accounts: [],
-                },
-            } as unknown as Account)
+            const persisted = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'NG000026',
+                    name: 'Baseline Only',
+                    sourceName: 'Identity Fusion NG',
+                    uncorrelated: false,
+                    identityId,
+                    attributes: {
+                        originAccount: identityId,
+                        statuses: ['baseline', 'orphan'],
+                        accounts: [],
+                    },
+                } as unknown as Account,
+                ctx.mockConfig
+            )
 
             const processed = await ctx.fusionService.processFusionAccount(persisted as unknown as Account)
             expect(processed.fromIdentity).toBe(true)
@@ -925,17 +956,20 @@ describe('FusionService — aggregation', () => {
             ctx.mockDefinitionService.refreshNormalAttributes.mockResolvedValue()
             ctx.mockDefinitionService.registerUniqueAttributes.mockResolvedValue()
 
-            const persisted = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'NG000027',
-                name: 'Baseline Origin Only',
-                sourceName: 'Identity Fusion NG',
-                uncorrelated: false,
-                attributes: {
-                    originAccount: originIdentityId,
-                    statuses: ['baseline', 'orphan'],
-                    accounts: [],
-                },
-            } as unknown as Account)
+            const persisted = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'NG000027',
+                    name: 'Baseline Origin Only',
+                    sourceName: 'Identity Fusion NG',
+                    uncorrelated: false,
+                    attributes: {
+                        originAccount: originIdentityId,
+                        statuses: ['baseline', 'orphan'],
+                        accounts: [],
+                    },
+                } as unknown as Account,
+                ctx.mockConfig
+            )
 
             expect(persisted.originAccountId).toBe(originIdentityId)
 
@@ -1069,7 +1103,7 @@ describe('FusionService — aggregation', () => {
                 config: {},
             })
 
-            const existing = FusionAccount.fromManagedAccount(linkedAccount)
+            const existing = FusionAccount.fromManagedAccount(linkedAccount, ctx.mockConfig)
             ctx.fusionService.setFusionAccount(existing)
 
             const result = await ctx.fusionService.processManagedAccount(linkedAccount)
@@ -1127,14 +1161,13 @@ describe('FusionService — aggregation', () => {
                     if (candidateType !== 'deferred') return candidateList.length
                     const hasPriorNonMatch = candidateList.some(
                         (candidate) =>
-                            candidate instanceof FusionAccount &&
-                            candidate.managedAccountId === 'source-a-id::native-seq-1'
+                            candidate instanceof FusionAccount && candidate.managedKey === 'source-a-id::native-seq-1'
                     )
-                    if (hasPriorNonMatch && account.managedAccountId === 'source-a-id::native-seq-2') {
+                    if (hasPriorNonMatch && account.managedKey === 'source-a-id::native-seq-2') {
                         const anchor = candidateList.find(
                             (candidate) =>
                                 candidate instanceof FusionAccount &&
-                                candidate.managedAccountId === 'source-a-id::native-seq-1'
+                                candidate.managedKey === 'source-a-id::native-seq-1'
                         )
                         account.layers.addFusionMatch({
                             identityId: '',
@@ -1199,10 +1232,7 @@ describe('FusionService — aggregation', () => {
 
             ctx.mockMatchingService.scoreFusionAccount.mockImplementation(
                 async (account, candidates, candidateType) => {
-                    if (
-                        candidateType === 'identity' &&
-                        account.managedAccountId === 'source-a-id::native-batch-def-1'
-                    ) {
+                    if (candidateType === 'identity' && account.managedKey === 'source-a-id::native-batch-def-1') {
                         await new Promise((resolve) => setTimeout(resolve, 5))
                     }
                     const candidateList = Array.from(candidates)
@@ -1210,13 +1240,13 @@ describe('FusionService — aggregation', () => {
                     const hasPriorNonMatch = candidateList.some(
                         (candidate) =>
                             candidate instanceof FusionAccount &&
-                            candidate.managedAccountId === 'source-a-id::native-batch-def-1'
+                            candidate.managedKey === 'source-a-id::native-batch-def-1'
                     )
-                    if (hasPriorNonMatch && account.managedAccountId === 'source-a-id::native-batch-def-2') {
+                    if (hasPriorNonMatch && account.managedKey === 'source-a-id::native-batch-def-2') {
                         const anchor = candidateList.find(
                             (candidate) =>
                                 candidate instanceof FusionAccount &&
-                                candidate.managedAccountId === 'source-a-id::native-batch-def-1'
+                                candidate.managedKey === 'source-a-id::native-batch-def-1'
                         )
                         account.layers.addFusionMatch({
                             identityId: '',
@@ -1301,11 +1331,14 @@ describe('FusionService — aggregation', () => {
             ctx.mockMappingService.mapAttributes.mockImplementation((account) => account)
             ctx.mockDefinitionService.refreshNormalAttributes.mockResolvedValue()
 
-            const identity = FusionAccount.fromIdentity({
-                id: 'identity-1',
-                name: 'Identity One',
-                attributes: {},
-            } as any)
+            const identity = FusionAccount.fromIdentity(
+                {
+                    id: 'identity-1',
+                    name: 'Identity One',
+                    attributes: {},
+                } as any,
+                ctx.mockConfig
+            )
             ctx.fusionService.setFusionAccount(identity)
 
             let inFlightIdentityA = 0
@@ -1354,14 +1387,17 @@ describe('FusionService — aggregation', () => {
             )
 
             // Pre-register a Source B non-match candidate for deferred candidate visibility
-            const preB = FusionAccount.fromManagedAccount({
-                id: 'acct-seq-b-0',
-                nativeIdentity: 'native-seq-b-0',
-                name: 'Sequential B0',
-                sourceId: 'source-b-id',
-                sourceName: 'Source B',
-                attributes: {},
-            } as any)
+            const preB = FusionAccount.fromManagedAccount(
+                {
+                    id: 'acct-seq-b-0',
+                    nativeIdentity: 'native-seq-b-0',
+                    name: 'Sequential B0',
+                    sourceId: 'source-b-id',
+                    sourceName: 'Source B',
+                    attributes: {},
+                } as any,
+                ctx.mockConfig
+            )
             preB.collections.statuses.setNonMatched(preB.name, preB.sourceName)
             ctx.fusionService.setFusionAccount(preB)
             ;(ctx.fusionService as any).run.registerFinalizedDeferredCandidate(preB)
@@ -1375,24 +1411,30 @@ describe('FusionService — aggregation', () => {
         })
 
         it('does not include deferred candidates from other sources', async () => {
-            const sourceAAccount = FusionAccount.fromManagedAccount({
-                id: 'acct-other-source',
-                nativeIdentity: 'native-other-source',
-                name: 'Source A Candidate',
-                sourceId: 'source-a-id',
-                sourceName: 'Source A',
-                attributes: {},
-            } as any)
+            const sourceAAccount = FusionAccount.fromManagedAccount(
+                {
+                    id: 'acct-other-source',
+                    nativeIdentity: 'native-other-source',
+                    name: 'Source A Candidate',
+                    sourceId: 'source-a-id',
+                    sourceName: 'Source A',
+                    attributes: {},
+                } as any,
+                ctx.mockConfig
+            )
             sourceAAccount.collections.statuses.setNonMatched(sourceAAccount.name, sourceAAccount.sourceName)
             ctx.fusionService.setFusionAccount(sourceAAccount)
-            const sourceBCandidate = FusionAccount.fromManagedAccount({
-                id: 'acct-b-candidate',
-                nativeIdentity: 'native-b-candidate',
-                name: 'Source B Candidate',
-                sourceId: 'source-b-id',
-                sourceName: 'Source B',
-                attributes: {},
-            } as any)
+            const sourceBCandidate = FusionAccount.fromManagedAccount(
+                {
+                    id: 'acct-b-candidate',
+                    nativeIdentity: 'native-b-candidate',
+                    name: 'Source B Candidate',
+                    sourceId: 'source-b-id',
+                    sourceName: 'Source B',
+                    attributes: {},
+                } as any,
+                ctx.mockConfig
+            )
             sourceBCandidate.collections.statuses.setNonMatched(sourceBCandidate.name, sourceBCandidate.sourceName)
             ctx.fusionService.setFusionAccount(sourceBCandidate)
             ;(ctx.fusionService as any).run.registerFinalizedDeferredCandidate(sourceBCandidate)
@@ -1538,8 +1580,8 @@ describe('FusionService — aggregation', () => {
                 sourceType: 'authoritative',
                 config: {},
             })
-            ctx.fusionService.setFusionAccount(FusionAccount.fromManagedAccount(linkedA))
-            ctx.fusionService.setFusionAccount(FusionAccount.fromManagedAccount(linkedB))
+            ctx.fusionService.setFusionAccount(FusionAccount.fromManagedAccount(linkedA, ctx.mockConfig))
+            ctx.fusionService.setFusionAccount(FusionAccount.fromManagedAccount(linkedB, ctx.mockConfig))
 
             await ctx.fusionService.processManagedAccounts()
 
@@ -1562,11 +1604,14 @@ describe('FusionService — aggregation', () => {
                 attributes: {},
                 uncorrelated: true,
             } as Account
-            const existingIdentity = FusionAccount.fromIdentity({
-                id: 'identity-1',
-                name: 'Identity One',
-                attributes: {},
-            } as any)
+            const existingIdentity = FusionAccount.fromIdentity(
+                {
+                    id: 'identity-1',
+                    name: 'Identity One',
+                    attributes: {},
+                } as any,
+                ctx.mockConfig
+            )
             ctx.fusionService.setFusionAccount(existingIdentity)
             ;(ctx.fusionService as any).run.sourcesByName.set('Source A', {
                 id: 'source-a-id',
@@ -1726,13 +1771,16 @@ describe('FusionService — aggregation', () => {
 
             // Persisted Fusion account from a prior run that already lists the uncorrelated account.
             ctx.fusionService.setFusionAccount(
-                FusionAccount.fromFusionAccount({
-                    nativeIdentity: 'fusion-prior-1',
-                    id: 'isc-fusion-prior-1',
-                    name: 'Prior Fusion Account',
-                    sourceName: 'Identity Fusion NG',
-                    attributes: { accounts: [linkedKey] },
-                } as unknown as Account)
+                FusionAccount.fromFusionAccount(
+                    {
+                        nativeIdentity: 'fusion-prior-1',
+                        id: 'isc-fusion-prior-1',
+                        name: 'Prior Fusion Account',
+                        sourceName: 'Identity Fusion NG',
+                        attributes: { accounts: [linkedKey] },
+                    } as unknown as Account,
+                    ctx.mockConfig
+                )
             )
 
             await ctx.fusionService.initializeManagedAccountProcessing()
@@ -2045,14 +2093,17 @@ describe('FusionService — aggregation', () => {
             })
             ;(ctx.fusionService as any).run.reviewersBySourceId.set('source-a-id', new Set(['reviewer-a']))
 
-            const nonMatchedCandidate = FusionAccount.fromManagedAccount({
-                id: 'acct-prev-nonmatch-1',
-                nativeIdentity: 'native-prev-nonmatch-1',
-                name: 'Non-matched Candidate',
-                sourceId: 'source-a-id',
-                sourceName: 'Source A',
-                attributes: {},
-            } as any)
+            const nonMatchedCandidate = FusionAccount.fromManagedAccount(
+                {
+                    id: 'acct-prev-nonmatch-1',
+                    nativeIdentity: 'native-prev-nonmatch-1',
+                    name: 'Non-matched Candidate',
+                    sourceId: 'source-a-id',
+                    sourceName: 'Source A',
+                    attributes: {},
+                } as any,
+                ctx.mockConfig
+            )
             nonMatchedCandidate.collections.statuses.setNonMatched(
                 nonMatchedCandidate.name,
                 nonMatchedCandidate.sourceName
@@ -2111,14 +2162,17 @@ describe('FusionService — aggregation', () => {
                 config: { deferredMatching: true },
             })
 
-            const nonMatchedCandidate = FusionAccount.fromManagedAccount({
-                id: 'acct-prev-nonmatch-cap',
-                nativeIdentity: 'native-prev-nonmatch-cap',
-                name: 'Non-matched Candidate',
-                sourceId: 'source-a-id',
-                sourceName: 'Source A',
-                attributes: {},
-            } as any)
+            const nonMatchedCandidate = FusionAccount.fromManagedAccount(
+                {
+                    id: 'acct-prev-nonmatch-cap',
+                    nativeIdentity: 'native-prev-nonmatch-cap',
+                    name: 'Non-matched Candidate',
+                    sourceId: 'source-a-id',
+                    sourceName: 'Source A',
+                    attributes: {},
+                } as any,
+                ctx.mockConfig
+            )
             nonMatchedCandidate.collections.statuses.setNonMatched(
                 nonMatchedCandidate.name,
                 nonMatchedCandidate.sourceName
@@ -2191,14 +2245,17 @@ describe('FusionService — aggregation', () => {
                 config: { deferredMatching: true },
             })
 
-            const nonMatchedCandidate = FusionAccount.fromManagedAccount({
-                id: 'acct-prev-nonmatch-cr',
-                nativeIdentity: 'native-prev-nonmatch-cr',
-                name: 'Non-matched Candidate CR',
-                sourceId: 'source-a-id',
-                sourceName: 'Source A',
-                attributes: {},
-            } as any)
+            const nonMatchedCandidate = FusionAccount.fromManagedAccount(
+                {
+                    id: 'acct-prev-nonmatch-cr',
+                    nativeIdentity: 'native-prev-nonmatch-cr',
+                    name: 'Non-matched Candidate CR',
+                    sourceId: 'source-a-id',
+                    sourceName: 'Source A',
+                    attributes: {},
+                } as any,
+                ctx.mockConfig
+            )
             nonMatchedCandidate.collections.statuses.setNonMatched(
                 nonMatchedCandidate.name,
                 nonMatchedCandidate.sourceName
@@ -2274,14 +2331,17 @@ describe('FusionService — aggregation', () => {
                     config: { deferredMatching: true },
                 })
 
-                const nonMatchedCandidate = FusionAccount.fromManagedAccount({
-                    id: `acct-prev-nonmatch-${accountId}`,
-                    nativeIdentity: `native-prev-nonmatch-${accountId}`,
-                    name: 'Non-matched Candidate Dry',
-                    sourceId: 'source-a-id',
-                    sourceName: 'Source A',
-                    attributes: {},
-                } as any)
+                const nonMatchedCandidate = FusionAccount.fromManagedAccount(
+                    {
+                        id: `acct-prev-nonmatch-${accountId}`,
+                        nativeIdentity: `native-prev-nonmatch-${accountId}`,
+                        name: 'Non-matched Candidate Dry',
+                        sourceId: 'source-a-id',
+                        sourceName: 'Source A',
+                        attributes: {},
+                    } as any,
+                    ctx.mockConfig
+                )
                 nonMatchedCandidate.collections.statuses.setNonMatched(
                     nonMatchedCandidate.name,
                     nonMatchedCandidate.sourceName
@@ -2479,11 +2539,14 @@ describe('FusionService — aggregation', () => {
 
         it('drops correlated managed accounts when their identity already has a Fusion identity account', async () => {
             const identityId = 'identity-linked-1'
-            const existing = FusionAccount.fromIdentity({
-                id: identityId,
-                name: 'Linked',
-                attributes: {},
-            } as any)
+            const existing = FusionAccount.fromIdentity(
+                {
+                    id: identityId,
+                    name: 'Linked',
+                    attributes: {},
+                } as any,
+                ctx.mockConfig
+            )
             ctx.fusionService.setFusionAccount(existing)
 
             const mockManagedAccount = {
@@ -2799,16 +2862,19 @@ describe('FusionService — aggregation', () => {
                 },
             ]
 
-            const fusionAccount = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-1',
-                identityId: 'identity-1',
-                name: 'Fusion Account',
-                sourceName: 'Identity Fusion NG',
-                attributes: {
-                    accounts: ['missing-1'],
-                    reverseNativeIdentity: 'existing-value',
-                },
-            } as unknown as Account)
+            const fusionAccount = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-1',
+                    identityId: 'identity-1',
+                    name: 'Fusion Account',
+                    sourceName: 'Identity Fusion NG',
+                    attributes: {
+                        accounts: ['missing-1'],
+                        reverseNativeIdentity: 'existing-value',
+                    },
+                } as unknown as Account,
+                ctx.mockConfig
+            )
 
             await (ctx.fusionService as any).correlationManager.correlatePerSource(fusionAccount)
 
@@ -2822,13 +2888,16 @@ describe('FusionService — aggregation', () => {
                 correlationMode: 'correlate',
             } as any)
 
-            const fusionAccount = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-1',
-                identityId: 'identity-1',
-                name: 'Fusion Account',
-                sourceName: 'Identity Fusion NG',
-                attributes: { accounts: ['source-a-id::native-no-meta'] },
-            } as unknown as Account)
+            const fusionAccount = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-1',
+                    identityId: 'identity-1',
+                    name: 'Fusion Account',
+                    sourceName: 'Identity Fusion NG',
+                    attributes: { accounts: ['source-a-id::native-no-meta'] },
+                } as unknown as Account,
+                ctx.mockConfig
+            )
 
             const linkDecision = {
                 submitter: { id: 'rev-1', email: '', name: 'Reviewer' },
@@ -2948,18 +3017,20 @@ describe('FusionService — aggregation', () => {
         })
 
         it('makes previously-persisted non-match accounts visible as deferred candidates', async () => {
-            FusionAccount.configure(ctx.mockConfig)
-            const persistedNonMatch = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'native-persisted-nonmatch',
-                name: 'Previously Persisted Non-Match',
-                sourceName: 'Identity Fusion NG',
-                uncorrelated: true,
-                attributes: {
-                    originSource: 'Source A',
-                    originAccount: 'source-a-id::native-persisted-nonmatch',
-                    statuses: ['nonMatched', 'uncorrelated'],
-                },
-            } as any)
+            const persistedNonMatch = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'native-persisted-nonmatch',
+                    name: 'Previously Persisted Non-Match',
+                    sourceName: 'Identity Fusion NG',
+                    uncorrelated: true,
+                    attributes: {
+                        originSource: 'Source A',
+                        originAccount: 'source-a-id::native-persisted-nonmatch',
+                        statuses: ['nonMatched', 'uncorrelated'],
+                    },
+                } as any,
+                ctx.mockConfig
+            )
             persistedNonMatch.collections.statuses.setNonMatched(persistedNonMatch.name, persistedNonMatch.sourceName)
             ctx.fusionService.setFusionAccount(persistedNonMatch)
             ctx.run.registerDeferredCandidate(persistedNonMatch)
@@ -3017,14 +3088,17 @@ describe('FusionService — aggregation', () => {
     describe('setFusionAccount routing', () => {
         it('routes fusion account with identityId to fusionIdentityMap even when _uncorrelated is true', () => {
             // Simulate what processFusionAccount does after updateCorrelationStatus sets _uncorrelated=true
-            const account = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-uncorr-1',
-                identityId: 'identity-1',
-                name: 'Jane Doe',
-                sourceName: 'Identity Fusion NG',
-                uncorrelated: false,
-                attributes: { accounts: ['acct-missing-1'] },
-            } as unknown as Account)
+            const account = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-uncorr-1',
+                    identityId: 'identity-1',
+                    name: 'Jane Doe',
+                    sourceName: 'Identity Fusion NG',
+                    uncorrelated: false,
+                    attributes: { accounts: ['acct-missing-1'] },
+                } as unknown as Account,
+                ctx.mockConfig
+            )
             // Simulate the flag that updateCorrelationStatus would set
             account.collections.accounts.addMissing('acct-missing-1')
             account.updateCorrelationStatus()
@@ -3039,13 +3113,16 @@ describe('FusionService — aggregation', () => {
         })
 
         it('routes fusion account without identityId to fusionAccountMap', () => {
-            const account = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-noident-1',
-                name: 'Non-matched Account',
-                sourceName: 'Identity Fusion NG',
-                uncorrelated: true,
-                attributes: {},
-            } as unknown as Account)
+            const account = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-noident-1',
+                    name: 'Non-matched Account',
+                    sourceName: 'Identity Fusion NG',
+                    uncorrelated: true,
+                    attributes: {},
+                } as unknown as Account,
+                ctx.mockConfig
+            )
 
             ctx.fusionService.setFusionAccount(account)
 
@@ -3056,12 +3133,15 @@ describe('FusionService — aggregation', () => {
         it('routes a persisted fusion account into fusionIdentityMap via the attributes.identityId fallback', () => {
             // Realistic SDK payload: no top-level identityId, only the persisted attribute.
             // This is the data shape produced by the connector's own getISCAccount output.
-            const account = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'fusion-attr-1',
-                name: 'Persisted Identity',
-                sourceName: 'Identity Fusion NG',
-                attributes: { identityId: 'identity-1' },
-            } as unknown as Account)
+            const account = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'fusion-attr-1',
+                    name: 'Persisted Identity',
+                    sourceName: 'Identity Fusion NG',
+                    attributes: { identityId: 'identity-1' },
+                } as unknown as Account,
+                ctx.mockConfig
+            )
 
             ctx.fusionService.setFusionAccount(account)
 
@@ -3070,14 +3150,17 @@ describe('FusionService — aggregation', () => {
         })
 
         it('stores persisted fusion accounts under the fusion-source composite key', () => {
-            const account = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'legacy-native-id',
-                name: 'Legacy Non-matched',
-                sourceName: 'Identity Fusion NG',
-                attributes: {
-                    originAccount: 'source-a-id::shared-native-id',
-                },
-            } as unknown as Account)
+            const account = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'legacy-native-id',
+                    name: 'Legacy Non-matched',
+                    sourceName: 'Identity Fusion NG',
+                    attributes: {
+                        originAccount: 'source-a-id::shared-native-id',
+                    },
+                } as unknown as Account,
+                ctx.mockConfig
+            )
 
             ctx.fusionService.setFusionAccount(account)
 
@@ -3086,14 +3169,17 @@ describe('FusionService — aggregation', () => {
         })
 
         it('normalizes persisted origin composite key when restoring non-matched managed source accounts', () => {
-            const account = FusionAccount.fromFusionAccount({
-                nativeIdentity: 'legacy-native-id',
-                name: 'Legacy Non-matched',
-                sourceName: 'Identity Fusion NG',
-                attributes: {
-                    originAccount: ' source-a-id :: shared-native-id ',
-                },
-            } as unknown as Account)
+            const account = FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity: 'legacy-native-id',
+                    name: 'Legacy Non-matched',
+                    sourceName: 'Identity Fusion NG',
+                    attributes: {
+                        originAccount: ' source-a-id :: shared-native-id ',
+                    },
+                } as unknown as Account,
+                ctx.mockConfig
+            )
 
             ctx.fusionService.setFusionAccount(account)
 
@@ -3104,14 +3190,17 @@ describe('FusionService — aggregation', () => {
 
     describe('forEachISCAccount unique refresh', () => {
         function registerOutputAccount(needsRefresh: boolean) {
-            const account = FusionAccount.fromManagedAccount({
-                id: 'acct-blank-uid',
-                name: 'Blank UID',
-                sourceId: 'src-1',
-                nativeIdentity: 'blank-uid',
-                sourceName: 'Source 1',
-                attributes: {},
-            } as Account)
+            const account = FusionAccount.fromManagedAccount(
+                {
+                    id: 'acct-blank-uid',
+                    name: 'Blank UID',
+                    sourceId: 'src-1',
+                    nativeIdentity: 'blank-uid',
+                    sourceName: 'Source 1',
+                    attributes: {},
+                } as Account,
+                ctx.mockConfig
+            )
             account.setNeedsRefresh(needsRefresh)
             account.setNeedsReset(false)
             ctx.fusionService.setFusionAccount(account)
@@ -3165,14 +3254,17 @@ describe('FusionService — aggregation', () => {
     describe('forEachISCAccount performance behavior', () => {
         it('drops each Fusion account as soon as its output batch is sent', async () => {
             const accounts = Array.from({ length: 3 }, (_, i) =>
-                FusionAccount.fromManagedAccount({
-                    id: `drop-acct-${i}`,
-                    name: `Drop Account ${i}`,
-                    sourceId: 'src-1',
-                    nativeIdentity: `drop-native-${i}`,
-                    sourceName: 'Source 1',
-                    attributes: {},
-                } as Account)
+                FusionAccount.fromManagedAccount(
+                    {
+                        id: `drop-acct-${i}`,
+                        name: `Drop Account ${i}`,
+                        sourceId: 'src-1',
+                        nativeIdentity: `drop-native-${i}`,
+                        sourceName: 'Source 1',
+                        attributes: {},
+                    } as Account,
+                    ctx.mockConfig
+                )
             )
             for (const account of accounts) {
                 ctx.fusionService.setFusionAccount(account)
@@ -3200,14 +3292,17 @@ describe('FusionService — aggregation', () => {
         it('uses bounded concurrency while preserving output order', async () => {
             const sentKeys: string[] = []
             const accounts = Array.from({ length: 28 }, (_, i) =>
-                FusionAccount.fromManagedAccount({
-                    id: `acct-${i}`,
-                    name: `Account ${i}`,
-                    sourceId: 'src-1',
-                    nativeIdentity: `native-${i}`,
-                    sourceName: 'Source 1',
-                    attributes: {},
-                } as Account)
+                FusionAccount.fromManagedAccount(
+                    {
+                        id: `acct-${i}`,
+                        name: `Account ${i}`,
+                        sourceId: 'src-1',
+                        nativeIdentity: `native-${i}`,
+                        sourceName: 'Source 1',
+                        attributes: {},
+                    } as Account,
+                    ctx.mockConfig
+                )
             )
 
             for (const account of accounts) {
@@ -3236,14 +3331,17 @@ describe('FusionService — aggregation', () => {
 
         it('awaits the send callback before sending the next account', async () => {
             const accounts = Array.from({ length: 3 }, (_, i) =>
-                FusionAccount.fromManagedAccount({
-                    id: `await-acct-${i}`,
-                    name: `Await Account ${i}`,
-                    sourceId: 'src-1',
-                    nativeIdentity: `await-native-${i}`,
-                    sourceName: 'Source 1',
-                    attributes: {},
-                } as Account)
+                FusionAccount.fromManagedAccount(
+                    {
+                        id: `await-acct-${i}`,
+                        name: `Await Account ${i}`,
+                        sourceId: 'src-1',
+                        nativeIdentity: `await-native-${i}`,
+                        sourceName: 'Source 1',
+                        attributes: {},
+                    } as Account,
+                    ctx.mockConfig
+                )
             )
             for (const account of accounts) {
                 ctx.fusionService.setFusionAccount(account)

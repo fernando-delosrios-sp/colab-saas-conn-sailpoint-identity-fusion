@@ -1,5 +1,4 @@
 import { BaseConfig, SourceConfig, SourceType } from '../../model/config'
-import { FusionAccount } from '../../model/fusionAccount'
 import { FusionRun } from '../../model/fusionRun'
 import { assert } from '../../utils/assert'
 import { wrapConnectorError } from '../../utils/error'
@@ -95,7 +94,6 @@ function resolveInternalRecordSources(
             },
         })
     }
-    FusionAccount.includeRecordSources(internalConfigs.map((source) => source.name))
 }
 
 /**

@@ -111,9 +111,9 @@ describe('FusionRun', () => {
     })
 
     it('releases match indexes and rosters without dropping Fusion accounts', () => {
-        FusionAccount.configure({ sources: [] } as any)
+        const config = { sources: [] } as any
         const run = new FusionRun()
-        const identity = FusionAccount.fromIdentity({ id: 'identity-1', name: 'Kept', attributes: {} } as any)
+        const identity = FusionAccount.fromIdentity({ id: 'identity-1', name: 'Kept', attributes: {} } as any, config)
         run.registerFusionAccount(identity)
         run.blockingIdentityRoster = [{ identityId: 'identity-1', identityName: 'Kept', attributes: {} } as any]
         run.trigramIndexBuilt = true
@@ -177,19 +177,20 @@ describe('FusionRun', () => {
     })
 
     describe('registerFusionAccount duplicate handling', () => {
-        beforeEach(() => {
-            FusionAccount.configure({ sources: [] } as any)
-        })
+        const emptyConfig = { sources: [] } as any
 
         const makeAccount = (nativeIdentity: string, identityId: string, name: string) =>
-            FusionAccount.fromFusionAccount({
-                nativeIdentity,
-                identityId,
-                name,
-                sourceName: 'Identity Fusion NG',
-                uncorrelated: false,
-                attributes: {},
-            } as unknown as Account)
+            FusionAccount.fromFusionAccount(
+                {
+                    nativeIdentity,
+                    identityId,
+                    name,
+                    sourceName: 'Identity Fusion NG',
+                    uncorrelated: false,
+                    attributes: {},
+                } as unknown as Account,
+                emptyConfig
+            )
 
         it('keeps the first account and skips a later duplicate when the Skip setting is enabled', () => {
             const run = new FusionRun(undefined, { skipDuplicateFusionAccounts: true } as any)
@@ -308,7 +309,7 @@ describe('FusionRun', () => {
         it('removes a managed account from the run tracker', () => {
             const run = new FusionRun()
             const tracker = new AggregationTracker()
-            const fusionAccount = { managedAccountId: 'managed-1' } as FusionAccount
+            const fusionAccount = { managedKey: 'managed-1' } as FusionAccount
             tracker.matchAccounts.push(fusionAccount)
             run.setTracker(tracker)
 
@@ -330,7 +331,7 @@ describe('FusionRun', () => {
         it('is a no-op when the id is not found', () => {
             const run = new FusionRun()
             const tracker = new AggregationTracker()
-            tracker.matchAccounts.push({ managedAccountId: 'managed-1' } as FusionAccount)
+            tracker.matchAccounts.push({ managedKey: 'managed-1' } as FusionAccount)
             run.setTracker(tracker)
 
             run.removeMatchAccount('managed-2')

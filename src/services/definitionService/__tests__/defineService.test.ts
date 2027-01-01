@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeAll, afterEach } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import { DefinitionService } from '../definitionService'
 import { FusionAccount } from '../../../model/account'
 import { FusionConfig, SourceType } from '../../../model/config'
@@ -87,22 +87,19 @@ describe('DefinitionService.applyDisplayAttributeOverride', () => {
         attributeMaps: [],
     } as any
 
-    beforeAll(() => {
-        const minimalConfig = {
-            sources: [
-                { name: 'Source A', id: 'src-a', type: 'authoritative' },
-                { name: 'Source B', id: 'src-b', type: 'record' },
-            ],
-            fusionAccountRefreshThresholdInSeconds: 3600,
-            maxHistoryMessages: 50,
-            resetAccounts: false,
-            resetForms: false,
-        } as unknown as FusionConfig
-        FusionAccount.configure(minimalConfig)
-    })
+    const minimalConfig = {
+        sources: [
+            { name: 'Source A', id: 'src-a', type: 'authoritative' },
+            { name: 'Source B', id: 'src-b', type: 'record' },
+        ],
+        fusionAccountRefreshThresholdInSeconds: 3600,
+        maxHistoryMessages: 50,
+        resetAccounts: false,
+        resetForms: false,
+    } as unknown as FusionConfig
 
     function buildAccountWithIdentity(displayName: string, loginName: string): FusionAccount {
-        const acc = FusionAccount.fromIdentity({ id: 'id-1', name: loginName, displayName } as any)
+        const acc = FusionAccount.fromIdentity({ id: 'id-1', name: loginName, displayName } as any, minimalConfig)
         acc.setNeedsReset(true)
         return acc
     }
@@ -126,12 +123,15 @@ describe('DefinitionService.applyDisplayAttributeOverride', () => {
 
     it('skips the override when isIdentity is false', () => {
         const service = new DefinitionService(config, mockSchemas, mockLog, mockLocks)
-        const acc = FusionAccount.fromManagedAccount({
-            id: 'src-b::acc-1',
-            name: 'source-name',
-            sourceId: 'src-b',
-            nativeIdentity: 'acc-1',
-        } as any)
+        const acc = FusionAccount.fromManagedAccount(
+            {
+                id: 'src-b::acc-1',
+                name: 'source-name',
+                sourceId: 'src-b',
+                nativeIdentity: 'acc-1',
+            } as any,
+            minimalConfig
+        )
         acc.attributeBag.current['name'] = 'persisted'
         service.applyDisplayAttributeOverride(acc)
         expect(acc.attributeBag.current['name']).toBe('persisted')
@@ -139,13 +139,16 @@ describe('DefinitionService.applyDisplayAttributeOverride', () => {
 
     it('skips the override for uncorrelated managed accounts even after addIdentityLayer', () => {
         const service = new DefinitionService(config, mockSchemas, mockLog, mockLocks)
-        const acc = FusionAccount.fromManagedAccount({
-            id: 'src-a::acc-1',
-            name: 'source-name',
-            sourceId: 'src-a',
-            nativeIdentity: 'acc-1',
-            uncorrelated: true,
-        } as any)
+        const acc = FusionAccount.fromManagedAccount(
+            {
+                id: 'src-a::acc-1',
+                name: 'source-name',
+                sourceId: 'src-a',
+                nativeIdentity: 'acc-1',
+                uncorrelated: true,
+            } as any,
+            minimalConfig
+        )
         acc.attributeBag.current['name'] = 'Mapped Display Name'
         acc.addIdentityLayer({
             id: 'identity-1',
@@ -160,14 +163,17 @@ describe('DefinitionService.applyDisplayAttributeOverride', () => {
 
     it('still overrides for correlated managed-account origins (source uncorrelated=false)', () => {
         const service = new DefinitionService(config, mockSchemas, mockLog, mockLocks)
-        const acc = FusionAccount.fromManagedAccount({
-            id: 'src-a::acc-1',
-            name: 'source-name',
-            sourceId: 'src-a',
-            nativeIdentity: 'acc-1',
-            uncorrelated: false,
-            identityId: 'identity-1',
-        } as any)
+        const acc = FusionAccount.fromManagedAccount(
+            {
+                id: 'src-a::acc-1',
+                name: 'source-name',
+                sourceId: 'src-a',
+                nativeIdentity: 'acc-1',
+                uncorrelated: false,
+                identityId: 'identity-1',
+            } as any,
+            minimalConfig
+        )
         acc.attributeBag.current['name'] = 'source-name'
         acc.addIdentityLayer({
             id: 'identity-1',
@@ -191,14 +197,17 @@ describe('DefinitionService.applyDisplayAttributeOverride', () => {
             mockLog,
             mockLocks
         )
-        const acc = FusionAccount.fromManagedAccount({
-            id: 'src-a::acc-1',
-            name: 'source-name',
-            sourceId: 'src-a',
-            nativeIdentity: 'acc-1',
-            uncorrelated: true,
-            attributes: { name: 'Source Attribute Name', employeeId: 'E1' },
-        } as any)
+        const acc = FusionAccount.fromManagedAccount(
+            {
+                id: 'src-a::acc-1',
+                name: 'source-name',
+                sourceId: 'src-a',
+                nativeIdentity: 'acc-1',
+                uncorrelated: true,
+                attributes: { name: 'Source Attribute Name', employeeId: 'E1' },
+            } as any,
+            minimalConfig
+        )
 
         await service.refreshNormalAttributes(acc)
 
@@ -216,15 +225,18 @@ describe('DefinitionService.applyDisplayAttributeOverride', () => {
             mockLog,
             mockLocks
         )
-        const acc = FusionAccount.fromFusionAccount({
-            nativeIdentity: 'fusion-native-1',
-            name: 'Persisted Name',
-            sourceName: 'Identity Fusion NG',
-            attributes: {
-                name: 'Persisted Display Name',
-                employeeId: 'E1',
-            },
-        } as any)
+        const acc = FusionAccount.fromFusionAccount(
+            {
+                nativeIdentity: 'fusion-native-1',
+                name: 'Persisted Name',
+                sourceName: 'Identity Fusion NG',
+                attributes: {
+                    name: 'Persisted Display Name',
+                    employeeId: 'E1',
+                },
+            } as any,
+            minimalConfig
+        )
 
         await service.refreshNormalAttributes(acc)
 
@@ -242,13 +254,16 @@ describe('DefinitionService.applyDisplayAttributeOverride', () => {
             mockLog,
             mockLocks
         )
-        const acc = FusionAccount.fromManagedAccount({
-            id: 'src-a::acc-1',
-            name: 'source-name',
-            sourceId: 'src-a',
-            nativeIdentity: 'acc-1',
-            uncorrelated: true,
-        } as any)
+        const acc = FusionAccount.fromManagedAccount(
+            {
+                id: 'src-a::acc-1',
+                name: 'source-name',
+                sourceId: 'src-a',
+                nativeIdentity: 'acc-1',
+                uncorrelated: true,
+            } as any,
+            minimalConfig
+        )
         acc.addIdentityLayer({
             id: 'identity-1',
             name: 'login',
@@ -265,18 +280,21 @@ describe('DefinitionService.applyDisplayAttributeOverride', () => {
 
     it('skips the override for persisted uncorrelated Fusion accounts after addIdentityLayer', () => {
         const service = new DefinitionService(config, mockSchemas, mockLog, mockLocks)
-        const acc = FusionAccount.fromFusionAccount({
-            nativeIdentity: 'fusion-native-1',
-            name: 'Persisted Non Match',
-            sourceName: 'Identity Fusion NG',
-            uncorrelated: true,
-            identityId: 'identity-1',
-            attributes: {
-                name: 'Mapped Display Name',
+        const acc = FusionAccount.fromFusionAccount(
+            {
+                nativeIdentity: 'fusion-native-1',
+                name: 'Persisted Non Match',
+                sourceName: 'Identity Fusion NG',
+                uncorrelated: true,
                 identityId: 'identity-1',
-                statuses: ['nonMatched', 'uncorrelated'],
-            },
-        } as any)
+                attributes: {
+                    name: 'Mapped Display Name',
+                    identityId: 'identity-1',
+                    statuses: ['nonMatched', 'uncorrelated'],
+                },
+            } as any,
+            minimalConfig
+        )
         acc.addIdentityLayer({
             id: 'identity-1',
             name: 'login',
@@ -290,20 +308,23 @@ describe('DefinitionService.applyDisplayAttributeOverride', () => {
 
     it('preserves persisted fusion display values on existing correlated Fusion accounts even when needsReset is true', () => {
         const service = new DefinitionService(config, mockSchemas, mockLog, mockLocks)
-        const acc = FusionAccount.fromFusionAccount({
-            nativeIdentity: 'fusion-native-1',
-            name: 'Persisted Name',
-            sourceName: 'Identity Fusion NG',
-            uncorrelated: false,
-            identityId: 'identity-1',
-            attributes: {
-                id: 'fusion-native-1',
-                name: 'Persisted Display Name',
+        const acc = FusionAccount.fromFusionAccount(
+            {
+                nativeIdentity: 'fusion-native-1',
+                name: 'Persisted Name',
+                sourceName: 'Identity Fusion NG',
+                uncorrelated: false,
                 identityId: 'identity-1',
-                originSource: 'Identities',
-                originAccount: 'identity-1',
-            },
-        } as any)
+                attributes: {
+                    id: 'fusion-native-1',
+                    name: 'Persisted Display Name',
+                    identityId: 'identity-1',
+                    originSource: 'Identities',
+                    originAccount: 'identity-1',
+                },
+            } as any,
+            minimalConfig
+        )
         acc.addIdentityLayer({
             id: 'identity-1',
             name: 'new.login',
@@ -469,19 +490,22 @@ describe('DefinitionService.refreshUniqueAttributes preservation', () => {
             },
         ])
 
-        const account = FusionAccount.fromFusionAccount({
-            id: 'NG000147',
-            identity: 'NG000147',
-            name: 'barrett.cline',
-            sourceId: 'fusion-src',
-            sourceName: 'Identity Fusion NG',
-            attributes: {
+        const account = FusionAccount.fromFusionAccount(
+            {
                 id: 'NG000147',
+                identity: 'NG000147',
                 name: 'barrett.cline',
-                originSource: 'OrangeHRM',
-                originAccount: 'orange-src::705',
-            },
-        } as any)
+                sourceId: 'fusion-src',
+                sourceName: 'Identity Fusion NG',
+                attributes: {
+                    id: 'NG000147',
+                    name: 'barrett.cline',
+                    originSource: 'OrangeHRM',
+                    originAccount: 'orange-src::705',
+                },
+            } as any,
+            { sources: [] } as unknown as FusionConfig
+        )
         account.setNeedsReset(true)
 
         await service.refreshUniqueAttributes(account)
@@ -499,19 +523,22 @@ describe('DefinitionService.refreshUniqueAttributes preservation', () => {
             },
         ])
 
-        const account = FusionAccount.fromFusionAccount({
-            id: 'NG000147',
-            identity: 'NG000147',
-            name: 'barrett.cline',
-            sourceId: 'fusion-src',
-            sourceName: 'Identity Fusion NG',
-            uncorrelated: true,
-            attributes: {
+        const account = FusionAccount.fromFusionAccount(
+            {
                 id: 'NG000147',
+                identity: 'NG000147',
                 name: 'barrett.cline',
-                statuses: ['uncorrelated'],
-            },
-        } as any)
+                sourceId: 'fusion-src',
+                sourceName: 'Identity Fusion NG',
+                uncorrelated: true,
+                attributes: {
+                    id: 'NG000147',
+                    name: 'barrett.cline',
+                    statuses: ['uncorrelated'],
+                },
+            } as any,
+            { sources: [] } as unknown as FusionConfig
+        )
         account.setNeedsReset(true)
 
         await service.refreshUniqueAttributes(account)
@@ -559,16 +586,13 @@ describe('DefinitionService.refreshNormalAttributes clearing', () => {
     const mockLocks = { withLock: vi.fn((_key: string, fn: () => Promise<any>) => fn()) } as any
     const mockSchemas = { fusionIdentityAttribute: 'id', fusionDisplayAttribute: 'name' } as any
 
-    beforeAll(() => {
-        const minimalConfig = {
-            sources: [{ name: 'HR', id: 'src-hr', type: 'authoritative' }],
-            fusionAccountRefreshThresholdInSeconds: 3600,
-            maxHistoryMessages: 50,
-            resetAccounts: false,
-            resetForms: false,
-        } as unknown as FusionConfig
-        FusionAccount.configure(minimalConfig)
-    })
+    const minimalConfig = {
+        sources: [{ name: 'HR', id: 'src-hr', type: 'authoritative' }],
+        fusionAccountRefreshThresholdInSeconds: 3600,
+        maxHistoryMessages: 50,
+        resetAccounts: false,
+        resetForms: false,
+    } as unknown as FusionConfig
 
     const createService = (normalAttributeDefinitions: any[], configOverrides: Record<string, unknown> = {}) =>
         new DefinitionService(
@@ -586,14 +610,17 @@ describe('DefinitionService.refreshNormalAttributes clearing', () => {
         )
 
     const createRefreshableAccount = (attrs: Record<string, any> = {}) => {
-        const acc = FusionAccount.fromManagedAccount({
-            id: 'src-hr::acc-1',
-            name: 'neo-1',
-            sourceId: 'src-hr',
-            nativeIdentity: 'acc-1',
-            uncorrelated: true,
-            attributes: { ...attrs },
-        } as any)
+        const acc = FusionAccount.fromManagedAccount(
+            {
+                id: 'src-hr::acc-1',
+                name: 'neo-1',
+                sourceId: 'src-hr',
+                nativeIdentity: 'acc-1',
+                uncorrelated: true,
+                attributes: { ...attrs },
+            } as any,
+            minimalConfig
+        )
         acc.setNeedsRefresh(true)
         return acc
     }
@@ -668,15 +695,18 @@ describe('DefinitionService.refreshNormalAttributes clearing', () => {
 
     it('static definition with existing value skips evaluation on existing Fusion accounts', async () => {
         const service = createService([{ name: 'department', expression: 'New Value', static: true }])
-        const acc = FusionAccount.fromFusionAccount({
-            nativeIdentity: 'fusion-native-1',
-            name: 'Persisted Name',
-            sourceName: 'Identity Fusion NG',
-            attributes: {
-                department: 'Engineering',
-                employeeId: 'E1',
-            },
-        } as any)
+        const acc = FusionAccount.fromFusionAccount(
+            {
+                nativeIdentity: 'fusion-native-1',
+                name: 'Persisted Name',
+                sourceName: 'Identity Fusion NG',
+                attributes: {
+                    department: 'Engineering',
+                    employeeId: 'E1',
+                },
+            } as any,
+            minimalConfig
+        )
         acc.setNeedsRefresh(true)
 
         await service.refreshNormalAttributes(acc)
@@ -949,15 +979,13 @@ describe('refresh flag semantics', () => {
     const mockLocks = { withLock: vi.fn((_key: string, fn: () => Promise<any>) => fn()) } as any
     const mockSchemas = { fusionIdentityAttribute: 'id', fusionDisplayAttribute: 'name' } as any
 
-    beforeAll(() => {
-        FusionAccount.configure({
-            sources: [{ name: 'HR', id: 'src-hr', type: 'authoritative' }],
-            fusionAccountRefreshThresholdInSeconds: 3600,
-            maxHistoryMessages: 50,
-            resetAccounts: false,
-            resetForms: false,
-        } as unknown as FusionConfig)
-    })
+    const hrConfig = {
+        sources: [{ name: 'HR', id: 'src-hr', type: 'authoritative' }],
+        fusionAccountRefreshThresholdInSeconds: 3600,
+        maxHistoryMessages: 50,
+        resetAccounts: false,
+        resetForms: false,
+    } as unknown as FusionConfig
 
     const createService = (normalAttributeDefinitions: any[], configOverrides: Record<string, unknown> = {}) =>
         new DefinitionService(
@@ -975,13 +1003,16 @@ describe('refresh flag semantics', () => {
         )
 
     const createPersistedAccount = (attrs: Record<string, any>) => {
-        const acc = FusionAccount.fromFusionAccount({
-            nativeIdentity: 'fusion-native-1',
-            name: 'Persisted Account',
-            sourceName: 'Identity Fusion NG',
-            uncorrelated: true,
-            attributes: { ...attrs },
-        } as any)
+        const acc = FusionAccount.fromFusionAccount(
+            {
+                nativeIdentity: 'fusion-native-1',
+                name: 'Persisted Account',
+                sourceName: 'Identity Fusion NG',
+                uncorrelated: true,
+                attributes: { ...attrs },
+            } as any,
+            hrConfig
+        )
         acc.setNeedsRefresh(false)
         acc.setNeedsReset(false)
         return acc
@@ -1180,10 +1211,6 @@ describe('Disabled identity scope excludes identity data from Define', () => {
         resetForms: false,
     } as unknown as FusionConfig
 
-    beforeAll(() => {
-        FusionAccount.configure(identityScopeConfig)
-    })
-
     const createService = (configOverrides: Record<string, unknown> = {}) => {
         const service = new DefinitionService(
             {
@@ -1206,25 +1233,31 @@ describe('Disabled identity scope excludes identity data from Define', () => {
 
     /** Managed-origin account whose originating managed source account is correlated (`uncorrelated === false`). */
     const createCorrelatedManagedAccount = (attrs: Record<string, any> = {}) =>
-        FusionAccount.fromManagedAccount({
-            id: 'src-a::acc-1',
-            name: 'source-name',
-            sourceId: 'src-a',
-            nativeIdentity: 'acc-1',
-            uncorrelated: false,
-            identityId: 'identity-1',
-            attributes: { ...attrs },
-        } as any)
+        FusionAccount.fromManagedAccount(
+            {
+                id: 'src-a::acc-1',
+                name: 'source-name',
+                sourceId: 'src-a',
+                nativeIdentity: 'acc-1',
+                uncorrelated: false,
+                identityId: 'identity-1',
+                attributes: { ...attrs },
+            } as any,
+            identityScopeConfig
+        )
 
     const createUncorrelatedManagedAccount = (attrs: Record<string, any> = {}) =>
-        FusionAccount.fromManagedAccount({
-            id: 'src-a::acc-2',
-            name: 'other-source-name',
-            sourceId: 'src-a',
-            nativeIdentity: 'acc-2',
-            uncorrelated: true,
-            attributes: { ...attrs },
-        } as any)
+        FusionAccount.fromManagedAccount(
+            {
+                id: 'src-a::acc-2',
+                name: 'other-source-name',
+                sourceId: 'src-a',
+                nativeIdentity: 'acc-2',
+                uncorrelated: true,
+                attributes: { ...attrs },
+            } as any,
+            identityScopeConfig
+        )
 
     const applyIdentityLayer = (acc: FusionAccount, alias = 'aanderson') =>
         acc.addIdentityLayer({
@@ -1333,23 +1366,23 @@ describe('Disabled identity scope excludes identity data from Define', () => {
     })
 
     it('Correlated authoritative account name beats a Unique display definition without an identity document', async () => {
-        FusionAccount.configure({
+        const hrAuthoritativeConfig = {
             ...identityScopeConfig,
             sources: [{ name: 'HR', id: 'src-hr', sourceType: SourceType.Authoritative }],
-        } as unknown as FusionConfig)
+        } as unknown as FusionConfig
 
-        try {
-            const service = createService({
-                uniqueAttributeDefinitions: [
-                    {
-                        name: 'name',
-                        expression: '$account.schema.name [$account.source.name]',
-                        useIncrementalCounter: false,
-                        digits: 1,
-                    },
-                ],
-            })
-            const acc = FusionAccount.fromManagedAccount({
+        const service = createService({
+            uniqueAttributeDefinitions: [
+                {
+                    name: 'name',
+                    expression: '$account.schema.name [$account.source.name]',
+                    useIncrementalCounter: false,
+                    digits: 1,
+                },
+            ],
+        })
+        const acc = FusionAccount.fromManagedAccount(
+            {
                 id: 'src-hr::1018',
                 name: 'vincent.mccoy',
                 sourceId: 'src-hr',
@@ -1358,14 +1391,13 @@ describe('Disabled identity scope excludes identity data from Define', () => {
                 uncorrelated: false,
                 identityId: 'identity-vincent',
                 attributes: {},
-            } as any)
+            } as any,
+            hrAuthoritativeConfig
+        )
 
-            await service.refreshUniqueAttributes(acc)
+        await service.refreshUniqueAttributes(acc)
 
-            expect(acc.attributes.name).toBe('vincent.mccoy')
-        } finally {
-            FusionAccount.configure(identityScopeConfig)
-        }
+        expect(acc.attributes.name).toBe('vincent.mccoy')
     })
 
     it('Uncorrelated managed origin still uses definition output when identity scope is disabled', async () => {
@@ -1386,17 +1418,20 @@ describe('Disabled identity scope excludes identity data from Define', () => {
         const service = createService({
             normalAttributeDefinitions: [{ name: 'name', expression: 'New Definition Value' }],
         })
-        const acc = FusionAccount.fromFusionAccount({
-            nativeIdentity: 'fusion-native-1',
-            name: 'Persisted Name',
-            sourceName: 'Identity Fusion NG',
-            uncorrelated: false,
-            identityId: 'identity-1',
-            attributes: {
-                name: 'Definition Display Name',
+        const acc = FusionAccount.fromFusionAccount(
+            {
+                nativeIdentity: 'fusion-native-1',
+                name: 'Persisted Name',
+                sourceName: 'Identity Fusion NG',
+                uncorrelated: false,
                 identityId: 'identity-1',
-            },
-        } as any)
+                attributes: {
+                    name: 'Definition Display Name',
+                    identityId: 'identity-1',
+                },
+            } as any,
+            identityScopeConfig
+        )
         applyIdentityLayer(acc)
         acc.setNeedsRefresh(true)
 
@@ -1430,7 +1465,7 @@ describe('Disabled identity scope excludes identity data from Define', () => {
             displayName: 'Global Reviewer',
             attributes: { department: 'Identity HR' },
         } as any
-        const acc = FusionAccount.fromIdentity(reviewerIdentity)
+        const acc = FusionAccount.fromIdentity(reviewerIdentity, identityScopeConfig)
         acc.addIdentityLayer(reviewerIdentity)
 
         await service.refreshNormalAttributes(acc)
@@ -1454,15 +1489,13 @@ describe('DefinitionService live collection state in Velocity context', () => {
     const mockLocks = { withLock: vi.fn((_key: string, fn: () => Promise<any>) => fn()) } as any
     const mockSchemas = { fusionIdentityAttribute: 'id', fusionDisplayAttribute: 'name' } as any
 
-    beforeAll(() => {
-        FusionAccount.configure({
-            sources: [{ name: 'HR', id: 'src-hr', type: 'authoritative' }],
-            fusionAccountRefreshThresholdInSeconds: 3600,
-            maxHistoryMessages: 50,
-            resetAccounts: false,
-            resetForms: false,
-        } as unknown as FusionConfig)
-    })
+    const liveCollectionConfig = {
+        sources: [{ name: 'HR', id: 'src-hr', type: 'authoritative' }],
+        fusionAccountRefreshThresholdInSeconds: 3600,
+        maxHistoryMessages: 50,
+        resetAccounts: false,
+        resetForms: false,
+    } as unknown as FusionConfig
 
     const createService = (configOverrides: Record<string, unknown> = {}) => {
         const service = new DefinitionService(
@@ -1484,12 +1517,15 @@ describe('DefinitionService live collection state in Velocity context', () => {
     }
 
     const createIdentityOriginAccount = () =>
-        FusionAccount.fromIdentity({
-            id: 'identity-1',
-            name: 'ada.lovelace',
-            displayName: 'Ada Lovelace',
-            attributes: {},
-        } as any)
+        FusionAccount.fromIdentity(
+            {
+                id: 'identity-1',
+                name: 'ada.lovelace',
+                displayName: 'Ada Lovelace',
+                attributes: {},
+            } as any,
+            liveCollectionConfig
+        )
 
     it('Unique definition reads a status applied during the current run', async () => {
         const service = createService({
@@ -1519,17 +1555,20 @@ describe('DefinitionService live collection state in Velocity context', () => {
         const service = createService({
             uniqueAttributeDefinitions: [{ name: 'UID', expression: REVIEWER_GATED_ID }],
         })
-        const acc = FusionAccount.fromFusionAccount({
-            nativeIdentity: 'fusion-native-1',
-            name: 'Persisted Reviewer',
-            sourceName: 'Identity Fusion NG',
-            attributes: {
-                id: 'old-id',
-                UID: 'old-uid',
+        const acc = FusionAccount.fromFusionAccount(
+            {
+                nativeIdentity: 'fusion-native-1',
                 name: 'Persisted Reviewer',
-                statuses: [StatusEntitlement.Reviewer],
-            },
-        } as any)
+                sourceName: 'Identity Fusion NG',
+                attributes: {
+                    id: 'old-id',
+                    UID: 'old-uid',
+                    name: 'Persisted Reviewer',
+                    statuses: [StatusEntitlement.Reviewer],
+                },
+            } as any,
+            liveCollectionConfig
+        )
         acc.setNeedsReset(true)
 
         await service.refreshUniqueAttributes(acc)
@@ -1573,15 +1612,18 @@ describe('DefinitionService live collection state in Velocity context', () => {
         const service = createService({
             normalAttributeDefinitions: [{ name: 'priorStatusCount', expression: '$previous.statuses.size()' }],
         })
-        const acc = FusionAccount.fromFusionAccount({
-            nativeIdentity: 'fusion-native-1',
-            name: 'Persisted',
-            sourceName: 'Identity Fusion NG',
-            attributes: {
+        const acc = FusionAccount.fromFusionAccount(
+            {
+                nativeIdentity: 'fusion-native-1',
                 name: 'Persisted',
-                statuses: [StatusEntitlement.Baseline],
-            },
-        } as any)
+                sourceName: 'Identity Fusion NG',
+                attributes: {
+                    name: 'Persisted',
+                    statuses: [StatusEntitlement.Baseline],
+                },
+            } as any,
+            liveCollectionConfig
+        )
         acc.setNeedsRefresh(true)
         acc.collections.statuses.add(StatusEntitlement.Reviewer)
 
@@ -1595,15 +1637,18 @@ describe('DefinitionService live collection state in Velocity context', () => {
         const service = createService({
             normalAttributeDefinitions: [{ name: 'liveStatusCount', expression: '$statuses.size()' }],
         })
-        const acc = FusionAccount.fromFusionAccount({
-            nativeIdentity: 'fusion-native-1',
-            name: 'Persisted',
-            sourceName: 'Identity Fusion NG',
-            attributes: {
+        const acc = FusionAccount.fromFusionAccount(
+            {
+                nativeIdentity: 'fusion-native-1',
                 name: 'Persisted',
-                statuses: [StatusEntitlement.Baseline],
-            },
-        } as any)
+                sourceName: 'Identity Fusion NG',
+                attributes: {
+                    name: 'Persisted',
+                    statuses: [StatusEntitlement.Baseline],
+                },
+            } as any,
+            liveCollectionConfig
+        )
         acc.setNeedsRefresh(true)
         acc.attributeBag.current.statuses = [StatusEntitlement.Baseline]
         acc.collections.statuses.add(StatusEntitlement.Reviewer)
@@ -1638,15 +1683,18 @@ describe('DefinitionService live collection state in Velocity context', () => {
                 },
             ],
         })
-        const acc = FusionAccount.fromFusionAccount({
-            nativeIdentity: 'fusion-native-1',
-            name: 'Persisted Reviewer',
-            sourceName: 'Identity Fusion NG',
-            attributes: {
+        const acc = FusionAccount.fromFusionAccount(
+            {
+                nativeIdentity: 'fusion-native-1',
                 name: 'Persisted Reviewer',
-                actions: [reviewerAction],
-            },
-        } as any)
+                sourceName: 'Identity Fusion NG',
+                attributes: {
+                    name: 'Persisted Reviewer',
+                    actions: [reviewerAction],
+                },
+            } as any,
+            liveCollectionConfig
+        )
         acc.setNeedsRefresh(true)
 
         await service.refreshNormalAttributes(acc)

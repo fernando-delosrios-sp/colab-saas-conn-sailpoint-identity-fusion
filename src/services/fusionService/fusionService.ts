@@ -166,7 +166,6 @@ export class FusionService {
         this.matchingService = matchingService
         this.schemas = schemas
         this.run = run
-        FusionAccount.configure(config)
         this.configSourceNames = new Set(config.sources.map((s) => s.name))
         this.accountAssembly = new AccountAssembly({
             run: this.run,
@@ -378,7 +377,7 @@ export class FusionService {
         })
         const results: FusionAccount[] = []
         await forEachBatched(fusionAccounts, async (x: Account) => {
-            const fusionAccount = FusionAccount.fromFusionAccount(x)
+            const fusionAccount = FusionAccount.fromFusionAccount(x, this.config)
             this.setFusionAccount(fusionAccount)
             results.push(fusionAccount)
         })
@@ -506,7 +505,7 @@ export class FusionService {
         originIdentityInScope?: boolean
     ): Promise<FusionAccount> {
         const { refreshMapping, refreshDefinition, resetDefinition } = attributeOperations
-        const fusionAccount = FusionAccount.fromFusionAccount(account)
+        const fusionAccount = FusionAccount.fromFusionAccount(account, this.config)
         this.log.debug(
             `Pre-processing fusion account: ${fusionAccount.name} (${fusionAccount.managedKey}), ` +
                 `identityId=${fusionAccount.identityId ?? 'none'}, disabled=${fusionAccount.disabled}, uncorrelated=${fusionAccount.uncorrelated}`

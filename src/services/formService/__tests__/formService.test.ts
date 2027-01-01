@@ -38,16 +38,20 @@ function toggleLabelFromDefinition(formElements: Array<{ key?: string; config?: 
     return identitiesSection?.config?.formElements?.[0]?.config?.columns?.[0]?.[0]?.config?.label
 }
 
+const testFusionConfig = { sources: [{ name: 'Source A' }] } as any
+
 function buildManagedAccountAndReviewer(reviewerId: string) {
-    FusionAccount.configure({ sources: ['Source A'] } as any)
-    const fusionAccount = FusionAccount.fromManagedAccount({
-        id: 'acct-1',
-        nativeIdentity: 'native-1',
-        name: 'Test User',
-        sourceId: 'source-a-id',
-        sourceName: 'Source A',
-        attributes: { email: 'user@example.com' },
-    } as any)
+    const fusionAccount = FusionAccount.fromManagedAccount(
+        {
+            id: 'acct-1',
+            nativeIdentity: 'native-1',
+            name: 'Test User',
+            sourceId: 'source-a-id',
+            sourceName: 'Source A',
+            attributes: { email: 'user@example.com' },
+        } as any,
+        testFusionConfig
+    )
     fusionAccount.layers.addFusionMatch({
         fusionIdentity: {
             identityId: 'candidate-1',
@@ -55,11 +59,14 @@ function buildManagedAccountAndReviewer(reviewerId: string) {
         },
         scores: [{ attribute: 'email', algorithm: 'lig3', score: 85, fusionScore: 50 }],
     } as any)
-    const reviewer = FusionAccount.fromIdentity({
-        id: reviewerId,
-        name: 'Reviewer',
-        attributes: { email: 'reviewer@example.com' },
-    } as any)
+    const reviewer = FusionAccount.fromIdentity(
+        {
+            id: reviewerId,
+            name: 'Reviewer',
+            attributes: { email: 'reviewer@example.com' },
+        } as any,
+        testFusionConfig
+    )
     return { fusionAccount, reviewer }
 }
 
@@ -72,7 +79,6 @@ function buildLocalizedCreateFusionFormHarness(options: {
     /** Definition ids that the search returns but that no longer exist (stale search index). */
     missingByKeyDefinitionIds?: string[]
 }) {
-    FusionAccount.configure({ sources: ['Source A'] } as any)
     const createFormDefinition = vi.fn().mockImplementation(async (req: { body: { name: string } }) => ({
         data: { id: `form-def-${createFormDefinition.mock.calls.length}`, name: req.body.name },
     }))
@@ -769,8 +775,6 @@ describe('FormService processFetchedFormData pending review queue depletion', ()
 
 describe('FormService createFusionForm', () => {
     it('awaits form instance creation before returning so run counters stay aligned', async () => {
-        FusionAccount.configure({ sources: ['Source A'] } as any)
-
         const createFormDefinition = vi.fn().mockResolvedValue({ data: { id: 'form-def-1', name: 'Fusion Review' } })
         const createFormInstance = vi.fn().mockImplementation(
             () =>
@@ -795,14 +799,17 @@ describe('FormService createFusionForm', () => {
             getSourceByNameSafe: vi.fn().mockReturnValue({ sourceType: SourceType.Authoritative }),
         }
 
-        const fusionAccount = FusionAccount.fromManagedAccount({
-            id: 'acct-1',
-            nativeIdentity: 'native-1',
-            name: 'Test User',
-            sourceId: 'source-a-id',
-            sourceName: 'Source A',
-            attributes: { email: 'user@example.com' },
-        } as any)
+        const fusionAccount = FusionAccount.fromManagedAccount(
+            {
+                id: 'acct-1',
+                nativeIdentity: 'native-1',
+                name: 'Test User',
+                sourceId: 'source-a-id',
+                sourceName: 'Source A',
+                attributes: { email: 'user@example.com' },
+            } as any,
+            testFusionConfig
+        )
         fusionAccount.layers.addFusionMatch({
             fusionIdentity: {
                 identityId: 'candidate-1',
@@ -811,11 +818,14 @@ describe('FormService createFusionForm', () => {
             scores: [{ attribute: 'email', algorithm: 'lig3', score: 85, fusionScore: 50 }],
         } as any)
 
-        const reviewer = FusionAccount.fromIdentity({
-            id: 'reviewer-1',
-            name: 'Reviewer',
-            attributes: { email: 'reviewer@example.com' },
-        } as any)
+        const reviewer = FusionAccount.fromIdentity(
+            {
+                id: 'reviewer-1',
+                name: 'Reviewer',
+                attributes: { email: 'reviewer@example.com' },
+            } as any,
+            testFusionConfig
+        )
 
         const service = new FormService(
             {
@@ -844,8 +854,6 @@ describe('FormService createFusionForm', () => {
     })
 
     it('builds localized form definition when localization is enabled with defaultLanguage fr', async () => {
-        FusionAccount.configure({ sources: ['Source A'] } as any)
-
         const createFormDefinition = vi.fn().mockResolvedValue({ data: { id: 'form-def-1', name: 'Fusion Review' } })
         const createFormInstance = vi.fn().mockResolvedValue({
             data: { id: 'inst-1', standAloneFormUrl: 'https://review/1' },
@@ -867,14 +875,17 @@ describe('FormService createFusionForm', () => {
             getSourceByNameSafe: vi.fn().mockReturnValue({ sourceType: SourceType.Authoritative }),
         }
 
-        const fusionAccount = FusionAccount.fromManagedAccount({
-            id: 'acct-1',
-            nativeIdentity: 'native-1',
-            name: 'Test User',
-            sourceId: 'source-a-id',
-            sourceName: 'Source A',
-            attributes: { email: 'user@example.com' },
-        } as any)
+        const fusionAccount = FusionAccount.fromManagedAccount(
+            {
+                id: 'acct-1',
+                nativeIdentity: 'native-1',
+                name: 'Test User',
+                sourceId: 'source-a-id',
+                sourceName: 'Source A',
+                attributes: { email: 'user@example.com' },
+            } as any,
+            testFusionConfig
+        )
         fusionAccount.layers.addFusionMatch({
             fusionIdentity: {
                 identityId: 'candidate-1',
@@ -883,11 +894,14 @@ describe('FormService createFusionForm', () => {
             scores: [{ attribute: 'email', algorithm: 'lig3', score: 85, fusionScore: 50 }],
         } as any)
 
-        const reviewer = FusionAccount.fromIdentity({
-            id: 'reviewer-1',
-            name: 'Reviewer',
-            attributes: { email: 'reviewer@example.com' },
-        } as any)
+        const reviewer = FusionAccount.fromIdentity(
+            {
+                id: 'reviewer-1',
+                name: 'Reviewer',
+                attributes: { email: 'reviewer@example.com' },
+            } as any,
+            testFusionConfig
+        )
 
         const service = new FormService(
             {
@@ -923,8 +937,6 @@ describe('FormService createFusionForm', () => {
     })
 
     it('builds formInput HTML links from UrlContext', async () => {
-        FusionAccount.configure({ sources: ['Source A'] } as any)
-
         const createFormDefinition = vi.fn().mockResolvedValue({ data: { id: 'form-def-1', name: 'Fusion Review' } })
         const createFormInstance = vi.fn().mockResolvedValue({
             data: { id: 'inst-1', standAloneFormUrl: 'https://review/1' },
@@ -939,14 +951,17 @@ describe('FormService createFusionForm', () => {
             searchFormInstancesByTenant,
         }
 
-        const fusionAccount = FusionAccount.fromManagedAccount({
-            id: 'acct-1',
-            nativeIdentity: 'native-1',
-            name: 'Test User',
-            sourceId: 'source-a-id',
-            sourceName: 'Source A',
-            attributes: { email: 'user@example.com' },
-        } as any)
+        const fusionAccount = FusionAccount.fromManagedAccount(
+            {
+                id: 'acct-1',
+                nativeIdentity: 'native-1',
+                name: 'Test User',
+                sourceId: 'source-a-id',
+                sourceName: 'Source A',
+                attributes: { email: 'user@example.com' },
+            } as any,
+            testFusionConfig
+        )
         fusionAccount.layers.addFusionMatch({
             fusionIdentity: {
                 identityId: 'candidate-1',
@@ -955,11 +970,14 @@ describe('FormService createFusionForm', () => {
             scores: [{ attribute: 'email', algorithm: 'lig3', score: 85, fusionScore: 50, isMatch: true }],
         } as any)
 
-        const reviewer = FusionAccount.fromIdentity({
-            id: 'reviewer-1',
-            name: 'Reviewer',
-            attributes: { email: 'reviewer@example.com' },
-        } as any)
+        const reviewer = FusionAccount.fromIdentity(
+            {
+                id: 'reviewer-1',
+                name: 'Reviewer',
+                attributes: { email: 'reviewer@example.com' },
+            } as any,
+            testFusionConfig
+        )
 
         const service = new FormService(
             {
@@ -998,8 +1016,6 @@ describe('FormService createFusionForm', () => {
     })
 
     it('builds English form definition when localization is disabled despite defaultLanguage fr', async () => {
-        FusionAccount.configure({ sources: ['Source A'] } as any)
-
         const createFormDefinition = vi.fn().mockResolvedValue({ data: { id: 'form-def-1', name: 'Fusion Review' } })
         const createFormInstance = vi.fn().mockResolvedValue({
             data: { id: 'inst-1', standAloneFormUrl: 'https://review/1' },
@@ -1021,14 +1037,17 @@ describe('FormService createFusionForm', () => {
             getSourceByNameSafe: vi.fn().mockReturnValue({ sourceType: SourceType.Authoritative }),
         }
 
-        const fusionAccount = FusionAccount.fromManagedAccount({
-            id: 'acct-1',
-            nativeIdentity: 'native-1',
-            name: 'Test User',
-            sourceId: 'source-a-id',
-            sourceName: 'Source A',
-            attributes: { email: 'user@example.com' },
-        } as any)
+        const fusionAccount = FusionAccount.fromManagedAccount(
+            {
+                id: 'acct-1',
+                nativeIdentity: 'native-1',
+                name: 'Test User',
+                sourceId: 'source-a-id',
+                sourceName: 'Source A',
+                attributes: { email: 'user@example.com' },
+            } as any,
+            testFusionConfig
+        )
         fusionAccount.layers.addFusionMatch({
             fusionIdentity: {
                 identityId: 'candidate-1',
@@ -1037,11 +1056,14 @@ describe('FormService createFusionForm', () => {
             scores: [{ attribute: 'email', algorithm: 'lig3', score: 85, fusionScore: 50 }],
         } as any)
 
-        const reviewer = FusionAccount.fromIdentity({
-            id: 'reviewer-1',
-            name: 'Reviewer',
-            attributes: { email: 'reviewer@example.com' },
-        } as any)
+        const reviewer = FusionAccount.fromIdentity(
+            {
+                id: 'reviewer-1',
+                name: 'Reviewer',
+                attributes: { email: 'reviewer@example.com' },
+            } as any,
+            testFusionConfig
+        )
 
         const service = new FormService(
             {
@@ -1074,8 +1096,6 @@ describe('FormService createFusionForm', () => {
     })
 
     it('creates a new localized form definition instead of reusing a legacy English definition', async () => {
-        FusionAccount.configure({ sources: ['Source A'] } as any)
-
         const legacyEnglishDefinition = {
             id: 'form-def-legacy',
             name: 'Fusion Review - Test User [Source A] (source-a-id::native-1)',
@@ -1107,14 +1127,17 @@ describe('FormService createFusionForm', () => {
             getSourceByNameSafe: vi.fn().mockReturnValue({ sourceType: SourceType.Authoritative }),
         }
 
-        const fusionAccount = FusionAccount.fromManagedAccount({
-            id: 'acct-1',
-            nativeIdentity: 'native-1',
-            name: 'Test User',
-            sourceId: 'source-a-id',
-            sourceName: 'Source A',
-            attributes: { email: 'user@example.com' },
-        } as any)
+        const fusionAccount = FusionAccount.fromManagedAccount(
+            {
+                id: 'acct-1',
+                nativeIdentity: 'native-1',
+                name: 'Test User',
+                sourceId: 'source-a-id',
+                sourceName: 'Source A',
+                attributes: { email: 'user@example.com' },
+            } as any,
+            testFusionConfig
+        )
         fusionAccount.layers.addFusionMatch({
             fusionIdentity: {
                 identityId: 'candidate-1',
@@ -1123,11 +1146,14 @@ describe('FormService createFusionForm', () => {
             scores: [{ attribute: 'email', algorithm: 'lig3', score: 85, fusionScore: 50 }],
         } as any)
 
-        const reviewer = FusionAccount.fromIdentity({
-            id: 'reviewer-1',
-            name: 'Reviewer',
-            attributes: { email: 'reviewer@example.com' },
-        } as any)
+        const reviewer = FusionAccount.fromIdentity(
+            {
+                id: 'reviewer-1',
+                name: 'Reviewer',
+                attributes: { email: 'reviewer@example.com' },
+            } as any,
+            testFusionConfig
+        )
 
         const info = vi.fn()
         const service = new FormService(
@@ -1166,7 +1192,6 @@ describe('FormService createFusionForm', () => {
     })
 
     it('Restyle does not migrate pending instances without Reset forms', async () => {
-        FusionAccount.configure({ sources: ['Source A'] } as any)
         const existingDefinition = {
             id: 'form-pending',
             name: 'Fusion Review - Test User [Source A] (source-a-id::native-1)',
@@ -1191,14 +1216,17 @@ describe('FormService createFusionForm', () => {
             searchFormInstancesByTenant,
         }
 
-        const fusionAccount = FusionAccount.fromManagedAccount({
-            id: 'acct-1',
-            nativeIdentity: 'native-1',
-            name: 'Test User',
-            sourceId: 'source-a-id',
-            sourceName: 'Source A',
-            attributes: { email: 'user@example.com' },
-        } as any)
+        const fusionAccount = FusionAccount.fromManagedAccount(
+            {
+                id: 'acct-1',
+                nativeIdentity: 'native-1',
+                name: 'Test User',
+                sourceId: 'source-a-id',
+                sourceName: 'Source A',
+                attributes: { email: 'user@example.com' },
+            } as any,
+            testFusionConfig
+        )
         fusionAccount.layers.addFusionMatch({
             fusionIdentity: {
                 identityId: 'candidate-1',
@@ -1207,11 +1235,14 @@ describe('FormService createFusionForm', () => {
             scores: [{ attribute: 'email', algorithm: 'lig3', score: 85, fusionScore: 50 }],
         } as any)
 
-        const reviewer = FusionAccount.fromIdentity({
-            id: 'reviewer-1',
-            name: 'Reviewer',
-            attributes: { email: 'reviewer@example.com' },
-        } as any)
+        const reviewer = FusionAccount.fromIdentity(
+            {
+                id: 'reviewer-1',
+                name: 'Reviewer',
+                attributes: { email: 'reviewer@example.com' },
+            } as any,
+            testFusionConfig
+        )
 
         const service = new FormService(
             {
@@ -1306,16 +1337,22 @@ describe('FormService createFusionForm', () => {
             getRecipientLocale: async (id) => (id === 'reviewer-fr' ? 'fr' : 'de'),
         })
         const { fusionAccount } = buildManagedAccountAndReviewer('unused')
-        const reviewerFr = FusionAccount.fromIdentity({
-            id: 'reviewer-fr',
-            name: 'French Reviewer',
-            attributes: { preferredLanguage: 'fr' },
-        } as any)
-        const reviewerDe = FusionAccount.fromIdentity({
-            id: 'reviewer-de',
-            name: 'German Reviewer',
-            attributes: { preferredLanguage: 'de' },
-        } as any)
+        const reviewerFr = FusionAccount.fromIdentity(
+            {
+                id: 'reviewer-fr',
+                name: 'French Reviewer',
+                attributes: { preferredLanguage: 'fr' },
+            } as any,
+            testFusionConfig
+        )
+        const reviewerDe = FusionAccount.fromIdentity(
+            {
+                id: 'reviewer-de',
+                name: 'German Reviewer',
+                attributes: { preferredLanguage: 'de' },
+            } as any,
+            testFusionConfig
+        )
 
         await service.createFusionForm(fusionAccount, new Set([reviewerFr, reviewerDe]))
 
@@ -1340,16 +1377,22 @@ describe('FormService createFusionForm', () => {
             defaultLanguage: 'fr',
         })
         const { fusionAccount } = buildManagedAccountAndReviewer('unused')
-        const reviewerA = FusionAccount.fromIdentity({
-            id: 'reviewer-a',
-            name: 'A',
-            attributes: { preferredLanguage: 'de' },
-        } as any)
-        const reviewerB = FusionAccount.fromIdentity({
-            id: 'reviewer-b',
-            name: 'B',
-            attributes: { preferredLanguage: 'fr' },
-        } as any)
+        const reviewerA = FusionAccount.fromIdentity(
+            {
+                id: 'reviewer-a',
+                name: 'A',
+                attributes: { preferredLanguage: 'de' },
+            } as any,
+            testFusionConfig
+        )
+        const reviewerB = FusionAccount.fromIdentity(
+            {
+                id: 'reviewer-b',
+                name: 'B',
+                attributes: { preferredLanguage: 'fr' },
+            } as any,
+            testFusionConfig
+        )
 
         await service.createFusionForm(fusionAccount, new Set([reviewerA, reviewerB]))
 
@@ -1398,8 +1441,14 @@ describe('FormService createFusionForm', () => {
             },
         })
         const { fusionAccount } = buildManagedAccountAndReviewer('unused')
-        const reviewerA = FusionAccount.fromIdentity({ id: 'reviewer-a', name: 'A', attributes: {} } as any)
-        const reviewerB = FusionAccount.fromIdentity({ id: 'reviewer-b', name: 'B', attributes: {} } as any)
+        const reviewerA = FusionAccount.fromIdentity(
+            { id: 'reviewer-a', name: 'A', attributes: {} } as any,
+            testFusionConfig
+        )
+        const reviewerB = FusionAccount.fromIdentity(
+            { id: 'reviewer-b', name: 'B', attributes: {} } as any,
+            testFusionConfig
+        )
 
         const outcome = await service.createFusionForm(fusionAccount, new Set([reviewerA, reviewerB]))
 
@@ -1563,7 +1612,6 @@ describe('FormService createFusionForm', () => {
 
 describe('FormService getOrCreateFormDefinition conflict recovery', () => {
     it('recreates localized definition when one already exists for the same name', async () => {
-        FusionAccount.configure({ sources: [] } as any)
         const existingDefinition = {
             id: 'form-existing',
             name: 'Fusion Test Form [fr]',
@@ -1594,14 +1642,17 @@ describe('FormService getOrCreateFormDefinition conflict recovery', () => {
 
         const result = await (service as any).getOrCreateFormDefinition(
             'Fusion Test Form [fr]',
-            FusionAccount.fromManagedAccount({
-                id: 'acct-1',
-                nativeIdentity: 'native-1',
-                name: 'Managed Account',
-                sourceId: 'source-a-id',
-                sourceName: 'Source A',
-                attributes: {},
-            } as any),
+            FusionAccount.fromManagedAccount(
+                {
+                    id: 'acct-1',
+                    nativeIdentity: 'native-1',
+                    name: 'Managed Account',
+                    sourceId: 'source-a-id',
+                    sourceName: 'Source A',
+                    attributes: {},
+                } as any,
+                testFusionConfig
+            ),
             [],
             'fr'
         )
@@ -1613,7 +1664,6 @@ describe('FormService getOrCreateFormDefinition conflict recovery', () => {
     })
 
     it('patches definition recovered after duplicate-name create conflict when localized', async () => {
-        FusionAccount.configure({ sources: [] } as any)
         const existingDefinition = {
             id: 'form-existing',
             name: 'Fusion Test Form [fr]',
@@ -1649,14 +1699,17 @@ describe('FormService getOrCreateFormDefinition conflict recovery', () => {
 
         const result = await (service as any).getOrCreateFormDefinition(
             'Fusion Test Form [fr]',
-            FusionAccount.fromManagedAccount({
-                id: 'acct-1',
-                nativeIdentity: 'native-1',
-                name: 'Managed Account',
-                sourceId: 'source-a-id',
-                sourceName: 'Source A',
-                attributes: {},
-            } as any),
+            FusionAccount.fromManagedAccount(
+                {
+                    id: 'acct-1',
+                    nativeIdentity: 'native-1',
+                    name: 'Managed Account',
+                    sourceId: 'source-a-id',
+                    sourceName: 'Source A',
+                    attributes: {},
+                } as any,
+                testFusionConfig
+            ),
             [],
             'fr'
         )
@@ -1666,7 +1719,6 @@ describe('FormService getOrCreateFormDefinition conflict recovery', () => {
     })
 
     it('reuses existing definition after duplicate-name create conflict', async () => {
-        FusionAccount.configure({ sources: [] } as any)
         const existingDefinition = { id: 'form-existing', name: 'Fusion Test Form' }
         const getFormDefinitionByName = vi
             .fn()
@@ -1687,14 +1739,17 @@ describe('FormService getOrCreateFormDefinition conflict recovery', () => {
 
         const result = await (service as any).getOrCreateFormDefinition(
             'Fusion Test Form',
-            FusionAccount.fromManagedAccount({
-                id: 'acct-1',
-                nativeIdentity: 'native-1',
-                name: 'Managed Account',
-                sourceId: 'source-a-id',
-                sourceName: 'Source A',
-                attributes: {},
-            } as any),
+            FusionAccount.fromManagedAccount(
+                {
+                    id: 'acct-1',
+                    nativeIdentity: 'native-1',
+                    name: 'Managed Account',
+                    sourceId: 'source-a-id',
+                    sourceName: 'Source A',
+                    attributes: {},
+                } as any,
+                testFusionConfig
+            ),
             [],
             'en'
         )

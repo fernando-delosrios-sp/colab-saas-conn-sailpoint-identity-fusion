@@ -158,9 +158,9 @@ export const buildFormName = (
     fusionFormNamePattern: string,
     options?: BuildFormNameOptions
 ): string => {
-    const accountName = fusionAccount.name || fusionAccount.displayName || 'Unknown'
+    const accountName = fusionAccount.name || 'Unknown'
     const source = `[${fusionAccount.sourceName}]`
-    const accountIdentifier = trimStr(fusionAccount.managedKey) || trimStr(fusionAccount.managedAccountId) || 'unknown'
+    const accountIdentifier = trimStr(fusionAccount.managedKey) || 'unknown'
     const base = `${fusionFormNamePattern} - ${accountName} ${source} (${accountIdentifier})`
     if (options?.enableLocalization && options.locale) {
         return `${base} [${options.locale}]`

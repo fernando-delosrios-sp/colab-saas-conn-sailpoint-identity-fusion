@@ -64,18 +64,13 @@ describe('fusionReportHelpers', () => {
 
     describe('getFusionIdentityConflictTrackingKey', () => {
         it('should return trimmed managedKey if present', () => {
-            const acc = { managedKeyOrUndefined: '  user123  ' } as any
+            const acc = { managedKey: '  user123  ' } as any
             expect(getFusionIdentityConflictTrackingKey(acc)).toBe('user123')
         })
 
         it('should fall back to name if managedKey is missing', () => {
             const acc = { name: 'John Doe' } as any
             expect(getFusionIdentityConflictTrackingKey(acc)).toBe('name:John Doe')
-        })
-
-        it('should fall back to displayName if managedKey and name are missing', () => {
-            const acc = { displayName: 'John D' } as any
-            expect(getFusionIdentityConflictTrackingKey(acc)).toBe('name:John D')
         })
 
         it('should fall back to unknown if all are missing', () => {
@@ -99,10 +94,10 @@ describe('fusionReportHelpers', () => {
             })
         })
 
-        it('should use managedKeyOrUndefined from fusionIdentity if identityId is missing', () => {
+        it('should use managedKey from fusionIdentity if identityId is missing', () => {
             const match = {
                 fusionIdentity: {
-                    managedKeyOrUndefined: ' nat1 ',
+                    managedKey: ' nat1 ',
                     name: 'Account 1',
                 },
             } as any
@@ -209,7 +204,6 @@ describe('fusionReportHelpers', () => {
         it('uses fusion account name when match identityName is a composite managed key', () => {
             const anchor = {
                 managedKey: '1989a9dcfebe4c38b1e75c62290851b4::MEL0011',
-                managedKeyOrUndefined: '1989a9dcfebe4c38b1e75c62290851b4::MEL0011',
                 name: 'nadia.petrova',
                 sourceName: 'MelonHRM',
                 fusionMatches: [],
@@ -243,17 +237,17 @@ describe('fusionReportHelpers', () => {
         })
 
         it('should fallback to identityAlias', () => {
-            const acc = { identityAlias: '  login  ', displayName: 'Disp Name' } as any
+            const acc = { identityAlias: '  login  ', name: 'Disp Name' } as any
             expect(getFusionReportAccountLabel(acc)).toBe('login')
         })
 
         it('should fallback to name', () => {
-            const acc = { name: '  My Name  ', managedAccountId: 'mgd1' } as any
+            const acc = { name: '  My Name  ', managedKey: 'mgd1' } as any
             expect(getFusionReportAccountLabel(acc)).toBe('My Name')
         })
 
-        it('should fallback to managedAccountId', () => {
-            const acc = { managedAccountId: '  mgd1  ' } as any
+        it('should fallback to managedKey', () => {
+            const acc = { managedKey: '  mgd1  ' } as any
             expect(getFusionReportAccountLabel(acc)).toBe('mgd1')
         })
 
@@ -282,7 +276,7 @@ describe('fusionReportHelpers', () => {
         it('should build minimal account without error and accountIdOverride', () => {
             const acc = {
                 name: 'Test Acc',
-                managedAccountId: 'acc1',
+                managedKey: 'acc1',
                 sourceName: 'Source 1',
                 email: 'test@example.com',
                 attributes: {
@@ -312,7 +306,7 @@ describe('fusionReportHelpers', () => {
         it('should handle missing sourceType by falling back to Authoritative', () => {
             const acc = {
                 name: 'Test Acc',
-                managedAccountId: 'acc1',
+                managedKey: 'acc1',
             } as any
             const result = buildMinimalFusionReportAccount(acc, mockUrlContext, undefined, [])
 
@@ -327,7 +321,7 @@ describe('fusionReportHelpers', () => {
         })
 
         it('should use accountIdOverride if provided', () => {
-            const acc = { name: 'Test Acc', managedAccountId: 'orig1' } as any
+            const acc = { name: 'Test Acc', managedKey: 'orig1' } as any
             const result = buildMinimalFusionReportAccount(acc, mockUrlContext, undefined, [], undefined, 'overridden1')
 
             expect(result.accountId).toBe('overridden1')
@@ -336,7 +330,7 @@ describe('fusionReportHelpers', () => {
         })
 
         it('links a machine account to machine-accounts', () => {
-            const acc = { name: 'Bot', managedAccountId: 'orig1', isMachine: true } as any
+            const acc = { name: 'Bot', managedKey: 'orig1', isMachine: true } as any
             const result = buildMinimalFusionReportAccount(
                 acc,
                 mockUrlContext,

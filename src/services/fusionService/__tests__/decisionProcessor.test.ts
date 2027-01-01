@@ -7,6 +7,7 @@ import { FusionConfig } from '../../../model/config'
 import { AccountV2025 as Account } from 'sailpoint-api-client'
 
 describe('DecisionProcessor', () => {
+    const config = { sources: [] } as unknown as FusionConfig
     let run: FusionRun
     let log: LogService
     let processor: DecisionProcessor
@@ -15,9 +16,8 @@ describe('DecisionProcessor', () => {
         run = new FusionRun()
         log = new LogService({ spConnDebugLoggingEnabled: false })
         run.log = log
-        FusionAccount.configure({ sources: [] } as any)
 
-        processor = new DecisionProcessor({} as FusionConfig, log, run, {
+        processor = new DecisionProcessor(config, log, run, {
             forms: { fetchFormData: vi.fn().mockResolvedValue(undefined) } as any,
             identities: {} as any,
             correlationManager: {} as any,
@@ -29,14 +29,17 @@ describe('DecisionProcessor', () => {
     })
 
     it('reconcilePendingFormState clears stale candidate status and re-applies for pending ids', () => {
-        const account = FusionAccount.fromManagedAccount({
-            id: 'acct-1',
-            name: 'User One',
-            sourceId: 'src-1',
-            nativeIdentity: 'native-1',
-            sourceName: 'Source 1',
-            attributes: {},
-        } as Account)
+        const account = FusionAccount.fromManagedAccount(
+            {
+                id: 'acct-1',
+                name: 'User One',
+                sourceId: 'src-1',
+                nativeIdentity: 'native-1',
+                sourceName: 'Source 1',
+                attributes: {},
+            } as Account,
+            config
+        )
         account.collections.statuses.add(StatusEntitlement.Candidate, 'stale')
         account.setIdentityIdAttribute('identity-pending')
         run.registerFusionAccount(account)
@@ -48,14 +51,17 @@ describe('DecisionProcessor', () => {
     })
 
     it('reconcilePendingFormState removes candidate status when not pending', () => {
-        const account = FusionAccount.fromManagedAccount({
-            id: 'acct-2',
-            name: 'User Two',
-            sourceId: 'src-1',
-            nativeIdentity: 'native-2',
-            sourceName: 'Source 1',
-            attributes: {},
-        } as Account)
+        const account = FusionAccount.fromManagedAccount(
+            {
+                id: 'acct-2',
+                name: 'User Two',
+                sourceId: 'src-1',
+                nativeIdentity: 'native-2',
+                sourceName: 'Source 1',
+                attributes: {},
+            } as Account,
+            config
+        )
         account.collections.statuses.add(StatusEntitlement.Candidate, 'was candidate')
         account.setIdentityIdAttribute('identity-done')
         run.registerFusionAccount(account)
@@ -67,7 +73,7 @@ describe('DecisionProcessor', () => {
 
     it('normalizePendingFormStateForOutput fetches forms then reconciles', async () => {
         const forms = { fetchFormData: vi.fn().mockResolvedValue(undefined) }
-        processor = new DecisionProcessor({} as FusionConfig, log, run, {
+        processor = new DecisionProcessor(config, log, run, {
             forms: forms as any,
             identities: {} as any,
             correlationManager: {} as any,
@@ -87,7 +93,7 @@ describe('DecisionProcessor', () => {
         const assembleAccount = vi.fn().mockResolvedValue(undefined)
         const registerFusionAccount = vi.fn()
         const applyPerSourceCorrelationIfNeeded = vi.fn().mockResolvedValue(undefined)
-        processor = new DecisionProcessor({} as FusionConfig, log, run, {
+        processor = new DecisionProcessor(config, log, run, {
             forms: { fetchFormData: vi.fn() } as any,
             identities: {
                 getIdentityById: vi.fn().mockReturnValue({
@@ -144,7 +150,7 @@ describe('DecisionProcessor', () => {
 
     it('does not reprocess an authorized merge after the managed account left the work queue', async () => {
         const assembleAccount = vi.fn().mockResolvedValue(undefined)
-        processor = new DecisionProcessor({} as FusionConfig, log, run, {
+        processor = new DecisionProcessor(config, log, run, {
             forms: { fetchFormData: vi.fn() } as any,
             identities: { getIdentityById: vi.fn() } as any,
             correlationManager: { applyPerSourceCorrelationIfNeeded: vi.fn() } as any,

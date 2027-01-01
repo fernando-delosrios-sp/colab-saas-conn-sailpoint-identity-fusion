@@ -375,7 +375,7 @@ export class DefinitionService {
         mappingService: MappingService,
         run: FusionRun
     ): Promise<void> {
-        const fusionAccount = FusionAccount.fromManagedAccount(account)
+        const fusionAccount = FusionAccount.fromManagedAccount(account, this.config)
         mappingService.mapAttributes(fusionAccount, run, {
             onlyTargets: this.registrationPlan.mapTargets,
         })

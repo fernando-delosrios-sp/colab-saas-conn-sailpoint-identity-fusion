@@ -104,7 +104,7 @@ export class IdentityProcessor {
                 return existingAccount
             }
 
-            const fusionAccount = FusionAccount.fromIdentity(identity)
+            const fusionAccount = FusionAccount.fromIdentity(identity, this.config)
             this.log.debug(`Processing new identity: ${identity.name} (${identityId})`)
             fusionAccount.addIdentityLayer(identity)
             fusionAccount.setNeedsReset(true)

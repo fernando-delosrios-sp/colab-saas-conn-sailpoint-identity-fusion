@@ -201,7 +201,7 @@ export class DecisionProcessor {
                 ? this.resolveAuthorizedMergeTarget(fusionDecision.identityId)
                 : undefined
         let selectedIdentity = await this.enrichDecisionIdentityName(fusionDecision)
-        const fusionAccount = existingIdentityAccount ?? FusionAccount.fromFusionDecision(fusionDecision)
+        const fusionAccount = existingIdentityAccount ?? FusionAccount.fromFusionDecision(fusionDecision, this.config)
 
         if (isAuthorizedDecision && fusionDecision.identityId) {
             if (!selectedIdentity) {

@@ -61,8 +61,6 @@ function loadIdentity(recordingDir: string) {
 }
 
 function buildDispatcher(config: FusionConfig) {
-    FusionAccount.configure(config)
-
     const log = {
         debug: vi.fn(),
         info: vi.fn(),
@@ -150,7 +148,7 @@ export async function buildFernandoStep10MatchingSnapshot(): Promise<MatchingRes
     const identity = loadIdentity(recordingDir)
     const { dispatcher, run, tracker, sources } = buildDispatcher(config)
 
-    const fusionIdentity = FusionAccount.fromIdentity(identity)
+    const fusionIdentity = FusionAccount.fromIdentity(identity, config)
     await run.registerFusionAccount(fusionIdentity)
 
     for (const account of accounts) {

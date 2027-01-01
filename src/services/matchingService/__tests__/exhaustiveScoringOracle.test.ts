@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect } from 'vitest'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { COMBINED_SCORE_ROW_ATTRIBUTE, MatchingService } from '../matchingService'
@@ -51,38 +51,58 @@ const fullScanConfig = {
     fusionMaxCandidatesForForm: TOP_K,
 }
 
+const emptyConfig = { sources: [] } as unknown as FusionConfig
+
 const makeFullScanAccount = () =>
-    FusionAccount.fromManagedAccount({
-        sourceId: 'src-1',
-        nativeIdentity: 'acc-1',
-        attributes: { displayName: ACCOUNT_DISPLAY_NAME, tierA: 'T1', tierB: 'T2' },
-    } as any)
+    FusionAccount.fromManagedAccount(
+        {
+            sourceId: 'src-1',
+            nativeIdentity: 'acc-1',
+            attributes: { displayName: ACCOUNT_DISPLAY_NAME, tierA: 'T1', tierB: 'T2' },
+        } as any,
+        emptyConfig
+    )
 
 /**
  * Ordered weakest first so a first-K stop would retain 80/90/86.4 and never compare the perfect
  * match at the end of the pool.
  */
 const fullScanIdentities = () => [
-    FusionAccount.fromIdentity({
-        id: 'id-a-weak-80',
-        attributes: { displayName: ACCOUNT_DISPLAY_NAME, tierA: 'other', tierB: 'other' },
-    } as any),
-    FusionAccount.fromIdentity({
-        id: 'id-a-weak-90',
-        attributes: { displayName: ACCOUNT_DISPLAY_NAME, tierA: 'T1', tierB: 'other' },
-    } as any),
-    FusionAccount.fromIdentity({
-        id: 'id-a-jw-near-miss',
-        attributes: { displayName: NEAR_MISS_DISPLAY_NAME, tierA: 'T1', tierB: 'T2' },
-    } as any),
-    FusionAccount.fromIdentity({
-        id: 'id-a-mandatory-fail',
-        attributes: { displayName: 'zzzzzz', tierA: 'T1', tierB: 'T2' },
-    } as any),
-    FusionAccount.fromIdentity({
-        id: 'id-a-strong-100',
-        attributes: { displayName: ACCOUNT_DISPLAY_NAME, tierA: 'T1', tierB: 'T2' },
-    } as any),
+    FusionAccount.fromIdentity(
+        {
+            id: 'id-a-weak-80',
+            attributes: { displayName: ACCOUNT_DISPLAY_NAME, tierA: 'other', tierB: 'other' },
+        } as any,
+        emptyConfig
+    ),
+    FusionAccount.fromIdentity(
+        {
+            id: 'id-a-weak-90',
+            attributes: { displayName: ACCOUNT_DISPLAY_NAME, tierA: 'T1', tierB: 'other' },
+        } as any,
+        emptyConfig
+    ),
+    FusionAccount.fromIdentity(
+        {
+            id: 'id-a-jw-near-miss',
+            attributes: { displayName: NEAR_MISS_DISPLAY_NAME, tierA: 'T1', tierB: 'T2' },
+        } as any,
+        emptyConfig
+    ),
+    FusionAccount.fromIdentity(
+        {
+            id: 'id-a-mandatory-fail',
+            attributes: { displayName: 'zzzzzz', tierA: 'T1', tierB: 'T2' },
+        } as any,
+        emptyConfig
+    ),
+    FusionAccount.fromIdentity(
+        {
+            id: 'id-a-strong-100',
+            attributes: { displayName: ACCOUNT_DISPLAY_NAME, tierA: 'T1', tierB: 'T2' },
+        } as any,
+        emptyConfig
+    ),
 ]
 
 /** Binary blocking fixture: exactly one identity carries the account's employeeId. */
@@ -98,24 +118,35 @@ const binaryBlockingConfig = {
 }
 
 const makeBinaryBlockingAccount = () =>
-    FusionAccount.fromManagedAccount({
-        sourceId: 'src-1',
-        nativeIdentity: 'acc-2',
-        attributes: { employeeId: 'E123', department: 'HR' },
-    } as any)
+    FusionAccount.fromManagedAccount(
+        {
+            sourceId: 'src-1',
+            nativeIdentity: 'acc-2',
+            attributes: { employeeId: 'E123', department: 'HR' },
+        } as any,
+        emptyConfig
+    )
 
 const binaryBlockingIdentities = () => [
-    FusionAccount.fromIdentity({ id: 'id-b-exact', attributes: { employeeId: 'E123', department: 'HR' } } as any),
-    FusionAccount.fromIdentity({ id: 'id-b-other-200', attributes: { employeeId: 'E200', department: 'HR' } } as any),
-    FusionAccount.fromIdentity({ id: 'id-b-other-300', attributes: { employeeId: 'E300', department: 'IT' } } as any),
-    FusionAccount.fromIdentity({ id: 'id-b-other-400', attributes: { employeeId: 'E400', department: 'HR' } } as any),
+    FusionAccount.fromIdentity(
+        { id: 'id-b-exact', attributes: { employeeId: 'E123', department: 'HR' } } as any,
+        emptyConfig
+    ),
+    FusionAccount.fromIdentity(
+        { id: 'id-b-other-200', attributes: { employeeId: 'E200', department: 'HR' } } as any,
+        emptyConfig
+    ),
+    FusionAccount.fromIdentity(
+        { id: 'id-b-other-300', attributes: { employeeId: 'E300', department: 'IT' } } as any,
+        emptyConfig
+    ),
+    FusionAccount.fromIdentity(
+        { id: 'id-b-other-400', attributes: { employeeId: 'E400', department: 'HR' } } as any,
+        emptyConfig
+    ),
 ]
 
 describe('exhaustive-scoring oracle', () => {
-    beforeEach(() => {
-        FusionAccount.configure({ sources: [] } as unknown as FusionConfig)
-    })
-
     describe('oracle and production top-K match on a planted fixture', () => {
         it('plants a Jaro-Winkler pair that meets the mandatory threshold with no shared padded trigram', async () => {
             const nearMissTrigrams = extractTrigrams(normalizeLIG3(NEAR_MISS_DISPLAY_NAME))
@@ -128,10 +159,13 @@ describe('exhaustive-scoring oracle', () => {
                 { matchingConfigs: [fullScanRules[0]], fusionManualReviewScore: 80 } as unknown as FusionConfig,
                 mockLog
             )
-            const nearMiss = FusionAccount.fromIdentity({
-                id: 'id-a-jw-near-miss',
-                attributes: { displayName: NEAR_MISS_DISPLAY_NAME },
-            } as any)
+            const nearMiss = FusionAccount.fromIdentity(
+                {
+                    id: 'id-a-jw-near-miss',
+                    attributes: { displayName: NEAR_MISS_DISPLAY_NAME },
+                } as any,
+                emptyConfig
+            )
             const managed = makeFullScanAccount()
 
             await jaroWinklerOnly.scoreFusionAccount(managed, [nearMiss], MatchCandidateType.Identity)

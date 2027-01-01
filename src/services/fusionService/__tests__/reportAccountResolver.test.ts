@@ -12,24 +12,24 @@ describe('reportAccountResolver', () => {
     const makeSources = (resolvedId?: string) => ({ resolveIscAccountIdForManagedKey: vi.fn(() => resolvedId) }) as any
 
     it('prefers the account iscAccountId when present', () => {
-        const account = { iscAccountId: 'isc-123', managedAccountId: 'src::nat-1' } as FusionAccount
+        const account = { iscAccountId: 'isc-123', managedKey: 'src::nat-1' } as FusionAccount
         expect(resolveReportAccountId(account, makeSources())).toBe('isc-123')
     })
 
-    it('resolves managedAccountId via sourceService when iscAccountId is missing', () => {
-        const account = { iscAccountId: undefined, managedAccountId: 'src::nat-1' } as FusionAccount
+    it('resolves managedKey via sourceService when iscAccountId is missing', () => {
+        const account = { iscAccountId: undefined, managedKey: 'src::nat-1' } as FusionAccount
         const sources = makeSources('resolved-isc')
         expect(resolveReportAccountId(account, sources)).toBe('resolved-isc')
         expect(sources.resolveIscAccountIdForManagedKey).toHaveBeenCalledWith('src::nat-1')
     })
 
     it('rejects composite keys returned by sourceService', () => {
-        const account = { iscAccountId: undefined, managedAccountId: 'src::nat-1' } as FusionAccount
+        const account = { iscAccountId: undefined, managedKey: 'src::nat-1' } as FusionAccount
         expect(resolveReportAccountId(account, makeSources('src::nat-1'))).toBeUndefined()
     })
 
     it('returns undefined when neither id is resolvable', () => {
-        const account = { iscAccountId: undefined, managedAccountId: undefined } as FusionAccount
+        const account = { iscAccountId: undefined, managedKey: undefined } as FusionAccount
         expect(resolveReportAccountId(account, makeSources())).toBeUndefined()
     })
 
@@ -62,10 +62,7 @@ describe('reportAccountResolver', () => {
 
         expect(resolveReportAccountIdValue('src-a::native-1', sources)).toBe('isc-from-inventory')
         expect(
-            resolveReportAccountId(
-                { iscAccountId: undefined, managedAccountId: 'src-a::native-1' } as FusionAccount,
-                sources
-            )
+            resolveReportAccountId({ iscAccountId: undefined, managedKey: 'src-a::native-1' } as FusionAccount, sources)
         ).toBe('isc-from-inventory')
     })
 

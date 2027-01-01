@@ -319,9 +319,8 @@ export function renderFusionAccountHtml(
     sourceType?: SourceType,
     orphanProcessingMode?: OrphanProcessingMode
 ): string {
-    const managedKey = fusionAccount.managedAccountId ?? fusionAccount.managedKey ?? ''
-    const accountLabel =
-        fusionAccount.identityDisplayName || fusionAccount.name || fusionAccount.displayName || managedKey
+    const managedKey = fusionAccount.managedKey ?? ''
+    const accountLabel = fusionAccount.identityDisplayName || fusionAccount.name || managedKey
     return renderAccountDisplayHtml({
         accountLabel,
         sourceName: fusionAccount.sourceName ?? '',

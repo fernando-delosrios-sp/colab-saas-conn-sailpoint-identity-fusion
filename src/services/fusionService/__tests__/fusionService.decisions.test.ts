@@ -23,7 +23,7 @@ describe('FusionService — decisions', () => {
                 accounts: [],
                 attributes: {},
             } as unknown as IdentityDocument
-            const existingFusionAccount = FusionAccount.fromIdentity(existingIdentity)
+            const existingFusionAccount = FusionAccount.fromIdentity(existingIdentity, ctx.mockConfig)
             existingFusionAccount.collections.statuses.setNonMatched(
                 existingFusionAccount.name,
                 existingFusionAccount.sourceName
@@ -94,7 +94,7 @@ describe('FusionService — decisions', () => {
                 accounts: [],
                 attributes: {},
             } as unknown as IdentityDocument
-            const existingFusionAccount = FusionAccount.fromIdentity(existingIdentity)
+            const existingFusionAccount = FusionAccount.fromIdentity(existingIdentity, ctx.mockConfig)
             ctx.fusionService.setFusionAccount(existingFusionAccount)
 
             const managedAccount = {
@@ -161,7 +161,7 @@ describe('FusionService — decisions', () => {
                 accounts: [],
                 attributes: {},
             } as unknown as IdentityDocument
-            const existingFusionAccount = FusionAccount.fromIdentity(existingIdentity)
+            const existingFusionAccount = FusionAccount.fromIdentity(existingIdentity, ctx.mockConfig)
             ctx.fusionService.setFusionAccount(existingFusionAccount)
 
             const managedAccount = {
@@ -440,14 +440,17 @@ describe('FusionService — decisions', () => {
 
     describe('history consistency safeguards', () => {
         it('does not duplicate set-history messages on no-op add', () => {
-            const fusionAccount = FusionAccount.fromManagedAccount({
-                id: 'acct-history-noop-1',
-                name: 'History User',
-                sourceId: 'src-history',
-                nativeIdentity: 'hist-noop',
-                sourceName: 'History Source',
-                attributes: {},
-            } as Account)
+            const fusionAccount = FusionAccount.fromManagedAccount(
+                {
+                    id: 'acct-history-noop-1',
+                    name: 'History User',
+                    sourceId: 'src-history',
+                    nativeIdentity: 'hist-noop',
+                    sourceName: 'History Source',
+                    attributes: {},
+                } as Account,
+                ctx.mockConfig
+            )
 
             fusionAccount.collections.statuses.add(StatusEntitlement.Candidate, 'Set candidate status')
             fusionAccount.collections.statuses.add(StatusEntitlement.Candidate, 'Set candidate status')
@@ -457,14 +460,17 @@ describe('FusionService — decisions', () => {
         })
 
         it('normalizes imported history by trimming and removing blank entries', () => {
-            const fusionAccount = FusionAccount.fromManagedAccount({
-                id: 'acct-history-import-1',
-                name: 'History User',
-                sourceId: 'src-history',
-                nativeIdentity: 'hist-import',
-                sourceName: 'History Source',
-                attributes: {},
-            } as Account)
+            const fusionAccount = FusionAccount.fromManagedAccount(
+                {
+                    id: 'acct-history-import-1',
+                    name: 'History User',
+                    sourceId: 'src-history',
+                    nativeIdentity: 'hist-import',
+                    sourceName: 'History Source',
+                    attributes: {},
+                } as Account,
+                ctx.mockConfig
+            )
 
             fusionAccount.collections.historyOps.importFromArray([
                 '   ',
@@ -485,7 +491,7 @@ describe('FusionService — decisions', () => {
                 accounts: [],
                 attributes: { displayName: 'Albert Wesker' },
             } as unknown as IdentityDocument
-            const existingFusionAccount = FusionAccount.fromIdentity(existingIdentity)
+            const existingFusionAccount = FusionAccount.fromIdentity(existingIdentity, ctx.mockConfig)
             ctx.fusionService.setFusionAccount(existingFusionAccount)
 
             const managedAccount = {
@@ -654,7 +660,7 @@ describe('FusionService — decisions', () => {
                 accounts: [],
                 attributes: {},
             } as unknown as IdentityDocument
-            const existingFusionAccount = FusionAccount.fromIdentity(existingIdentity)
+            const existingFusionAccount = FusionAccount.fromIdentity(existingIdentity, ctx.mockConfig)
             ctx.fusionService.setFusionAccount(existingFusionAccount)
             seedOwnershipSource()
             const setOwner = vi.spyOn(ctx.mockSources, 'setMachineAccountOwnerIdentity').mockResolvedValue(undefined)

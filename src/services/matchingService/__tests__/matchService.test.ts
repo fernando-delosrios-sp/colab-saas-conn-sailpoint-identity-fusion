@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { doubleMetaphone } from 'double-metaphone'
 import { MatchingService, COMBINED_SCORE_ROW_ATTRIBUTE } from '../matchingService'
 import { FusionAccount } from '../../../model/account'
@@ -20,10 +20,7 @@ vi.mock('double-metaphone', async (importOriginal) => {
 describe('MatchingService', () => {
     const mockLog = { debug: () => {}, info: () => {}, warn: () => {}, error: () => {} } as any
     const config = { matchingConfigs: [], fusionManualReviewScore: 0 } as any
-
-    beforeEach(() => {
-        FusionAccount.configure({ sources: [] } as unknown as FusionConfig)
-    })
+    const accountConfig = { sources: [] } as unknown as FusionConfig
 
     it('is instantiable', () => {
         const service = new MatchingService(config, mockLog)
@@ -52,15 +49,21 @@ describe('MatchingService', () => {
                 mockLog
             )
 
-            const managed = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: { employeeId: 'A' },
-            } as any)
-            const identity = FusionAccount.fromIdentity({
-                id: 'id-1',
-                attributes: { employeeId: 'B' },
-            } as any)
+            const managed = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes: { employeeId: 'A' },
+                } as any,
+                accountConfig
+            )
+            const identity = FusionAccount.fromIdentity(
+                {
+                    id: 'id-1',
+                    attributes: { employeeId: 'B' },
+                } as any,
+                accountConfig
+            )
 
             await service.scoreFusionAccount(managed, [identity])
 
@@ -74,15 +77,21 @@ describe('MatchingService', () => {
                 mockLog
             )
 
-            const managed = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: { employeeId: 'A' },
-            } as any)
-            const identity = FusionAccount.fromIdentity({
-                id: 'id-1',
-                attributes: { employeeId: 'B' },
-            } as any)
+            const managed = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes: { employeeId: 'A' },
+                } as any,
+                accountConfig
+            )
+            const identity = FusionAccount.fromIdentity(
+                {
+                    id: 'id-1',
+                    attributes: { employeeId: 'B' },
+                } as any,
+                accountConfig
+            )
 
             await service.scoreFusionAccount(managed, [identity], MatchCandidateType.Identity)
 
@@ -97,16 +106,22 @@ describe('MatchingService', () => {
                 mockLog
             )
 
-            const managed = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: { employeeId: 'E123' },
-            } as any)
-            const identity = FusionAccount.fromIdentity({
-                id: 'id-1',
-                name: 'Jane Doe',
-                attributes: { employeeId: 'E123' },
-            } as any)
+            const managed = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes: { employeeId: 'E123' },
+                } as any,
+                accountConfig
+            )
+            const identity = FusionAccount.fromIdentity(
+                {
+                    id: 'id-1',
+                    name: 'Jane Doe',
+                    attributes: { employeeId: 'E123' },
+                } as any,
+                accountConfig
+            )
 
             await service.scoreFusionAccount(managed, [identity])
 
@@ -125,15 +140,21 @@ describe('MatchingService', () => {
                 mockLog
             )
 
-            const managed = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: { employeeId: 'A' },
-            } as any)
-            const identity = FusionAccount.fromIdentity({
-                id: 'id-1',
-                attributes: { employeeId: 'B' },
-            } as any)
+            const managed = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes: { employeeId: 'A' },
+                } as any,
+                accountConfig
+            )
+            const identity = FusionAccount.fromIdentity(
+                {
+                    id: 'id-1',
+                    attributes: { employeeId: 'B' },
+                } as any,
+                accountConfig
+            )
 
             await service.scoreFusionAccount(managed, [identity], MatchCandidateType.Identity)
 
@@ -149,15 +170,21 @@ describe('MatchingService', () => {
             )
             const fastPathSpy = vi.spyOn(service as any, 'evaluateCombinedScorePass')
 
-            const managed = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: { employeeId: 'A' },
-            } as any)
-            const identity = FusionAccount.fromIdentity({
-                id: 'id-1',
-                attributes: { employeeId: 'B' },
-            } as any)
+            const managed = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes: { employeeId: 'A' },
+                } as any,
+                accountConfig
+            )
+            const identity = FusionAccount.fromIdentity(
+                {
+                    id: 'id-1',
+                    attributes: { employeeId: 'B' },
+                } as any,
+                accountConfig
+            )
 
             await service.scoreFusionAccount(managed, [identity], MatchCandidateType.Identity)
 
@@ -173,15 +200,21 @@ describe('MatchingService', () => {
             const numericSpy = vi.spyOn(scoringHelpers, 'scoreBinaryNumeric')
             const reportSpy = vi.spyOn(scoringHelpers, 'makeScoreReport')
 
-            const managed = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: { employeeId: 'A' },
-            } as any)
-            const identity = FusionAccount.fromIdentity({
-                id: 'id-1',
-                attributes: { employeeId: 'B' },
-            } as any)
+            const managed = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes: { employeeId: 'A' },
+                } as any,
+                accountConfig
+            )
+            const identity = FusionAccount.fromIdentity(
+                {
+                    id: 'id-1',
+                    attributes: { employeeId: 'B' },
+                } as any,
+                accountConfig
+            )
 
             await service.scoreFusionAccount(managed, [identity], MatchCandidateType.Deferred)
 
@@ -207,16 +240,22 @@ describe('MatchingService', () => {
                 { matchingConfigs: mandatoryFailRules, fusionManualReviewScore: 80 } as any,
                 mockLog
             )
-            const managed1 = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: { employeeId: 'A', displayName: 'Jane Doe' },
-            } as any)
-            const deferred1 = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-2',
-                attributes: { employeeId: 'B', displayName: 'Jane Doe' },
-            } as any)
+            const managed1 = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes: { employeeId: 'A', displayName: 'Jane Doe' },
+                } as any,
+                accountConfig
+            )
+            const deferred1 = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-2',
+                    attributes: { employeeId: 'B', displayName: 'Jane Doe' },
+                } as any,
+                accountConfig
+            )
 
             await mandatoryFailService.scoreFusionAccount(managed1, [deferred1], MatchCandidateType.Deferred)
 
@@ -243,16 +282,22 @@ describe('MatchingService', () => {
                 { matchingConfigs: mandatoryLig3Rules, fusionManualReviewScore: 80 } as any,
                 mockLog
             )
-            const managed2 = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-3',
-                attributes: { displayName: 'ab', employeeId: 'E123' },
-            } as any)
-            const deferred2 = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-4',
-                attributes: { displayName: 'abcdefgh', employeeId: 'E123' },
-            } as any)
+            const managed2 = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-3',
+                    attributes: { displayName: 'ab', employeeId: 'E123' },
+                } as any,
+                accountConfig
+            )
+            const deferred2 = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-4',
+                    attributes: { displayName: 'abcdefgh', employeeId: 'E123' },
+                } as any,
+                accountConfig
+            )
 
             await mandatoryLig3Service.scoreFusionAccount(managed2, [deferred2], MatchCandidateType.Deferred)
 
@@ -287,16 +332,22 @@ describe('MatchingService', () => {
                 { matchingConfigs: thresholdRules, fusionManualReviewScore: 80 } as any,
                 mockLog
             )
-            const managed3 = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-5',
-                attributes: { employeeId: 'A', displayName: 'Jane Doe' },
-            } as any)
-            const deferred3 = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-6',
-                attributes: { employeeId: 'B', displayName: 'Jane Doe' },
-            } as any)
+            const managed3 = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-5',
+                    attributes: { employeeId: 'A', displayName: 'Jane Doe' },
+                } as any,
+                accountConfig
+            )
+            const deferred3 = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-6',
+                    attributes: { employeeId: 'B', displayName: 'Jane Doe' },
+                } as any,
+                accountConfig
+            )
 
             await thresholdService.scoreFusionAccount(managed3, [deferred3], MatchCandidateType.Deferred)
 
@@ -331,16 +382,22 @@ describe('MatchingService', () => {
             ]
             const service = new MatchingService({ matchingConfigs: rules, fusionManualReviewScore: 50 } as any, mockLog)
 
-            const managed = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: { employeeId: 'E123', displayName: 'Jane Doe' },
-            } as any)
-            const identity = FusionAccount.fromIdentity({
-                id: 'id-1',
-                name: 'Jane Doe',
-                attributes: { employeeId: 'E123', displayName: 'Jane Doe' },
-            } as any)
+            const managed = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes: { employeeId: 'E123', displayName: 'Jane Doe' },
+                } as any,
+                accountConfig
+            )
+            const identity = FusionAccount.fromIdentity(
+                {
+                    id: 'id-1',
+                    name: 'Jane Doe',
+                    attributes: { employeeId: 'E123', displayName: 'Jane Doe' },
+                } as any,
+                accountConfig
+            )
 
             await service.scoreFusionAccount(managed, [identity], MatchCandidateType.Identity)
 
@@ -366,21 +423,27 @@ describe('MatchingService', () => {
             ]
             const service = new MatchingService({ matchingConfigs: rules, fusionManualReviewScore: 80 } as any, mockLog)
 
-            const managed = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: { department: 'Eng', displayName: 'ab', employeeId: 'E123' },
-            } as any)
-            const identity = FusionAccount.fromIdentity({
-                id: 'id-1',
-                name: 'Jane Doe',
-                attributes: {
-                    email: 'jane@example.com',
-                    department: 'Sales',
-                    displayName: 'abcdefgh',
-                    employeeId: 'E123',
-                },
-            } as any)
+            const managed = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes: { department: 'Eng', displayName: 'ab', employeeId: 'E123' },
+                } as any,
+                accountConfig
+            )
+            const identity = FusionAccount.fromIdentity(
+                {
+                    id: 'id-1',
+                    name: 'Jane Doe',
+                    attributes: {
+                        email: 'jane@example.com',
+                        department: 'Sales',
+                        displayName: 'abcdefgh',
+                        employeeId: 'E123',
+                    },
+                } as any,
+                accountConfig
+            )
 
             await service.scoreFusionAccount(managed, [identity], MatchCandidateType.Identity)
 
@@ -466,20 +529,26 @@ describe('MatchingService', () => {
                 mockLog,
                 run
             )
-            const identityWithoutEmail = FusionAccount.fromIdentity({
-                id: 'id-1',
-                attributes: { employeeId: 'E123' },
-            } as any)
+            const identityWithoutEmail = FusionAccount.fromIdentity(
+                {
+                    id: 'id-1',
+                    attributes: { employeeId: 'E123' },
+                } as any,
+                accountConfig
+            )
             service.buildTrigramIndex([identityWithoutEmail])
 
             expect(run.indexedMandatoryAttributes).toEqual(['employeeId'])
             expect(run.indexedMandatoryAttributes).not.toContain('email')
 
-            const managed = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: { employeeId: 'E123' },
-            } as any)
+            const managed = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes: { employeeId: 'E123' },
+                } as any,
+                accountConfig
+            )
             const candidates = service.getCandidates(managed, mockLog)
 
             expect(candidates).toBeDefined()
@@ -502,17 +571,23 @@ describe('MatchingService', () => {
                 mockLog,
                 run
             )
-            const identity = FusionAccount.fromIdentity({
-                id: 'id-1',
-                attributes: { email: 'foo@example.com' },
-            } as any)
+            const identity = FusionAccount.fromIdentity(
+                {
+                    id: 'id-1',
+                    attributes: { email: 'foo@example.com' },
+                } as any,
+                accountConfig
+            )
             service.buildTrigramIndex([identity])
 
-            const managed = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: {},
-            } as any)
+            const managed = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes: {},
+                } as any,
+                accountConfig
+            )
 
             const candidates = service.getCandidates(managed, mockLog)
             expect(candidates).toBeInstanceOf(Set)
@@ -528,11 +603,14 @@ describe('MatchingService', () => {
                 mockLog,
                 run
             )
-            const managed = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: {},
-            } as any)
+            const managed = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes: {},
+                } as any,
+                accountConfig
+            )
 
             expect(service.getCandidates(managed, mockLog)).toBeUndefined()
             expect(run.mandatoryMissingBlockCount).toBe(0)
@@ -546,22 +624,31 @@ describe('MatchingService', () => {
                 mockLog,
                 run
             )
-            const identity = FusionAccount.fromIdentity({
-                id: 'id-1',
-                attributes: { email: 'foo@example.com' },
-            } as any)
+            const identity = FusionAccount.fromIdentity(
+                {
+                    id: 'id-1',
+                    attributes: { email: 'foo@example.com' },
+                } as any,
+                accountConfig
+            )
             service.buildTrigramIndex([identity])
 
-            const managed1 = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: {},
-            } as any)
-            const managed2 = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-2',
-                attributes: {},
-            } as any)
+            const managed1 = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes: {},
+                } as any,
+                accountConfig
+            )
+            const managed2 = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-2',
+                    attributes: {},
+                } as any,
+                accountConfig
+            )
 
             service.getCandidates(managed1, mockLog)
             service.getCandidates(managed2, mockLog)
@@ -578,17 +665,23 @@ describe('MatchingService', () => {
                 log,
                 run
             )
-            const identity = FusionAccount.fromIdentity({
-                id: 'id-1',
-                attributes: { email: 'foo@example.com' },
-            } as any)
+            const identity = FusionAccount.fromIdentity(
+                {
+                    id: 'id-1',
+                    attributes: { email: 'foo@example.com' },
+                } as any,
+                accountConfig
+            )
             service.buildTrigramIndex([identity])
 
-            const managed = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: {},
-            } as any)
+            const managed = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes: {},
+                } as any,
+                accountConfig
+            )
 
             service.getCandidates(managed, log)
 
@@ -605,17 +698,23 @@ describe('MatchingService', () => {
                 mockLog,
                 run
             )
-            const identity = FusionAccount.fromIdentity({
-                id: 'id-1',
-                attributes: { email: 'foo@example.com' },
-            } as any)
+            const identity = FusionAccount.fromIdentity(
+                {
+                    id: 'id-1',
+                    attributes: { email: 'foo@example.com' },
+                } as any,
+                accountConfig
+            )
             service.buildTrigramIndex([identity])
 
-            const managed = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: {},
-            } as any)
+            const managed = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes: {},
+                } as any,
+                accountConfig
+            )
             const candidates = service.getCandidates(managed, mockLog)
 
             const comparisons = await service.scoreFusionAccount(managed, candidates ?? [])
@@ -642,14 +741,20 @@ describe('MatchingService', () => {
             const run = new FusionRun(mockLog)
             const service = buildService(run)
             service.buildTrigramIndex([
-                FusionAccount.fromIdentity({ id: 'id-1', attributes: { displayName: 'Alice Smith' } } as any),
+                FusionAccount.fromIdentity(
+                    { id: 'id-1', attributes: { displayName: 'Alice Smith' } } as any,
+                    accountConfig
+                ),
             ])
 
-            const managed = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: { displayName: 'Alice Smith' },
-            } as any)
+            const managed = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes: { displayName: 'Alice Smith' },
+                } as any,
+                accountConfig
+            )
 
             expect(service.getCandidates(managed, mockLog)).toBeUndefined()
             expect(run.fullScanFallbackCount).toBe(1)
@@ -660,19 +765,28 @@ describe('MatchingService', () => {
             const run = new FusionRun(mockLog)
             const service = buildService(run)
             service.buildTrigramIndex([
-                FusionAccount.fromIdentity({ id: 'id-1', attributes: { displayName: 'Alice Smith' } } as any),
+                FusionAccount.fromIdentity(
+                    { id: 'id-1', attributes: { displayName: 'Alice Smith' } } as any,
+                    accountConfig
+                ),
             ])
 
-            const managed1 = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: { displayName: 'Alice Smith' },
-            } as any)
-            const managed2 = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-2',
-                attributes: { displayName: 'Bob Jones' },
-            } as any)
+            const managed1 = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes: { displayName: 'Alice Smith' },
+                } as any,
+                accountConfig
+            )
+            const managed2 = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-2',
+                    attributes: { displayName: 'Bob Jones' },
+                } as any,
+                accountConfig
+            )
 
             service.getCandidates(managed1, mockLog)
             service.getCandidates(managed2, mockLog)
@@ -708,25 +822,37 @@ describe('MatchingService', () => {
                 mockLog,
                 run
             )
-            const exactIdentity = FusionAccount.fromIdentity({
-                id: 'id-exact',
-                attributes: { employeeId: 'E123' },
-            } as any)
-            const otherIdentity = FusionAccount.fromIdentity({
-                id: 'id-other',
-                attributes: { employeeId: 'E999' },
-            } as any)
-            const prefixIdentity = FusionAccount.fromIdentity({
-                id: 'id-prefix',
-                attributes: { employeeId: 'E123X' },
-            } as any)
+            const exactIdentity = FusionAccount.fromIdentity(
+                {
+                    id: 'id-exact',
+                    attributes: { employeeId: 'E123' },
+                } as any,
+                accountConfig
+            )
+            const otherIdentity = FusionAccount.fromIdentity(
+                {
+                    id: 'id-other',
+                    attributes: { employeeId: 'E999' },
+                } as any,
+                accountConfig
+            )
+            const prefixIdentity = FusionAccount.fromIdentity(
+                {
+                    id: 'id-prefix',
+                    attributes: { employeeId: 'E123X' },
+                } as any,
+                accountConfig
+            )
             service.buildTrigramIndex([exactIdentity, otherIdentity, prefixIdentity])
 
-            const managed = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: { employeeId: 'E123' },
-            } as any)
+            const managed = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes: { employeeId: 'E123' },
+                } as any,
+                accountConfig
+            )
 
             const candidates = service.getCandidates(managed, mockLog)
 
@@ -741,21 +867,30 @@ describe('MatchingService', () => {
                 mockLog,
                 run
             )
-            const withinBound = FusionAccount.fromIdentity({
-                id: 'id-within',
-                attributes: { lastName: 'Andersen' },
-            } as any)
-            const outsideBound = FusionAccount.fromIdentity({
-                id: 'id-outside',
-                attributes: { lastName: 'And' },
-            } as any)
+            const withinBound = FusionAccount.fromIdentity(
+                {
+                    id: 'id-within',
+                    attributes: { lastName: 'Andersen' },
+                } as any,
+                accountConfig
+            )
+            const outsideBound = FusionAccount.fromIdentity(
+                {
+                    id: 'id-outside',
+                    attributes: { lastName: 'And' },
+                } as any,
+                accountConfig
+            )
             service.buildTrigramIndex([withinBound, outsideBound])
 
-            const managed = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: { lastName: 'Anderson' },
-            } as any)
+            const managed = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes: { lastName: 'Anderson' },
+                } as any,
+                accountConfig
+            )
 
             const candidates = service.getCandidates(managed, mockLog)
 
@@ -777,17 +912,23 @@ describe('MatchingService', () => {
                 mockLog,
                 run
             )
-            const nearMiss = FusionAccount.fromIdentity({
-                id: 'id-near-miss',
-                attributes: { displayName: identityValue },
-            } as any)
+            const nearMiss = FusionAccount.fromIdentity(
+                {
+                    id: 'id-near-miss',
+                    attributes: { displayName: identityValue },
+                } as any,
+                accountConfig
+            )
             service.buildTrigramIndex([nearMiss])
 
-            const managed = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: { displayName: accountValue },
-            } as any)
+            const managed = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes: { displayName: accountValue },
+                } as any,
+                accountConfig
+            )
 
             expect(service.getCandidates(managed, mockLog)).toBeUndefined()
 
@@ -803,25 +944,37 @@ describe('MatchingService', () => {
                 mockLog,
                 run
             )
-            const binaryHitSimilarName = FusionAccount.fromIdentity({
-                id: 'id-binary-similar',
-                attributes: { employeeId: 'E123', displayName: 'Alice Smith' },
-            } as any)
-            const binaryHitUnrelatedName = FusionAccount.fromIdentity({
-                id: 'id-binary-unrelated',
-                attributes: { employeeId: 'E123', displayName: 'Zoltan Kovacs' },
-            } as any)
-            const otherEmployee = FusionAccount.fromIdentity({
-                id: 'id-other-employee',
-                attributes: { employeeId: 'E999', displayName: 'Alice Smith' },
-            } as any)
+            const binaryHitSimilarName = FusionAccount.fromIdentity(
+                {
+                    id: 'id-binary-similar',
+                    attributes: { employeeId: 'E123', displayName: 'Alice Smith' },
+                } as any,
+                accountConfig
+            )
+            const binaryHitUnrelatedName = FusionAccount.fromIdentity(
+                {
+                    id: 'id-binary-unrelated',
+                    attributes: { employeeId: 'E123', displayName: 'Zoltan Kovacs' },
+                } as any,
+                accountConfig
+            )
+            const otherEmployee = FusionAccount.fromIdentity(
+                {
+                    id: 'id-other-employee',
+                    attributes: { employeeId: 'E999', displayName: 'Alice Smith' },
+                } as any,
+                accountConfig
+            )
             service.buildTrigramIndex([binaryHitSimilarName, binaryHitUnrelatedName, otherEmployee])
 
-            const managed = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: { employeeId: 'E123', displayName: 'Alice Smith' },
-            } as any)
+            const managed = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes: { employeeId: 'E123', displayName: 'Alice Smith' },
+                } as any,
+                accountConfig
+            )
 
             const candidates = service.getCandidates(managed, mockLog)
 
@@ -844,16 +997,19 @@ describe('MatchingService', () => {
                 mockLog,
                 run
             )
-            const identity = FusionAccount.fromIdentity({
-                id: 'id-1',
-                attributes: {
-                    employeeId: 'E123',
-                    lastName: 'Anderson',
-                    displayName: 'Alice Anderson',
-                    department: 'Engineering',
-                    unused: 'not projected',
-                },
-            } as any)
+            const identity = FusionAccount.fromIdentity(
+                {
+                    id: 'id-1',
+                    attributes: {
+                        employeeId: 'E123',
+                        lastName: 'Anderson',
+                        displayName: 'Alice Anderson',
+                        department: 'Engineering',
+                        unused: 'not projected',
+                    },
+                } as any,
+                accountConfig
+            )
 
             service.buildTrigramIndex([identity])
 
@@ -897,24 +1053,30 @@ describe('MatchingService', () => {
                 mockLog,
                 run
             )
-            const managed = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: { employeeId: 'E123' },
-            } as any)
+            const managed = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes: { employeeId: 'E123' },
+                } as any,
+                accountConfig
+            )
             const identities = ['id-1', 'id-2', 'id-3'].map((id) =>
-                FusionAccount.fromIdentity({ id, attributes: { employeeId: id } } as any)
+                FusionAccount.fromIdentity({ id, attributes: { employeeId: id } } as any, accountConfig)
             )
 
             await service.scoreFusionAccount(managed, identities, MatchCandidateType.Identity)
 
             expect(run.identityComparisonCount).toBe(3)
 
-            const deferredCandidate = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-2',
-                attributes: { employeeId: 'E123' },
-            } as any)
+            const deferredCandidate = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-2',
+                    attributes: { employeeId: 'E123' },
+                } as any,
+                accountConfig
+            )
             const deferredComparisons = await service.scoreFusionAccount(
                 managed,
                 [deferredCandidate],
@@ -943,30 +1105,45 @@ describe('MatchingService', () => {
             )
 
         const managedAccountForWeightedRules = () =>
-            FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: attributesMatching(weightedRules.map((rule) => rule.attribute)),
-            } as any)
+            FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes: attributesMatching(weightedRules.map((rule) => rule.attribute)),
+                } as any,
+                accountConfig
+            )
 
         /** Pool ordered weakest first: 70, 71, 72, then the strongest identity at 95. */
         const firstKTrapPool = () => [
-            FusionAccount.fromIdentity({
-                id: 'id-score-70',
-                attributes: attributesMatching(['w70']),
-            } as any),
-            FusionAccount.fromIdentity({
-                id: 'id-score-71',
-                attributes: attributesMatching(['w70', 'w1a']),
-            } as any),
-            FusionAccount.fromIdentity({
-                id: 'id-score-72',
-                attributes: attributesMatching(['w70', 'w1a', 'w1b']),
-            } as any),
-            FusionAccount.fromIdentity({
-                id: 'id-score-95',
-                attributes: attributesMatching(['w70', 'w1a', 'w1b', 'w23']),
-            } as any),
+            FusionAccount.fromIdentity(
+                {
+                    id: 'id-score-70',
+                    attributes: attributesMatching(['w70']),
+                } as any,
+                accountConfig
+            ),
+            FusionAccount.fromIdentity(
+                {
+                    id: 'id-score-71',
+                    attributes: attributesMatching(['w70', 'w1a']),
+                } as any,
+                accountConfig
+            ),
+            FusionAccount.fromIdentity(
+                {
+                    id: 'id-score-72',
+                    attributes: attributesMatching(['w70', 'w1a', 'w1b']),
+                } as any,
+                accountConfig
+            ),
+            FusionAccount.fromIdentity(
+                {
+                    id: 'id-score-95',
+                    attributes: attributesMatching(['w70', 'w1a', 'w1b', 'w23']),
+                } as any,
+                accountConfig
+            ),
         ]
 
         const buildService = (run: FusionRun, maxCandidatesForForm: number) =>
@@ -1040,20 +1217,29 @@ describe('MatchingService', () => {
                 mockLog,
                 run
             )
-            const managed = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: { employeeId: 'E123' },
-            } as any)
+            const managed = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes: { employeeId: 'E123' },
+                } as any,
+                accountConfig
+            )
             // First pool entry is exact; the later exact identity has the smaller identity id.
-            const firstExact = FusionAccount.fromIdentity({
-                id: 'id-exact-b',
-                attributes: { employeeId: 'E123' },
-            } as any)
-            const laterExact = FusionAccount.fromIdentity({
-                id: 'id-exact-a',
-                attributes: { employeeId: 'E123' },
-            } as any)
+            const firstExact = FusionAccount.fromIdentity(
+                {
+                    id: 'id-exact-b',
+                    attributes: { employeeId: 'E123' },
+                } as any,
+                accountConfig
+            )
+            const laterExact = FusionAccount.fromIdentity(
+                {
+                    id: 'id-exact-a',
+                    attributes: { employeeId: 'E123' },
+                } as any,
+                accountConfig
+            )
 
             const compared = await service.scoreFusionAccount(
                 managed,
@@ -1082,17 +1268,23 @@ describe('MatchingService', () => {
                 mockLog,
                 run
             )
-            const managed = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: { employeeId: 'E123' },
-            } as any)
-            const deferredPool = ['acc-2', 'acc-3', 'acc-4', 'acc-5'].map((nativeIdentity) =>
-                FusionAccount.fromManagedAccount({
+            const managed = FusionAccount.fromManagedAccount(
+                {
                     sourceId: 'src-1',
-                    nativeIdentity,
+                    nativeIdentity: 'acc-1',
                     attributes: { employeeId: 'E123' },
-                } as any)
+                } as any,
+                accountConfig
+            )
+            const deferredPool = ['acc-2', 'acc-3', 'acc-4', 'acc-5'].map((nativeIdentity) =>
+                FusionAccount.fromManagedAccount(
+                    {
+                        sourceId: 'src-1',
+                        nativeIdentity,
+                        attributes: { employeeId: 'E123' },
+                    } as any,
+                    accountConfig
+                )
             )
 
             const compared = await service.scoreFusionAccount(managed, deferredPool, MatchCandidateType.Deferred)
@@ -1117,19 +1309,28 @@ describe('MatchingService', () => {
             const run = new FusionRun(mockLog)
             const service = new MatchingService(nameMatcherConfig, mockLog, run)
 
-            const managed = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: { displayName: 'Alice Smith' },
-            } as any)
-            const identity1 = FusionAccount.fromIdentity({
-                id: 'id-1',
-                attributes: { displayName: 'Alice Jones' },
-            } as any)
-            const identity2 = FusionAccount.fromIdentity({
-                id: 'id-2',
-                attributes: { displayName: 'Alice Brown' },
-            } as any)
+            const managed = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes: { displayName: 'Alice Smith' },
+                } as any,
+                accountConfig
+            )
+            const identity1 = FusionAccount.fromIdentity(
+                {
+                    id: 'id-1',
+                    attributes: { displayName: 'Alice Jones' },
+                } as any,
+                accountConfig
+            )
+            const identity2 = FusionAccount.fromIdentity(
+                {
+                    id: 'id-2',
+                    attributes: { displayName: 'Alice Brown' },
+                } as any,
+                accountConfig
+            )
 
             await service.scoreFusionAccount(managed, [identity1, identity2])
 
@@ -1157,19 +1358,27 @@ describe('MatchingService', () => {
                 { id: 'id-3', attributes: { displayName: 'Alice Smith' } },
             ]
 
-            const cachedManaged = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: { ...managedAttrs },
-            } as any)
-            const uncachedManaged = FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes: { ...managedAttrs },
-            } as any)
+            const cachedManaged = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes: { ...managedAttrs },
+                } as any,
+                accountConfig
+            )
+            const uncachedManaged = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes: { ...managedAttrs },
+                } as any,
+                accountConfig
+            )
 
-            const cachedIdentities = identitySpecs.map((spec) => FusionAccount.fromIdentity(spec as any))
-            const uncachedIdentities = identitySpecs.map((spec) => FusionAccount.fromIdentity(spec as any))
+            const cachedIdentities = identitySpecs.map((spec) => FusionAccount.fromIdentity(spec as any, accountConfig))
+            const uncachedIdentities = identitySpecs.map((spec) =>
+                FusionAccount.fromIdentity(spec as any, accountConfig)
+            )
 
             await cachedService.scoreFusionAccount(cachedManaged, cachedIdentities)
             await uncachedService.scoreFusionAccount(uncachedManaged, uncachedIdentities)
@@ -1201,11 +1410,14 @@ describe('MatchingService', () => {
         }
 
         const managedWith = (attributes: Record<string, string>) =>
-            FusionAccount.fromManagedAccount({
-                sourceId: 'src-1',
-                nativeIdentity: 'acc-1',
-                attributes,
-            } as any)
+            FusionAccount.fromManagedAccount(
+                {
+                    sourceId: 'src-1',
+                    nativeIdentity: 'acc-1',
+                    attributes,
+                } as any,
+                accountConfig
+            )
 
         it('Candidate roster indexes projected candidate records', () => {
             const run = new FusionRun(mockLog)
@@ -1287,7 +1499,7 @@ describe('MatchingService', () => {
                 new FusionRun(mockLog)
             )
             const attributes = { displayName: 'Jane Andersen', lastName: 'Anderson' }
-            const identity = FusionAccount.fromIdentity({ id: 'id-1', attributes } as any)
+            const identity = FusionAccount.fromIdentity({ id: 'id-1', attributes } as any, accountConfig)
             const record = createMatchCandidateRecord('id-1', 'Jane Andersen', attributes)
             const viaIdentity = managedWith({ displayName: 'Jane Anderson', lastName: 'Anderson' })
             const viaRecord = managedWith({ displayName: 'Jane Anderson', lastName: 'Anderson' })
@@ -1305,12 +1517,15 @@ describe('MatchingService', () => {
                 { matchingConfigs: [binaryRule], fusionManualReviewScore: 80 } as any,
                 mockLog
             )
-            const deferredCandidate = FusionAccount.fromManagedAccount({
-                sourceId: '1989a9dcfebe4c38b1e75c62290851b4',
-                nativeIdentity: 'MEL0011',
-                name: 'nadia.petrova',
-                attributes: { employeeId: 'E999' },
-            } as any)
+            const deferredCandidate = FusionAccount.fromManagedAccount(
+                {
+                    sourceId: '1989a9dcfebe4c38b1e75c62290851b4',
+                    nativeIdentity: 'MEL0011',
+                    name: 'nadia.petrova',
+                    attributes: { employeeId: 'E999' },
+                } as any,
+                accountConfig
+            )
             const managed = managedWith({ employeeId: 'E999' })
 
             await service.scoreFusionAccount(managed, [deferredCandidate], MatchCandidateType.Deferred)
@@ -1324,7 +1539,10 @@ describe('MatchingService', () => {
                 { matchingConfigs: [binaryRule], fusionManualReviewScore: 80 } as any,
                 mockLog
             )
-            const identity = FusionAccount.fromIdentity({ id: 'id-1', attributes: { employeeId: 'E123' } } as any)
+            const identity = FusionAccount.fromIdentity(
+                { id: 'id-1', attributes: { employeeId: 'E123' } } as any,
+                accountConfig
+            )
             const managed = managedWith({ employeeId: 'E123' })
 
             await service.scoreFusionAccount(managed, [identity])

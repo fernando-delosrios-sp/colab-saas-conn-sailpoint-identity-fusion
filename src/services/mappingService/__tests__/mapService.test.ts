@@ -21,10 +21,6 @@ describe('MappingService selective targets', () => {
         resetForms: false,
     } as any
 
-    beforeAll(() => {
-        FusionAccount.configure(config)
-    })
-
     function buildManagedAccount(): FusionAccount {
         const account = {
             id: 'src-1::native-1',
@@ -39,7 +35,7 @@ describe('MappingService selective targets', () => {
             },
             uncorrelated: true,
         } as any
-        return FusionAccount.fromManagedAccount(account)
+        return FusionAccount.fromManagedAccount(account, config)
     }
 
     it('maps only requested targets when onlyTargets is set', () => {
@@ -125,17 +121,20 @@ describe('MappingService selective targets', () => {
             sources: [{ name: 'Record Source' }],
         } as any
         const service = new MappingService(originConfig, mockLog)
-        const fusionAccount = FusionAccount.fromFusionAccount({
-            nativeIdentity: 'fusion-1',
-            name: 'Fusion One',
-            sourceName: 'Identity Fusion',
-            identityId: 'identity-1',
-            attributes: {
-                originSource: 'Identities',
-                originAccount: 'identity-1',
-                statuses: ['baseline'],
-            },
-        } as any)
+        const fusionAccount = FusionAccount.fromFusionAccount(
+            {
+                nativeIdentity: 'fusion-1',
+                name: 'Fusion One',
+                sourceName: 'Identity Fusion',
+                identityId: 'identity-1',
+                attributes: {
+                    originSource: 'Identities',
+                    originAccount: 'identity-1',
+                    statuses: ['baseline'],
+                },
+            } as any,
+            originConfig
+        )
         fusionAccount.addIdentityLayer({
             id: 'identity-1',
             name: 'identity-one',
@@ -377,17 +376,20 @@ describe('MappingService selective targets', () => {
             sources: [{ name: 'Record Source' }],
         } as any
         const service = new MappingService(originConfig, mockLog)
-        const fusionAccount = FusionAccount.fromFusionAccount({
-            nativeIdentity: 'fusion-1',
-            name: 'Fusion One',
-            sourceName: 'Identity Fusion',
-            identityId: 'identity-1',
-            attributes: {
-                originSource: 'Identities',
-                originAccount: 'identity-1',
-                statuses: ['baseline'],
-            },
-        } as any)
+        const fusionAccount = FusionAccount.fromFusionAccount(
+            {
+                nativeIdentity: 'fusion-1',
+                name: 'Fusion One',
+                sourceName: 'Identity Fusion',
+                identityId: 'identity-1',
+                attributes: {
+                    originSource: 'Identities',
+                    originAccount: 'identity-1',
+                    statuses: ['baseline'],
+                },
+            } as any,
+            originConfig
+        )
         fusionAccount.addIdentityLayer({
             id: 'identity-1',
             name: 'identity-one',
@@ -409,18 +411,21 @@ describe('MappingService selective targets', () => {
             sources: [{ name: 'Record Source' }],
         } as any
         const service = new MappingService(mainConfig, mockLog)
-        const fusionAccount = FusionAccount.fromFusionAccount({
-            nativeIdentity: 'fusion-1',
-            name: 'Fusion One',
-            sourceName: 'Identity Fusion',
-            identityId: 'identity-1',
-            attributes: {
-                originSource: 'Identities',
-                originAccount: 'identity-1',
-                mainAccount: 'identity-1',
-                statuses: ['baseline'],
-            },
-        } as any)
+        const fusionAccount = FusionAccount.fromFusionAccount(
+            {
+                nativeIdentity: 'fusion-1',
+                name: 'Fusion One',
+                sourceName: 'Identity Fusion',
+                identityId: 'identity-1',
+                attributes: {
+                    originSource: 'Identities',
+                    originAccount: 'identity-1',
+                    mainAccount: 'identity-1',
+                    statuses: ['baseline'],
+                },
+            } as any,
+            mainConfig
+        )
         fusionAccount.addIdentityLayer({
             id: 'identity-1',
             name: 'identity-one',
@@ -523,10 +528,6 @@ describe('MappingService vanished snapshot keys', () => {
         uniqueAttributeDefinitions: [],
     } as any
 
-    beforeAll(() => {
-        FusionAccount.configure(baseConfig)
-    })
-
     function buildManagedAccount(): FusionAccount {
         const account = {
             id: 'src-1::native-1',
@@ -541,7 +542,7 @@ describe('MappingService vanished snapshot keys', () => {
             },
             uncorrelated: true,
         } as any
-        const fusionAccount = FusionAccount.fromManagedAccount(account)
+        const fusionAccount = FusionAccount.fromManagedAccount(account, baseConfig)
         fusionAccount.setNeedsRefresh(true)
         return fusionAccount
     }
@@ -861,18 +862,21 @@ describe('MappingService vanished snapshot keys', () => {
 
     it('identity-origin account keeps a bag key backed by the Identities snapshot', () => {
         const service = new MappingService(baseConfig, mockLog)
-        const fusionAccount = FusionAccount.fromFusionAccount({
-            nativeIdentity: 'fusion-1',
-            name: 'Fusion One',
-            sourceName: 'Identity Fusion',
-            identityId: 'identity-1',
-            attributes: {
-                originSource: 'Identities',
-                originAccount: 'identity-1',
-                statuses: ['baseline'],
-                CRSID: 'sailpoint-AH2543',
-            },
-        } as any)
+        const fusionAccount = FusionAccount.fromFusionAccount(
+            {
+                nativeIdentity: 'fusion-1',
+                name: 'Fusion One',
+                sourceName: 'Identity Fusion',
+                identityId: 'identity-1',
+                attributes: {
+                    originSource: 'Identities',
+                    originAccount: 'identity-1',
+                    statuses: ['baseline'],
+                    CRSID: 'sailpoint-AH2543',
+                },
+            } as any,
+            baseConfig
+        )
         fusionAccount.addIdentityLayer({
             id: 'identity-1',
             name: 'identity-one',
@@ -915,10 +919,6 @@ describe('MappingService designated snapshot unavailable', () => {
         uniqueAttributeDefinitions: [],
     } as any
 
-    beforeAll(() => {
-        FusionAccount.configure(baseConfig)
-    })
-
     function siblingSnapshot(extra: Record<string, unknown> = {}): Attributes {
         return {
             source: { id: 'src-sib', name: 'Sibling Source' },
@@ -935,15 +935,18 @@ describe('MappingService designated snapshot unavailable', () => {
             } as any,
             mockLog
         )
-        const fusionAccount = FusionAccount.fromManagedAccount({
-            id: 'src-1::native-1',
-            name: 'User One',
-            sourceId: 'src-1',
-            nativeIdentity: 'native-1',
-            sourceName: 'Record Source',
-            attributes: { givenName: 'Nadya' },
-            uncorrelated: true,
-        } as any)
+        const fusionAccount = FusionAccount.fromManagedAccount(
+            {
+                id: 'src-1::native-1',
+                name: 'User One',
+                sourceId: 'src-1',
+                nativeIdentity: 'native-1',
+                sourceName: 'Record Source',
+                attributes: { givenName: 'Nadya' },
+                uncorrelated: true,
+            } as any,
+            baseConfig
+        )
         fusionAccount.setNeedsRefresh(true)
         fusionAccount.attributeBag.current.firstname = 'Nadya'
         fusionAccount.attributeBag.sources.set('Sibling Source', [siblingSnapshot({ givenName: 'Nadia' })])
@@ -961,15 +964,18 @@ describe('MappingService designated snapshot unavailable', () => {
             } as any,
             mockLog
         )
-        const fusionAccount = FusionAccount.fromManagedAccount({
-            id: 'src-1::native-1',
-            name: 'User One',
-            sourceId: 'src-1',
-            nativeIdentity: 'native-1',
-            sourceName: 'Record Source',
-            attributes: {},
-            uncorrelated: true,
-        } as any)
+        const fusionAccount = FusionAccount.fromManagedAccount(
+            {
+                id: 'src-1::native-1',
+                name: 'User One',
+                sourceId: 'src-1',
+                nativeIdentity: 'native-1',
+                sourceName: 'Record Source',
+                attributes: {},
+                uncorrelated: true,
+            } as any,
+            baseConfig
+        )
         fusionAccount.setNeedsRefresh(true)
         fusionAccount.attributeBag.current.firstname = 'Nadya'
         fusionAccount.attributeBag.sources.set('Record Source', [
@@ -999,15 +1005,18 @@ describe('MappingService designated snapshot unavailable', () => {
             } as any,
             mockLog
         )
-        const fusionAccount = FusionAccount.fromManagedAccount({
-            id: 'src-1::native-1',
-            name: 'User One',
-            sourceId: 'src-1',
-            nativeIdentity: 'native-1',
-            sourceName: 'Record Source',
-            attributes: { department: 'Human Resources' },
-            uncorrelated: true,
-        } as any)
+        const fusionAccount = FusionAccount.fromManagedAccount(
+            {
+                id: 'src-1::native-1',
+                name: 'User One',
+                sourceId: 'src-1',
+                nativeIdentity: 'native-1',
+                sourceName: 'Record Source',
+                attributes: { department: 'Human Resources' },
+                uncorrelated: true,
+            } as any,
+            baseConfig
+        )
         fusionAccount.setNeedsRefresh(true)
         fusionAccount.attributeBag.current.department = 'Human Resources'
         fusionAccount.attributeBag.sources.set('Sibling Source', [siblingSnapshot({ department: 'Finance' })])
@@ -1031,15 +1040,18 @@ describe('MappingService designated snapshot unavailable', () => {
             } as any,
             mockLog
         )
-        const fusionAccount = FusionAccount.fromManagedAccount({
-            id: 'src-1::native-1',
-            name: 'User One',
-            sourceId: 'src-1',
-            nativeIdentity: 'native-1',
-            sourceName: 'Record Source',
-            attributes: { jobTitle: 'Engineer' },
-            uncorrelated: true,
-        } as any)
+        const fusionAccount = FusionAccount.fromManagedAccount(
+            {
+                id: 'src-1::native-1',
+                name: 'User One',
+                sourceId: 'src-1',
+                nativeIdentity: 'native-1',
+                sourceName: 'Record Source',
+                attributes: { jobTitle: 'Engineer' },
+                uncorrelated: true,
+            } as any,
+            baseConfig
+        )
         fusionAccount.setNeedsRefresh(true)
         fusionAccount.attributeBag.current.jobTitle = 'Engineer'
         fusionAccount.attributeBag.sources.set('Sibling Source', [siblingSnapshot({ jobTitle: 'Manager' })])
@@ -1063,15 +1075,18 @@ describe('MappingService designated snapshot unavailable', () => {
             } as any,
             mockLog
         )
-        const fusionAccount = FusionAccount.fromManagedAccount({
-            id: 'src-1::native-1',
-            name: 'User One',
-            sourceId: 'src-1',
-            nativeIdentity: 'native-1',
-            sourceName: 'Record Source',
-            attributes: { email: 'kept@acme.com' },
-            uncorrelated: true,
-        } as any)
+        const fusionAccount = FusionAccount.fromManagedAccount(
+            {
+                id: 'src-1::native-1',
+                name: 'User One',
+                sourceId: 'src-1',
+                nativeIdentity: 'native-1',
+                sourceName: 'Record Source',
+                attributes: { email: 'kept@acme.com' },
+                uncorrelated: true,
+            } as any,
+            baseConfig
+        )
         fusionAccount.setNeedsRefresh(true)
         fusionAccount.attributeBag.current.email = 'kept@acme.com'
         fusionAccount.attributeBag.sources.set('Sibling Source', [siblingSnapshot({ email: 'other@acme.com' })])
@@ -1094,10 +1109,6 @@ describe('MappingService prior mapped values', () => {
         resetForms: false,
     } as any
 
-    beforeAll(() => {
-        FusionAccount.configure(baseConfig)
-    })
-
     function serviceFor(attributeMaps: any[], sources = baseConfig.sources, attributeMerge = AttributeMergeMode.First) {
         return new MappingService({ ...baseConfig, attributeMaps, sources, attributeMerge } as any, mockLog)
     }
@@ -1108,15 +1119,18 @@ describe('MappingService prior mapped values', () => {
         nativeIdentity: string,
         attributes: Record<string, unknown>
     ): FusionAccount {
-        const account = FusionAccount.fromManagedAccount({
-            id: `${sourceId}::${nativeIdentity}`,
-            name: nativeIdentity,
-            sourceId,
-            nativeIdentity,
-            sourceName,
-            attributes,
-            uncorrelated: true,
-        } as any)
+        const account = FusionAccount.fromManagedAccount(
+            {
+                id: `${sourceId}::${nativeIdentity}`,
+                name: nativeIdentity,
+                sourceId,
+                nativeIdentity,
+                sourceName,
+                attributes,
+                uncorrelated: true,
+            } as any,
+            baseConfig
+        )
         account.setNeedsRefresh(true)
         return account
     }
@@ -1428,22 +1442,21 @@ describe('MappingService nullish identity-bag fallback', () => {
         uniqueAttributeDefinitions: [],
     } as any
 
-    beforeAll(() => {
-        FusionAccount.configure(config)
-    })
-
     function identityOriginAccount(identityAttributes: Record<string, unknown>): FusionAccount {
-        const fusionAccount = FusionAccount.fromFusionAccount({
-            nativeIdentity: 'fusion-identity-fallback',
-            name: 'Fusion Identity Fallback',
-            sourceName: 'Identity Fusion',
-            identityId: 'identity-fallback',
-            attributes: {
-                originSource: 'Identities',
-                originAccount: 'identity-fallback',
-                statuses: ['baseline'],
-            },
-        } as any)
+        const fusionAccount = FusionAccount.fromFusionAccount(
+            {
+                nativeIdentity: 'fusion-identity-fallback',
+                name: 'Fusion Identity Fallback',
+                sourceName: 'Identity Fusion',
+                identityId: 'identity-fallback',
+                attributes: {
+                    originSource: 'Identities',
+                    originAccount: 'identity-fallback',
+                    statuses: ['baseline'],
+                },
+            } as any,
+            config
+        )
         fusionAccount.addIdentityLayer({
             id: 'identity-fallback',
             name: 'identity-fallback',

@@ -1,6 +1,5 @@
 import { DefinitionService } from '../definitionService'
 import { MappingService } from '../../mappingService'
-import { FusionAccount } from '../../../model/account'
 import { FusionConfig } from '../../../model/config'
 import { FusionRun } from '../../../model/fusionRun'
 
@@ -20,10 +19,6 @@ describe('DefinitionService record unique registration', () => {
         resetForms: false,
         managedAccountsBatchSize: 12,
     } as unknown as FusionConfig
-
-    beforeAll(() => {
-        FusionAccount.configure(config)
-    })
 
     function managedAccount(overrides: Record<string, unknown> = {}) {
         return {

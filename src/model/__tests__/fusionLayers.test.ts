@@ -63,10 +63,7 @@ describe('FusionLayers', () => {
     })
 
     describe('addIdentityLayer', () => {
-        it('sets identity info and registers linked managed account keys', () => {
-            let capturedEmail: string | undefined
-            let capturedInfo: any
-
+        it('returns identity update and registers linked managed account keys', () => {
             const identity = {
                 id: 'id-1',
                 name: 'Test Identity',
@@ -74,21 +71,10 @@ describe('FusionLayers', () => {
                 accounts: [{ source: { name: 'Source A', id: 'src-a' }, nativeIdentity: 'native-1' } as any],
             } as any
 
-            layers.addIdentityLayer(
-                identity,
-                { identity: {} },
-                undefined,
-                undefined,
-                (email) => {
-                    capturedEmail = email
-                },
-                (info) => {
-                    capturedInfo = info
-                }
-            )
+            const update = layers.addIdentityLayer(identity, { identity: {} }, undefined)
 
-            expect(capturedEmail).toBe('test@test.com')
-            expect(capturedInfo).toBeDefined()
+            expect(update.email).toBe('test@test.com')
+            expect(update.identityInfo).toBeDefined()
             expect(collections.accountIds.has('src-a::native-1')).toBe(true)
         })
 

@@ -1,24 +1,7 @@
-import { describe, it, expect, vi, beforeAll } from 'vitest'
-import { FusionAccount } from '../../../model/account'
-import { FusionConfig } from '../../../model/config'
+import { describe, it, expect, vi } from 'vitest'
 import { hydrateCorrelatedManagedAccountIdentities } from '../../accountList'
 
 describe('hydrateCorrelatedManagedAccountIdentities', () => {
-    const minimalConfig = {
-        sources: [
-            { name: 'Source A', id: 'src-a', type: 'authoritative' },
-            { name: 'Source B', id: 'src-b', type: 'record' },
-        ],
-        fusionAccountRefreshThresholdInSeconds: 3600,
-        maxHistoryMessages: 50,
-        resetAccounts: false,
-        resetForms: false,
-    } as unknown as FusionConfig
-
-    beforeAll(() => {
-        FusionAccount.configure(minimalConfig)
-    })
-
     function buildOrphanManagedAccount(id: string, identityId?: string) {
         return {
             id,
