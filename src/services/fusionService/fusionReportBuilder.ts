@@ -1,4 +1,10 @@
+import { AccountV2025 as Account } from 'sailpoint-api-client'
 import { FusionAccount } from '../../model/account'
+import { FusionConfig } from '../../model/config'
+import { AggregationTracker } from '../../model/aggregationTracker'
+import { FusionReportBlend } from '../../model/fusionReportBlend'
+import { FusionRun } from '../../model/fusionRun'
+import { getManagedAccountKeyFromAccount } from '../../model/managedAccountKey'
 import { trimStr } from '../../utils/safeRead'
 import {
     buildIdentityConflictWarningsFromMap,
@@ -11,11 +17,85 @@ import { COMBINED_SCORE_ROW_ATTRIBUTE } from '../matchingService/matchingService
 import { identityMatchesForReview } from '../matchingService/matchingHelpers'
 import { FusionReport, FusionReportAccount, FusionReportMatch, FusionReportStats } from './types'
 import type { MatchingResultsSnapshot, MatchingResultsSweepSummary } from '../recordingService/matchingResultsSnapshot'
-import { UrlContext } from '../../utils/url'
+import { createUrlContext, UrlContext } from '../../utils/url'
 import { SourceInfo, SourceService } from '../sourceService'
-import { resolveReportAccountId } from './reportAccountResolver'
+import { resolveManagedAccountIscIdForReport, resolveReportAccountId } from './reportAccountResolver'
 import { resolveFusionMaxCandidatesForForm } from '../../data/config'
 import { MatchCandidateType } from '../matchingService/types'
+
+export interface BuildFusionReportStateDeps {
+    urlContext?: UrlContext
+    sources: SourceService
+    run: FusionRun
+    config: FusionConfig
+}
+
+export function buildFusionBlend(
+    fusionAccount: FusionAccount,
+    account: Account,
+    deps: { urlContext: UrlContext; sources: SourceService; run: FusionRun }
+): FusionReportBlend {
+    const sourceName = account.sourceName ?? ''
+    const nativeIdentity = trimStr(account.nativeIdentity) ?? ''
+    const blendedAccountName = trimStr(account.name) || nativeIdentity || account.id || ''
+    const blendedAccountId = resolveManagedAccountIscIdForReport(
+        getManagedAccountKeyFromAccount(account),
+        deps.sources,
+        deps.run,
+        { storedIscAccountId: account.id }
+    )
+    return {
+        accountName: fusionAccount.name ?? fusionAccount.identityId ?? 'Unknown',
+        accountUrl: fusionAccount.identityId ? deps.urlContext.identity(fusionAccount.identityId) : undefined,
+        blendedAccountName,
+        blendedAccountUrl: blendedAccountId
+            ? deps.urlContext.accountManagement(blendedAccountId, account.isMachine === true)
+            : undefined,
+        blendedSource: sourceName,
+    }
+}
+
+export function buildFusionReportState(
+    tracker: AggregationTracker,
+    deps: BuildFusionReportStateDeps
+): FusionReportState {
+    return {
+        conflictingFusionIdentityAccounts: tracker.conflictingFusionIdentityAccounts,
+        matchAccounts: tracker.matchAccounts,
+        failedMatchingAccounts: tracker.failedMatchingAccounts,
+        deferredMatchReportData: tracker.deferredMatchReportData,
+        analyzedNonMatchReportData: tracker.analyzedNonMatchReportData,
+        newManagedAccountsCount: tracker.newManagedAccountsCount,
+        urlContext: deps.urlContext ?? createUrlContext(deps.config.baseurl),
+        sourcesByName: deps.run.sourcesByName,
+        reportAttributes: deps.config.fusionFormAttributes ?? [],
+        fusionIdentityComparisonsByAccount: tracker.fusionIdentityComparisonsByAccount,
+        sources: deps.sources,
+        fusionEnableAutoMerge: deps.config.fusionEnableAutoMerge,
+        fusionAutoMergeScore: deps.config.fusionAutoMergeScore,
+        fusionMaxCandidatesForForm: deps.config.fusionMaxCandidatesForForm,
+    }
+}
+
+export function generateFusionReport(
+    tracker: AggregationTracker,
+    deps: BuildFusionReportStateDeps,
+    includeNonMatches: boolean = false,
+    stats?: FusionReportStats,
+    options?: { clearTracker?: boolean }
+): FusionReport {
+    const report = buildFusionReport(buildFusionReportState(tracker, deps), includeNonMatches, stats)
+
+    if (tracker.fusionBlends.length > 0) {
+        report.fusionBlends = [...tracker.fusionBlends]
+    }
+
+    if (options?.clearTracker ?? true) {
+        tracker.clear()
+    }
+
+    return report
+}
 
 export interface FusionReportState {
     conflictingFusionIdentityAccounts: Map<string, Map<string, string>>

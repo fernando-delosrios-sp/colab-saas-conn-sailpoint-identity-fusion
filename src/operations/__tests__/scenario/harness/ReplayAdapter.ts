@@ -553,7 +553,7 @@ function configureNonReplayMocks(
         fusionAccount.updateCorrelationStatus()
     })
 
-    registry.fusion.processIdentity = vi.fn().mockImplementation(async (identity) => {
+    registry.identityProcessor.processIdentity = vi.fn().mockImplementation(async (identity) => {
         console.log('processIdentity mock called for:', identity.id, 'attributes:', JSON.stringify(identity.attributes))
         const fusionAccount = FusionAccount.fromIdentity(identity)
         fusionAccount.addIdentityLayer(identity)
@@ -563,7 +563,7 @@ function configureNonReplayMocks(
         fusionAccount.setNeedsRefresh(true)
 
         // Evaluate and map attributes using real MappingService/DefinitionService logic
-        mappingService.mapAttributes(fusionAccount, registry.fusion as any)
+        mappingService.mapAttributes(fusionAccount, registry.run)
         await definitionService.refreshNormalAttributes(fusionAccount)
         await definitionService.refreshUniqueAttributes(fusionAccount)
         definitionService.refreshReverseCorrelationAttributes(fusionAccount)
@@ -587,7 +587,7 @@ function configureNonReplayMocks(
         return fusionAccount
     })
 
-    registry.fusion.processIdentities = vi.fn().mockImplementation(async () => {
+    registry.identityProcessor.processIdentities = vi.fn().mockImplementation(async () => {
         const processed = []
         const ids = state.getIdentities()
         console.log('processIdentities mock: got identities count:', ids.length)
@@ -595,7 +595,7 @@ function configureNonReplayMocks(
             const existingFa = state.getFusionAccounts().find((fa) => fa.identityId === identity.id)
             console.log(`processIdentities mock: identity=${identity.id}, existingFa=${!!existingFa}`)
             if (!existingFa) {
-                const processedFa = await registry.fusion.processIdentity(identity)
+                const processedFa = await registry.identityProcessor.processIdentity(identity)
                 if (processedFa) {
                     processed.push(processedFa)
                 }

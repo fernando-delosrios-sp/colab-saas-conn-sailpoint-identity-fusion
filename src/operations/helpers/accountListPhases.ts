@@ -8,6 +8,7 @@ import {
 import { formatCorrelationSummaryValue } from '../../services/logService/operationRunContext'
 import { SourceType } from '../../model/config'
 import { AggregationTracker } from '../../services/fusionService'
+import { buildFusionReportState, buildMatchingResultsSnapshot } from '../../services/fusionService/fusionReportBuilder'
 import { buildReferencedAttributeSet } from '../../services/sourceService/referencedAttributeSet'
 import { generateReport } from './generateReport'
 import { buildReportAggregationStats, buildTerminalSummary, DryRunInput, type FetchResult } from './accountListHelpers'
@@ -240,15 +241,34 @@ export async function refreshPhase(serviceRegistry: ServiceRegistry): Promise<vo
 // --- Phase 4: Process ---
 
 export async function processPhase(serviceRegistry: ServiceRegistry, _options: PhaseOptions): Promise<void> {
-    const { log, fusion, identities, sources, forms, definition } = serviceRegistry
+    const {
+        log,
+        fusion,
+        identities,
+        sources,
+        forms,
+        definition,
+        run,
+        identityProcessor,
+        decisionProcessor,
+        matchOutcomeDispatcher,
+    } = serviceRegistry
 
-    await log.runStep('process-identities', () => fusion.processIdentities(), {
-        track: 'FusionService.processIdentities',
-        trackDone: () => ({ count: identities.identityCount }),
-        endDetail: () => ({ count: identities.identityCount }),
-    })
+    await log.runStep(
+        'process-identities',
+        async () => {
+            const results = await identityProcessor.processIdentities()
+            await fusion.initializeSourceReviewers()
+            return results
+        },
+        {
+            track: 'FusionService.processIdentities',
+            trackDone: () => ({ count: identities.identityCount }),
+            endDetail: () => ({ count: identities.identityCount }),
+        }
+    )
 
-    await log.runStep('process-decisions', () => fusion.processFusionIdentityDecisions(), {
+    await log.runStep('process-decisions', () => decisionProcessor.processFusionIdentityDecisions(), {
         track: 'FusionService.processFusionIdentityDecisions',
         trackDone: (decisions) => ({ count: decisions.length }),
         endDetail: (decisions) => ({ count: decisions.length }),
@@ -279,7 +299,7 @@ export async function processPhase(serviceRegistry: ServiceRegistry, _options: P
         { endDetail: (result) => ({ hydrated: result.hydrated }) }
     )
 
-    await log.runStep('correlated-sweep', () => fusion.processCorrelatedManagedAccounts(), {
+    await log.runStep('correlated-sweep', () => matchOutcomeDispatcher.processCorrelatedManagedAccounts(), {
         endDetail: { remaining: sources.run.managedAccountsById.size },
     })
 
@@ -290,7 +310,7 @@ export async function processPhase(serviceRegistry: ServiceRegistry, _options: P
     })
 
     const uncorrelatedCount = sources.run.managedAccountsById.size
-    await log.runStep('uncorrelated-sweep', () => fusion.processUncorrelatedManagedAccounts(), {
+    await log.runStep('uncorrelated-sweep', () => matchOutcomeDispatcher.processUncorrelatedManagedAccounts(), {
         startDetail: { accounts: uncorrelatedCount },
         track: 'FusionService.processManagedAccounts',
         trackDone: ({ processed, matchScoringMs }) => ({
@@ -319,10 +339,10 @@ export async function processPhase(serviceRegistry: ServiceRegistry, _options: P
     }
 
     await log.runStep('await-disable-ops', () => fusion.awaitPendingDisableOperations(), {
-        startDetail: { pending: fusion.run.pendingDisableOperationsCount },
+        startDetail: { pending: run.pendingDisableOperationsCount },
     })
 
-    await log.runStep('form-reconcile', async () => fusion.reconcilePendingFormState(), {
+    await log.runStep('form-reconcile', async () => decisionProcessor.reconcilePendingFormState(), {
         endDetail: {
             'forms-created': forms.formsCreated,
             'instances-sent': forms.formInstancesCreated,
@@ -438,10 +458,10 @@ async function recordMatchingResultsSnapshot(
     fetchResult: FetchResult | undefined,
     isPersistent: boolean
 ): Promise<void> {
-    const { log, fusion, recording } = serviceRegistry
+    const { log, config, sources, run, recording } = serviceRegistry
     if (!recording || !isPersistent) return
 
-    const tracker = fusion.run.getTracker()
+    const tracker = run.getTracker()
     if (!tracker) return
 
     try {
@@ -454,7 +474,7 @@ async function recordMatchingResultsSnapshot(
             nonMatch: outcomes.nonMatch,
         }
         const stepId = recording.getCurrentStepId()
-        const snapshot = fusion.buildMatchingResultsSnapshot(tracker, {
+        const snapshot = buildMatchingResultsSnapshot(buildFusionReportState(tracker, { config, sources, run }), {
             sweepSummary,
             stepId,
             operation: 'accountList',

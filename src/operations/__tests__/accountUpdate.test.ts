@@ -37,9 +37,11 @@ function createRegistry() {
     Object.defineProperty(schemas, 'fusionDisplayAttribute', { value: 'name', writable: true, configurable: true })
 
     const fusion = registry.fusion as any
-    fusion.normalizePendingFormStateForOutput = vi.fn().mockResolvedValue(undefined)
     fusion.getISCAccount = vi.fn().mockResolvedValue({ id: 'isc-updated' })
     fusion.forEachISCAccount = vi.fn()
+
+    const decisionProcessor = registry.decisionProcessor as any
+    decisionProcessor.normalizePendingFormStateForOutput = vi.fn().mockResolvedValue(undefined)
 
     const log = registry.log as any
     log.crash = vi.fn()
@@ -84,7 +86,7 @@ describe('accountUpdate', () => {
             })
         )
         expect(executeActions).toHaveBeenCalledWith(fusionAccount, input.changes[0], registry)
-        expect(registry.fusion.normalizePendingFormStateForOutput).not.toHaveBeenCalled()
+        expect(registry.decisionProcessor.normalizePendingFormStateForOutput).not.toHaveBeenCalled()
         expect(registry.fusion.getISCAccount).toHaveBeenCalledWith(fusionAccount, true)
         expect(registry.res.send).toHaveBeenCalledWith({ id: 'isc-updated' })
     })

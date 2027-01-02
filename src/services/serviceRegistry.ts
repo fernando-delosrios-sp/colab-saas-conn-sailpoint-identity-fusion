@@ -14,6 +14,13 @@ import { loadRecordingApiLog } from './recordingService/recordingStore'
 import { DryRunApiAdapter } from './clientService/dryRunApiAdapter'
 import { SourceService } from './sourceService'
 import { FusionService } from './fusionService'
+import { IdentityProcessor } from './fusionService/identityProcessor'
+import { DecisionProcessor } from './fusionService/decisionProcessor'
+import { buildFusionBlend } from './fusionService/fusionReportBuilder'
+import { AccountAssembly } from './accountAssembly'
+import { CorrelationManager } from './correlationManager'
+import { FusionAccount } from '../model/account'
+import { createUrlContext } from '../utils/url'
 import { IdentityService } from './identityService'
 import { SchemaService } from './schemaService'
 import { FormService } from './formService'
@@ -59,6 +66,10 @@ export class ServiceRegistry {
     public reports: ReportService
     public proxy: ProxyService
     public recording?: RecordingService
+    public accountAssembly: AccountAssembly
+    public correlationManager: CorrelationManager
+    public identityProcessor: IdentityProcessor
+    public decisionProcessor: DecisionProcessor
     public matchOutcomeDispatcher: MatchOutcomeDispatcher
     public run: FusionRun
     public runContext: OperationRunContext
@@ -166,6 +177,7 @@ export class ServiceRegistry {
         // Initialize services that depend on others (in dependency order)
         this.schemas = context.schemaService ?? new SchemaService(this.config, this.log, this.sources, this.identities)
         const commandType = context.commandType as StandardCommand | undefined
+        const isAggregationMode = operationContext === 'accountList'
 
         // Initialize new services (Tasks 6-8)
         this.mapping = context.mappingService ?? new MappingService(this.config, this.log)
@@ -174,7 +186,66 @@ export class ServiceRegistry {
             new DefinitionService(this.config, this.schemas, this.log, this.locks, this.sources)
         this.matching = context.matchingService ?? new MatchingService(this.config, this.log, this.run)
 
-        // Initialize FusionService last (depends on multiple services)
+        // Initialize shared Fusion collaborators in linear dependency order
+        FusionAccount.configure(this.config)
+        const configSourceNames = new Set((this.config.sources ?? []).map((s) => s.name))
+        const urlContext = createUrlContext(this.config.baseurl)
+
+        this.accountAssembly =
+            (context as any).accountAssembly ??
+            new AccountAssembly({
+                run: this.run,
+                sources: this.sources,
+                mappingService: this.mapping,
+                definitionService: this.definition,
+                log: this.log,
+                config: this.config,
+                commandType,
+                isAggregationMode,
+                buildFusionBlend: (fa, account) =>
+                    buildFusionBlend(fa, account, { urlContext, sources: this.sources, run: this.run }),
+            })
+        this.correlationManager =
+            (context as any).correlationManager ??
+            new CorrelationManager(this.config, this.log, this.sources, this.identities, () =>
+                this.accountAssembly.isAggregationAccountListMode()
+            )
+        this.identityProcessor =
+            (context as any).identityProcessor ??
+            new IdentityProcessor(this.config, this.log, this.run, {
+                identities: this.identities,
+                configSourceNames,
+                accountAssembly: this.accountAssembly,
+                correlationManager: this.correlationManager,
+                getTracker: () => this.run.getTracker(),
+            })
+        this.decisionProcessor =
+            (context as any).decisionProcessor ??
+            new DecisionProcessor(this.config, this.log, this.run, {
+                forms: this.forms,
+                identities: this.identities,
+                correlationManager: this.correlationManager,
+                definitionService: this.definition,
+                mappingService: this.mapping,
+                accountAssembly: this.accountAssembly,
+                sources: this.sources,
+            })
+        this.matchOutcomeDispatcher =
+            (context as any).matchOutcomeDispatcher ??
+            new MatchOutcomeDispatcher({
+                config: this.config,
+                log: this.log,
+                run: this.run,
+                matchingService: this.matching,
+                definitionService: this.definition,
+                mappingService: this.mapping,
+                accountAssembly: this.accountAssembly,
+                forms: this.forms,
+                decisionProcessor: this.decisionProcessor,
+                commandType,
+            })
+
+        // Initialize FusionService last (receives shared collaborators)
         this.fusion =
             context.fusionService ??
             new FusionService({
@@ -188,26 +259,15 @@ export class ServiceRegistry {
                 matchingService: this.matching,
                 schemas: this.schemas,
                 run: this.run,
+                accountAssembly: this.accountAssembly,
+                correlationManager: this.correlationManager,
+                identityProcessor: this.identityProcessor,
+                configSourceNames,
+                urlContext,
                 commandType,
                 shouldCaptureReportData: operationContext === 'custom:dryrun',
-                isAggregationMode: operationContext === 'accountList',
+                isAggregationMode,
             })
-
-        // Wire the MatchOutcomeDispatcher through the registry using real collaborators already
-        // owned by FusionService. This keeps the dispatcher free of closures over FusionService.
-        this.matchOutcomeDispatcher = new MatchOutcomeDispatcher({
-            config: this.config,
-            log: this.log,
-            run: this.run,
-            matchingService: this.matching,
-            definitionService: this.definition,
-            mappingService: this.mapping,
-            accountAssembly: this.fusion.accountAssembly,
-            forms: this.forms,
-            decisionProcessor: this.fusion.decisionProcessor,
-            commandType,
-        })
-        this.fusion.matchOutcomeDispatcher = this.matchOutcomeDispatcher
 
         this.reports =
             (context as any).reportService ??
@@ -217,7 +277,7 @@ export class ServiceRegistry {
                 this.sources,
                 this.identities,
                 this.forms,
-                this.fusion,
+                this.config,
                 this.email,
                 this.run
             )

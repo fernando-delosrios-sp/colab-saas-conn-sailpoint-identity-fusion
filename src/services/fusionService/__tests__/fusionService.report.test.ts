@@ -5,6 +5,7 @@ import { AggregationTracker } from '../../../model/aggregationTracker'
 import { FusionConfig, SourceType } from '../../../model/config'
 import { FusionRun } from '../../../model/fusionRun'
 import { FusionService } from '../fusionService'
+import { generateFusionReport } from '../fusionReportBuilder'
 import { StandardCommand } from '@sailpoint/connector-sdk'
 import { MatchCandidateType } from '../../matchingService/types'
 
@@ -43,7 +44,11 @@ describe('FusionService — report', () => {
                 expect.stringContaining('More than one Fusion account was found for identity identity-duplicate')
             )
 
-            const report = ctx.fusionService.generateReport(tracker)
+            const report = generateFusionReport(tracker, {
+                config: ctx.mockConfig,
+                sources: ctx.mockSources,
+                run: ctx.run,
+            })
             const conflictWarnings = report.warnings?.identityConflicts
 
             expect(conflictWarnings?.affectedIdentities).toBe(1)
@@ -78,7 +83,11 @@ describe('FusionService — report', () => {
 
             expect(ctx.mockLog.warn).not.toHaveBeenCalled()
 
-            const report = ctx.fusionService.generateReport(tracker)
+            const report = generateFusionReport(tracker, {
+                config: ctx.mockConfig,
+                sources: ctx.mockSources,
+                run: ctx.run,
+            })
             expect(report.warnings).toBeUndefined()
         })
 
@@ -105,10 +114,18 @@ describe('FusionService — report', () => {
             ctx.fusionService.setFusionAccount(accountA)
             ctx.fusionService.setFusionAccount(accountB)
 
-            const firstReport = ctx.fusionService.generateReport(tracker)
+            const firstReport = generateFusionReport(tracker, {
+                config: ctx.mockConfig,
+                sources: ctx.mockSources,
+                run: ctx.run,
+            })
             expect(firstReport.warnings?.identityConflicts?.affectedIdentities).toBe(1)
 
-            const secondReport = ctx.fusionService.generateReport(tracker)
+            const secondReport = generateFusionReport(tracker, {
+                config: ctx.mockConfig,
+                sources: ctx.mockSources,
+                run: ctx.run,
+            })
             expect(secondReport.warnings).toBeUndefined()
         })
 
@@ -135,10 +152,20 @@ describe('FusionService — report', () => {
             ctx.fusionService.setFusionAccount(accountA)
             ctx.fusionService.setFusionAccount(accountB)
 
-            const snapshotReport = ctx.fusionService.generateReport(tracker, true, undefined, { clearTracker: false })
+            const snapshotReport = generateFusionReport(
+                tracker,
+                { config: ctx.mockConfig, sources: ctx.mockSources, run: ctx.run },
+                true,
+                undefined,
+                { clearTracker: false }
+            )
             expect(snapshotReport.warnings?.identityConflicts?.affectedIdentities).toBe(1)
 
-            const emailReport = ctx.fusionService.generateReport(tracker)
+            const emailReport = generateFusionReport(tracker, {
+                config: ctx.mockConfig,
+                sources: ctx.mockSources,
+                run: ctx.run,
+            })
             expect(emailReport.warnings?.identityConflicts?.affectedIdentities).toBe(1)
         })
     })

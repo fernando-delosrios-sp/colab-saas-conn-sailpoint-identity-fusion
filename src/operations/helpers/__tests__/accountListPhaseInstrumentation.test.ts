@@ -16,7 +16,7 @@ describe('accountListPhases step instrumentation', () => {
         if (options.recordMode) {
             const recordRun = new FusionRun(undefined, { recording: { mode: 'record' } } as any)
             registry.sources.run = recordRun
-            fusion.run = recordRun
+            registry.run = recordRun
         }
 
         fusion.processRecordUniqueRegistration = vi.fn().mockResolvedValue({ registered: 0 })
@@ -29,6 +29,26 @@ describe('accountListPhases step instrumentation', () => {
     function stepStartOrder(log: { stepStart: (step: string, detail?: Record<string, unknown>) => void }): string[] {
         return vi.mocked(log.stepStart).mock.calls.map(([step]) => String(step))
     }
+
+    it('processPhase calls identityProcessor.processIdentities before fusion.initializeSourceReviewers and decisions', async () => {
+        const registry = createRegistry()
+        const order: string[] = []
+        ;(registry.identityProcessor as any).processIdentities = vi.fn().mockImplementation(async () => {
+            order.push('processIdentities')
+            return []
+        })
+        ;(registry.fusion as any).initializeSourceReviewers = vi.fn().mockImplementation(async () => {
+            order.push('initializeSourceReviewers')
+        })
+        ;(registry.decisionProcessor as any).processFusionIdentityDecisions = vi.fn().mockImplementation(async () => {
+            order.push('processFusionIdentityDecisions')
+            return []
+        })
+
+        await processPhase(registry, { isPersistent: false })
+
+        expect(order).toEqual(['processIdentities', 'initializeSourceReviewers', 'processFusionIdentityDecisions'])
+    })
 
     it('processPhase logs managed-account-init before orphan-identity-hydration', async () => {
         const registry = createRegistry()
@@ -218,7 +238,7 @@ describe('refreshPhase raw Fusion account cache clear', () => {
         const registry = createOperationTestRegistry()
         const recordRun = new FusionRun(undefined, { recording: { mode: 'record' } } as any)
         registry.sources.run = recordRun
-        ;(registry.fusion as any).run = recordRun
+        registry.run = recordRun
         const sources = registry.sources as any
         const fusion = registry.fusion as any
         fusion.ensureGlobalReviewerOwnersInScope = vi.fn().mockResolvedValue(undefined)

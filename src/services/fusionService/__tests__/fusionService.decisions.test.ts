@@ -70,7 +70,7 @@ describe('FusionService — decisions', () => {
                 sourceType: 'authoritative',
             } as any
 
-            const result = await ctx.fusionService.processFusionIdentityDecision(decision)
+            const result = await ctx.decisionProcessor.processFusionIdentityDecision(decision)
 
             expect(result).toBe(existingFusionAccount)
             expect(result?.needsReset).toBe(false)
@@ -138,7 +138,7 @@ describe('FusionService — decisions', () => {
                 automaticMerge: true,
             } as any
 
-            const result = await ctx.fusionService.processFusionIdentityDecision(decision)
+            const result = await ctx.decisionProcessor.processFusionIdentityDecision(decision)
             ctx.mockDefinitionService.getSimpleKey.mockReturnValue({ simple: { id: 'identity-2' } })
             ctx.mockSchemas.getFusionAttributeSubset.mockImplementation((attributes) => ({ ...attributes }))
             const output = await ctx.fusionService.getISCAccount(result!)
@@ -205,7 +205,7 @@ describe('FusionService — decisions', () => {
                 automaticMerge: true,
             } as any
 
-            await ctx.fusionService.processFusionIdentityDecision(decision)
+            await ctx.decisionProcessor.processFusionIdentityDecision(decision)
             expect(ctx.mockIdentities.correlateAccounts).toHaveBeenCalledWith(
                 expect.any(FusionAccount),
                 [managedKeyAutoCorr],
@@ -247,7 +247,7 @@ describe('FusionService — decisions', () => {
                 sourceType: 'authoritative',
             } as any
 
-            const result = await ctx.fusionService.processFusionIdentityDecision(decision)
+            const result = await ctx.decisionProcessor.processFusionIdentityDecision(decision)
             expect(result?.history.some((h) => h.includes('into existing identity by Reviewer'))).toBe(true)
             expect(result?.history.some((h) => h.includes('Associated managed account LH2 User [LH2]'))).toBe(false)
         })
@@ -299,7 +299,7 @@ describe('FusionService — decisions', () => {
                 sourceType: 'authoritative',
             } as any
 
-            await ctx.fusionService.processFusionIdentityDecision(decision)
+            await ctx.decisionProcessor.processFusionIdentityDecision(decision)
 
             expect(ctx.mockIdentities.correlateAccounts).toHaveBeenCalledTimes(1)
             expect(ctx.mockIdentities.correlateAccounts).toHaveBeenCalledWith(
@@ -356,7 +356,7 @@ describe('FusionService — decisions', () => {
                 sourceType: 'record',
             } as any
 
-            const result = await ctx.fusionService.processFusionIdentityDecision(decision)
+            const result = await ctx.decisionProcessor.processFusionIdentityDecision(decision)
 
             expect(result).toBeUndefined()
             expect(registerRecordSpy).toHaveBeenCalledWith(managedAccount, ctx.mockMappingService, ctx.run)
@@ -375,16 +375,14 @@ describe('FusionService — decisions', () => {
             seedRunInventory(ctx.run, new Map())
             ctx.mockMappingService.mapAttributes.mockImplementation((account) => account)
             ctx.mockDefinitionService.refreshNormalAttributes.mockResolvedValue()
-            ;(ctx.fusionService as any).run.sourcesByName.set('Orphan Source', {
+            ctx.run.sourcesByName.set('Orphan Source', {
                 id: 'src-orphan-1',
                 name: 'Orphan Source',
                 sourceType: 'orphan',
                 config: { disableNonMatchingAccounts: true },
-            })
+            } as any)
 
-            const queueDisableSpy = vi
-                .spyOn(ctx.fusionService.run, 'queueDisableOperation')
-                .mockImplementation(() => {})
+            const queueDisableSpy = vi.spyOn(ctx.run, 'queueDisableOperation').mockImplementation(() => {})
             const decision = {
                 submitter: { id: 'reviewer-1', email: 'reviewer@example.com', name: 'Reviewer' },
                 account: {
@@ -401,7 +399,7 @@ describe('FusionService — decisions', () => {
                 sourceType: 'orphan',
             } as any
 
-            const result = await ctx.fusionService.processFusionIdentityDecision(decision)
+            const result = await ctx.decisionProcessor.processFusionIdentityDecision(decision)
 
             expect(result).toBeUndefined()
             expect(queueDisableSpy).not.toHaveBeenCalled()
@@ -414,7 +412,7 @@ describe('FusionService — decisions', () => {
             ctx.mockMappingService.mapAttributes.mockImplementation((account) => account)
             ctx.mockDefinitionService.refreshNormalAttributes.mockResolvedValue()
 
-            const setFusionAccountSpy = vi.spyOn(ctx.fusionService.run, 'registerFusionAccount')
+            const setFusionAccountSpy = vi.spyOn(ctx.run, 'registerFusionAccount')
             const decision = {
                 submitter: { id: 'reviewer-1', email: 'reviewer@example.com', name: 'Reviewer' },
                 account: {
@@ -431,7 +429,7 @@ describe('FusionService — decisions', () => {
                 sourceType: 'authoritative',
             } as any
 
-            const result = await ctx.fusionService.processFusionIdentityDecision(decision)
+            const result = await ctx.decisionProcessor.processFusionIdentityDecision(decision)
 
             expect(result).toBeDefined()
             expect(setFusionAccountSpy).toHaveBeenCalledTimes(1)
@@ -543,7 +541,7 @@ describe('FusionService — decisions', () => {
                 sourceType: 'authoritative',
             } as any
 
-            const result = await ctx.fusionService.processFusionIdentityDecision(decision)
+            const result = await ctx.decisionProcessor.processFusionIdentityDecision(decision)
 
             expect(
                 result?.history.some((h) =>
@@ -586,7 +584,7 @@ describe('FusionService — decisions', () => {
                 sourceType: 'authoritative',
             } as any
 
-            const result = await ctx.fusionService.processFusionIdentityDecision(decision)
+            const result = await ctx.decisionProcessor.processFusionIdentityDecision(decision)
             expect(
                 result?.history.some((h) =>
                     h.includes('Merged Unknown account [Unknown source] into existing identity by Unknown reviewer')
@@ -617,7 +615,7 @@ describe('FusionService — decisions', () => {
         }
 
         function seedOwnershipSource(disableNonMatchingAccounts = false) {
-            ctx.fusionService.run.sourcesByName.set('Machines', {
+            ctx.run.sourcesByName.set('Machines', {
                 id: 'src-m',
                 name: 'Machines',
                 isManaged: true,
@@ -640,7 +638,7 @@ describe('FusionService — decisions', () => {
                 submitter: { id: 'system', email: '', name: 'System (automatic merge)' },
                 automaticMerge: true,
             })
-            const result = await ctx.fusionService.processFusionIdentityDecision(decision)
+            const result = await ctx.decisionProcessor.processFusionIdentityDecision(decision)
 
             expect(result).toBeUndefined()
             expect(setOwner).toHaveBeenCalledWith(decision.account, 'identity-1')
@@ -661,7 +659,7 @@ describe('FusionService — decisions', () => {
             ctx.mockIdentities.correlateAccounts.mockResolvedValue(true)
 
             const decision = ownershipDecision()
-            const result = await ctx.fusionService.processFusionIdentityDecision(decision)
+            const result = await ctx.decisionProcessor.processFusionIdentityDecision(decision)
 
             expect(result).toBeUndefined()
             expect(setOwner).toHaveBeenCalledWith(decision.account, 'identity-1')
@@ -682,7 +680,7 @@ describe('FusionService — decisions', () => {
             const workQueue = new Map<string, Account>([[managedKey, machineAccount]])
             vi.spyOn(ctx.mockSources, 'managedAccountsById', 'get').mockReturnValue(workQueue)
 
-            const result = await ctx.fusionService.processFusionIdentityDecision(ownershipDecision())
+            const result = await ctx.decisionProcessor.processFusionIdentityDecision(ownershipDecision())
 
             expect(result).toBeUndefined()
             // Claiming prevents the same run's uncorrelated sweep from re-scoring the
@@ -691,7 +689,7 @@ describe('FusionService — decisions', () => {
         })
 
         it('still correlates an Assignment-mode reviewer selection', async () => {
-            ctx.fusionService.run.sourcesByName.set('Orphans', {
+            ctx.run.sourcesByName.set('Orphans', {
                 id: 'src-o',
                 name: 'Orphans',
                 isManaged: true,
@@ -727,7 +725,7 @@ describe('FusionService — decisions', () => {
                     nativeIdentity: 'human-1',
                 },
             })
-            await ctx.fusionService.processFusionIdentityDecision(decision)
+            await ctx.decisionProcessor.processFusionIdentityDecision(decision)
 
             expect(setOwner).not.toHaveBeenCalled()
             expect(ctx.mockIdentities.correlateAccounts).toHaveBeenCalled()
@@ -742,7 +740,7 @@ describe('FusionService — decisions', () => {
         it('does not set an owner identity or disable a reviewer no-match', async () => {
             seedOwnershipSource(false)
             const setOwner = vi.spyOn(ctx.mockSources, 'setMachineAccountOwnerIdentity').mockResolvedValue(undefined)
-            const disableSpy = vi.spyOn(ctx.fusionService.run, 'queueDisableOperation')
+            const disableSpy = vi.spyOn(ctx.run, 'queueDisableOperation')
             seedManagedAccount({
                 id: 'fetched-id',
                 nativeIdentity: 'machine-1',
@@ -750,7 +748,7 @@ describe('FusionService — decisions', () => {
                 sourceName: 'Machines',
             } as Account)
 
-            const result = await ctx.fusionService.processFusionIdentityDecision(
+            const result = await ctx.decisionProcessor.processFusionIdentityDecision(
                 ownershipDecision({ newIdentity: true, identityId: undefined })
             )
 
@@ -762,7 +760,7 @@ describe('FusionService — decisions', () => {
         it('queues disable for a reviewer no-match when configured', async () => {
             seedOwnershipSource(true)
             const setOwner = vi.spyOn(ctx.mockSources, 'setMachineAccountOwnerIdentity').mockResolvedValue(undefined)
-            const disableSpy = vi.spyOn(ctx.fusionService.run, 'queueDisableOperation').mockImplementation(() => {})
+            const disableSpy = vi.spyOn(ctx.run, 'queueDisableOperation').mockImplementation(() => {})
             const account = {
                 id: 'fetched-id',
                 nativeIdentity: 'machine-1',
@@ -771,7 +769,7 @@ describe('FusionService — decisions', () => {
             } as Account
             seedManagedAccount(account)
 
-            const result = await ctx.fusionService.processFusionIdentityDecision(
+            const result = await ctx.decisionProcessor.processFusionIdentityDecision(
                 ownershipDecision({ newIdentity: true, identityId: undefined })
             )
 

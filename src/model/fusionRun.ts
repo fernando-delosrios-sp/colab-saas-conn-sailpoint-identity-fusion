@@ -875,6 +875,12 @@ export class FusionRun {
         this.managedAccountProcessingStateValue = 'initialized'
     }
 
+    assertManagedAccountProcessingInitialized(): void {
+        if (this.managedAccountProcessingStateValue !== 'initialized') {
+            throw new Error('initializeManagedAccountProcessing must be called before managed account processing')
+        }
+    }
+
     resetManagedAccountProcessing(): void {
         this.managedAccountProcessingStateValue = 'idle'
         this.managedAccountProcessingStartedAt = 0

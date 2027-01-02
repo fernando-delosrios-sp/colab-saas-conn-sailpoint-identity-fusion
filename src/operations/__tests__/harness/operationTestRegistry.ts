@@ -92,27 +92,37 @@ export function createOperationTestRegistry(options: TestRegistryOptions = {}): 
     fusion.preProcessFusionAccounts = vi.fn().mockResolvedValue([])
     fusion.processFusionAccounts = vi.fn().mockResolvedValue([])
     fusion.processFusionAccount = vi.fn().mockImplementation(async (account) => account)
-    fusion.processIdentities = vi.fn().mockResolvedValue([])
-    fusion.processIdentity = vi.fn().mockResolvedValue(undefined)
-    fusion.processFusionIdentityDecisions = vi.fn().mockResolvedValue([])
+    fusion.initializeSourceReviewers = vi.fn().mockResolvedValue(undefined)
     fusion.getFusionIdentity = vi
         .fn()
         .mockReturnValue({ managedKey: 'fusion-id-1', collections: { statuses: { add: vi.fn() } } })
     fusion.getISCAccount = vi.fn().mockResolvedValue({ id: 'isc-1' })
-    fusion.normalizePendingFormStateForOutput = vi.fn().mockResolvedValue(undefined)
     fusion.forEachISCAccount = vi.fn().mockResolvedValue({ sent: 0, eligible: 0 })
     fusion.streamAndClearEligibleAccounts = vi.fn().mockResolvedValue({ sent: 0, eligible: 0 })
     fusion.initializeManagedAccountProcessing = vi.fn().mockImplementation(async () => {
-        fusion.run.startManagedAccountProcessing(1)
+        registry.run.startManagedAccountProcessing(1)
     })
     fusion.processRecordUniqueRegistration = vi.fn().mockResolvedValue({ registered: 0 })
-    fusion.processCorrelatedManagedAccounts = vi.fn().mockResolvedValue(undefined)
-    fusion.processUncorrelatedManagedAccounts = vi.fn().mockResolvedValue({ processed: 0, matchScoringMs: 0 })
-    fusion.processManagedAccounts = vi.fn().mockResolvedValue(undefined)
     fusion.awaitPendingDisableOperations = vi.fn().mockResolvedValue(undefined)
-    fusion.reconcilePendingFormState = vi.fn()
     fusion.correlateMissingAccountsPerSource = vi.fn().mockResolvedValue(undefined)
-    fusion.analyzeUncorrelatedAccounts = vi.fn()
+
+    const identityProcessor = registry.identityProcessor as any
+    identityProcessor.processIdentities = vi.fn().mockResolvedValue([])
+    identityProcessor.processIdentity = vi.fn().mockResolvedValue(undefined)
+
+    const decisionProcessor = registry.decisionProcessor as any
+    decisionProcessor.processFusionIdentityDecisions = vi.fn().mockResolvedValue([])
+    decisionProcessor.processFusionIdentityDecision = vi.fn().mockResolvedValue(undefined)
+    decisionProcessor.reconcilePendingFormState = vi.fn()
+    decisionProcessor.normalizePendingFormStateForOutput = vi.fn().mockResolvedValue(undefined)
+
+    const matchOutcomeDispatcher = registry.matchOutcomeDispatcher as any
+    matchOutcomeDispatcher.processCorrelatedManagedAccounts = vi.fn().mockResolvedValue(undefined)
+    matchOutcomeDispatcher.processUncorrelatedManagedAccounts = vi
+        .fn()
+        .mockResolvedValue({ processed: 0, matchScoringMs: 0 })
+    matchOutcomeDispatcher.processManagedAccount = vi.fn().mockResolvedValue(undefined)
+    matchOutcomeDispatcher.analyzeUncorrelatedAccounts = vi.fn().mockResolvedValue([])
 
     const forms = registry.forms as any
     forms.deleteExistingForms = vi.fn().mockResolvedValue(undefined)

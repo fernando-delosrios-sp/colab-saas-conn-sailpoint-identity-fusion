@@ -1,5 +1,10 @@
 import type { Mocked } from 'vitest'
 import { FusionService } from '../fusionService'
+import { IdentityProcessor } from '../identityProcessor'
+import { DecisionProcessor } from '../decisionProcessor'
+import { buildFusionBlend } from '../fusionReportBuilder'
+import { AccountAssembly } from '../../accountAssembly'
+import { CorrelationManager } from '../../correlationManager'
 import { AggregationTracker } from '../../../model/aggregationTracker'
 import { MatchOutcomeDispatcher } from '../../matchingService/matchOutcomeDispatcher'
 import { LogService } from '../../logService'
@@ -12,10 +17,12 @@ import { MatchingService } from '../../matchingService'
 import { SchemaService } from '../../schemaService'
 import { ServiceRegistry } from '../../serviceRegistry'
 import { FusionConfig } from '../../../model/config'
+import { FusionAccount } from '../../../model/account'
 import { FusionRun, toManagedAccountInfo } from '../../../model/fusionRun'
 import { StandardCommand } from '@sailpoint/connector-sdk'
 import { AccountV2025 as Account } from 'sailpoint-api-client'
 import { hasValue, trimStr } from '../../../utils/safeRead'
+import { createUrlContext } from '../../../utils/url'
 
 vi.mock('../../logService')
 vi.mock('../../identityService')
@@ -38,9 +45,17 @@ type MockedSourceService = Mocked<SourceService> & {
     readonly managedAccountsByIdentityId: Map<string, Set<string>>
 }
 
-export interface FusionServiceTestContext {
-    FUSION_SOURCE_ID: string
+interface WiredFusionPipeline {
     fusionService: FusionService
+    accountAssembly: AccountAssembly
+    correlationManager: CorrelationManager
+    identityProcessor: IdentityProcessor
+    decisionProcessor: DecisionProcessor
+    matchOutcomeDispatcher: MatchOutcomeDispatcher
+}
+
+export interface FusionServiceTestContext extends WiredFusionPipeline {
+    FUSION_SOURCE_ID: string
     run: FusionRun
     mockLog: Mocked<LogService>
     mockIdentities: Mocked<IdentityService>
@@ -51,7 +66,11 @@ export interface FusionServiceTestContext {
     mockMatchingService: Mocked<MatchingService>
     mockSchemas: Mocked<SchemaService>
     mockConfig: FusionConfig
-    createDispatcherFor: (fusionService: FusionService) => MatchOutcomeDispatcher
+    createWiredPipeline: (options?: {
+        commandType?: StandardCommand
+        shouldCaptureReportData?: boolean
+        isAggregationMode?: boolean
+    }) => WiredFusionPipeline
 }
 
 export function createFusionServiceTestContext(): FusionServiceTestContext {
@@ -157,39 +176,107 @@ export function createFusionServiceTestContext(): FusionServiceTestContext {
         return undefined
     })
 
-    function createDispatcherFor(fusionService: FusionService): MatchOutcomeDispatcher {
-        return new MatchOutcomeDispatcher({
-            config: fusionService.config,
-            log: fusionService.log,
-            run: fusionService.run,
-            matchingService: fusionService.matchingService,
+    function createWiredPipeline(
+        options: {
+            commandType?: StandardCommand
+            shouldCaptureReportData?: boolean
+            isAggregationMode?: boolean
+        } = {}
+    ): WiredFusionPipeline {
+        FusionAccount.configure(mockConfig)
+        const configSourceNames = new Set((mockConfig.sources ?? []).map((s) => s.name))
+        const urlContext = createUrlContext(mockConfig.baseurl)
+        const accountAssembly = new AccountAssembly({
+            run,
+            sources: mockSources,
+            mappingService: mockMappingService,
+            definitionService: mockDefinitionService,
+            log: mockLog,
+            config: mockConfig,
+            commandType: options.commandType,
+            isAggregationMode: options.isAggregationMode ?? false,
+            buildFusionBlend: (fa, account) => buildFusionBlend(fa, account, { urlContext, sources: mockSources, run }),
+        })
+        const correlationManager = new CorrelationManager(mockConfig, mockLog, mockSources, mockIdentities, () =>
+            accountAssembly.isAggregationAccountListMode()
+        )
+        const identityProcessor = new IdentityProcessor(mockConfig, mockLog, run, {
+            identities: mockIdentities,
+            configSourceNames,
+            accountAssembly,
+            correlationManager,
+            getTracker: () => run.getTracker(),
+        })
+        const decisionProcessor = new DecisionProcessor(mockConfig, mockLog, run, {
+            forms: mockForms,
+            identities: mockIdentities,
+            correlationManager,
             definitionService: mockDefinitionService,
             mappingService: mockMappingService,
-            accountAssembly: fusionService.accountAssembly,
-            forms: fusionService.forms,
-            decisionProcessor: fusionService.decisionProcessor,
-            commandType: fusionService.commandType,
+            accountAssembly,
+            sources: mockSources,
         })
+        const matchOutcomeDispatcher = new MatchOutcomeDispatcher({
+            config: mockConfig,
+            log: mockLog,
+            run,
+            matchingService: mockMatchingService,
+            definitionService: mockDefinitionService,
+            mappingService: mockMappingService,
+            accountAssembly,
+            forms: mockForms,
+            decisionProcessor,
+            commandType: options.commandType,
+        })
+        const fusionService = new FusionService({
+            config: mockConfig,
+            log: mockLog,
+            identities: mockIdentities,
+            sources: mockSources,
+            forms: mockForms,
+            mappingService: mockMappingService,
+            definitionService: mockDefinitionService,
+            matchingService: mockMatchingService,
+            schemas: mockSchemas,
+            run,
+            accountAssembly,
+            correlationManager,
+            identityProcessor,
+            configSourceNames,
+            urlContext,
+            commandType: options.commandType,
+            shouldCaptureReportData: options.shouldCaptureReportData,
+            isAggregationMode: options.isAggregationMode,
+        })
+        fusionService.setTracker(new AggregationTracker())
+
+        return {
+            fusionService,
+            accountAssembly,
+            correlationManager,
+            identityProcessor,
+            decisionProcessor,
+            matchOutcomeDispatcher,
+        }
     }
 
-    const fusionService = new FusionService({
-        config: mockConfig,
-        log: mockLog,
-        identities: mockIdentities,
-        sources: mockSources,
-        forms: mockForms,
-        mappingService: mockMappingService,
-        definitionService: mockDefinitionService,
-        matchingService: mockMatchingService,
-        schemas: mockSchemas,
-        run,
-        commandType: StandardCommand.StdAccountList,
-    })
-    fusionService.matchOutcomeDispatcher = createDispatcherFor(fusionService)
-    fusionService.setTracker(new AggregationTracker())
+    const {
+        fusionService,
+        accountAssembly,
+        correlationManager,
+        identityProcessor,
+        decisionProcessor,
+        matchOutcomeDispatcher,
+    } = createWiredPipeline({ commandType: StandardCommand.StdAccountList })
 
     vi.spyOn(ServiceRegistry, 'getCurrent').mockReturnValue({
         fusion: fusionService,
+        accountAssembly,
+        correlationManager,
+        identityProcessor,
+        decisionProcessor,
+        matchOutcomeDispatcher,
+        run,
         sources: mockSources,
         identities: mockIdentities,
         schemas: mockSchemas,
@@ -203,6 +290,11 @@ export function createFusionServiceTestContext(): FusionServiceTestContext {
     return {
         FUSION_SOURCE_ID,
         fusionService,
+        accountAssembly,
+        correlationManager,
+        identityProcessor,
+        decisionProcessor,
+        matchOutcomeDispatcher,
         run,
         mockLog,
         mockIdentities,
@@ -213,6 +305,6 @@ export function createFusionServiceTestContext(): FusionServiceTestContext {
         mockMatchingService,
         mockSchemas,
         mockConfig,
-        createDispatcherFor,
+        createWiredPipeline,
     }
 }

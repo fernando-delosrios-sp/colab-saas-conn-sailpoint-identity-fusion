@@ -40,13 +40,17 @@ function createRegistry() {
 
     const fusion = registry.fusion as any
     fusion.preProcessFusionAccounts = vi.fn().mockResolvedValue([])
-    fusion.processIdentity = vi.fn().mockResolvedValue(undefined)
     fusion.getFusionIdentity = vi
         .fn()
         .mockReturnValue({ managedKey: 'fusion-id-1', collections: { statuses: { add: vi.fn() } } })
-    fusion.normalizePendingFormStateForOutput = vi.fn().mockResolvedValue(undefined)
     fusion.getISCAccount = vi.fn().mockResolvedValue({ id: 'isc-created' })
     fusion.forEachISCAccount = vi.fn()
+
+    const identityProcessor = registry.identityProcessor as any
+    identityProcessor.processIdentity = vi.fn().mockResolvedValue(undefined)
+
+    const decisionProcessor = registry.decisionProcessor as any
+    decisionProcessor.normalizePendingFormStateForOutput = vi.fn().mockResolvedValue(undefined)
 
     const identities = registry.identities as any
     identities.fetchIdentityByName = vi.fn().mockResolvedValue({ id: 'id-1', name: 'Alice Doe' })
@@ -90,13 +94,13 @@ describe('accountCreate', () => {
             registry.sources.fusionAccounts
         )
         expect(registry.fusion.preProcessFusionAccounts).toHaveBeenCalledTimes(1)
-        expect(registry.fusion.processIdentity).toHaveBeenCalledWith({ id: 'id-1', name: 'Alice Doe' })
+        expect(registry.identityProcessor.processIdentity).toHaveBeenCalledWith({ id: 'id-1', name: 'Alice Doe' })
         expect(registry.fusion.getFusionIdentity('id-1')!.collections.statuses.add).toHaveBeenCalledWith(
             StatusEntitlement.Requested,
             'Status set by accountCreate operation'
         )
         expect(executeActions).toHaveBeenCalledTimes(2)
-        expect(registry.fusion.normalizePendingFormStateForOutput).toHaveBeenCalledTimes(1)
+        expect(registry.decisionProcessor.normalizePendingFormStateForOutput).toHaveBeenCalledTimes(1)
         expect(registry.res.send).toHaveBeenCalledWith({ id: 'isc-created' })
     })
 
@@ -139,7 +143,7 @@ describe('accountCreate', () => {
     it('does not rebuild a Fusion account that processIdentity just created', async () => {
         const registry = createRegistry()
         const created = { managedKey: 'new-1', collections: { statuses: { add: vi.fn() } } }
-        ;(registry.fusion as any).processIdentity = vi.fn().mockResolvedValue(created)
+        ;(registry.identityProcessor as any).processIdentity = vi.fn().mockResolvedValue(created)
         ;(registry.fusion as any).getFusionIdentity = vi.fn().mockReturnValue(created)
 
         await accountCreate(registry, {

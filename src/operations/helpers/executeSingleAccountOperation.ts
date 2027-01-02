@@ -58,7 +58,7 @@ export const executeSingleAccountOperation = async (
     input: SingleAccountInput,
     options: SingleAccountOperationOptions
 ): Promise<void> => {
-    const { log, fusion, schemas, sources, definition, res, identities } = serviceRegistry
+    const { log, fusion, decisionProcessor, schemas, sources, definition, res, identities } = serviceRegistry
     const { action } = options
     const config = ACTION_CONFIG[action]
 
@@ -105,7 +105,7 @@ export const executeSingleAccountOperation = async (
         }
 
         log.stepStart('generate-account')
-        await fusion.normalizePendingFormStateForOutput()
+        await decisionProcessor.normalizePendingFormStateForOutput()
         const iscAccount = await fusion.getISCAccount(fusionAccount)
         assert(iscAccount, 'Failed to generate ISC account from fusion account')
         log.stepEnd('generate-account')

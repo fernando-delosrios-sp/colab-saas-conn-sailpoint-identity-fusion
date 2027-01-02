@@ -26,7 +26,8 @@ function createHarness() {
     schemas.setFusionAccountSchema = vi.fn().mockResolvedValue(undefined)
 
     const fusion = registry.fusion as any
-    fusion.normalizePendingFormStateForOutput = vi.fn().mockResolvedValue(undefined)
+    const decisionProcessor = registry.decisionProcessor as any
+    decisionProcessor.normalizePendingFormStateForOutput = vi.fn().mockResolvedValue(undefined)
     fusion.getISCAccount = vi.fn().mockResolvedValue({ id: 'isc-1' })
 
     const timerEnd = vi.fn()
@@ -82,7 +83,7 @@ describe('executeSingleAccountOperation', () => {
         )
         expect(fusionAccount.enable).not.toHaveBeenCalled()
         expect(fusionAccount.disable).not.toHaveBeenCalled()
-        expect(registry.fusion.normalizePendingFormStateForOutput).toHaveBeenCalledTimes(1)
+        expect(registry.decisionProcessor.normalizePendingFormStateForOutput).toHaveBeenCalledTimes(1)
         expect(registry.fusion.getISCAccount).toHaveBeenCalledWith(fusionAccount)
         expect(registry.res.send).toHaveBeenCalledWith({ id: 'isc-1' })
         expect(timerEnd).toHaveBeenCalledWith('✓ Account read completed for fusion-1')

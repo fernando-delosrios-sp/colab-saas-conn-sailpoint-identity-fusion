@@ -2,6 +2,11 @@ import { ServiceRegistry } from '../serviceRegistry'
 import { ClientService } from '../clientService'
 import { DryRunApiAdapter } from '../clientService/dryRunApiAdapter'
 import { IscApiAdapter } from '../clientService/iscApiAdapter'
+import { AccountAssembly } from '../accountAssembly'
+import { CorrelationManager } from '../correlationManager'
+import { IdentityProcessor } from '../fusionService/identityProcessor'
+import { DecisionProcessor } from '../fusionService/decisionProcessor'
+import { MatchOutcomeDispatcher } from '../matchingService/matchOutcomeDispatcher'
 import { FusionConfig } from '../../model/config'
 import { createTestRegistry } from '../../operations/__tests__/harness/testRegistry'
 
@@ -45,6 +50,28 @@ describe('ServiceRegistry context overrides', () => {
         )
 
         expect(registry.reports).toBe(reportService)
+    })
+})
+
+describe('ServiceRegistry linear wiring', () => {
+    it('constructs and exposes Fusion collaborators linearly without wiring matchOutcomeDispatcher onto FusionService', () => {
+        const registry = new ServiceRegistry(minimalConfig(), {} as any, { send: vi.fn() } as any, 'accountList')
+
+        expect(registry.accountAssembly).toBeInstanceOf(AccountAssembly)
+        expect(registry.correlationManager).toBeInstanceOf(CorrelationManager)
+        expect(registry.identityProcessor).toBeInstanceOf(IdentityProcessor)
+        expect(registry.decisionProcessor).toBeInstanceOf(DecisionProcessor)
+        expect(registry.matchOutcomeDispatcher).toBeInstanceOf(MatchOutcomeDispatcher)
+        expect('matchOutcomeDispatcher' in registry.fusion).toBe(false)
+        expect('decisionProcessor' in registry.fusion).toBe(false)
+    })
+
+    it('shares configSourceNames between FusionService and IdentityProcessor', () => {
+        const registry = new ServiceRegistry(minimalConfig(), {} as any, { send: vi.fn() } as any, 'accountList')
+
+        registry.fusion.configSourceNames.add('Internal Records.csv')
+        expect((registry.identityProcessor as any).deps.configSourceNames).toBe(registry.fusion.configSourceNames)
+        expect((registry.identityProcessor as any).deps.configSourceNames.has('Internal Records.csv')).toBe(true)
     })
 })
 

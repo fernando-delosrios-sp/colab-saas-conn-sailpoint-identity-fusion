@@ -215,7 +215,7 @@ describe('accountList two-sweep aggregation lifecycle', () => {
     })
 
     it.each(aggregationScenarios)('$name', async (scenario) => {
-        const { registry, sources, forms, fusion, res, decisionHistory, setSweep } = createTwoSweepRegistry(scenario)
+        const { registry, sources, forms, res, decisionHistory, setSweep } = createTwoSweepRegistry(scenario)
         const input = { schema: { attributes: [] } } as any
 
         setSweep('sweep1')
@@ -223,7 +223,7 @@ describe('accountList two-sweep aggregation lifecycle', () => {
 
         expect(forms.fetchFormInstances).toHaveBeenCalledTimes(1)
         expect(forms.processFetchedFormData).toHaveBeenCalledTimes(1)
-        expect(fusion.processFusionIdentityDecisions).toHaveBeenCalledTimes(1)
+        expect(registry.decisionProcessor.processFusionIdentityDecisions).toHaveBeenCalledTimes(1)
         expect(sources.releaseProcessLock).toHaveBeenCalledTimes(1)
         expect(res.send).toHaveBeenCalledTimes(scenario.sweepData.sweep1.outputAccounts.length)
         ;(res.send as Mock).mockClear()
@@ -232,7 +232,7 @@ describe('accountList two-sweep aggregation lifecycle', () => {
 
         expect(forms.fetchFormInstances).toHaveBeenCalledTimes(2)
         expect(forms.processFetchedFormData).toHaveBeenCalledTimes(2)
-        expect(fusion.processFusionIdentityDecisions).toHaveBeenCalledTimes(2)
+        expect(registry.decisionProcessor.processFusionIdentityDecisions).toHaveBeenCalledTimes(2)
         expect(sources.releaseProcessLock).toHaveBeenCalledTimes(2)
         expect(decisionHistory).toEqual([scenario.sweepData.sweep1.decisions, scenario.sweepData.sweep2.decisions])
         expect(res.send).toHaveBeenCalledTimes(scenario.sweepData.sweep2.outputAccounts.length)

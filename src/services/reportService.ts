@@ -1,4 +1,4 @@
-import { SourceType } from '../model/config'
+import { FusionConfig, SourceType } from '../model/config'
 import { FusionDecision } from '../model/form'
 import { resolveIdentityDocumentDisplayName } from '../model/fusionAccountUtils'
 import { readString, trimStr } from '../utils/safeRead'
@@ -6,9 +6,9 @@ import { createUrlContext } from '../utils/url'
 import { PhaseTimer } from './logService'
 import { mkdir, writeFile } from 'fs/promises'
 import * as path from 'path'
-import type { FusionService } from './fusionService'
 import type { AggregationTracker } from '../model/aggregationTracker'
 import { promiseAllBatched } from './fusionService/collections'
+import { generateFusionReport } from './fusionService/fusionReportBuilder'
 import { resolveManagedAccountIscIdForReport } from './fusionService/reportAccountResolver'
 import type { AggregationStats, FusionReport, FusionReportDecision, FusionReportStats } from './fusionService/types'
 import type { FormService } from './formService'
@@ -116,7 +116,6 @@ class FusionReviewDecisionResolver {
         private readonly baseurl: string,
         private readonly sources: SourceService,
         private readonly identities: IdentityService,
-        private readonly fusion: FusionService,
         private readonly run: FusionRun
     ) {
         this.urlContext = createUrlContext(baseurl)
@@ -197,7 +196,7 @@ export class ReportService {
         private sources: SourceService,
         private identities: IdentityService,
         private forms: FormService,
-        private fusion: FusionService,
+        private config: FusionConfig,
         private email: EmailService,
         private run: FusionRun
     ) {}
@@ -377,13 +376,7 @@ export class ReportService {
     /** Build normalized review-decision entries for report rendering. */
     public buildFusionReviewDecisions(locale?: string): FusionReportDecision[] {
         const finishedDecisions = this.forms?.finishedFusionDecisions ?? []
-        const resolver = new FusionReviewDecisionResolver(
-            this.baseurl,
-            this.sources,
-            this.identities,
-            this.fusion,
-            this.run
-        )
+        const resolver = new FusionReviewDecisionResolver(this.baseurl, this.sources, this.identities, this.run)
 
         return finishedDecisions.map((decision) =>
             toReportDecision(
@@ -486,7 +479,7 @@ export class ReportService {
     }): { report: FusionReport; stats: DryRunStats } {
         const stats = this.buildDryRunStats(this.aggregationStatsFromFetchResult(args))
         const tracker = this.requireTracker()
-        const report = this.fusion.generateReport(tracker, false, stats)
+        const report = generateFusionReport(tracker, this.reportBuilderDeps(), false, stats)
         return { report, stats }
     }
 
@@ -527,7 +520,12 @@ export class ReportService {
 
         await this.hydrateIdentitiesForReportDecisions()
 
-        const report = this.fusion.generateReport(this.requireTracker(), false, finalDryRunStats as any)
+        const report = generateFusionReport(
+            this.requireTracker(),
+            this.reportBuilderDeps(),
+            false,
+            finalDryRunStats as any
+        )
 
         const baseTiming = finalDryRunStats.phaseTiming ?? []
         const statsForRender: AggregationStats = {
@@ -564,7 +562,7 @@ export class ReportService {
             const reportStartedAt = Date.now()
             const stats = this.buildFusionReportStats(aggregationStats)
             const tracker = this.requireTracker()
-            const report = this.fusion.generateReport(tracker, includeNonMatches, stats)
+            const report = generateFusionReport(tracker, this.reportBuilderDeps(), includeNonMatches, stats)
             const globalOwnerIds = await this.sources.fetchGlobalOwnerIdentityIds()
             const locale =
                 globalOwnerIds[0] && this.email?.getRecipientLocale
@@ -580,7 +578,7 @@ export class ReportService {
         }
 
         const tracker = this.requireTracker()
-        const report = this.fusion.generateReport(tracker, includeNonMatches, undefined)
+        const report = generateFusionReport(tracker, this.reportBuilderDeps(), includeNonMatches, undefined)
         const globalOwnerIds = await this.sources.fetchGlobalOwnerIdentityIds()
         const locale =
             globalOwnerIds[0] && this.email?.getRecipientLocale
@@ -604,12 +602,23 @@ export class ReportService {
         await this.hydrateIdentitiesForReportDecisions()
         const stats = this.buildFusionReportStats(aggregationStats)
         const tracker = this.requireTracker()
-        const report = this.fusion.generateReport(tracker, includeNonMatches, stats, { clearTracker: false })
+        const report = generateFusionReport(tracker, this.reportBuilderDeps(), includeNonMatches, stats, {
+            clearTracker: false,
+        })
         report.fusionReviewDecisions = this.buildFusionReviewDecisions(
             this.email?.getDefaultEffectiveLocale?.() ?? 'en'
         )
         report.stats = stats
         return report as Record<string, unknown>
+    }
+
+    private reportBuilderDeps() {
+        return {
+            urlContext: createUrlContext(this.baseurl),
+            sources: this.sources,
+            run: this.run,
+            config: this.config,
+        }
     }
 
     /** Map fetch-phase counters into AggregationStats for dry-run report rendering. */

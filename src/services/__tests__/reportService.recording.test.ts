@@ -71,7 +71,12 @@ describe.skipIf(!isRecordingAvailable())('ReportService recording: company12926-
             } as any,
             identities as any,
             { finishedFusionDecisions } as any,
-            { generateReport: vi.fn(), getFusionIdentity: vi.fn(), getFusionAccountByManagedKey: vi.fn() } as any,
+            {
+                baseurl: 'https://company12926-poc.identitynow-demo.com',
+                fusionFormAttributes: [],
+                fusionEnableAutoMerge: false,
+                sources: [],
+            } as any,
             { sendEmail: vi.fn(), getRecipientEmails: vi.fn(), getDefaultEffectiveLocale: vi.fn(() => 'en') } as any,
             {
                 getTracker: vi.fn(() => ({})),
