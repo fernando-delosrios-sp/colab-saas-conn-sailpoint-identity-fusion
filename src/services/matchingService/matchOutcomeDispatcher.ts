@@ -38,19 +38,14 @@ import {
     getFusionParallelBatchSize,
     getManagedAccountEventLoopYieldEvery,
 } from '../fusionService/collections'
-import { isOwnershipEligibleManagedAccount } from '../sourceService/managedAccountFetcher'
-import { resolveAccountBeforeScoring } from './preScoreGate'
-import { resolveIdentityMatchOutcome } from './identityMatchResolution'
-import { resolveLiveDeferredMatchOutcome, tryAutoMergeFromMatches } from './deferredMatchResolution'
+import { isOwnershipEligibleManagedAccount, isOwnershipModeSource } from '../sourceService/managedAccountFetcher'
+import { sourceManualReviewPathAvailable } from './reviewerAvailability'
 import {
     applyResolutionToSweepResult,
     recordNonMatchOutcome,
     resolutionCountKey,
     toPublicMatchResolution,
 } from './sweepCounters'
-import type { PreScoreGateCallbacks } from './preScoreGate'
-import type { IdentityMatchResolutionCallbacks } from './identityMatchResolution'
-import type { AutoMergeCallbacks, DeferredMatchResolutionCallbacks } from './deferredMatchResolution'
 
 /**
  * Narrow seam for the service that applies a FusionDecision to an identity.
@@ -120,10 +115,10 @@ interface IdentityPhaseResult {
     pendingDeferred: ManagedAccountAnalysisContext[]
 }
 
-export type PreScoreOutcome =
+type PreScoreOutcome =
     { action: 'enqueue' } | { action: 'skip-linked' } | { action: 'non-match'; resolved: ResolvedMatch }
 
-export interface DeferredMatchDrainContext {
+interface DeferredMatchDrainContext {
     remainingInQueue: Map<string, ManagedAccountAnalysisContext>
     materializedEarly: Set<string>
     sweepResult?: MatchSweepResult
@@ -412,53 +407,172 @@ export class MatchOutcomeDispatcher {
         }
     }
 
-    private preScoreCallbacks(): PreScoreGateCallbacks {
-        return {
-            isCorrelatedManagedAccountLinkedInFusion: (account) =>
-                this.isCorrelatedManagedAccountLinkedInFusion(account),
-            handleNoReviewerAccount: (fusionAccount, sourceType, sourceInfo, account) =>
-                this.handleNoReviewerAccount(fusionAccount, sourceType, sourceInfo, account),
-            handleNonMatch: (fusionAccount, account, sourceType, sourceInfo) =>
-                this.handleNonMatch(fusionAccount, account, sourceType, sourceInfo),
+    private async resolveAccountBeforeScoring(account: Account): Promise<PreScoreOutcome> {
+        const { run, log, accountAssembly } = this.deps
+        const managedAccountKey = getManagedAccountKeyFromAccount(account)
+        const sourceInfo = account.sourceName ? run.sourcesByName.get(account.sourceName) : undefined
+        const sourceType = sourceInfo?.sourceType ?? SourceType.Authoritative
+
+        if (isOwnershipEligibleManagedAccount(account, sourceInfo)) {
+            return { action: 'enqueue' }
         }
+
+        if (isOwnershipModeSource(sourceInfo)) {
+            if (managedAccountKey) {
+                run.claimAccount(managedAccountKey, account.identityId)
+            }
+            return { action: 'skip-linked' }
+        }
+
+        if (this.isCorrelatedManagedAccountLinkedInFusion(account)) {
+            if (log.getLogLevel() === 'debug') {
+                log.debug(
+                    `Dropping managed account already linked in Fusion from work queue: ${account.name} [${account.sourceName}] (${managedAccountKey ?? 'no-key'}) identityId=${account.identityId}`
+                )
+            }
+            run.claimAccount(managedAccountKey!, account.identityId)
+            return { action: 'skip-linked' }
+        }
+
+        if (account.sourceName && run.sourcesWithoutReviewers.has(account.sourceName)) {
+            const fusionAccount = await accountAssembly.assembleManagedAccount(account)
+            const nonMatchAccount = await this.handleNoReviewerAccount(fusionAccount, sourceType, sourceInfo, account)
+            return {
+                action: 'non-match',
+                resolved: {
+                    account,
+                    fusionAccount: nonMatchAccount ?? fusionAccount,
+                    resolution: 'non-match',
+                },
+            }
+        }
+
+        if (account.uncorrelated === false) {
+            if (log.getLogLevel() === 'debug') {
+                log.debug(
+                    `Correlated managed account not linked to Fusion; treating as non-match: ${account.name} [${account.sourceName}] (${managedAccountKey ?? 'no-key'}) identityId=${account.identityId}`
+                )
+            }
+            const fusionAccount = await accountAssembly.assembleManagedAccount(account)
+            const orphanIdentityId = account.identityId
+            if (orphanIdentityId) {
+                const identity = run.getIdentity(orphanIdentityId)
+                if (identity && !identity.protected) {
+                    fusionAccount.addIdentityLayer(identity)
+                }
+            }
+            run.claimAccount(managedAccountKey!, account.identityId)
+            const nonMatchAccount = await this.handleNonMatch(fusionAccount, account, sourceType, sourceInfo)
+            return {
+                action: 'non-match',
+                resolved: {
+                    account,
+                    fusionAccount: nonMatchAccount ?? fusionAccount,
+                    resolution: 'non-match',
+                },
+            }
+        }
+
+        return { action: 'enqueue' }
     }
 
-    private autoMergeCallbacks(
+    private async tryAutoMergeFromMatches(
+        fusionAccount: FusionAccount,
+        account: Account,
+        matches: FusionMatch[],
         serializeExactMatch?: (work: () => Promise<FusionAccount | undefined>) => Promise<FusionAccount | undefined>
-    ): AutoMergeCallbacks {
+    ): Promise<{ assigned: FusionAccount; mergeTargetId: string } | undefined> {
+        if (!this.deps.accountAssembly.isAggregationAccountListMode()) return undefined
+        if (!this.deps.config.fusionEnableAutoMerge) return undefined
+        const mergeTargetId = this.resolveAutoMergeTargetId(this.getBestAutoAssignMatch(matches))
+        if (!mergeTargetId) return undefined
+        const work = () => this.handleExactMatch(fusionAccount, account, mergeTargetId)
+        const assigned = await (serializeExactMatch ? serializeExactMatch(work) : work())
+        return assigned ? { assigned, mergeTargetId } : undefined
+    }
+
+    private async resolveIdentityMatchOutcome(
+        fusionAccount: FusionAccount,
+        account: Account,
+        sourceInfo: SourceInfo | undefined,
+        serializeExactMatch?: (work: () => Promise<FusionAccount | undefined>) => Promise<FusionAccount | undefined>
+    ): Promise<ResolvedMatch | undefined> {
+        if (!this.deps.accountAssembly.isAggregationAccountListMode()) {
+            fusionAccount.layers.clearFusionIdentityReferences()
+            return { account, fusionAccount, resolution: 'partial-match' }
+        }
+        if (this.deps.config.fusionEnableAutoMerge) {
+            await this.scorePersistedAnchorsForAutoMerge(fusionAccount, account)
+        }
+        const autoMerge = await this.tryAutoMergeFromMatches(
+            fusionAccount,
+            account,
+            fusionAccount.fusionMatches,
+            serializeExactMatch
+        )
+        const hadMergeTarget =
+            this.deps.config.fusionEnableAutoMerge &&
+            !!this.resolveAutoMergeTargetId(this.getBestAutoAssignMatch(fusionAccount.fusionMatches))
+        if (this.deps.config.fusionEnableAutoMerge) {
+            fusionAccount.layers.removeDeferredFusionMatches()
+        }
+        if (autoMerge) {
+            return {
+                account,
+                fusionAccount: autoMerge.assigned,
+                resolution: 'exact-match',
+                identityId: autoMerge.mergeTargetId,
+            }
+        }
+        if (sourceManualReviewPathAvailable(this.deps.config, sourceInfo, this.deps.run)) {
+            if (hadMergeTarget) {
+                return undefined
+            }
+            await this.handlePartialMatch(fusionAccount, sourceInfo, account)
+            return { account, fusionAccount, resolution: 'partial-match' }
+        }
+        return this.handleAuthoritativeNonMatch(fusionAccount, account, sourceInfo)
+    }
+
+    private async resolveLiveDeferredMatchOutcome(
+        fusionAccount: FusionAccount,
+        account: Account,
+        sourceInfo: SourceInfo | undefined,
+        drainContext?: DeferredMatchDrainContext
+    ): Promise<{ resolved: ResolvedMatch; promotedNonMatches: number }> {
+        const assigned = await this.tryAutoMergeIntoDeferredAnchor(fusionAccount, account)
+        if (assigned) {
+            return {
+                resolved: {
+                    account,
+                    fusionAccount: assigned,
+                    resolution: 'exact-match',
+                },
+                promotedNonMatches: 0,
+            }
+        }
+
+        if (!sourceManualReviewPathAvailable(this.deps.config, sourceInfo, this.deps.run)) {
+            return {
+                resolved: await this.handleAuthoritativeNonMatch(fusionAccount, account, sourceInfo),
+                promotedNonMatches: 0,
+            }
+        }
+
+        const promotedNonMatches = await this.handleDeferredMatch(
+            fusionAccount,
+            account,
+            drainContext?.remainingInQueue,
+            drainContext?.materializedEarly,
+            drainContext?.sweepResult
+        )
         return {
-            handleExactMatch: (fusionAccount, account, identityId) => {
-                const work = () => this.handleExactMatch(fusionAccount, account, identityId)
-                return serializeExactMatch ? serializeExactMatch(work) : work()
+            resolved: {
+                account,
+                fusionAccount,
+                resolution: 'deferred-match',
             },
-            getBestAutoAssignMatch: (matches) => this.getBestAutoAssignMatch(matches),
-            resolveAutoMergeTargetId: (bestMatch) => this.resolveAutoMergeTargetId(bestMatch),
-        }
-    }
-
-    private identityResolutionCallbacks(
-        serializeExactMatch?: (work: () => Promise<FusionAccount | undefined>) => Promise<FusionAccount | undefined>
-    ): IdentityMatchResolutionCallbacks {
-        return {
-            ...this.autoMergeCallbacks(serializeExactMatch),
-            scorePersistedAnchorsForAutoMerge: (fusionAccount, account) =>
-                this.scorePersistedAnchorsForAutoMerge(fusionAccount, account),
-            handlePartialMatch: (fusionAccount, sourceInfo, account) =>
-                this.handlePartialMatch(fusionAccount, sourceInfo, account),
-            handleAuthoritativeNonMatch: (fusionAccount, account, sourceInfo) =>
-                this.handleAuthoritativeNonMatch(fusionAccount, account, sourceInfo),
-        }
-    }
-
-    private deferredResolutionCallbacks(): DeferredMatchResolutionCallbacks {
-        return {
-            ...this.autoMergeCallbacks(),
-            tryAutoMergeIntoDeferredAnchor: (fusionAccount, account) =>
-                this.tryAutoMergeIntoDeferredAnchor(fusionAccount, account),
-            handleDeferredMatch: (fusionAccount, account, remainingInQueue, materializedEarly, sweepResult) =>
-                this.handleDeferredMatch(fusionAccount, account, remainingInQueue, materializedEarly, sweepResult),
-            handleAuthoritativeNonMatch: (fusionAccount, account, sourceInfo) =>
-                this.handleAuthoritativeNonMatch(fusionAccount, account, sourceInfo),
+            promotedNonMatches,
         }
     }
 
@@ -519,16 +633,11 @@ export class MatchOutcomeDispatcher {
                     analysis,
                 })
             } else if (resolution === 'deferred-match') {
-                const outcome = await resolveLiveDeferredMatchOutcome(
+                const outcome = await this.resolveLiveDeferredMatchOutcome(
                     analysis.fusionAccount,
                     analysis.account,
-                    this.deferredResolutionCallbacks(),
-                    { remainingInQueue, materializedEarly, sweepResult: options?.sweepResult },
-                    {
-                        sourceInfo: analysis.sourceInfo,
-                        run: this.deps.run,
-                        fusionEnableManualReview: this.deps.config.fusionEnableManualReview !== false,
-                    }
+                    analysis.sourceInfo,
+                    { remainingInQueue, materializedEarly, sweepResult: options?.sweepResult }
                 )
                 promotedNonMatches = outcome.promotedNonMatches
                 resolved.push(outcome.resolved)
@@ -652,7 +761,7 @@ export class MatchOutcomeDispatcher {
         const yieldPreScore = createLoopYielder(getManagedAccountEventLoopYieldEvery(this.deps.config))
 
         for (const account of accounts) {
-            const preScore = await resolveAccountBeforeScoring(account, this.deps, this.preScoreCallbacks())
+            const preScore = await this.resolveAccountBeforeScoring(account)
             await yieldPreScore()
             if (preScore.action === 'skip-linked') {
                 processedCount++
@@ -995,27 +1104,11 @@ export class MatchOutcomeDispatcher {
         serializeExactMatch?: (work: () => Promise<FusionAccount | undefined>) => Promise<FusionAccount | undefined>
     ): Promise<ResolvedMatch | undefined> {
         if (scored.resolution === 'identity-match') {
-            return resolveIdentityMatchOutcome(
-                fusionAccount,
-                account,
-                sourceInfo,
-                this.deps,
-                this.identityResolutionCallbacks(serializeExactMatch)
-            )
+            return this.resolveIdentityMatchOutcome(fusionAccount, account, sourceInfo, serializeExactMatch)
         }
 
         if (scored.resolution === 'deferred-match') {
-            const outcome = await resolveLiveDeferredMatchOutcome(
-                fusionAccount,
-                account,
-                this.deferredResolutionCallbacks(),
-                undefined,
-                {
-                    sourceInfo,
-                    run: this.deps.run,
-                    fusionEnableManualReview: this.deps.config.fusionEnableManualReview !== false,
-                }
-            )
+            const outcome = await this.resolveLiveDeferredMatchOutcome(fusionAccount, account, sourceInfo)
             if (outcome.resolved.resolution === 'exact-match') {
                 return {
                     ...outcome.resolved,
@@ -1035,12 +1128,10 @@ export class MatchOutcomeDispatcher {
         fusionAccount: FusionAccount,
         account: Account
     ): Promise<FusionAccount | undefined> {
-        const autoMerge = await tryAutoMergeFromMatches(
+        const autoMerge = await this.tryAutoMergeFromMatches(
             fusionAccount,
             account,
-            anchorDeferredMatches(fusionAccount, this.deps.run),
-            this.deps,
-            this.autoMergeCallbacks()
+            anchorDeferredMatches(fusionAccount, this.deps.run)
         )
         return autoMerge?.assigned
     }
